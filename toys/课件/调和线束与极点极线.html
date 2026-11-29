@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>调和线束与极点极线 · 中国风课件</title>
+<style>
+:root{
+  --ink:#2b2620; --ink2:#5c5347; --ink3:#8d7f68;
+  --paper:#f6efdd; --paper2:#f0e6d0; --paper3:#e9ddc3;
+  --red:#a8322d; --red2:#8d2620; --blue:#31556b; --gold:#a98756;
+  --line:rgba(139,109,60,.42);
+  --serif:"Songti SC","STSong","SimSun","Noto Serif CJK SC","Noto Serif SC",serif;
+  --kai:"Kaiti SC","STKaiti","KaiTi","Noto Serif CJK SC",serif;
+  --math:"Times New Roman","Songti SC","STSong",serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#2b2721}
+body{font-family:var(--serif);color:var(--ink);-webkit-font-smoothing:antialiased}
+i,.iv{font-family:var(--math);font-style:italic}
+sub{font-size:.68em}
+b,strong{font-weight:600}
+
+/* ===== 错误横幅 ===== */
+#errbar{display:none;position:fixed;top:0;left:0;right:0;z-index:999;background:#7e1f1a;color:#fdf6e8;font:13px/1.6 var(--serif);padding:6px 14px;text-align:center}
+
+/* ===== 文档模式（脚本不可用时自动生效） ===== */
+html:not(.deck-on) body{padding:2.6vw 0 5vw}
+html:not(.deck-on) .stage{width:100%}
+html:not(.deck-on) .slide{width:min(1080px,94vw);margin:0 auto 3.6vw;font-size:min(1.25vw,19px)}
+html:not(.deck-on) .deckbar,html:not(.deck-on) #pbarw{display:none!important}
+
+/* ===== 放映模式 ===== */
+html.deck-on,html.deck-on body{height:100%;overflow:hidden}
+html.deck-on .stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+html.deck-on .slide{display:none;width:100%;height:100%}
+html.deck-on .slide.active{display:flex;animation:rise .38s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+
+/* ===== 页面（纸面） ===== */
+.slide{
+  position:relative;display:flex;flex-direction:column;overflow:hidden;
+  padding:2.3em 3em 1.5em;
+  background:
+    radial-gradient(125% 95% at 50% 0%,rgba(255,251,240,.9),rgba(255,251,240,0) 58%),
+    radial-gradient(135% 110% at 50% 100%,rgba(120,92,45,.10),rgba(120,92,45,0) 55%),
+    var(--paper);
+  border:1px solid rgba(122,93,45,.38);
+  box-shadow:inset 0 0 4em rgba(122,93,45,.13),0 1.2em 3em rgba(0,0,0,.38);
+}
+.slide::before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.05;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  background-size:260px 260px;
+}
+.slide::after{content:"";position:absolute;inset:.92em;border:1px solid rgba(139,109,60,.36);outline:1px solid rgba(139,109,60,.15);outline-offset:3px;pointer-events:none}
+
+/* ===== 页眉页脚 ===== */
+.s-head{position:relative;display:flex;align-items:flex-end;gap:.9em;padding-bottom:.5em;margin-bottom:.85em;border-bottom:1px solid rgba(139,109,60,.34)}
+.s-head::after{content:"";position:absolute;left:0;bottom:-1px;width:7.5em;height:3px;background:linear-gradient(90deg,var(--red),rgba(168,50,45,0))}
+.kicker{flex:0 0 auto;width:2.1em;height:2.1em;border-radius:.22em;background:var(--red);color:#fdf3e2;
+  display:grid;place-items:center;font-family:var(--kai);font-size:1em;box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.s-title{font-family:var(--kai);font-size:1.5em;font-weight:600;letter-spacing:.05em;line-height:1.25}
+.s-sub{margin-left:auto;font-size:.78em;color:var(--ink3);font-family:var(--kai);letter-spacing:.08em;white-space:nowrap}
+.s-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:.8em}
+.s-body::-webkit-scrollbar{width:8px}
+.s-body::-webkit-scrollbar-thumb{background:rgba(139,109,60,.32);border-radius:4px}
+.s-foot{display:flex;align-items:center;gap:1em;padding-top:.45em;margin-top:.6em;border-top:1px solid rgba(139,109,60,.28);font-size:.78em;color:var(--ink3);font-family:var(--kai)}
+.s-foot .ft-p{letter-spacing:.06em}
+.foot-nav{margin-left:auto;display:flex;gap:1.2em}
+.foot-nav a{color:var(--red);text-decoration:none}
+.foot-nav a:hover{text-decoration:underline}
+
+/* ===== 文本与盒子 ===== */
+.lead{font-size:1.02em;line-height:1.95}
+p{line-height:1.95}
+.small{font-size:.86em;color:var(--ink2)}
+.kai{font-family:var(--kai)}
+.hl{color:var(--red);font-weight:600}
+.hlb{color:var(--blue);font-weight:600}
+.cen{text-align:center}
+ul.pts{list-style:none}
+ul.pts>li{position:relative;padding-left:1.45em;margin:.2em 0;line-height:1.9}
+ul.pts>li::before{content:"";position:absolute;left:.22em;top:.82em;width:.42em;height:.42em;border-radius:50%;background:var(--red);opacity:.85}
+ol.steps{list-style:none;counter-reset:st}
+ol.steps>li{position:relative;padding-left:2.1em;margin:.3em 0;line-height:1.9;counter-increment:st}
+ol.steps>li::before{content:counter(st);position:absolute;left:0;top:.28em;width:1.4em;height:1.4em;border-radius:50%;
+  background:rgba(168,50,45,.12);border:1px solid rgba(168,50,45,.55);color:var(--red);font-size:.82em;
+  display:grid;place-items:center;font-family:var(--math)}
+.box{background:rgba(255,252,244,.55);border:1px solid var(--line);border-radius:.35em;padding:.72em 1em;box-shadow:0 1px 2px rgba(90,70,40,.07)}
+.box-red{border-left:4px solid var(--red);background:rgba(168,50,45,.055)}
+.box-blue{border-left:4px solid var(--blue);background:rgba(47,83,107,.055)}
+.box-paper{background:var(--paper2)}
+.tag{display:inline-block;background:var(--red);color:#fbf2e0;font-family:var(--kai);font-size:.8em;padding:.06em .5em;border-radius:.2em;margin-right:.45em;vertical-align:.1em;letter-spacing:.06em}
+.tag.blue{background:var(--blue)}
+.zhu{position:relative;border-left:3px solid var(--red);background:rgba(168,50,45,.055);padding:.5em .9em .5em 2.7em;font-family:var(--kai);color:#7c2b21;line-height:1.85;font-size:.95em}
+.zhu::before{content:"批";position:absolute;left:.6em;top:.55em;width:1.5em;height:1.5em;background:var(--red);color:#fdf3e2;border-radius:.2em;display:grid;place-items:center;font-size:.78em;font-family:var(--kai)}
+.math{font-family:var(--math);font-size:1.1em;line-height:2.2}
+.f{display:inline-block;vertical-align:-.5em;text-align:center;margin:0 .16em;font-size:.92em;line-height:1.18;font-family:var(--math)}
+.f>span{display:block;padding:0 .18em}
+.f>.up{border-bottom:1px solid currentColor}
+.cols{display:flex;gap:1.7em;align-items:center}
+.cols.top{align-items:flex-start}
+.grow{flex:1 1 auto;min-width:0}
+.fx{flex:0 0 auto}
+.flexc{display:flex;flex-direction:column;gap:.7em}
+
+/* ===== 示意图 ===== */
+.fig{display:block;width:100%;height:auto}
+figcaption.figcap{text-align:center;font-size:.8em;color:var(--ink2);line-height:1.65;margin-top:.45em}
+svg .fl{stroke:#463d31;stroke-width:1.15;fill:none;stroke-linecap:round}
+svg .fl-soft{opacity:.45}
+svg .fl-red{stroke:var(--red);stroke-width:1.9}
+svg .fl-blue{stroke:var(--blue);stroke-width:1.5}
+svg .fl-dash{stroke-dasharray:7 6}
+svg .fl-conic{stroke:#43392c;stroke-width:1.7;fill:rgba(168,50,45,.05)}
+svg .fd{fill:#3a3229}
+svg .fd-red{fill:var(--red)}
+svg .fd-blue{fill:var(--blue)}
+svg .fd-hollow{fill:#f8f2e2;stroke:#7a6a4e;stroke-width:1.2}
+svg text{font-family:var(--kai);font-size:18px;fill:#3a3229;text-anchor:middle}
+svg text.start{text-anchor:start}
+svg text.end{text-anchor:end}
+svg .t-red{fill:var(--red)}
+svg .t-blue{fill:var(--blue)}
+
+/* ===== 目录（details：无脚本时是文档索引，有脚本时是浮层） ===== */
+#index{font-family:var(--serif)}
+#index>summary{cursor:pointer;list-style:none}
+#index>summary::-webkit-details-marker{display:none}
+html:not(.deck-on) #index{width:min(1080px,94vw);margin:0 auto 2.4rem}
+html:not(.deck-on) #index>summary{background:var(--paper);border:1px solid var(--line);border-radius:.35em;padding:.75em 1.2em;font-family:var(--kai);letter-spacing:.1em;color:var(--ink)}
+html:not(.deck-on) #index .idx-panel{background:var(--paper);border:1px solid var(--line);border-top:0;border-radius:0 0 .35em .35em;padding:1em 1.4em}
+html.deck-on #index{position:fixed;inset:0;z-index:90;background:rgba(28,24,19,.55);display:none}
+html.deck-on #index[open]{display:block}
+html.deck-on #index>summary{display:none}
+html.deck-on #index .idx-panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(700px,88vw);max-height:78vh;overflow:auto;
+  background:var(--paper);border:1px solid var(--line);border-radius:.5em;padding:1.5em 2em;box-shadow:0 20px 55px rgba(0,0,0,.45)}
+.idx-panel h4{font-family:var(--kai);font-size:1.12em;letter-spacing:.12em;color:var(--ink);border-bottom:1px solid rgba(139,109,60,.35);padding-bottom:.35em;margin-bottom:.7em}
+.idx-panel ol{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:.1em 1em}
+.idx-panel a{display:block;color:var(--ink);text-decoration:none;padding:.24em .35em;border-radius:.25em;font-size:.95em;line-height:1.5}
+.idx-panel a:hover{background:rgba(168,50,45,.08);color:var(--red)}
+.idx-panel a .no{color:var(--red);font-family:var(--math);margin-right:.55em}
+
+/* ===== 放映控制条 ===== */
+.deckbar{position:fixed;left:50%;bottom:13px;transform:translateX(-50%);z-index:60;display:none;align-items:center;gap:.35rem;
+  background:rgba(42,38,32,.93);color:#f1e8d6;border:1px solid rgba(200,170,110,.35);border-radius:999px;padding:.3rem .55rem;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+html.deck-on .deckbar{display:flex}
+.deckbar button{font-family:var(--kai);font-size:14px;color:#f1e8d6;background:transparent;border:1px solid transparent;border-radius:999px;padding:.3rem .85rem;cursor:pointer}
+.deckbar button:hover{background:rgba(200,170,110,.18);border-color:rgba(200,170,110,.42)}
+.deckbar .pgc{font-size:13px;color:#d9c9a6;min-width:4.4em;text-align:center;font-family:var(--math)}
+#pbarw{position:fixed;left:0;right:0;bottom:0;height:3px;background:rgba(200,170,110,.14);z-index:59}
+#pbar{height:100%;width:0;background:linear-gradient(90deg,#a8322d,#c9a35a);transition:width .3s ease}
+
+/* ===== 封面 / 结语 ===== */
+.cover,.ending{padding:0}
+.cover-art,.end-art{position:absolute;left:0;right:0;bottom:0;width:100%;pointer-events:none}
+.cover-art{height:100%;bottom:0}
+.cover-wrap{position:absolute;inset:0;z-index:2;pointer-events:none}
+.cover-meta{position:absolute;left:3.2em;top:2.9em;font-family:var(--kai);font-size:.95em;color:var(--ink2);letter-spacing:.16em;line-height:2}
+.cover-hint{position:absolute;left:3.2em;top:7.3em;font-size:.8em;color:var(--ink3);letter-spacing:.06em;font-family:var(--kai)}
+.cover-vt{position:absolute;right:3.6em;top:3.1em;writing-mode:vertical-rl;font-family:var(--kai);font-size:3.5em;letter-spacing:.3em;line-height:1.16;color:var(--ink);text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.cover-vs{position:absolute;right:10.4em;top:4.4em;writing-mode:vertical-rl;font-family:var(--kai);font-size:1.02em;letter-spacing:.32em;color:var(--ink2)}
+.seal{position:absolute;width:3.2em;height:3.2em;background:var(--red);border-radius:.3em;display:grid;place-items:center;color:#fdf3e2;
+  font-family:var(--kai);box-shadow:0 .12em .3em rgba(0,0,0,.18);line-height:1}
+.seal.two{grid-template-columns:1fr 1fr;font-size:1.02em}
+.seal.two i{font-style:normal;font-size:.82em;display:grid;place-items:center}
+.seal.one{font-size:1.5em}
+.cover-seal{right:3.9em;top:12.6em}
+.end-wrap{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1em;padding:0 8em 9em;text-align:center}
+.end-quote{font-family:var(--kai);font-size:2.1em;letter-spacing:.12em;color:var(--ink)}
+.end-small{font-size:.92em;color:var(--ink2);line-height:2.1;max-width:44em}
+.end-seal{position:relative;margin-top:.4em}
+
+/* ===== 练习提示 ===== */
+details.hints{border:1px dashed var(--line);border-radius:.35em;padding:.6em 1em;background:rgba(255,252,244,.45);font-size:.95em}
+details.hints summary{cursor:pointer;font-family:var(--kai);color:var(--red);list-style:none}
+details.hints summary::-webkit-details-marker{display:none}
+details.hints summary::before{content:"◈ "}
+details.hints[open] summary{margin-bottom:.4em}
+details.hints li{line-height:1.85}
+
+/* ===== 速查表 ===== */
+table.tt{width:100%;border-collapse:collapse;font-size:.97em}
+table.tt th,table.tt td{border:1px solid rgba(139,109,60,.4);padding:.4em .7em;line-height:1.72;text-align:left}
+table.tt th{background:rgba(139,109,60,.13);font-family:var(--kai);font-weight:600;letter-spacing:.06em}
+table.tt tr:nth-child(even) td{background:rgba(255,252,244,.5)}
+table.tt td:first-child{color:var(--ink)}
+
+/* ===== 路线图 ===== */
+.cards{display:flex;gap:1.1em}
+.card{flex:1;background:rgba(255,252,244,.55);border:1px solid var(--line);border-top:3px solid var(--red);border-radius:.35em;padding:.85em 1.05em}
+.card.blue{border-top-color:var(--blue)}
+.card h3{font-family:var(--kai);font-size:1.12em;margin-bottom:.35em;letter-spacing:.06em;color:var(--red)}
+.card.blue h3{color:var(--blue)}
+.card p{font-size:.93em;line-height:1.85;color:var(--ink2)}
+.road{display:flex;flex-wrap:wrap;align-items:center;gap:.3em .15em;font-family:var(--kai)}
+.road .step{background:rgba(255,252,244,.7);border:1px solid var(--line);border-radius:.3em;padding:.28em .7em;font-size:.92em}
+.road .arw{color:var(--red);font-family:var(--math);padding:0 .28em}
+@media (max-width:760px){
+  html:not(.deck-on) .slide{font-size:15px;padding:1.6em 1.4em}
+  .cols{flex-direction:column}
+  .cards{flex-direction:column}
+  .cover-vt{font-size:2.4em}
+}
+
+/* ===== 互动图形 ===== */
+svg.fig{margin:0 auto}
+svg .hd{fill:transparent;stroke:rgba(168,50,45,.34);stroke-width:1.2;stroke-dasharray:3.5 3.5;cursor:grab;touch-action:none}
+svg .hd:hover{stroke:rgba(168,50,45,.8);stroke-dasharray:2 2}
+svg .hd:active{cursor:grabbing}
+svg .hd-x{cursor:ew-resize}
+svg .hd-y{cursor:ns-resize}
+.fig-hud{display:flex;flex-wrap:wrap;gap:.3em .85em;align-items:center;justify-content:center;margin-top:.5em;font-size:.84em;color:var(--ink2);line-height:1.9}
+.fig-hud .ro{white-space:nowrap}
+.fig-hud .ro b{font-family:var(--math);color:var(--red);font-weight:600;font-size:1.06em}
+.fig-tip{font-family:var(--kai);color:#8d2a20;background:rgba(168,50,45,.09);border:1px solid rgba(168,50,45,.32);border-radius:999px;padding:.05em .75em;font-size:.94em}
+.fig-btn{font-family:var(--kai);font-size:.94em;color:var(--ink2);background:rgba(255,252,244,.75);border:1px solid var(--line);border-radius:999px;padding:.12em .85em;cursor:pointer}
+.fig-btn:hover{color:var(--red);border-color:rgba(168,50,45,.55)}
+@media (max-width:760px){.fig-hud{justify-content:flex-start}}
+</style>
+</head>
+<body>
+<div id="errbar"></div>
+
+<!-- 目录：脚本不可用时是页面顶部的文档索引；放映模式下是浮层 -->
+<details id="index" open>
+  <summary>目录 · 章节索引（点击展开/收起）</summary>
+  <div class="idx-panel">
+    <h4>调和线束与极点极线 · 目录</h4>
+    <ol>
+      <li><a href="#p1"><span class="no">01</span>封面</a></li>
+      <li><a href="#p2"><span class="no">02</span>导览 · 两个概念</a></li>
+      <li><a href="#p3"><span class="no">03</span>交比</a></li>
+      <li><a href="#p4"><span class="no">04</span>调和点列</a></li>
+      <li><a href="#p5"><span class="no">05</span>调和线束</a></li>
+      <li><a href="#p6"><span class="no">06</span>完全四点形</a></li>
+      <li><a href="#p7"><span class="no">07</span>直尺作图</a></li>
+      <li><a href="#p8"><span class="no">08</span>极点与极线（定义）</a></li>
+      <li><a href="#p9"><span class="no">09</span>极线的几何作法</a></li>
+      <li><a href="#p10"><span class="no">10</span>配极原理 La Hire</a></li>
+      <li><a href="#p11"><span class="no">11</span>枢纽定理</a></li>
+      <li><a href="#p12"><span class="no">12</span>自极三角形</a></li>
+      <li><a href="#p13"><span class="no">13</span>应用（一）切线</a></li>
+      <li><a href="#p14"><span class="no">14</span>应用（二）定点定线</a></li>
+      <li><a href="#p15"><span class="no">15</span>速查表</a></li>
+      <li><a href="#p16"><span class="no">16</span>练习</a></li>
+      <li><a href="#p17"><span class="no">17</span>结语</a></li>
+    </ol>
+  </div>
+</details>
+
+<div class="stage" id="stage">
+
+  <!-- ==================== P1 封面 ==================== -->
+  <section class="slide cover" id="p1">
+    <svg class="cover-art" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <circle cx="982" cy="206" r="64" fill="#b3543f" opacity="0.14"/>
+      <circle cx="982" cy="206" r="40" fill="#b3543f" opacity="0.2"/>
+      <path d="M0,486 L108,392 L196,452 L318,346 L430,436 L540,378 L642,458 L754,362 L862,438 L976,376 L1092,452 L1188,404 L1280,448 L1280,740 L0,740 Z"
+            fill="#4b5a61" opacity="0.16" stroke="#4b5a61" stroke-width="9" stroke-linejoin="round"/>
+      <path d="M0,560 L128,486 L238,540 L372,462 L486,532 L614,478 L734,546 L868,472 L992,540 L1120,486 L1236,536 L1280,520 L1280,740 L0,740 Z"
+            fill="#46545c" opacity="0.24" stroke="#46545c" stroke-width="9" stroke-linejoin="round"/>
+      <rect x="180" y="512" width="430" height="9" rx="4.5" fill="#f6efdd" opacity="0.5"/>
+      <rect x="640" y="548" width="360" height="8" rx="4" fill="#f6efdd" opacity="0.42"/>
+      <rect x="330" y="592" width="520" height="9" rx="4.5" fill="#f6efdd" opacity="0.34"/>
+      <path d="M0,626 L152,566 L296,614 L452,556 L604,608 L760,566 L912,612 L1064,572 L1210,610 L1280,592 L1280,740 L0,740 Z"
+            fill="#3b4950" opacity="0.34" stroke="#3b4950" stroke-width="9" stroke-linejoin="round"/>
+      <path d="M818,186 q8,-9 16,0 q8,-9 16,0" fill="none" stroke="#3a3229" stroke-width="2.2" stroke-linecap="round" opacity="0.42"/>
+      <path d="M874,160 q7,-8 14,0 q7,-8 14,0" fill="none" stroke="#3a3229" stroke-width="2" stroke-linecap="round" opacity="0.36"/>
+      <path d="M916,200 q6,-7 12,0 q6,-7 12,0" fill="none" stroke="#3a3229" stroke-width="1.8" stroke-linecap="round" opacity="0.3"/>
+    </svg>
+    <div class="cover-wrap">
+      <div class="cover-meta">高中数学 · 解析几何拓展专题<br>丙午年 · 秋 · 共十七页</div>
+      <div class="cover-hint">点击画面右侧翻页 · 左侧返回 ｜ 键盘 ← → ｜ 脚本被禁用时自动切换为连续文档模式</div>
+      <h1 class="cover-vt">调和线束<br>极点极线</h1>
+      <div class="cover-vs">从交比到配极 · 直与曲的对话</div>
+      <div class="seal two cover-seal"><i>射</i><i>影</i><i>几</i><i>何</i></div>
+    </div>
+    <div class="s-foot" style="position:absolute;left:3em;right:3em;bottom:1.1em;margin:0;border-top:0">
+      <span class="ft-p" data-pageno>01 / 17</span>
+      <span class="foot-nav"><a href="#p2">开始阅读 ›</a></span>
+    </div>
+  </section>
+
+  <!-- ==================== P2 导览 ==================== -->
+  <section class="slide" id="p2">
+    <div class="s-head">
+      <span class="kicker">导</span>
+      <h2 class="s-title">导览 · 两个概念，一条主线</h2>
+      <span class="s-sub">本课路线图</span>
+    </div>
+    <div class="s-body">
+      <div class="cards">
+        <div class="card">
+          <h3>调和线束</h3>
+          <p>四条共点直线的交比为 <b>−1</b>。它把「中点」「定比」这些度量概念，升级成只与方向有关的射影概念，来自调和点列的投影。</p>
+        </div>
+        <div class="card blue">
+          <h3>极点极线</h3>
+          <p>一条二次曲线给平面上每个点配一条直线：点在曲线上 → 切线；点在曲线外 → 切点弦。它是平面「对偶」的入口。</p>
+        </div>
+      </div>
+      <div class="box box-red lead">
+        本课要说明的主线：<b class="hl">极点极线就是曲线诱导的「调和共轭」</b>——调和线束与极点极线，是同一件事的两种语言；而完全四点形，是它们共同的源泉。
+      </div>
+      <div class="road">
+        <span class="step">交比</span><span class="arw">→</span>
+        <span class="step">调和点列</span><span class="arw">→</span>
+        <span class="step">调和线束</span><span class="arw">→</span>
+        <span class="step">完全四点形</span><span class="arw">→</span>
+        <span class="step">极点极线</span><span class="arw">→</span>
+        <span class="step">自极三角形</span><span class="arw">→</span>
+        <span class="step">定点 · 定线 · 切线</span>
+      </div>
+      <p class="small">记号约定：<span class="math">(A,B;C,D)</span> 表示四点交比；<span class="math">ℓ(P)</span> 表示点 P 关于曲线 Γ 的极线；一切比值均按<b>有向线段</b>计算。</p>
+    </div>
+    <div class="s-foot">
+      <span>调和线束 · 极点极线</span>
+      <span class="ft-p" data-pageno>02 / 17</span>
+      <span class="foot-nav"><a href="#p1">‹ 前一页</a><a href="#p3">后一页 ›</a></span>
+    </div>
+  </section>
+
+  <!-- ==================== P3 交比 ==================== -->
+  <section class="slide" id="p3">
+    <div class="s-head">
+      <span class="kicker">壹</span>
+      <h2 class="s-title">交比 · 直线上的射影坐标</h2>
+      <span class="s-sub">第一章 · 调和</span>
+    </div>
+    <div class="s-body">
+      <div class="box box-red">
+        <p><span class="tag">定义</span>设 <span class="math">A、B、C、D</span> 是直线上的四点（A 与 B 不重合，C 与 D 不重合）。取直线上任一<b>有向</b>坐标，四点坐标为 a、b、c、d，规定<b>交比</b></p>
+        <p class="math cen" style="margin:.25em 0">
+          (A,B;C,D) =
+          <span class="f"><span class="up">AC</span><span>CB</span></span> ÷
+          <span class="f"><span class="up">AD</span><span>DB</span></span>
+          =
+          <span class="f"><span class="up">(c − a)(d − b)</span><span>(c − b)(d − a)</span></span>
+        </p>
+        <p class="small">其中 AC、CB、AD、DB 均为有向线段（坐标之差）。</p>
+      </div>
+      <ul class="pts">
+        <li>交比与坐标系的选择无关，是四点位置关系的「射影尺度」。</li>
+        <li><b>中心投影不改变交比</b>——这是后面一切结论的根。</li>
+        <li>四点中有点跑到无穷远时，交比按极限理解：如 d → ∞ 时，<span class="math">(d − b) ÷ (d − a) → 1</span>。</li>
+        <li>交比可以取任意值；其中 <b class="hl">(A,B;C,D) = −1</b> 的情形最对称、最重要（见下页）。</li>
+      </ul>
+      <div class="box box-paper small">
+        <span class="tag" style="background:var(--gold)">小例</span>
+        A(0)、B(4)、C(1)、D(−2)：AC ÷ CB = 1 ÷ 3；AD ÷ DB = (−2) ÷ 6 = −1/3；
+        于是交比 = (1/3) ÷ (−1/3) = <b class="hl">−1</b>。它正是下一页的「调和点列」。
+      </div>
+    </div>
+    <div class="s-foot">
+      <span>调和线束 · 极点极线</span>
+      <span class="ft-p" data-pageno>03 / 17</span>
+      <span class="foot-nav"><a href="#p2">‹ 前一页</a><a href="#p4">后一页 ›</a></span>
+    </div>
+  </section>
+
+  <!-- ==================== P4 调和点列 ==================== -->
+  <section class="slide" id="p4">
+    <div class="s-head">
+      <span class="kicker">壹</span>
+      <h2 class="s-title">调和点列 · 比值为 −1 的配置</h2>
+      <span class="s-sub">第一章 · 调和</span>
+    </div>
+    <div class="s-body">
+      <div class="box box-red">
+        <p><span class="tag">定义</span>若 <span class="math">(A,B;C,D) = −1</span>，称 A、B、C、D 构成<b>调和点列</b>，C 与 D 关于 A、B <b>调和共轭</b>。</p>
+        <ul class="pts" style="margin-top:.3em">
+          <li><b>长度形式</b>：<span class="math">AC ÷ CB = AD ÷ DB</span>——C 内分 AB、D 外分 AB，且比值相同（「内分比＝外分比」）。</li>
+          <li><b>对称性</b>：把 (A,B) 看作一对、(C,D) 看作另一对；交换同一对内两点、或交换两对，调和性不变。</li>
+          <li><b>中点关系</b>：设 M 为 AB 中点，则 <span class="math">MA² = MC · MD</span>；反之亦然。</li>
+          <li><b>无穷远点</b>：当 D 沿直线跑向无穷远，(A,B;C,D) 的极限为 <span class="math">−AC ÷ CB</span>；它等于 −1 当且仅当 <b>C 是 AB 的中点</b>——「中点是无穷远点的调和共轭」。</li>
+        </ul>
+      </div>
+      <figure>
+        <svg class="fig" id="fig1" style="width:36em;max-width:100%" viewBox="0 0 668 196" role="img" aria-label="几何示意图（可拖动）">
+<line class="fl" x1="26" y1="102" x2="642" y2="102"/>
+<circle id="f1-dA" class="fd" cx="254" cy="102" r="3.4"/>
+<circle id="f1-dB" class="fd" cx="574" cy="102" r="3.4"/>
+<circle id="f1-dC" class="fd-red" cx="334" cy="102" r="3.4"/>
+<circle id="f1-dD" class="fd-red" cx="94" cy="102" r="3.4"/>
+<circle id="f1-dM" class="fd-hollow" cx="414" cy="102" r="3.6"/>
+<text id="f1-lA" class="fl" x="254" y="126">A</text>
+<text id="f1-lB" class="fl" x="574" y="126">B</text>
+<text id="f1-lC" class="fl" x="334" y="88">C</text>
+<text id="f1-lD" class="fl" x="94" y="88">D</text>
+<text id="f1-lM" class="fl t-blue" x="414" y="88">M</text>
+<circle id="f1-hC" class="hd hd-x" cx="334" cy="102" r="13"/>
+<circle id="f1-hD" class="hd hd-x" cx="94" cy="102" r="13"/>
+</svg>
+        <figcaption class="figcap">图 1　初始 D = −2、A = 0、C = 1、M = 2、B = 4：C 内分、D 外分，<span class="math">(A,B;C,D) = −1</span>，且 MA² = MC · MD。</figcaption>
+      </figure>
+      <div class="zhu">调和点列是最简单的射影配置：中点、定比、切线、直径……都能从它长出来。把「对」的观念记住——(A,B) 与 (C,D) 是一对「共轭对」。</div>
+    </div>
+    <div class="s-foot">
+      <span>调和线束 · 极点极线</span>
+      <span class="ft-p" data-pageno>04 / 17</span>
+      <span class="foot-nav"><a href="#p3">‹ 前一页</a><a href="#p5">后一页 ›</a></span>
+    </div>
+  </section>
+
+  <!-- ==================== P5 调和线束 ==================== -->
+  <section class="slide" id="p5">
+    <div class="s-head">
+      <span class="kicker">贰</span>
+      <h2 class="s-title">调和线束 · 投影保持交比</h2>
+      <span class="s-sub">第二章 · 线束与四点形</span>
+    </div>
+    <div class="s-body">
+      <div class="cols top">
+        <div class="grow flexc">
+          <div class="box box-red" style="padding:.7em .9em">
+            <p><span class="tag">命题</span>从点 <span class="math">O</span> 引出的四条直线 <span class="math">l₁、l₂、l₃、l₄</span>，任取一条不过 O 的直线（截线）与它们依次交于 A、B、C、D，则交比 <span class="math">(A,B;C,D)</span> <b>与截线的选择无关</b>。于是把它记作线束的交比 <span class="math">(l₁,l₂;l₃,l₄)</span>。</p>
+          </div>
+          <div class="box box-paper" style="padding:.6em .9em">
+            <p class="small" style="line-height:1.8"><span class="tag blue">理由</span>用三角形面积可证
+            <span class="math">(l₁,l₂;l₃,l₄) = [ sin∠(l₁,l₃) ÷ sin∠(l₃,l₂) ] ÷ [ sin∠(l₁,l₄) ÷ sin∠(l₄,l₂) ]</span>，
+            只依赖四条直线的方向，所以换截线不改变它。</p>
+          </div>
+          <div class="box">
+            <p><span class="tag">定义</span>若 <span class="math">(l₁,l₂;l₃,l₄) = −1</span>，称这四条共点直线构成<b>调和线束</b>。</p>
+            <ul class="pts" style="margin-top:.25em">
+              <li>点列调和 ⟺ 从任意点「看」它的线束调和。</li>
+              <li>验证调和只需测一条截线：图 2 中两条截线读出的是同一个 −1。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="fx" style="width:23em">
+          <figure>
+            <svg class="fig" id="fig2" viewBox="0 0 520 356" role="img" aria-label="几何示意图（可拖动）">
+<line id="f2-rayD" class="fl" x1="207.81" y1="35.58" x2="96.34" y2="319.31"/>
+<line id="f2-rayA" class="fl" x1="210" y1="36" x2="210" y2="320"/>
+<line id="f2-rayC" class="fl" x1="211.16" y1="35.89" x2="266.93" y2="319.81"/>
+<line id="f2-rayB" class="fl" x1="213.71" y1="34.72" x2="436.18" y2="317.86"/>
+<line id="f2-L1" class="fl" x1="84" y1="310" x2="462" y2="310"/>
+<line id="f2-L2" class="fl" x1="128" y1="190" x2="372" y2="190"/>
+<circle id="f2-dO" class="fd" cx="210" cy="30" r="3.6"/>
+<text id="f2-lO" class="fl" x="192" y="38">O</text>
+<circle id="f2-d1D" class="fd-red" cx="100" cy="310" r="3.4"/>
+<text id="f2-l1D" class="fl" x="100" y="336">D</text>
+<circle id="f2-d2D" class="fd-blue" cx="147.14" cy="190" r="3.4"/>
+<text id="f2-l2D" class="fl start" x="157.14" y="182">D′</text>
+<circle id="f2-d1A" class="fd-red" cx="210" cy="310" r="3.4"/>
+<text id="f2-l1A" class="fl" x="210" y="336">A</text>
+<circle id="f2-d2A" class="fd-blue" cx="210" cy="190" r="3.4"/>
+<text id="f2-l2A" class="fl start" x="220" y="182">A′</text>
+<circle id="f2-d1C" class="fd-red" cx="265" cy="310" r="3.4"/>
+<text id="f2-l1C" class="fl" x="265" y="336">C</text>
+<circle id="f2-d2C" class="fd-blue" cx="241.43" cy="190" r="3.4"/>
+<text id="f2-l2C" class="fl start" x="251.43" y="182">C′</text>
+<circle id="f2-d1B" class="fd-red" cx="430" cy="310" r="3.4"/>
+<text id="f2-l1B" class="fl" x="430" y="336">B</text>
+<circle id="f2-d2B" class="fd-blue" cx="335.71" cy="190" r="3.4"/>
+<text id="f2-l2B" class="fl start" x="345.71" y="182">B′</text>
+<circle id="f2-hC" class="hd hd-x" cx="265" cy="310" r="13"/>
+<circle id="f2-hB" class="hd hd-x" cx="430" cy="310" r="13"/>
+<circle id="f2-hL2" class="hd hd-y" cx="300" cy="190" r="13"/>
+</svg>
+            <figcaption class="figcap">图 2　同一个点束的两条截线上，交比总读出同一个值（初始为 −1）：<span class="math">(A,B;C,D) = (A′,B′;C′,D′)</span>。</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="zhu">交比对投影「免疫」。这一步把中点、比例这些度量概念升级为射影概念——后面才能谈论曲线的「共轭」。</div>
+    </div>
+    <div class="s-foot">
+      <span>调和线束 · 极点极线</span>
+      <span class="ft-p" data-pageno>05 / 17</span>
+      <span class="foot-nav"><a href="#p4">‹ 前一页</a><a href="#p6">后一页 ›</a></span>
+    </div>
+  </section>
+
+  <!-- ==================== P6 完全四点形 ==================== -->
+  <section class="slide" id="p6">
+    <div class="s-head">
+      <span class="kicker">贰</span>
+      <h2 class="s-title">完全四点形 · 调和的纯几何来源</h2>
+      <span class="s-sub">第二章 · 线束与四点形</span>
+    </div>
+    <div class="s-body">
+      <div class="cols top">
+        <div class="grow flexc">
+          <div class="box" style="padding:.65em .9em">
+            <p><span class="tag blue">图形</span>平面上四点 <span class="math">A、B、R、S</span>（任三点不共线），两两相连得 6 条边；三对「对边」的交点</p>
+            <p class="math cen" style="margin:.2em 0">C = AB ∩ RS，　U = AR ∩ BS，　V = AS ∩ BR</p>
+            <p class="small">称为<b>对角点</b>；C、U、V 中任意两点的连线称为<b>对角线</b>。</p>
+          </div>
+          <div class="box box-red">
+            <p><span class="tag">定理（调和性质）</span>设 <span class="math">D = UV ∩ AB</span>，则</p>
+            <p class="math cen" style="margin:.15em 0"><b>(A,B;C,D) = −1</b></p>
+            <p class="small">即：每条边上，两个顶点被「<b>对边交点</b>」与「<b>另两条对角线的交点</b>」调和分割。</p>
+          </div>
+          <p class="small">证明思路：用上页的正弦形式（四点形自带角度关系）；也可建系直接验证——本页图即坐标实例。</p>
+        </div>
+        <div class="fx" style="width:25em">
+          <figure>
+            <svg class="fig" id="fig3" style="width:23.5em;max-width:100%" viewBox="0 0 629 582.5" role="img" aria-label="几何示意图（可拖动）">
+<line id="f3-LRS" class="fl" x1="567.91" y1="137.6" x2="216.09" y2="49.65"/>
+<line id="f3-LAR" class="fl" x1="154.32" y1="239.07" x2="474.68" y2="110.93"/>
+<line id="f3-LBS" class="fl" x1="412.14" y1="178.1" x2="216.86" y2="47.9"/>
+<line id="f3-LAS" class="fl" x1="223.26" y1="45.71" x2="64.74" y2="521.29"/>
+<line id="f3-LBR" class="fl" x1="473.45" y1="109.05" x2="62.55" y2="519.95"/>
+<line id="f3-LUV" class="fl fl-blue fl-dash" x1="376.22" y1="147.48" x2="62.91" y2="520.27"/>
+<line id="f3-LAB" class="fl-red" x1="154.09" y1="238.35" x2="567.91" y2="134.9"/>
+<circle id="f3-dA" class="fd" cx="159.5" cy="237" r="3.4"/>
+<circle id="f3-dB" class="fd" cx="407.5" cy="175" r="3.4"/>
+<circle id="f3-dR" class="fd" cx="469.5" cy="113" r="3.4"/>
+<circle id="f3-dS" class="fd" cx="221.5" cy="51" r="3.4"/>
+<circle id="f3-dC" class="fd-red" cx="562.5" cy="136.25" r="3.4"/>
+<circle id="f3-dU" class="fd-red" cx="372.63" cy="151.75" r="3.4"/>
+<circle id="f3-dV" class="fd-red" cx="66.5" cy="516" r="3.4"/>
+<circle id="f3-dD" class="fd-blue" cx="338.61" cy="192.22" r="3.4"/>
+<text id="f3-lA" class="fl" x="145.5" y="257">A</text>
+<text id="f3-lB" class="fl" x="413.5" y="161">B</text>
+<text id="f3-lR" class="fl" x="485.5" y="109">R</text>
+<text id="f3-lS" class="fl" x="205.5" y="45">S</text>
+<text id="f3-lC" class="fl t-red" x="580.5" y="142.25">C</text>
+<text id="f3-lU" class="fl t-red" x="388.63" y="153.75">U</text>
+<text id="f3-lV" class="fl t-red" x="58.5" y="542">V</text>
+<text id="f3-lD" class="fl t-blue" x="346.61" y="218.22">D</text>
+<circle id="f3-hA" class="hd" cx="159.5" cy="237" r="13"/>
+<circle id="f3-hB" class="hd" cx="407.5" cy="175" r="13"/>
+<circle id="f3-hR" class="hd" cx="469.5" cy="113" r="13"/>
+<circle id="f3-hS" class="hd" cx="221.5" cy="51" r="13"/>
+</svg>
+            <figcaption class="figcap">图 3　初始位置 A(0,0)、B(4,1)、R(5,2)、S(1,3)：对边交点 C(6.5, 1.625)、U(3.4375, 1.375)、V(−1.5, −4.5)，直线 UV 交 AB 于 D(2.89, 0.72)，代入交比公式得 −1。</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+    <div class="s-foot">
+      <span>调和线束 · 极点极线</span>
+      <span class="ft-p" data-pageno>06 / 17</span>
+      <span class="foot-nav"><a href="#p5">‹ 前一页</a><a href="#p7">后一页 ›</a></span>
+    </div>
+  </section>
+
+  <!-- ==================== P7 直尺作图 ==================== -->
+  <section class="slide" id="p7">
+    <div class="s-head">
+      <span class="kicker">贰</span>
+      <h2 class="s-title">直尺作图 · 构造调和共轭点</h2>
+      <span class="s-sub">第二章 · 线束与四点形</span>
+    </div>
+    <div class="s-body">
+      <div class="cols top">
+        <div class="grow flexc">
+          <div class="box box-red" style="padding:.6em .9em">
+            <p><span class="tag">问题</span>已知直线上三点 A、B、C，<b>只用直尺</b>求作点 D，使 <span class="math">(A,B;C,D) = −1</span>。</p>
+          </div>
+          <div class="box" style="padding:.65em .9em">
+            <ol class="steps">
+              <li>过 C 任作一条直线 k，在 k 上任取两点 R、S；</li>
+              <li>连 AR 与 BS，交于 U；连 AS 与 BR，交于 V；</li>
+              <li>作直线 UV，它与 AB 所在直线的交点即为 D。</li>
+            </ol>
+          </div>
+          <ul class="pts">
+            <li>无论怎样选取 k、R、S，得到的 D 都是同一个点——完全四点形定理保证「选择无关」。</li>
+            <li>全程<b>不用圆规、不量长度</b>：调和是纯射影结构，与度量无关。</li>
+            <li>反过来也成立：调和点列与完全四点形互为镜像。</li>
+          </ul>
+        </div>
+        <div class="fx" style="width:21.5em">
+          <figure>
+            <svg class="fig" id="fig6" style="width:20.5em;max-width:100%" viewBox="0 0 512 500.2" role="img" aria-label="几何示意图（可拖动）">
+<line id="f6-Lk" class="fl fl-dash fl-soft" x1="267.8" y1="456.6" x2="267.8" y2="25.9"/>
+<line id="f6-LAR" class="fl" x1="81.96" y1="427.09" x2="312.04" y2="273.71"/>
+<line id="f6-LAS" class="fl" x1="86.05" y1="430.7" x2="272.55" y2="57.7"/>
+<line id="f6-LBS" class="fl" x1="328.55" y1="431.68" x2="266.05" y2="56.72"/>
+<line id="f6-LBR" class="fl" x1="331.55" y1="430.7" x2="204.05" y2="175.7"/>
+<line id="f6-LUV" class="fl fl-blue fl-dash" x1="201.29" y1="177.69" x2="452.31" y2="428.71"/>
+<line id="f6-base" class="fl-red" x1="80.18" y1="421.2" x2="455.42" y2="421.2"/>
+<circle id="f6-dA" class="fd" cx="90.8" cy="421.2" r="3.4"/>
+<circle id="f6-dC" class="fd" cx="267.8" cy="421.2" r="3.4"/>
+<circle id="f6-dB" class="fd" cx="326.8" cy="421.2" r="3.4"/>
+<circle id="f6-dR" class="fd" cx="267.8" cy="303.2" r="3.4"/>
+<circle id="f6-dS" class="fd" cx="267.8" cy="67.2" r="3.4"/>
+<circle id="f6-dU" class="fd-red" cx="303.2" cy="279.6" r="3.4"/>
+<circle id="f6-dV" class="fd-red" cx="208.8" cy="185.2" r="3.4"/>
+<circle id="f6-dD" class="fd-blue" cx="444.8" cy="421.2" r="3.4"/>
+<text id="f6-lA" class="fl" x="78.8" y="443.2">A</text>
+<text id="f6-lC" class="fl" x="261.8" y="441.2">C</text>
+<text id="f6-lB" class="fl" x="332.8" y="441.2">B</text>
+<text id="f6-lD" class="fl t-blue" x="458.8" y="443.2">D</text>
+<text id="f6-lR" class="fl" x="281.8" y="307.2">R</text>
+<text id="f6-lS" class="fl" x="281.8" y="67.2">S</text>
+<text id="f6-lU" class="fl t-red" x="319.2" y="271.6">U</text>
+<text id="f6-lV" class="fl t-red" x="192.8" y="189.2">V</text>
+<text id="f6-lk" class="fl start" x="253.8" y="29.9">k</text>
+<circle id="f6-hK" class="hd" cx="267.8" cy="25.9" r="13"/>
+<circle id="f6-hS" class="hd" cx="267.8" cy="67.2" r="13"/>
+</svg>
+            <figcaption class="figcap">图 6　初始状态：A(−1,0)、B(1,0)、C(0.5,0)，k 为过 C 的竖直辅助线；得 U(0.8,1.2)、V(0,2)，UV 交 AB 于 D(2,0)——k、R、S 无论怎么选，D 都不动。</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+    <div class="s-foot">
+      <span>调和线束 · 极点极线</span>
+      <span class="ft-p" data-pageno>07 / 17</span>
+      <span class="foot-nav"><a href="#p6">‹ 前一页</a><a href="#p8">后一页 ›</a></span>
+    </div>
+  </section>
+
+  <!-- ==================== P8 极点极线定义 ==================== -->
+  <section class="slide" id="p8">
+    <div class="s-head">
+      <span class="kicker">叁</span>
+      <h2 class="s-title">极点与极线 · 定义与三种情形</h2>
+      <span class="s-sub">第三章 · 极点极线</span>
+    </div>
+    <div class="s-body">
+      <div class="cols top">
+        <div class="grow flexc">
+          <div class="box box-red">
+            <p><span class="tag">定义</span>对椭圆 <span class="math">x²/a² + y²/b² = 1</span> 与点 <span class="math">P(x₀, y₀)</span>，直线</p>
+            <p class="math cen" style="margin:.2em 0"><b>x₀x/a² + y₀y/b² = 1</b></p>
+            <p>称为 P 的<b>极线</b>（记作 ℓ(P)），P 称为该直线的<b>极点</b>。口诀「一半回代」：<span class="math">x² → x₀x，y² → y₀y</span>（两个因子各取一半）。</p>
+          </div>
+          <div class="box">
+            <p><span class="tag blue">三种情形</span></p>
+            <ul class="pts">
+              <li>P 在曲线上：极线是曲线在 P 处的<b>切线</b>；</li>
+              <li>P 在曲线外：极线是过 P 两条切线的<b>切点弦</b>；</li>
+              <li>P 在曲线内：极线与曲线<b>相离</b>（无实切点，方程照旧有效）。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="grow flexc">
+          <div class="box box-paper">
+            <p><span class="tag" style="background:var(--gold)">示例</span>椭圆 <span class="math">x²/4 + y² = 1</span>：</p>
+            <ul class="pts">
+              <li><span class="math">P(4, 0)</span> 在椭圆外 → 极线 <span class="math">x = 1</span>，即切点弦，切点 <span class="math">(1, ±√3/2)</span>；</li>
+              <li><span class="math">P(1, 0)</span> 在椭圆内 → 极线 <span class="math">x = 4</span>，注意它与椭圆<b>不相交</b>。</li>
+            </ul>
+          </div>
+          <div class="box">
+            <p><span class="tag blue">一般二次曲线</span>把方程中的 <span class="math">x² → xx₀，y² → yy₀，xy → (xy₀ + x₀y)/2，x → (x + x₀)/2，y → (y + y₀)/2</span>（常数不动），所得即 P 的极线。</p>
+          </div>
+          <p class="small">「配极」是一个<strong>互换点与线</strong>的对应：点 P ↔ 直线 ℓ(P)。它在射影几何里是自然的「对偶」。</p>
+        </div>
+      </div>
+    </div>
+    <div class="s-foot">
+      <span>调和线束 · 极点极线</span>
+      <span class="ft-p" data-pageno>08 / 17</span>
+      <span class="foot-nav"><a href="#p7">‹ 前一页</a><a href="#p9">后一页 ›</a></span>
+    </div>
+  </section>
+
+  <!-- ==================== P9 极线的几何作法 ==================== -->
+  <section class="slide" id="p9">
+    <div class="s-head">
+      <span class="kicker">叁</span>
+      <h2 class="s-title">极线的几何作法 · 不必解方程</h2>
+      <span class="s-sub">第三章 · 极点极线</span>
+    </div>
+    <div class="s-body">
+      <div class="cols top">
+        <div class="grow flexc">
+          <div class="box box-red">
+            <p><span class="tag">作法</span></p>
+            <ol class="steps">
+              <li>过 P 任作两条割线，与曲线依次交于 A、B 与 C、D 四点；</li>
+              <li>取两组「交叉连线」的交点：<span class="math">E = AC ∩ BD</span>，<span class="math">F = AD ∩ BC</span>；</li>
+              <li>直线 <span class="math">EF</span> 就是 P 的极线。</li>
+            </ol>
+          </div>
+          <div class="box">
+            <p><span class="tag blue">为什么</span></p>
+            <ul class="pts">
+              <li>四点 A、B、C、D 在曲线上，P = AB ∩ CD、E、F 是内接四点形的三个对角点——这就是上一章四点形的「曲线上版本」。</li>
+              <li>P 在曲线外时，让两割线逐渐合拢为<b>两条切线</b>：E、F 退化为两个切点，EF 就是切点弦。于是「切线」与「切点弦」在极线语言里统一。</li>
+              <li>两条割线可以任意选取，EF 始终不变——「选择无关」再次出现。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="fx" style="width:30em">
+          <figure>
+            <svg class="fig" id="fig4" style="width:30em;max-width:100%" viewBox="0 0 770.4 374.4" role="img" aria-label="几何示意图（可拖动）">
+<ellipse class="fl-conic" cx="257.6" cy="187.2" rx="176" ry="88"/>
+<line id="f4-sec1" class="fl" x1="64" y1="187.2" x2="741.6" y2="187.2"/>
+<line id="f4-sec2" class="fl" x1="204.8" y1="288.4" x2="741.6" y2="154.2"/>
+<line id="f4-polar" class="fl-red" x1="345.6" y1="345.6" x2="345.6" y2="28.8"/>
+<line id="f4-tan1" class="fl fl-dash fl-soft" x1="609.6" y1="187.2" x2="345.6" y2="110.99"/>
+<line id="f4-tan2" class="fl fl-dash fl-soft" x1="609.6" y1="187.2" x2="345.6" y2="263.41"/>
+<circle id="f4-dA" class="fd" cx="81.6" cy="187.2" r="3.4"/>
+<circle id="f4-dB" class="fd" cx="433.6" cy="187.2" r="3.4"/>
+<circle id="f4-dC" class="fd" cx="257.6" cy="275.2" r="3.4"/>
+<circle id="f4-dD" class="fd" cx="398.4" cy="240" r="3.4"/>
+<circle id="f4-dE" class="fd-red" cx="345.6" cy="319.2" r="3.4"/>
+<circle id="f4-dF" class="fd-red" cx="345.6" cy="231.2" r="3.4"/>
+<circle id="f4-dP" class="fd-red" cx="609.6" cy="187.2" r="4"/>
+<circle id="f4-dT1" class="fd-hollow" cx="345.6" cy="110.99" r="3"/>
+<circle id="f4-dT2" class="fd-hollow" cx="345.6" cy="263.41" r="3"/>
+<text id="f4-lA" class="fl" x="67.6" y="205.2">A</text>
+<text id="f4-lB" class="fl" x="433.6" y="211.2">B</text>
+<text id="f4-lC" class="fl" x="241.6" y="281.2">C</text>
+<text id="f4-lD" class="fl" x="408.4" y="270">D</text>
+<text id="f4-lE" class="fl t-red" x="329.6" y="325.2">E</text>
+<text id="f4-lF" class="fl t-red" x="359.6" y="233.2">F</text>
+<text id="f4-lP" class="fl t-red" x="617.6" y="173.2">P</text>
+<text id="f4-polar-lab" class="fl t-red end" x="336.8" y="44.64">极线 x = 1</text>
+<circle id="f4-hH" class="hd" cx="204.8" cy="288.4" r="13"/>
+</svg>
+            <figcaption class="figcap">图 4　椭圆 x²/4 + y² = 1 与 P(4,0)：两条割线交曲线于 A、B、C、D，交叉交点 E、F 初始为 (1, −3/2)、(1, −1/2)；割线怎么转，直线 EF 恒为 x = 1（虚线为 P 的两条切线，切点 (1, ±√3/2)）。</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+    <div class="s-foot">
+      <span>调和线束 · 极点极线</span>
+      <span class="ft-p" data-pageno>09 / 17</span>
+      <span class="foot-nav"><a href="#p8">‹ 前一页</a><a href="#p10">后一页 ›</a></span>
+    </div>
+  </section>
+
+  <!-- ==================== P10 配极原理 ==================== -->
+  <section class="slide" id="p10">
+    <div class="s-head">
+      <span class="kicker">叁</span>
+      <h2 class="s-title">配极原理 · La Hire 定理与对偶</h2>
+      <span class="s-sub">第三章 · 极点极线</span>
+    </div>
+    <div class="s-body">
+      <div class="box box-red">
+        <p><span class="tag">定理（La Hire）</span><b>P 在 Q 的极线上</b>　⟺　<b>Q 在 P 的极线上</b>。</p>
+        <p style="margin-top:.25em">此时称 P 与 Q 关于曲线<b>共轭</b>；曲线上的点与自己的极线「互相经过」（自共轭），极线就是切线。</p>
+      </div>
+      <div class="box box-paper">
+        <p><span class="tag blue">为什么</span>极线方程里，<span class="math">x₀x</span> 这样的项对「动点 (x, y)」与「极点 (x₀, y₀)」完全对称：把 P 的坐标代入 Q 的极线，与把 Q 的坐标代入 P 的极线，得到的是同一个数。对称性即定理。</p>
+      </div>
+      <div class="cols top">
+        <div class="grow box">
+          <p><span class="tag">对偶字典</span></p>
+          <ul class="pts">
+            <li>点 ↔ 直线；「P 在 l 上」 ↔ 「l 过 P」；</li>
+            <li>三点共线 ⟺ 三线的极线（三线共点）；</li>
+            <li>把命题中的点、线互换，命题仍成立——配极是平面的一种对偶变换。</li>
+          </ul>
+        </div>
+        <div class="grow box box-blue">
+          <p><span class="tag blue">常用事实</span></p>
+          <ul class="pts">
+            <li>过点 A 的每条直线 l，其极点都在 ℓ(A) 上；</li>
+            <li>共轭关系可正可「内」：内点与其外点的极线互不过对方——共轭 ≠ 相交；</li>
+            <li>两条直线交点的极线，是这两条直线的极点的连线。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="s-foot">
+      <span>调和线束 · 极点极线</span>
+      <span class="ft-p" data-pageno>10 / 17</span>
+      <span class="foot-nav"><a href="#p9">‹ 前一页</a><a href="#p11">后一页 ›</a></span>
+    </div>
+  </section>
+
+  <!-- ==================== P11 枢纽定理 ==================== -->
+  <section class="slide" id="p11">
+    <div class="s-head">
+      <span class="kicker">肆</span>
+      <h2 class="s-title">枢纽定理 · 极点极线就是调和共轭</h2>
+      <span class="s-sub">第四章 · 交汇</span>
+    </div>
+    <div class="s-body">
+      <div class="cols top">
+        <div class="grow flexc">
+          <div class="box box-red">
+            <p><span class="tag">定理</span>设 P 不在曲线 Γ 上。过 P 任作直线，交 Γ 于 A、B，交 P 的极线于 Q，则</p>
+            <p class="math cen" style="margin:.2em 0"><b>(A,B;P,Q) = −1</b></p>
+            <p class="small">即：极线截出的 Q，与 P 调和分割弦 AB。</p>
+          </div>
+          <div class="box">
+            <p><span class="tag blue">逆定理</span>若 A、B 在 Γ 上、P 不在 Γ 上，且 <span class="math">(A,B;P,Q) = −1</span>，则 Q 必在 <span class="math">ℓ(P)</span> 上。于是极线也可以定义为：<b>与 P 调和共轭的点 Q 的轨迹</b>。</p>
+          </div>
+          <div class="box box-paper small">
+            <span class="tag" style="background:var(--gold)">数值验证</span>
+            椭圆 x²/4 + y² = 1，P(1,0) 的极线为 x = 4。取割线 y = x − 1：交椭圆于 A(0,−1)、B(8/5, 3/5)，交极线于 Q(4,3)。
+            四点在 y = x − 1 上，用横坐标代入交比公式：
+            <span class="math">(A,B;P,Q) = (1−0)(4−8/5) ÷ [(1−8/5)(4−0)] = −1</span> ✓
+          </div>
+        </div>
+        <div class="fx" style="width:26em">
+          <figure>
+            <svg class="fig" id="fig5" style="width:26em;max-width:100%" viewBox="0 0 650.6 465.7" role="img" aria-label="几何示意图（可拖动）">
+<ellipse class="fl-conic" cx="235" cy="316.7" rx="172" ry="86"/>
+<line id="f5-polar" class="fl-red" x1="579" y1="438.82" x2="579" y2="31.18"/>
+<line id="f5-sec" class="fl" x1="226.49" y1="411.21" x2="587.51" y2="50.19"/>
+<circle id="f5-dA" class="fd" cx="235" cy="402.7" r="3.4"/>
+<circle id="f5-dB" class="fd" cx="372.6" cy="265.1" r="3.4"/>
+<circle id="f5-dP" class="fd-red" cx="321" cy="316.7" r="4"/>
+<circle id="f5-dQ" class="fd-blue" cx="579" cy="58.7" r="3.4"/>
+<text id="f5-lA" class="fl" x="219" y="404.7">A</text>
+<text id="f5-lB" class="fl" x="388.6" y="259.1">B</text>
+<text id="f5-lP" class="fl t-red" x="305" y="310.7">P</text>
+<text id="f5-lQ" class="fl t-blue" x="593" y="50.7">Q</text>
+<text id="f5-polar-lab" class="fl t-red end" x="569" y="31.18">极线 x = 4</text>
+<circle id="f5-hH" class="hd" cx="199.38" cy="438.32" r="13"/>
+</svg>
+            <figcaption class="figcap">图 5　初始割线 y = x − 1：A(0,−1)、B(8/5,3/5) 与 P、Q 互为共轭对，<span class="math">(A,B;P,Q) = −1</span>；割线怎么转，这一关系始终成立。</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="box box-red" style="text-align:center">
+        调和线束与极点极线在此汇合：<b>配极，就是二次曲线诱导的调和共轭</b>；切线、切点弦、中点、无穷远点……都是它的不同影子。
+      </div>
+    </div>
+    <div class="s-foot">
+      <span>调和线束 · 极点极线</span>
+      <span class="ft-p" data-pageno>11 / 17</span>
+      <span class="foot-nav"><a href="#p10">‹ 前一页</a><a href="#p12">后一页 ›</a></span>
+    </div>
+  </section>
+
+  <!-- ==================== P12 自极三角形 ==================== -->
+  <section class="slide" id="p12">
+    <div class="s-head">
+      <span class="kicker">肆</span>
+      <h2 class="s-title">自极三角形 · 四点形的对偶面孔</h2>
+      <span class="s-sub">第四章 · 交汇</span>
+    </div>
+    <div class="s-body">
+      <div class="cols top">
+        <div class="grow flexc">
+          <div class="box box-red">
+            <p><span class="tag">定理</span>若 A、B、C、D 四点都在同一条圆锥曲线上，则三个对角点 <span class="math">P = AB ∩ CD、E = AC ∩ BD、F = AD ∩ BC</span> <b>两两共轭</b>：每个对角点的极线，恰好是另两个对角点的连线——<span class="math">ℓ(P) = EF，ℓ(E) = FP，ℓ(F) = EP</span>。这样的三点两两配极，称为<b>自极三角形</b>。</p>
+          </div>
+          <div class="box box-paper">
+            <p><span class="tag" style="background:var(--gold)">验证</span>椭圆 x²/4 + y² = 1 上的四点 A(−2,0)、B(2,0)、C(0,−1)、D(8/5,−3/5) 给出对角点 P(4,0)、E(1,−3/2)、F(1,−1/2)：</p>
+            <ul class="pts">
+              <li><span class="math">ℓ(P)：4x/4 = 1，即 x = 1 = 直线 EF</span> ✓</li>
+              <li><span class="math">ℓ(E)：x − 6y = 4</span>，F 与 P 都在其上 ✓</li>
+              <li><span class="math">ℓ(F)：x − 2y = 4</span>，E 与 P 都在其上 ✓</li>
+            </ul>
+          </div>
+          <p class="small">用途：高考「定点、定线」压轴题中的弦与切线、割线交点结构，往往就是自极三角形换了一身坐标外衣。</p>
+        </div>
+        <div class="fx" style="width:28em">
+          <figure>
+            <svg class="fig" style="width:28em;max-width:100%" viewBox="0 0 770.4 374.4" role="img" aria-label="自极三角形示意图">
+<ellipse class="fl-conic" cx="257.6" cy="187.2" rx="176" ry="88"/>
+<line class="fl" x1="64" y1="187.2" x2="741.6" y2="187.2"/>
+<line class="fl" x1="204.8" y1="288.4" x2="741.6" y2="154.2"/>
+<line class="fl-red" x1="345.6" y1="341.2" x2="345.6" y2="33.2"/>
+<line class="fl fl-dash fl-soft" x1="609.6" y1="187.2" x2="345.6" y2="110.99"/>
+<line class="fl fl-dash fl-soft" x1="609.6" y1="187.2" x2="345.6" y2="263.41"/>
+<line class="fl fl-blue fl-dash" x1="345.6" y1="319.2" x2="345.6" y2="231.2"/>
+<line class="fl fl-blue fl-dash" x1="345.6" y1="231.2" x2="609.6" y2="187.2"/>
+<line class="fl fl-blue fl-dash" x1="345.6" y1="319.2" x2="609.6" y2="187.2"/>
+<circle class="fd" cx="81.6" cy="187.2" r="3.4"/>
+<circle class="fd" cx="433.6" cy="187.2" r="3.4"/>
+<circle class="fd" cx="257.6" cy="275.2" r="3.4"/>
+<circle class="fd" cx="398.4" cy="240" r="3.4"/>
+<circle class="fd-red" cx="345.6" cy="319.2" r="3.4"/>
+<circle class="fd-red" cx="345.6" cy="231.2" r="3.4"/>
+<circle class="fd-red" cx="609.6" cy="187.2" r="4"/>
+<text class="fl" x="67.6" y="205.2">A</text>
+<text class="fl" x="433.6" y="211.2">B</text>
+<text class="fl" x="241.6" y="281.2">C</text>
+<text class="fl" x="408.4" y="270">D</text>
+<text class="fl t-red" x="329.6" y="325.2">E</text>
+<text class="fl t-red" x="359.6" y="233.2">F</text>
+<text class="fl t-red" x="617.6" y="173.2">P</text>
+</svg>
+            <figcaption class="figcap">图 4（复用）　同一个四点形：三个对角点 P、E、F 构成自极三角形，虚线为三条「对角点连线」EF、FP、EP。</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+    <div class="s-foot">
+      <span>调和线束 · 极点极线</span>
+      <span class="ft-p" data-pageno>12 / 17</span>
+      <span class="foot-nav"><a href="#p11">‹ 前一页</a><a href="#p13">后一页 ›</a></span>
+    </div>
+  </section>
+
+  <!-- ==================== P13 应用一 ==================== -->
+  <section class="slide" id="p13">
+    <div class="s-head">
+      <span class="kicker">伍</span>
+      <h2 class="s-title">应用（一）· 切线与切点弦速求</h2>
+      <span class="s-sub">第五章 · 应用</span>
+    </div>
+    <div class="s-body">
+      <div class="box box-red">
+        <p><span class="tag">规则</span>「一半回代」：把 <span class="math">x²/a² + y²/b² = 1</span> 中的 <span class="math">x²</span> 换成 <span class="math">xx₀</span>、<span class="math">y²</span> 换成 <span class="math">yy₀</span>，得 <span class="math">x₀x/a² + y₀y/b² = 1</span>：</p>
+        <p style="margin-top:.2em">点在曲线上 → <b>切线</b>；点在曲线外 → <b>切点弦</b>；点在曲线内 → 与曲线相离的<b>极线</b>。</p>
+      </div>
+      <ul class="pts">
+        <li><b>例 1（切线）</b>：椭圆 <span class="math">x²/4 + y² = 1</span> 上点 <span class="math">(1, √3/2)</span> 处的切线：<span class="math">x/4 + (√3/2)y = 1</span>，即 <span class="math">x + 2√3·y = 4</span>。</li>
+        <li><b>例 2（切点弦）</b>：外点 <span class="math">P(4,0)</span> 的极线：<span class="math">4x/4 + 0 = 1</span>，即 <span class="math">x = 1</span>，切点 <span class="math">(1, ±√3/2)</span>。</li>
+        <li><b>例 3（内点）</b>：内点 <span class="math">P(1,0)</span> 的极线：<span class="math">x/4 = 1</span>，即 <span class="math">x = 4</span>——与椭圆没有公共点，但方程依旧好写。</li>
+      </ul>
+      <div class="zhu">
+        极点极线在高中教材之外。用它「看穿结构、快速检验」十分顺手；正式解题请把它的结论翻译成<b>判别式、韦达定理</b>等常规过程书写——这一步的翻译工作，也是检验理解是否扎实的好办法。
+      </div>
+    </div>
+    <div class="s-foot">
+      <span>调和线束 · 极点极线</span>
+      <span class="ft-p" data-pageno>13 / 17</span>
+      <span class="foot-nav"><a href="#p12">‹ 前一页</a><a href="#p14">后一页 ›</a></span>
+    </div>
+  </section>
+
+  <!-- ==================== P14 应用二 ==================== -->
+  <section class="slide" id="p14">
+    <div class="s-head">
+      <span class="kicker">伍</span>
+      <h2 class="s-title">应用（二）· 定点与定线的两条捷径</h2>
+      <span class="s-sub">第五章 · 应用</span>
+    </div>
+    <div class="s-body">
+      <div class="cols top">
+        <div class="grow box">
+          <p><span class="tag">套路 A</span>动弦 AB 恒过定点 P，则 A、B 两处的切线交点 T 恒在定直线 ℓ(P) 上。</p>
+          <p class="small" style="margin-top:.2em">理由：AB 是 T 的极线（切点弦）；P ∈ AB，由 La Hire，T ∈ ℓ(P)。</p>
+        </div>
+        <div class="grow box">
+          <p><span class="tag blue">套路 B</span>若 A、B 在曲线上，且 (A,B;P,Q) = −1，则 Q 恒在定直线 ℓ(P) 上。</p>
+          <p class="small" style="margin-top:.2em">理由：枢纽定理的直接翻译——「调和共轭点的轨迹就是极线」。</p>
+        </div>
+      </div>
+      <div class="box box-paper">
+        <p><span class="tag" style="background:var(--gold)">例题</span>椭圆 <span class="math">x²/4 + y² = 1</span>，P(1,0)。过 P 的动弦 AB 交椭圆于 A、B，A、B 处的两条切线交于 T。<b>求证：T 恒在定直线 x = 4 上。</b></p>
+      </div>
+      <ul class="pts">
+        <li><b>证明（配极视角）</b>：AB 是 T 的极线（两切点连线＝切点弦）；P ∈ AB ⟹ 由 La Hire，T ∈ ℓ(P)。而 <span class="math">ℓ(P)：x/4 = 1，即 x = 4</span>。∎</li>
+        <li><b>检验</b>：取弦 y = x − 1，得 A(0,−1)、B(8/5, 3/5)；切线分别为 y = −1 与 2x + 3y = 5，交点 T(4, −1)，确实在 x = 4 上。</li>
+        <li><b>提醒</b>：常规解法（设弦斜率 k、韦达定理、再联立两切线）也能完成，但结构远不如配极语言清晰。</li>
+      </ul>
+    </div>
+    <div class="s-foot">
+      <span>调和线束 · 极点极线</span>
+      <span class="ft-p" data-pageno>14 / 17</span>
+      <span class="foot-nav"><a href="#p13">‹ 前一页</a><a href="#p15">后一页 ›</a></span>
+    </div>
+  </section>
+
+  <!-- ==================== P15 速查表 ==================== -->
+  <section class="slide" id="p15">
+    <div class="s-head">
+      <span class="kicker">伍</span>
+      <h2 class="s-title">速查表 · 一场双语的对话</h2>
+      <span class="s-sub">第五章 · 应用</span>
+    </div>
+    <div class="s-body">
+      <table class="tt">
+        <tr><th style="width:46%">调和语言</th><th>配极语言</th></tr>
+        <tr><td>(A,B;P,Q) = −1</td><td>P、Q 关于曲线共轭</td></tr>
+        <tr><td>与 P 调和共轭的点的轨迹</td><td>点 P 的极线 ℓ(P)</td></tr>
+        <tr><td>内分比 ＝ 外分比</td><td>割线被曲线与极线截成调和点列</td></tr>
+        <tr><td>无穷远点的共轭 ＝ 中点</td><td>无穷远点的极线 ＝ 该方向的直径（平行弦中点轨迹）</td></tr>
+        <tr><td>完全四点形：边上、对角线上都有调和点列</td><td>内接四点形：三个对角点构成自极三角形</td></tr>
+        <tr><td>顶点、切点、割线交点的调和结构</td><td>切线、切点弦、极线</td></tr>
+      </table>
+      <div class="zhu">使用提示：表中任何一行都可以作为「探索工具」；考试中请用常规方程方法书写。左右两列若能自如互译，本课的目标就达成了。</div>
+    </div>
+    <div class="s-foot">
+      <span>调和线束 · 极点极线</span>
+      <span class="ft-p" data-pageno>15 / 17</span>
+      <span class="foot-nav"><a href="#p14">‹ 前一页</a><a href="#p16">后一页 ›</a></span>
+    </div>
+  </section>
+
+  <!-- ==================== P16 练习 ==================== -->
+  <section class="slide" id="p16">
+    <div class="s-head">
+      <span class="kicker">练</span>
+      <h2 class="s-title">练习 · 三道入门题</h2>
+      <span class="s-sub">巩固 · 思考</span>
+    </div>
+    <div class="s-body">
+      <ol class="steps" style="font-size:1.02em">
+        <li>计算交比 <span class="math">(A,B;C,D)</span>：A(−1)、B(1)、C(2)、D(1/2)，并说明这四点是否构成调和点列。</li>
+        <li>椭圆 <span class="math">x²/9 + y²/4 = 1</span>，求 <span class="math">P(3,2)</span> 的极线，并判断 P 与椭圆的位置关系（内 / 上 / 外）。</li>
+        <li>圆 <span class="math">x² + y² = 1</span>，P(2,0)。取过 P 且最方便的割线交圆于 A、B，交 P 的极线于 Q，验证 <span class="math">(A,B;P,Q) = −1</span>。</li>
+      </ol>
+      <details class="hints">
+        <summary>参考答案与提示（点击展开）</summary>
+        <ul class="pts">
+          <li>1. 套公式 (A,B;C,D) = (c−a)(d−b) ÷ [(c−b)(d−a)] = (3×(−1/2)) ÷ (1×3/2) = <b>−1</b>，是调和点列。</li>
+          <li>2. 一半回代：x²/9 → 3x/9 = x/3，y²/4 → 2y/4 = y/2，得 x/3 + y/2 = 1，即 <b>2x + 3y = 6</b>；又 9/9 + 4/4 = 2 &gt; 1，P 在椭圆<b>外</b>，极线即切点弦。</li>
+          <li>3. 取割线 y = 0：A(−1,0)、B(1,0)，极线 x = 1/2 交于 Q(1/2, 0)；代入得 (A,B;P,Q) = −1。</li>
+        </ul>
+      </details>
+      <div class="box box-blue">
+        <p><span class="tag blue">思考</span>用枢纽定理解释速查表末行：为什么「无穷远点的极线 = 该方向的直径」？（提示：取该方向的一组平行弦，弦的中点与无穷远点恰成调和共轭。）</p>
+      </div>
+    </div>
+    <div class="s-foot">
+      <span>调和线束 · 极点极线</span>
+      <span class="ft-p" data-pageno>16 / 17</span>
+      <span class="foot-nav"><a href="#p15">‹ 前一页</a><a href="#p17">后一页 ›</a></span>
+    </div>
+  </section>
+
+  <!-- ==================== P17 结语 ==================== -->
+  <section class="slide ending" id="p17">
+    <svg class="end-art" viewBox="0 0 1280 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <path d="M0,190 L142,120 L262,166 L412,96 L548,164 L694,112 L836,170 L980,108 L1118,166 L1244,126 L1280,150 L1280,320 L0,320 Z"
+            fill="#46545c" opacity="0.13" stroke="#46545c" stroke-width="8" stroke-linejoin="round"/>
+      <path d="M0,250 L176,196 L330,238 L492,186 L648,240 L806,196 L960,244 L1116,200 L1280,238 L1280,320 L0,320 Z"
+            fill="#3b4950" opacity="0.2" stroke="#3b4950" stroke-width="8" stroke-linejoin="round"/>
+      <path d="M470,120 q7,-8 14,0 q7,-8 14,0" fill="none" stroke="#3a3229" stroke-width="2" stroke-linecap="round" opacity="0.35"/>
+      <path d="M526,98 q6,-7 12,0 q6,-7 12,0" fill="none" stroke="#3a3229" stroke-width="1.8" stroke-linecap="round" opacity="0.3"/>
+    </svg>
+    <div class="end-wrap">
+      <div class="end-quote">一次投影，一次配极<br>直与曲，在此互译</div>
+      <div class="end-small">
+        交比是射影几何的「尺子」；调和是最简单、最对称的配置；<br>
+        极点极线是二次曲线诱导的调和共轭。完全四点形是它们共同的源泉：<br>
+        一边上长出调和点列，曲线上长出自极三角形。
+      </div>
+      <div class="seal one end-seal" style="position:relative">完</div>
+      <div class="end-small" style="max-width:38em">谢谢聆听 · 欢迎指正　｜　进一步阅读：大学《高等几何》《射影几何》教材中的「交比与配极」一章。</div>
+    </div>
+    <div class="s-foot" style="position:absolute;left:3em;right:3em;bottom:1.1em;margin:0;border-top:0">
+      <span class="ft-p" data-pageno>17 / 17</span>
+      <span class="foot-nav"><a href="#p1">回到封面 ›</a></span>
+    </div>
+  </section>
+
+</div><!-- /stage -->
+
+<nav class="deckbar" aria-label="放映控制">
+  <button id="btn-prev" type="button">‹ 上一页</button>
+  <button id="btn-index" type="button">目录</button>
+  <span class="pgc" data-pageno>01 / 17</span>
+  <button id="btn-next" type="button">下一页 ›</button>
+</nav>
+<div id="pbarw"><div id="pbar"></div></div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var errbar = document.getElementById('errbar');
+  function showErr(m) {
+    if (errbar) { errbar.style.display = 'block'; errbar.textContent = '⚠ 页面脚本提示：' + m + '（已降级为连续文档模式）'; }
+  }
+  window.addEventListener('error', function (e) { showErr(e && e.message ? e.message : '未知错误'); });
+  try {
+    var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+    if (!slides.length) return;
+    var stage = document.getElementById('stage');
+    var idx = document.getElementById('index');
+    var cur = 0;
+    function byId(id) { for (var i = 0; i < slides.length; i++) if (slides[i].id === id) return i; return -1; }
+    function paint(i) {
+      i = Math.max(0, Math.min(slides.length - 1, i));
+      if (slides[cur]) slides[cur].classList.remove('active');
+      cur = i;
+      slides[i].classList.add('active');
+      var bd = slides[i].querySelector('.s-body');
+      if (bd) bd.scrollTop = 0;
+      var ns = document.querySelectorAll('[data-pageno]');
+      for (var k = 0; k < ns.length; k++) ns[k].textContent = ('0' + (i + 1)).slice(-2) + ' / ' + slides.length;
+      var bar = document.getElementById('pbar');
+      if (bar) bar.style.width = ((i + 1) / slides.length * 100) + '%';
+      try { history.replaceState(null, '', '#' + slides[i].id); } catch (e) { }
+    }
+    function go(i) { paint(i); if (idx) idx.open = false; }
+    function layout() {
+      var vw = root.clientWidth, vh = root.clientHeight;
+      var W = Math.min(vw - 20, (vh - 92) * 16 / 9);
+      if (W < 320) W = Math.max(280, vw - 12);
+      var H = W * 9 / 16;
+      stage.style.width = W + 'px';
+      stage.style.height = H + 'px';
+      stage.style.fontSize = (W / 80) + 'px';
+    }
+    root.classList.add('deck-on');
+    layout();
+    var rt = null;
+    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(layout, 120); });
+
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var a = t.closest('a[href^="#p"]');
+      if (a) {
+        var i = byId(a.getAttribute('href').slice(1));
+        if (i >= 0) { e.preventDefault(); go(i); }
+        return;
+      }
+      if (t.closest('button,summary,details,input,textarea,select,label,#index,.no-nav,svg.fig,.fig-hud')) return;
+      var w = root.clientWidth, x = e.clientX;
+      if (x > w * 0.72) go(cur + 1);
+      else if (x < w * 0.28) go(cur - 1);
+    });
+
+    document.addEventListener('keydown', function (e) {
+      var t = e.target;
+      if (t && t.closest && t.closest('input,textarea,select')) return;
+      var k = e.key;
+      var interactive = t && t.closest && t.closest('summary,button,a,details,label');
+      if (k === ' ') {
+        if (interactive) return;
+        e.preventDefault(); go(cur + 1);
+      }
+      else if (k === 'ArrowRight' || k === 'PageDown') { e.preventDefault(); go(cur + 1); }
+      else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); go(cur - 1); }
+      else if (k === 'Home') { e.preventDefault(); go(0); }
+      else if (k === 'End') { e.preventDefault(); go(slides.length - 1); }
+    });
+
+    var tx = null;
+    document.addEventListener('touchstart', function (e) {
+      if (e.touches.length === 1) tx = e.touches[0].clientX;
+    }, { passive: true });
+    document.addEventListener('touchend', function (e) {
+      if (tx === null) return;
+      var dx = e.changedTouches[0].clientX - tx;
+      tx = null;
+      if (Math.abs(dx) > 56) go(cur + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+
+    var bp = document.getElementById('btn-prev');
+    var bn = document.getElementById('btn-next');
+    var bi = document.getElementById('btn-index');
+    if (bp) bp.addEventListener('click', function () { go(cur - 1); });
+    if (bn) bn.addEventListener('click', function () { go(cur + 1); });
+    if (bi) bi.addEventListener('click', function () { if (idx) idx.open = !idx.open; });
+    if (idx) {
+      idx.addEventListener('click', function (e) { if (e.target === idx) idx.open = false; });
+      idx.open = false;
+    }
+    window.addEventListener('hashchange', function () {
+      var i = byId(location.hash.slice(1));
+      if (i >= 0 && i !== cur) go(i);
+    });
+    var start = byId(location.hash.slice(1));
+    paint(start >= 0 ? start : 0);
+  } catch (err) {
+    showErr(err && err.message ? err.message : String(err));
+    root.classList.remove('deck-on');
+  }
+})();
+</script>
+<script>
+/* ===================================================================
+   调和线束与极点极线 · 图形互动核心（纯计算，无 DOM，可被 Node 直接测试）
+   椭圆沿用 x²/4 + y² = 1；图4 的 P 固定为 (4,0)，只转动第二条割线。
+   =================================================================== */
+var FMATH = (function () {
+  'use strict';
+  function isNum(v) { return typeof v === 'number' && isFinite(v); }
+
+  /* 过 p、q 的直线：A x + B y + C = 0 */
+  function line(p, q) { return { A: p.y - q.y, B: q.x - p.x, C: p.x * q.y - q.x * p.y }; }
+
+  function inter(l1, l2) {
+    var D = l1.A * l2.B - l2.A * l1.B;
+    if (!isNum(D) || Math.abs(D) < 1e-9) return null;
+    var x = (l1.B * l2.C - l2.B * l1.C) / D;
+    var y = (l2.A * l1.C - l1.A * l2.C) / D;
+    if (!isNum(x) || !isNum(y)) return null;
+    return { x: x, y: y };
+  }
+
+  /* 交比 (a,b;c,d) = (c−a)(d−b) / [(c−b)(d−a)] */
+  function cross(a, b, c, d) {
+    var den = (c - b) * (d - a);
+    if (Math.abs(den) < 1e-12) return NaN;
+    return ((c - a) * (d - b)) / den;
+  }
+
+  /* 求 d 使 (a,b;c,d) = −1；c 恰为 ab 中点时返回 null（D 在无穷远） */
+  function conj(a, b, c) {
+    var den = 2 * c - a - b;
+    if (Math.abs(den) < 1e-9) return null;
+    return ((c - a) * b + (c - b) * a) / den;
+  }
+
+  /* 直线 y = m(x − P.x) + P.y 与椭圆 x²/4 + y² = 1 的两个交点（按 x 升序） */
+  function quadLineEllipse(P, m) {
+    var k = P.y - m * P.x;
+    var A = 0.25 + m * m, B = 2 * m * k, C = k * k - 1;
+    var disc = B * B - 4 * A * C;
+    if (!isNum(disc) || disc <= 1e-12) return null;
+    var r = Math.sqrt(disc);
+    var x1 = (-B - r) / (2 * A), x2 = (-B + r) / (2 * A);
+    var p1 = { x: x1, y: m * x1 + k }, p2 = { x: x2, y: m * x2 + k };
+    if (![p1.x, p1.y, p2.x, p2.y].every(isNum)) return null;
+    return (p1.x <= p2.x) ? [p1, p2] : [p2, p1];
+  }
+
+  function onEllipse(p, tol) { return Math.abs(p.x * p.x / 4 + p.y * p.y - 1) <= (tol || 1e-9); }
+  function inBox(p, x0, x1, y0, y1) { return !!p && isNum(p.x) && isNum(p.y) && p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1; }
+
+  /* 完全四点形：顶点 A、B、R、S → 对角点 C、U、V 与 D = UV ∩ AB */
+  function quadDiag(A, B, R, S) {
+    var C = inter(line(A, B), line(R, S)); if (!C) return null;
+    var U = inter(line(A, R), line(B, S)); if (!U) return null;
+    var V = inter(line(A, S), line(B, R)); if (!V) return null;
+    var D = inter(line(U, V), line(A, B)); if (!D) return null;
+    return { C: C, U: U, V: V, D: D };
+  }
+
+  /* 图4：过 P 斜率 m 的割线，与固定弦 AB（x 轴）交出 C、D 及交叉交点 E、F */
+  function craft(P, m) {
+    var cd = quadLineEllipse(P, m); if (!cd) return null;
+    var A = { x: -2, y: 0 }, B = { x: 2, y: 0 };
+    var E = inter(line(A, cd[0]), line(B, cd[1])); if (!E) return null;
+    var F = inter(line(A, cd[1]), line(B, cd[0])); if (!F) return null;
+    return { A: A, B: B, C: cd[0], D: cd[1], E: E, F: F };
+  }
+
+  /* 图5：过 P(1,0)、方向 dir 的割线，交椭圆于 A、B，交直线 x=4 于 Q */
+  function secant(dir) {
+    var L = Math.hypot(dir.x, dir.y);
+    if (!isNum(L) || L < 1e-9) return null;
+    var dx = dir.x / L, dy = dir.y / L;
+    if (Math.abs(dx) < 0.02) return null;                 // 与极线近乎平行
+    var A = dx * dx / 4 + dy * dy, B = dx / 2, C = -0.75;  // P=(1,0)
+    var disc = B * B - 4 * A * C;
+    if (!isNum(disc) || disc <= 1e-12) return null;
+    var r = Math.sqrt(disc);
+    var t1 = (-B - r) / (2 * A), t2 = (-B + r) / (2 * A);
+    var tQ = 3 / dx;
+    var out = {
+      d: { x: dx, y: dy }, t1: t1, t2: t2, tQ: tQ,
+      A: { x: 1 + t1 * dx, y: t1 * dy },
+      B: { x: 1 + t2 * dx, y: t2 * dy },
+      P: { x: 1, y: 0 },
+      Q: { x: 4, y: tQ * dy },
+      cr: cross(t1, t2, 0, tQ)
+    };
+    if (![out.A.x, out.A.y, out.B.x, out.B.y, out.Q.y].every(isNum)) return null;
+    return out;
+  }
+
+  /* 图6：过 C(0.5,0) 的辅助线方向 u，S 距 C 为 s（R 距 C 为 1） */
+  function ruler(u, s) {
+    var L = Math.hypot(u.x, u.y);
+    if (!isNum(L) || L < 1e-9) return null;
+    var ux = u.x / L, uy = u.y / L;
+    var A = { x: -1, y: 0 }, B = { x: 1, y: 0 }, C = { x: 0.5, y: 0 };
+    var R = { x: C.x + ux, y: C.y + uy };
+    var S = { x: C.x + s * ux, y: C.y + s * uy };
+    var U = inter(line(A, R), line(B, S)); if (!U) return null;
+    var V = inter(line(A, S), line(B, R)); if (!V) return null;
+    var D = inter(line(U, V), line(A, B)); if (!D) return null;
+    return { A: A, B: B, C: C, R: R, S: S, U: U, V: V, D: D, u: { x: ux, y: uy }, s: s };
+  }
+
+  /* 一组点沿其所在直线取「极值两端」，用于画线段（pad 为两端外延） */
+  function span(pts, pad) {
+    if (!pts || pts.length < 2) return null;
+    if (pad === undefined) pad = 0.08;
+    var a = pts[0], ux = 0, uy = 0, i, dx, dy;
+    for (i = 1; i < pts.length; i++) {
+      dx = pts[i].x - a.x; dy = pts[i].y - a.y;
+      if (dx * dx + dy * dy > ux * ux + uy * uy) { ux = dx; uy = dy; }
+    }
+    var L = Math.hypot(ux, uy);
+    if (L < 1e-9) return null;
+    ux /= L; uy /= L;
+    var t0 = Infinity, t1 = -Infinity, t;
+    for (i = 0; i < pts.length; i++) {
+      t = (pts[i].x - a.x) * ux + (pts[i].y - a.y) * uy;
+      if (t < t0) t0 = t;
+      if (t > t1) t1 = t;
+    }
+    return [
+      { x: a.x + ux * (t0 - pad), y: a.y + uy * (t0 - pad) },
+      { x: a.x + ux * (t1 + pad), y: a.y + uy * (t1 + pad) }
+    ];
+  }
+
+  /* 沿 AB 方向的交比（A 的参数记为 0，避免竖直线除零） */
+  function crOn(A, B, C, D) {
+    var ux = B.x - A.x, uy = B.y - A.y, L = Math.hypot(ux, uy);
+    if (L < 1e-9) return NaN;
+    ux /= L; uy /= L;
+    var t = function (p) { return (p.x - A.x) * ux + (p.y - A.y) * uy; };
+    return cross(0, t(B), t(C), t(D));
+  }
+
+  return {
+    line: line, inter: inter, cross: cross, conj: conj,
+    quadLineEllipse: quadLineEllipse, onEllipse: onEllipse, inBox: inBox,
+    quadDiag: quadDiag, craft: craft, secant: secant, ruler: ruler,
+    span: span, crOn: crOn
+  };
+})();
+
+</script>
+<script>
+/* ===================================================================
+   图形互动层：为 6 张示意图加拖拽手柄与实时数值读数。
+   依赖：math-core.js（FMATH）。脚本不可用/报错时，页面自动保持静态图形。
+   =================================================================== */
+(function () {
+  'use strict';
+  if (typeof window === 'undefined' || !window.FMATH || !window.PointerEvent) return;
+  var d = document, F = window.FMATH;
+
+  /* ---------- 基础工具 ---------- */
+  function $(id) { return d.getElementById(id); }
+  function set(id, attrs) {
+    var e = $(id); if (!e) return;
+    for (var k in attrs) { if (Object.prototype.hasOwnProperty.call(attrs, k)) e.setAttribute(k, attrs[k]); }
+  }
+  function setTxt(id, t) { var e = $(id); if (e) e.textContent = t; }
+  function r1(v) { return Math.round(v * 10) / 10; }
+  function num(v, n) {
+    n = (n === undefined ? 2 : n);
+    if (!isFinite(v)) return '—';
+    var s = Number(v).toFixed(n);
+    if (s === '-0.00') s = '0.00';
+    return s.replace('-', '−');
+  }
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function mapper(xmin, xmax, ymin, ymax, s, m) {
+    return {
+      X: function (x) { return (x - xmin) * s + m; },
+      Y: function (y) { return (ymax - y) * s + m; },
+      ix: function (X) { return (X - m) / s + xmin; },
+      iy: function (Y) { return ymax - (Y - m) / s; }
+    };
+  }
+  var ident = { X: function (x) { return x; }, Y: function (y) { return y; }, ix: function (x) { return x; }, iy: function (y) { return y; } };
+
+  function dot(id, m, p) { set(id, { cx: r1(m.X(p.x)), cy: r1(m.Y(p.y)) }); }
+  function lab(id, m, p, dx, dy) { set(id, { x: r1(m.X(p.x) + dx), y: r1(m.Y(p.y) + dy) }); }
+  function seg(id, m, p, q) { set(id, { x1: r1(m.X(p.x)), y1: r1(m.Y(p.y)), x2: r1(m.X(q.x)), y2: r1(m.Y(q.y)) }); }
+  function spanSeg(id, m, pts, pad) {
+    var s = F.span(pts, pad === undefined ? 0.09 : pad);
+    if (s) seg(id, m, s[0], s[1]);
+  }
+
+  function toUser(svg, ev) {
+    try {
+      var pt = svg.createSVGPoint();
+      pt.x = ev.clientX; pt.y = ev.clientY;
+      var ctm = svg.getScreenCTM();
+      if (!ctm) return null;
+      var r = pt.matrixTransform(ctm.inverse());
+      if (!isFinite(r.x) || !isFinite(r.y)) return null;
+      return { x: r.x, y: r.y };
+    } catch (e) { return null; }
+  }
+
+  function bindDrag(svg, el, fn) {
+    if (!el) return;
+    el.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      var pm = function (ev) { var p = toUser(svg, ev); if (p) fn(p); };
+      var up = function () {
+        window.removeEventListener('pointermove', pm);
+        window.removeEventListener('pointerup', up);
+        window.removeEventListener('pointercancel', up);
+      };
+      window.addEventListener('pointermove', pm);
+      window.addEventListener('pointerup', up);
+      window.addEventListener('pointercancel', up);
+      try { el.setPointerCapture(e.pointerId); } catch (err) { }
+      pm(e);
+    });
+  }
+
+  function makeHud(svg, tip, readouts) {
+    var host = svg.parentNode;
+    if (!host) return null;
+    var box = d.createElement('div');
+    box.className = 'fig-hud';
+    box.innerHTML = '<span class="fig-tip">' + tip + '</span>' + readouts;
+    host.appendChild(box);
+    var btn = d.createElement('button');
+    btn.type = 'button'; btn.className = 'fig-btn'; btn.textContent = '复位';
+    box.appendChild(btn);
+    return { box: box, btn: btn };
+  }
+  function addBtn(box, label, fn) {
+    if (!box) return null;
+    var b = d.createElement('button');
+    b.type = 'button'; b.className = 'fig-btn'; b.textContent = label;
+    b.addEventListener('click', fn);
+    box.appendChild(b);
+    return b;
+  }
+  function tween(from, to, dur, cb) {
+    var t0 = null;
+    function step(ts) {
+      if (t0 === null) t0 = ts;
+      var k = Math.min(1, (ts - t0) / dur);
+      cb(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  /* ================= 图1 调和点列 ================= */
+  function fig1() {
+    var svg = $('fig1'); if (!svg) return;
+    var m = mapper(-2.95, 4.95, -0.95, 1.05, 80, 18);
+    var A = 0, B = 4, M = 2;
+    var st = { C: 1, D: -2 };
+    var hud = makeHud(svg, '可拖动 C、D',
+      '<span class="ro">(A,B;C,D) = <b id="f1-ro1">−1.00</b></span>' +
+      '<span class="ro">MC · MD = <b id="f1-ro2">4.00</b>　（MA² = 4.00）</span>');
+    function render() {
+      dot('f1-dC', m, { x: st.C, y: 0 }); dot('f1-dD', m, { x: st.D, y: 0 });
+      lab('f1-lC', m, { x: st.C, y: 0 }, 0, -14); lab('f1-lD', m, { x: st.D, y: 0 }, 0, -14);
+      dot('f1-hC', m, { x: st.C, y: 0 }); dot('f1-hD', m, { x: st.D, y: 0 });
+      setTxt('f1-ro1', num(F.cross(A, B, st.C, st.D)));
+      setTxt('f1-ro2', num(Math.abs(M - st.C) * Math.abs(M - st.D)));
+      var e = $('f1-ro1');
+      if (e && e.parentNode) e.parentNode.className = 'ro' + (Math.abs(F.cross(A, B, st.C, st.D) + 1) < 0.02 ? ' hit' : '');
+    }
+    bindDrag(svg, $('f1-hC'), function (p) {
+      var x = clamp(m.ix(p.x), -2.2, 4.4);
+      if (Math.abs(x - A) < 0.2 || Math.abs(x - B) < 0.2) return;
+      st.C = x; render();
+    });
+    bindDrag(svg, $('f1-hD'), function (p) {
+      var x = clamp(m.ix(p.x), -2.6, 4.6);
+      if (Math.abs(x - A) < 0.2 || Math.abs(x - B) < 0.2) return;
+      st.D = x; render();
+    });
+    addBtn(hud && hud.box, '令交比 = −1', function () {
+      var lim = 4.75;
+      var dd = F.conj(A, B, st.C);
+      if (dd !== null && dd >= -2.85 && dd <= lim) {
+        var f0 = st.D;
+        tween(f0, dd, 340, function (v) { st.D = v; render(); });
+        return;
+      }
+      var cc = F.conj(A, B, st.D);
+      if (cc !== null && cc >= -2.85 && cc <= lim) {   // 改 D 会跑到图外，就改 C
+        var f1 = st.C;
+        tween(f1, cc, 340, function (v) { st.C = v; render(); });
+        return;
+      }
+      setTxt('f1-ro1', '太靠近中点');
+    });
+    if (hud) hud.btn.addEventListener('click', function () { st.C = 1; st.D = -2; render(); });
+    render();
+  }
+
+  /* ================= 图2 调和线束 ================= */
+  function fig2() {
+    var svg = $('fig2'); if (!svg) return;
+    var m = ident;
+    var O = { x: 210, y: 30 }, y1 = 310;
+    var st = { A: 210, C: 265, B: 430, D: 100, y2: 190 };
+    var hud = makeHud(svg, '可拖动 C、B 或第二条截线',
+      '<span class="ro">截线 L₁ 交比 = <b id="f2-ro1">−1.00</b></span>' +
+      '<span class="ro">截线 L₂ 交比 = <b id="f2-ro2">−1.00</b></span>');
+    var keys = ['A', 'C', 'B', 'D'];
+    function render() {
+      var f = (st.y2 - O.y) / (y1 - O.y);
+      var x2 = {};
+      keys.forEach(function (k) {
+        var q1 = { x: st[k], y: y1 };
+        var dx = q1.x - O.x, dy = q1.y - O.y, L = Math.hypot(dx, dy);
+        seg('f2-ray' + k, m, { x: O.x + dx / L * 6, y: O.y + dy / L * 6 }, { x: q1.x + dx / L * 10, y: q1.y + dy / L * 10 });
+        dot('f2-d1' + k, m, q1); lab('f2-l1' + k, m, q1, 0, 26);
+        x2[k] = O.x + (st[k] - O.x) * f;
+        var q2 = { x: x2[k], y: st.y2 };
+        dot('f2-d2' + k, m, q2); lab('f2-l2' + k, m, q2, 10, -8);
+      });
+      var xs = [x2.A, x2.B, x2.C, x2.D];
+      seg('f2-L2', m, { x: Math.min.apply(null, xs) - 18, y: st.y2 }, { x: Math.max.apply(null, xs) + 18, y: st.y2 });
+      seg('f2-L1', m, { x: 84, y: y1 }, { x: Math.max(462, st.B + 16), y: y1 });
+      dot('f2-hC', m, { x: st.C, y: y1 }); dot('f2-hB', m, { x: st.B, y: y1 });
+      dot('f2-hL2', m, { x: 300, y: st.y2 });
+      setTxt('f2-ro1', num(F.cross(st.A, st.B, st.C, st.D)));
+      setTxt('f2-ro2', num(F.cross(x2.A, x2.B, x2.C, x2.D)));
+    }
+    bindDrag(svg, $('f2-hC'), function (p) { st.C = clamp(p.x, st.A + 30, st.B - 35); render(); });
+    bindDrag(svg, $('f2-hB'), function (p) { st.B = clamp(p.x, st.C + 35, 460); render(); });
+    bindDrag(svg, $('f2-hL2'), function (p) { st.y2 = clamp(p.y, 120, 265); render(); });
+    if (hud) hud.btn.addEventListener('click', function () { st.C = 265; st.B = 430; st.y2 = 190; render(); });
+    render();
+  }
+
+  /* ================= 图3 完全四点形 ================= */
+  function fig3() {
+    var svg = $('fig3'); if (!svg) return;
+    var m = mapper(-2.25, 7.25, -5.25, 3.5, 62, 20);
+    var INIT = { A: { x: 0, y: 0 }, B: { x: 4, y: 1 }, R: { x: 5, y: 2 }, S: { x: 1, y: 3 } };
+    var st = JSON.parse(JSON.stringify(INIT));
+    var BOX = { x0: -2.0, x1: 7.0, y0: -5.0, y1: 3.3 };
+    var hud = makeHud(svg, '可拖动四个顶点',
+      '<span class="ro">(A,B;C,D) = <b id="f3-ro1">−1.00</b></span>' +
+      '<span class="ro">D(<b id="f3-ro2">2.89</b>, <b id="f3-ro3">0.72</b>)</span>');
+    function compute(S) {
+      var q = F.quadDiag(S.A, S.B, S.R, S.S);
+      if (!q) return null;
+      if (!F.inBox(q.C, BOX.x0, BOX.x1, BOX.y0, BOX.y1)) return null;
+      if (!F.inBox(q.U, BOX.x0, BOX.x1, BOX.y0, BOX.y1)) return null;
+      if (!F.inBox(q.V, BOX.x0, BOX.x1, BOX.y0, BOX.y1)) return null;
+      if (!F.inBox(q.D, BOX.x0, BOX.x1, BOX.y0, BOX.y1)) return null;
+      return q;
+    }
+    function render() {
+      var q = compute(st); if (!q) return;
+      spanSeg('f3-LAB', m, [st.A, st.B, q.C, q.D]);
+      spanSeg('f3-LRS', m, [st.R, st.S, q.C]);
+      spanSeg('f3-LAR', m, [st.A, st.R, q.U]);
+      spanSeg('f3-LBS', m, [st.B, st.S, q.U]);
+      spanSeg('f3-LAS', m, [st.A, st.S, q.V]);
+      spanSeg('f3-LBR', m, [st.B, st.R, q.V]);
+      spanSeg('f3-LUV', m, [q.U, q.V, q.D]);
+      dot('f3-dA', m, st.A); dot('f3-dB', m, st.B); dot('f3-dR', m, st.R); dot('f3-dS', m, st.S);
+      dot('f3-dC', m, q.C); dot('f3-dU', m, q.U); dot('f3-dV', m, q.V); dot('f3-dD', m, q.D);
+      lab('f3-lA', m, st.A, -14, 20); lab('f3-lB', m, st.B, 6, -14);
+      lab('f3-lR', m, st.R, 16, -4); lab('f3-lS', m, st.S, -16, -6);
+      lab('f3-lC', m, q.C, 18, 6); lab('f3-lU', m, q.U, 16, 2);
+      lab('f3-lV', m, q.V, -8, 26); lab('f3-lD', m, q.D, 8, 26);
+      dot('f3-hA', m, st.A); dot('f3-hB', m, st.B); dot('f3-hR', m, st.R); dot('f3-hS', m, st.S);
+      setTxt('f3-ro1', num(F.crOn(st.A, st.B, q.C, q.D)));
+      setTxt('f3-ro2', num(q.D.x)); setTxt('f3-ro3', num(q.D.y));
+    }
+    ['A', 'B', 'R', 'S'].forEach(function (key) {
+      bindDrag(svg, $('f3-h' + key), function (p) {
+        var cand = JSON.parse(JSON.stringify(st));
+        cand[key] = { x: clamp(m.ix(p.x), -1.7, 6.7), y: clamp(m.iy(p.y), -4.6, 3.2) };
+        if (!compute(cand)) return;
+        st = cand; render();
+      });
+    });
+    if (hud) hud.btn.addEventListener('click', function () { st = JSON.parse(JSON.stringify(INIT)); render(); });
+    render();
+  }
+
+  /* ================= 图4 极线构造 ================= */
+  function fig4() {
+    var svg = $('fig4'); if (!svg) return;
+    var m = mapper(-2.7, 5.6, -1.9, 1.9, 88, 20);
+    var P4 = { x: 4, y: 0 }, LO = 0.235, HI = 0.286;
+    var st = { m: 0.25 };
+    var hud = makeHud(svg, '可拖动左端手柄转动割线',
+      '<span class="ro">割线斜率 = <b id="f4-ro5">0.25</b></span>' +
+      '<span class="ro">E(<b id="f4-ro1">1.00</b>, <b id="f4-ro2">−1.50</b>)</span>' +
+      '<span class="ro">F(<b id="f4-ro3">1.00</b>, <b id="f4-ro4">−0.50</b>)</span>' +
+      '<span class="ro hit">直线 EF 恒为 P 的极线 x = 1</span>');
+    function render() {
+      var mm = st.m;
+      var r = F.craft(P4, mm); if (!r) return;
+      seg('f4-sec2', m, { x: -0.6, y: mm * (-0.6 - 4) }, { x: 5.5, y: mm * (5.5 - 4) });
+      dot('f4-dC', m, r.C); dot('f4-dD', m, r.D);
+      dot('f4-dE', m, r.E); dot('f4-dF', m, r.F);
+      lab('f4-lC', m, r.C, -16, 6); lab('f4-lD', m, r.D, 10, 30);
+      lab('f4-lE', m, r.E, -16, 6); lab('f4-lF', m, r.F, 14, 2);
+      dot('f4-hH', m, { x: -0.6, y: mm * (-0.6 - 4) });
+      setTxt('f4-ro5', num(mm, 3));
+      setTxt('f4-ro1', num(r.E.x)); setTxt('f4-ro2', num(r.E.y));
+      setTxt('f4-ro3', num(r.F.x)); setTxt('f4-ro4', num(r.F.y));
+    }
+    bindDrag(svg, $('f4-hH'), function (p) {
+      var mx = m.ix(p.x), my = m.iy(p.y);
+      var s = my / (mx - 4);
+      if (!isFinite(s)) return;
+      var sgn = s < 0 ? -1 : (s > 0 ? 1 : (st.m < 0 ? -1 : 1));
+      st.m = sgn * clamp(Math.abs(s), LO, HI);
+      render();
+    });
+    var sweeping = false, raf = null;
+    var sweepBtn = addBtn(hud && hud.box, '自动摆动', function () {
+      sweeping = !sweeping;
+      if (sweepBtn) sweepBtn.textContent = sweeping ? '停止摆动' : '自动摆动';
+      if (!sweeping) { if (raf) cancelAnimationFrame(raf); raf = null; return; }
+      var t0 = null;
+      var step = function (ts) {
+        if (!sweeping) return;
+        if (t0 === null) t0 = ts;
+        st.m = 0.2605 + 0.0255 * Math.sin((ts - t0) / 1500);
+        render();
+        raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    });
+    if (hud) hud.btn.addEventListener('click', function () { st.m = 0.25; render(); });
+    render();
+  }
+
+  /* ================= 图5 枢纽定理 ================= */
+  function fig5() {
+    var svg = $('fig5'); if (!svg) return;
+    var m = mapper(-2.5, 4.6, -1.5, 3.45, 86, 20);
+    var SLO = -0.5, SHI = 1.15;
+    var st = { s: 1 };
+    var hud = makeHud(svg, '可拖动下方手柄转动割线',
+      '<span class="ro">割线斜率 = <b id="f5-ro4">1.00</b></span>' +
+      '<span class="ro">(A,B;P,Q) = <b id="f5-ro1">−1.00</b></span>' +
+      '<span class="ro">Q(<b id="f5-ro2">4.00</b>, <b id="f5-ro3">3.00</b>)</span>');
+    function render() {
+      var r = F.secant({ x: 1, y: st.s }); if (!r) return;
+      spanSeg('f5-sec', m, [r.A, r.B, r.Q, r.P], 0.14);
+      dot('f5-dA', m, r.A); dot('f5-dB', m, r.B); dot('f5-dQ', m, r.Q);
+      lab('f5-lA', m, r.A, -16, 2); lab('f5-lB', m, r.B, 16, -6); lab('f5-lQ', m, r.Q, 14, -8);
+      var L = Math.hypot(1, st.s);
+      dot('f5-hH', m, { x: 1 - 2 / L, y: -2 * st.s / L });
+      setTxt('f5-ro4', num(st.s));
+      setTxt('f5-ro1', num(r.cr));
+      setTxt('f5-ro2', num(r.Q.x)); setTxt('f5-ro3', num(r.Q.y));
+    }
+    bindDrag(svg, $('f5-hH'), function (p) {
+      var mx = m.ix(p.x), my = m.iy(p.y);
+      var s = my / (mx - 1);
+      if (!isFinite(s)) return;
+      st.s = clamp(s, SLO, SHI);
+      render();
+    });
+    if (hud) hud.btn.addEventListener('click', function () { st.s = 1; render(); });
+    render();
+  }
+
+  /* ================= 图6 直尺构造 ================= */
+  function fig6() {
+    var svg = $('fig6'); if (!svg) return;
+    var m = mapper(-1.6, 2.4, -0.5, 3.4, 118, 20);
+    var BOX = { x0: -1.55, x1: 2.35, y0: -0.45, y1: 3.35 };
+    var C = { x: 0.5, y: 0 };
+    var st = { u: { x: 0, y: 1 }, s: 3 };
+    var hud = makeHud(svg, '可拖动 k 或 S',
+      '<span class="ro">D(<b id="f6-ro1">2.00</b>, 0)　(A,B;C,D) = <b id="f6-ro2">−1.00</b></span>' +
+      '<span class="ro hit">k、R、S 怎么选，D 都不动</span>');
+    function compute(u, s) {
+      var r = F.ruler(u, s);
+      if (!r) return null;
+      if (!F.inBox(r.R, BOX.x0, BOX.x1, BOX.y0, BOX.y1)) return null;
+      if (!F.inBox(r.S, BOX.x0, BOX.x1, BOX.y0, BOX.y1)) return null;
+      if (!F.inBox(r.U, BOX.x0, BOX.x1, BOX.y0, BOX.y1)) return null;
+      if (!F.inBox(r.V, BOX.x0, BOX.x1, BOX.y0, BOX.y1)) return null;
+      if (!F.inBox(r.D, BOX.x0, BOX.x1, BOX.y0, BOX.y1)) return null;
+      return r;
+    }
+    function render() {
+      var r = compute(st.u, st.s); if (!r) return;
+      var u = r.u, tMax = Infinity;
+      if (u.x > 1e-6) tMax = Math.min(tMax, (BOX.x1 - C.x) / u.x);
+      if (u.x < -1e-6) tMax = Math.min(tMax, (BOX.x0 - C.x) / u.x);
+      if (u.y > 1e-6) tMax = Math.min(tMax, BOX.y1 / u.y);
+      if (u.y < -1e-6) tMax = Math.min(tMax, BOX.y0 / u.y);
+      if (!isFinite(tMax)) tMax = r.s + 0.35;
+      var tDraw = Math.min(r.s + 0.35, Math.max(r.s, tMax - 0.1));
+      var top = { x: C.x + tDraw * u.x, y: tDraw * u.y };
+      seg('f6-Lk', m, { x: C.x - 0.3 * u.x, y: -0.3 * u.y }, top);
+      spanSeg('f6-LAR', m, [r.A, r.R, r.U]);
+      spanSeg('f6-LAS', m, [r.A, r.S, r.V]);
+      spanSeg('f6-LBS', m, [r.B, r.S, r.U]);
+      spanSeg('f6-LBR', m, [r.B, r.R, r.V]);
+      spanSeg('f6-LUV', m, [r.U, r.V, r.D]);
+      spanSeg('f6-base', m, [r.A, r.B, r.D]);
+      dot('f6-dR', m, r.R); dot('f6-dS', m, r.S);
+      dot('f6-dU', m, r.U); dot('f6-dV', m, r.V); dot('f6-dD', m, r.D);
+      lab('f6-lR', m, r.R, 14, 4); lab('f6-lS', m, r.S, 14, 0);
+      lab('f6-lU', m, r.U, 16, -8); lab('f6-lV', m, r.V, -16, 4); lab('f6-lD', m, r.D, 14, 22);
+      lab('f6-lk', m, top, -14, 4);
+      dot('f6-hS', m, r.S); dot('f6-hK', m, top);
+      setTxt('f6-ro1', num(r.D.x));
+      setTxt('f6-ro2', num(F.crOn(r.A, r.B, r.C, r.D)));
+    }
+    bindDrag(svg, $('f6-hK'), function (p) {
+      var dx = m.ix(p.x) - C.x, dy = m.iy(p.y) - C.y;
+      var ang = Math.atan2(dy, dx);
+      var lo = 15 * Math.PI / 180, hi = 165 * Math.PI / 180;
+      if (ang < lo || ang > hi) ang = (Math.cos(ang) >= 0) ? lo : hi;
+      var u = { x: Math.cos(ang), y: Math.sin(ang) };
+      var s = st.s, ok = null;
+      for (; s >= 1.6; s -= 0.05) { ok = compute(u, s); if (ok) break; }
+      if (!ok) return;
+      st.u = u; st.s = Math.max(1.6, Math.round(s * 20) / 20);
+      render();
+    });
+    bindDrag(svg, $('f6-hS'), function (p) {
+      var u = st.u;
+      var t = (m.ix(p.x) - C.x) * u.x + (m.iy(p.y) - C.y) * u.y;
+      var s = clamp(t, 1.6, 3.2), ok = null;
+      for (; s >= 1.6; s -= 0.05) { ok = compute(u, s); if (ok) break; }
+      if (!ok) return;
+      st.s = Math.max(1.6, Math.round(s * 20) / 20);
+      render();
+    });
+    if (hud) hud.btn.addEventListener('click', function () {
+      st.u = { x: 0, y: 1 }; st.s = 3; render();
+    });
+    render();
+  }
+
+  function init() {
+    [fig1, fig2, fig3, fig4, fig5, fig6].forEach(function (f) {
+      try { f(); } catch (e) { /* 单图失败不影响其它 */ }
+    });
+  }
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+</script>
+</body>
+</html>

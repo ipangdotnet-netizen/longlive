@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>鸡爪定理 · 动漫风数学竞赛课件</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --pink:#ff7eb6;--pink-soft:#ffd7e8;--blue:#5aa9ff;--blue-soft:#dcecff;
+  --yellow:#ffd93b;--purple:#8a6bd1;--purple-soft:#eadffa;--ink:#4a3b57;--ink-soft:#8a7a9a;
+  --card:rgba(255,255,255,.93);--claw:#ff9f1c;--claw-deep:#d9820a;
+}
+html,body{height:100%}
+body{
+  font-family:'PingFang SC','Hiragino Sans GB','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;
+  color:var(--ink);overflow:hidden;
+  background:
+    radial-gradient(1100px 620px at 12% -4%,#ffe9f4 0%,rgba(255,233,244,0) 60%),
+    radial-gradient(1000px 700px at 92% 4%,#e3f1ff 0%,rgba(227,241,255,0) 58%),
+    linear-gradient(180deg,#fffafd 0%,#f5f8ff 100%);
+}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(255,158,199,.14) 1.5px,transparent 1.5px);background-size:26px 26px}
+.petal{position:fixed;top:-4vh;left:0;background:linear-gradient(135deg,#ffd3e6,#ff9ec7);
+  border-radius:100% 8% 100% 8%;opacity:.7;z-index:1;pointer-events:none;animation:fall linear infinite}
+@keyframes fall{0%{transform:translate3d(0,-6vh,0) rotate(0deg)}100%{transform:translate3d(9vw,112vh,0) rotate(380deg)}}
+.progress{position:fixed;top:0;left:0;right:0;height:6px;z-index:60;background:rgba(255,255,255,.55)}
+#bar{height:100%;width:8%;background:linear-gradient(90deg,#ff9ec7,#8a6bd1,#5aa9ff);border-radius:0 99px 99px 0;transition:width .35s ease}
+.deck{position:fixed;inset:0;z-index:2}
+.slide{position:absolute;inset:0;display:none;overflow-y:auto;padding:4.2vh 5vw 100px}
+.slide.active{display:block;animation:slideIn .45s ease}
+@keyframes slideIn{from{opacity:.12;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes twinkle{0%,100%{opacity:.25;transform:scale(.8) rotate(-8deg)}50%{opacity:1;transform:scale(1.15) rotate(10deg)}}
+.wrap{max-width:1180px;margin:0 auto}
+.slabel{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;letter-spacing:.14em;
+  color:#b0528f;background:#fff;border:2px solid var(--pink-soft);border-radius:999px;padding:6px 16px;margin-bottom:16px;
+  box-shadow:0 6px 14px rgba(255,126,182,.14)}
+.h1{font-size:clamp(46px,7.2vw,92px);font-weight:900;letter-spacing:.04em;line-height:1.1;
+  background:linear-gradient(100deg,#ff7eb6 5%,#8a6bd1 52%,#4aa8ff 95%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 0 rgba(255,255,255,.9)) drop-shadow(0 12px 26px rgba(180,120,200,.35))}
+.h2{font-size:clamp(23px,3vw,36px);font-weight:900;margin-bottom:10px;line-height:1.3}
+.h2 .hl{background:linear-gradient(transparent 58%,#ffe27a 58%);padding:0 4px;border-radius:4px}
+.lead{font-size:clamp(15px,1.55vw,19px);color:var(--ink-soft);line-height:1.8;margin-bottom:14px}
+p,li{line-height:1.75}
+.mini{font-size:clamp(12.5px,1.25vw,15px);color:var(--ink-soft);line-height:1.7}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:999px;background:#fff;
+  border:2px solid var(--pink-soft);font-weight:800;font-size:clamp(12.5px,1.3vw,15px);color:#e75480;
+  box-shadow:0 5px 14px rgba(255,126,182,.16);margin:0 2px 8px}
+.chip.blue{border-color:var(--blue-soft);color:#2f7fd6;box-shadow:0 5px 14px rgba(90,169,255,.16)}
+.chip.yellow{border-color:#ffedb0;color:#c9a10e;box-shadow:0 5px 14px rgba(255,217,59,.18)}
+.chip.purple{border-color:var(--purple-soft);color:#7a58c9}
+.m{font-family:'Times New Roman',Times,serif;font-style:italic;font-weight:700;color:#8a4ab8;font-size:1.06em}
+.card{background:var(--card);border-radius:22px;padding:18px 22px;border:2.5px solid #ffe3f0;
+  box-shadow:0 14px 34px rgba(120,90,160,.10);line-height:1.75}
+.card+.card{margin-top:14px}
+.card b{color:#c2457f}
+.card.blue{border-color:var(--blue-soft)}.card.blue b{color:#2f7fd6}
+.card.yellow{border-color:#ffedb0}.card.yellow b{color:#c9930e}
+.card.purple{border-color:var(--purple-soft)}.card.purple b{color:#7a58c9}
+.card.pink{border-color:var(--pink-soft)}
+.card h3{font-size:clamp(15px,1.6vw,19px);margin-bottom:6px}
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}
+.goal{position:relative;padding-top:24px}
+.goal .gi{position:absolute;top:-16px;left:18px;width:38px;height:38px;border-radius:50%;
+  background:linear-gradient(135deg,#ff9ec7,#8a6bd1);color:#fff;font-weight:900;font-size:19px;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 8px 16px rgba(138,107,209,.3)}
+.goal b{font-size:clamp(15px,1.6vw,18px)}
+.goal p{font-size:clamp(13px,1.35vw,15.5px);color:var(--ink-soft);margin-top:4px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,3vw,40px);align-items:center}
+.cols>.col{min-width:0}
+.figbox{background:rgba(255,255,255,.78);border:2.5px solid #ffe3f0;border-radius:26px;padding:10px 14px 6px;
+  box-shadow:0 20px 44px rgba(150,110,180,.13)}
+.figbox svg{display:block;width:100%;height:auto;max-height:60vh;margin:0 auto}
+.figbox .figcap{text-align:center;font-size:clamp(12px,1.3vw,14.5px);color:var(--ink-soft);padding:2px 0 8px;font-weight:600}
+.say{display:flex;gap:14px;align-items:flex-start;margin:14px 0}
+.say.right{flex-direction:row-reverse}
+.av{flex:0 0 clamp(64px,7vw,92px);width:clamp(64px,7vw,92px);display:block;
+  filter:drop-shadow(0 10px 16px rgba(190,130,200,.28))}
+.av svg{width:100%;height:auto;display:block}
+.bubble{position:relative;background:#fff;border:2.5px solid var(--pink-soft);border-radius:18px;
+  padding:12px 18px;font-size:clamp(14px,1.5vw,17.5px);line-height:1.8;
+  box-shadow:0 12px 26px rgba(150,110,180,.13)}
+.bubble::before{content:"";position:absolute;left:-13px;top:24px;border:10px solid transparent;border-right-color:var(--pink-soft)}
+.bubble::after{content:"";position:absolute;left:-8px;top:24px;border:10px solid transparent;border-right-color:#fff}
+.say.right .bubble::before{left:auto;right:-13px;border-right-color:transparent;border-left-color:var(--pink-soft)}
+.say.right .bubble::after{left:auto;right:-8px;border-right-color:transparent;border-left-color:#fff}
+.bubble.yellow{border-color:#ffedb0}
+.bubble.yellow::before{border-right-color:#ffedb0}
+.say.right .bubble.yellow::before{border-right-color:transparent;border-left-color:#ffedb0}
+.thm{position:relative;background:linear-gradient(180deg,#fff7fb,#ffffff);border:3px dashed var(--pink);
+  border-radius:24px;padding:24px 26px 20px;box-shadow:0 18px 40px rgba(255,126,182,.16);line-height:1.85}
+.thm.purple{border-color:var(--purple);box-shadow:0 18px 40px rgba(138,107,209,.16)}
+.thm-tag{position:absolute;top:-17px;left:22px;background:linear-gradient(135deg,#ff9ec7,#ff7eb6);color:#fff;
+  font-size:13px;font-weight:900;letter-spacing:.08em;padding:6px 16px;border-radius:999px;
+  box-shadow:0 8px 16px rgba(255,126,182,.35)}
+.thm.purple .thm-tag{background:linear-gradient(135deg,#a98ae8,#8a6bd1);box-shadow:0 8px 16px rgba(138,107,209,.35)}
+.eqbig{margin:12px 0 6px;text-align:center;font-family:'Times New Roman',Times,serif;font-style:italic;font-weight:800;
+  font-size:clamp(24px,3vw,38px);color:#c2457f;letter-spacing:.06em}
+.thm.purple .eqbig{color:#7a58c9}
+.step{display:flex;gap:14px;background:#fff;border:2.5px solid #e9e3f6;border-radius:18px;padding:13px 16px;
+  margin-bottom:12px;cursor:pointer;transition:all .22s ease;opacity:.55}
+.step:hover{transform:translateX(3px)}
+.step.on{opacity:1;border-color:#b9a6ef;box-shadow:0 12px 26px rgba(138,107,209,.16)}
+.step .idx{flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#ff9ec7,#8a6bd1);
+  color:#fff;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center}
+.step b{font-size:clamp(14.5px,1.5vw,17.5px);color:#6a4fb8}
+.step p{font-size:clamp(13px,1.4vw,16px);margin-top:3px;line-height:1.8}
+.q{background:#fff;border:2.5px solid var(--blue-soft);border-left:8px solid var(--blue);border-radius:16px;
+  padding:14px 20px;margin-bottom:14px;box-shadow:0 10px 24px rgba(90,169,255,.10);line-height:1.8}
+.q.pink{border-color:var(--pink-soft);border-left-color:var(--pink);box-shadow:0 10px 24px rgba(255,126,182,.10)}
+.q.purple{border-color:var(--purple-soft);border-left-color:var(--purple);box-shadow:0 10px 24px rgba(138,107,209,.10)}
+.q .qtag{display:inline-block;font-size:12px;font-weight:900;color:#fff;background:var(--blue);
+  border-radius:8px;padding:2px 10px;margin-right:8px;vertical-align:1px}
+.q.pink .qtag{background:var(--pink)}
+.q.purple .qtag{background:var(--purple)}
+.ans{display:none;margin-top:10px;padding:10px 14px;border-radius:12px;background:#f4f9ff;border:2px dashed var(--blue-soft);
+  font-size:clamp(13px,1.4vw,15.5px);animation:fadeIn .3s ease}
+.q.pink .ans{background:#fff4f9;border-color:var(--pink-soft)}
+.q.purple .ans{background:#f7f3ff;border-color:var(--purple-soft)}
+.ans.show{display:block}
+.ansBtn{appearance:none;border:2.5px solid var(--pink-soft);background:#fff;color:#e75480;font-weight:800;
+  font-family:inherit;font-size:13.5px;padding:7px 18px;border-radius:999px;cursor:pointer;margin-top:10px;transition:.2s}
+.ansBtn:hover{background:#fff0f7;transform:translateY(-1px)}
+.btn{appearance:none;border:none;cursor:pointer;font-weight:900;font-family:inherit;
+  padding:13px 30px;border-radius:999px;background:linear-gradient(135deg,#ff9ec7,#ff7eb6);color:#fff;
+  font-size:clamp(15px,1.6vw,18px);box-shadow:0 12px 26px rgba(255,126,182,.38);transition:.2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 16px 30px rgba(255,126,182,.5)}
+.btn.ghost{background:#fff;color:#e75480;border:2.5px solid var(--pink-soft);box-shadow:0 8px 18px rgba(255,126,182,.18)}
+.btn.sm{padding:9px 20px;font-size:14px}
+.panel{display:flex;flex-direction:column;gap:14px}
+.ctl label{display:block;font-weight:800;font-size:clamp(13.5px,1.4vw,16px);margin-bottom:6px}
+input[type=range].slider{width:100%;accent-color:var(--pink);height:30px}
+.readouts{display:flex;flex-direction:column;gap:8px}
+.rd{display:flex;align-items:center;justify-content:space-between;background:#fff;border:2.5px solid #ffe9c8;
+  border-radius:14px;padding:8px 18px;box-shadow:0 8px 18px rgba(255,159,28,.10)}
+.rd .k{font-weight:900;color:var(--claw-deep);font-size:clamp(14px,1.5vw,17px)}
+.rd .v{font-weight:900;font-size:clamp(17px,1.9vw,22px);color:var(--ink);font-variant-numeric:tabular-nums}
+.eq{margin-top:4px;text-align:center;font-weight:900;font-size:clamp(14.5px,1.6vw,18px);padding:11px 14px;
+  border-radius:14px;border:2.5px dashed #ffd7a1;background:#fffaf0;color:#b97706;transition:.25s}
+.eq.ok{border-color:#a9e5c3;background:#f2fdf6;color:#1d9c61}
+.nav{position:fixed;left:0;right:0;bottom:14px;display:flex;align-items:center;justify-content:center;gap:12px;z-index:70}
+.dots{display:flex;gap:8px;background:rgba(255,255,255,.85);padding:9px 16px;border-radius:999px;
+  border:2px solid #ffe3f0;backdrop-filter:blur(8px);box-shadow:0 10px 24px rgba(150,110,180,.14)}
+.dot{width:10px;height:10px;border-radius:50%;background:#ffd0e4;cursor:pointer;transition:.25s}
+.dot:hover{transform:scale(1.25)}
+.dot.on{background:linear-gradient(135deg,#ff7eb6,#8a6bd1);transform:scale(1.3)}
+.nbtn{width:46px;height:46px;border-radius:50%;border:2.5px solid #ffd0e4;background:#fff;color:#e75480;
+  font-size:19px;font-weight:900;cursor:pointer;box-shadow:0 10px 22px rgba(255,126,182,.22);transition:.2s;font-family:inherit}
+.nbtn:hover{transform:translateY(-2px)}
+.nbtn:disabled{opacity:.32;cursor:default;transform:none}
+.counter{position:fixed;left:20px;bottom:24px;z-index:70;font-weight:900;color:#b0528f;
+  background:rgba(255,255,255,.85);border:2px solid #ffe3f0;border-radius:999px;padding:7px 16px;font-size:14px;
+  backdrop-filter:blur(8px)}
+.cover .wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:calc(100vh - 150px);text-align:center}
+.cover .chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:20px}
+.cover .sub{font-size:clamp(15px,2vw,23px);color:#7a6a8a;font-weight:700;margin-top:14px;letter-spacing:.03em}
+.cover-stage{display:flex;align-items:flex-end;gap:clamp(10px,3vw,48px);margin:34px 0 10px;position:relative}
+.cover-stage .av.big{width:clamp(96px,12vw,168px)}
+.cover-stage .claw{width:clamp(84px,10vw,150px)}
+.cover-stage .claw svg{width:100%;height:auto;display:block;animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.spark{position:absolute;font-size:clamp(18px,2vw,26px);animation:twinkle 2.6s ease-in-out infinite;pointer-events:none}
+.cta{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:26px}
+.hint{font-size:13px;color:var(--ink-soft);font-weight:600}
+.credit{margin-top:26px;font-size:13px;color:var(--ink-soft);font-weight:600}
+.slidehead{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.slidehead .slabel{margin-bottom:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.banner{margin-top:16px;background:linear-gradient(100deg,#fff7e3,#fff);border:2.5px dashed #ffdf9e;border-radius:18px;
+  padding:14px 20px;font-weight:700;color:#a97b06;line-height:1.8;font-size:clamp(13.5px,1.45vw,16.5px)}
+.sumbox{display:flex;gap:14px;align-items:flex-start}
+.tips{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.tip{background:#fff;border:2.5px solid var(--purple-soft);border-radius:16px;padding:12px 16px;font-size:clamp(13px,1.4vw,15.5px);line-height:1.75}
+.tip b{color:#7a58c9}
+.kbd{display:inline-block;background:#fff;border:2px solid #e5dcf4;border-bottom-width:4px;border-radius:8px;
+  padding:0 8px;font-weight:800;font-size:.95em}
+@media (max-width:920px){
+  .cols,.grid2,.grid4,.tips{grid-template-columns:1fr}
+  .cards3{grid-template-columns:1fr}
+  .slide{padding:4vh 5vw 110px}
+  .say{flex-direction:column}.say .av{flex:none}
+  .bubble::before,.bubble::after{display:none}
+  .counter{display:none}
+}
+@media (prefers-reduced-motion:reduce){.petal{display:none}.slide.active{animation:none}}
+</style>
+</head>
+<body>
+<div class="progress"><div id="bar"></div></div>
+<div id="petals"></div>
+
+<div class="deck" id="deck">
+
+<!-- ============ 1 封面 ============ -->
+<section class="slide cover active">
+  <div class="wrap">
+    <div class="chips">
+      <span class="chip">📐 数学竞赛 · 平面几何</span>
+      <span class="chip blue">🌸 动漫风互动课件</span>
+      <span class="chip yellow">难度 ★★★☆☆</span>
+    </div>
+    <h1 class="h1">鸡爪定理</h1>
+    <p class="sub">角平分线 × 外接圆 × 内心 —— “三条一样长的神秘线段”</p>
+    <div class="cover-stage">
+      <span class="spark" style="left:6%;top:0;animation-delay:.3s">✨</span>
+      <span class="spark" style="right:8%;top:-8px;animation-delay:1.1s">✨</span>
+      <span class="spark" style="right:26%;bottom:-6px;animation-delay:1.9s">🌸</span>
+      <span class="av big" data-mascot="sakura"></span>
+      <div class="claw" data-mascot="claw"></div>
+      <span class="av big" data-mascot="chick"></span>
+    </div>
+    <div class="cta">
+      <button class="btn" id="startBtn">开始学习 →</button>
+      <span class="hint">用 <span class="kbd">←</span> <span class="kbd">→</span> 翻页，点底部圆点跳转，右下角 <span class="kbd">⛶</span> 全屏</span>
+    </div>
+    <div class="credit">课件作者：小樱老师 &amp; 皮皮 🐤 · 供数学竞赛平面几何学习使用</div>
+  </div>
+</section>
+
+<!-- ============ 2 登场与目标 ============ -->
+<section class="slide">
+  <div class="wrap">
+    <div class="slidehead"><span class="slabel">STEP 01 · 登场 &amp; 目标</span></div>
+    <h2 class="h2">🎓 人物登场 &amp; 学习目标</h2>
+    <div class="say">
+      <span class="av" data-mascot="sakura"></span>
+      <div class="bubble">你好呀！我是<b>小樱老师</b>🌸 今天要带大家拿下竞赛几何里的超好用工具——<b>鸡爪定理</b>！它能把“内心”的角关系，一键搬到“外接圆”上使用，很多难题看到它就得乖乖投降～</div>
+    </div>
+    <div class="say right">
+      <span class="av" data-mascot="chick"></span>
+      <div class="bubble yellow">叽叽！我是<b>皮皮</b>🐤 名字虽然叫鸡爪，可它一点都不土哦！记住我的爪爪：<b>三根趾头一样长</b>，定理就跟把鸡爪背下来一样简单！</div>
+    </div>
+    <div class="cards3">
+      <div class="card goal"><div class="gi">①</div><b>看懂</b><p>定理的条件与结论：K 到 B、C、I 的三条线段为什么永远一样长。</p></div>
+      <div class="card goal blue" style="border-color:var(--blue-soft)"><div class="gi" style="background:linear-gradient(135deg,#9ecbff,#5aa9ff)">②</div><b>掌握</b><p>证明三连招：等弧对等弦 → 拆角 → 等角对等边。</p></div>
+      <div class="card goal yellow" style="border-color:#ffedb0"><div class="gi" style="background:linear-gradient(135deg,#ffe27a,#ffc93c)">③</div><b>应用</b><p>秒杀内心问题，还能顺手证明欧拉公式 <span style="white-space:nowrap"><span class="m">OI</span>² = <span class="m">R</span>² − 2<span class="m">Rr</span></span>！</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3 前置复习 ============ -->
+<section class="slide">
+  <div class="wrap">
+    <div class="slidehead"><span class="slabel">STEP 02 · 前置小复习</span></div>
+    <h2 class="h2">🧰 出发前的四件小装备</h2>
+    <div class="grid4">
+      <div class="card"><h3>❤️ 内心 I</h3><p>三条内角平分线的交点，到三边距离相等（都等于 <span class="m">r</span>），是内切圆的圆心。</p></div>
+      <div class="card blue"><h3>🔵 外接圆与半径 R</h3><p>三条边的垂直平分线交于外心 O；外接圆半径记作 <span class="m">R</span>。圆上两点 B、C 把圆分成两段弧。</p></div>
+      <div class="card purple"><h3>⭐ 弧中点 K</h3><p>在<b>不含 A</b> 的那段弧 BC 上取中点 K——它就是今天的主角“爪尖”。</p></div>
+      <div class="card yellow"><h3>📐 圆周角定理</h3><p>同弧（或等弧）所对的圆周角相等；反过来，等圆周角 ⇔ 等弧 ⇔ 等弦。</p></div>
+    </div>
+    <div class="banner">⚡ 抢跑小结论：<b>∠BIC = 90° + <span class="m">A</span>/2</b>，∠AIB = 90° + <span class="m">C</span>/2（内心经典角度结论，等会儿证明里马上要用）。</div>
+  </div>
+</section>
+
+<!-- ============ 4 动手发现 ============ -->
+<section class="slide">
+  <div class="wrap">
+    <div class="slidehead"><span class="slabel">STEP 03 · 动手发现</span></div>
+    <h2 class="h2">🔍 拖一拖，先来发现规律！</h2>
+    <div class="cols" style="grid-template-columns:1.08fr .92fr">
+      <div class="col">
+        <div class="figbox" id="figLive"></div>
+        <div class="figcap">拖动滑杆改变 △ABC 的形状，盯住 KB、KC、KI 三条长度</div>
+      </div>
+      <div class="col panel">
+        <div class="ctl">
+          <label for="sxA">🩷 顶点 A 的左右位置</label>
+          <input class="slider" type="range" id="sxA" min="-2.2" max="2.2" step="0.05" value="0.9">
+        </div>
+        <div class="ctl">
+          <label for="syA">💙 顶点 A 的高度</label>
+          <input class="slider" type="range" id="syA" min="2.6" max="5.2" step="0.05" value="4.3">
+        </div>
+        <div class="readouts">
+          <div class="rd"><span class="k">KB =</span><span class="v" id="nKB">--</span></div>
+          <div class="rd"><span class="k">KC =</span><span class="v" id="nKC">--</span></div>
+          <div class="rd"><span class="k">KI =</span><span class="v" id="nKI">--</span></div>
+        </div>
+        <div class="eq ok" id="eqOut">正在计算…</div>
+        <div class="mini" id="angOut" style="text-align:center"></div>
+        <button class="btn ghost sm" id="randBtn">🎲 随机来一个三角形</button>
+      </div>
+    </div>
+    <div class="say right" style="margin-top:18px">
+      <span class="av" data-mascot="chick"></span>
+      <div class="bubble yellow">不管你把 A 拖到哪里，三条线段永远一模一样长！📌 我们的猜想：<b>KB = KC = KI</b>。要不要赌一根鸡爪？</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5 定理陈述 ============ -->
+<section class="slide">
+  <div class="wrap">
+    <div class="slidehead"><span class="slabel">STEP 04 · 定理陈述</span></div>
+    <h2 class="h2">🐔 掌声有请：<span class="hl">鸡爪定理</span></h2>
+    <div class="cols">
+      <div class="col">
+        <div class="figbox" data-fig="statement"></div>
+        <div class="figcap">K 在“不含 A”的弧 BC 上，KB、KC、KI 三条线段等长（tick 记号相同）</div>
+      </div>
+      <div class="col">
+        <div class="thm">
+          <div class="thm-tag">定理 · 鸡爪定理</div>
+          设 <b>I</b> 是 △ABC 的<b>内心</b>，∠A 的平分线交外接圆于 <b>K</b>（即 K 是<b>不含 A</b> 的那段弧 BC 的中点）。则：
+          <div class="eqbig">KB = KC = KI</div>
+          <div class="mini" style="text-align:center">三条线段都从 K 出发、长度完全相同</div>
+        </div>
+        <div class="card pink"><h3>🐔 为什么叫“鸡爪”？</h3><p>从 K 出发的三条等长线段 KB、KC、KI，活像小鸡爪子的三根脚趾！于是江湖人称“鸡爪定理”（也叫鸡爪引理）。</p></div>
+        <div class="card blue"><h3>✨ 彩蛋结论</h3><p>KB = KC = KI 还说明：<b>K 是 △BIC 的外心</b>——内心三角形的外接圆圆心，就藏在弧中点里！</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6 证明 ============ -->
+<section class="slide">
+  <div class="wrap">
+    <div class="slidehead"><span class="slabel">STEP 05 · 证明三连招</span></div>
+    <h2 class="h2">🛠️ 三招拿下证明 <span class="mini" style="font-weight:600">（点击卡片，图里会同步高亮 ✨）</span></h2>
+    <div class="cols" style="grid-template-columns:1.02fr .98fr">
+      <div class="col">
+        <div class="figbox" id="figProof"></div>
+        <div class="figcap">橙色双弧 = 相等的 <span class="m">A</span>/2 角；蓝色双弧 = <span class="m">B</span>/2；红色弧 = 等腰三角形 KBI 的等角</div>
+      </div>
+      <div class="col" id="proofSteps">
+        <div class="step on" data-step="1">
+          <span class="idx">1</span>
+          <div><b>等弧对等弦 → KB = KC</b>
+            <p>AK 平分 ∠A ⇒ ∠BAK = ∠KAC ⇒ 弧 BK = 弧 KC ⇒ <b>KB = KC</b>。<br><span class="mini">（也可以说：K 是弧中点，所以必在 BC 的垂直平分线上。）</span></p>
+          </div>
+        </div>
+        <div class="step" data-step="2">
+          <span class="idx">2</span>
+          <div><b>拆开 ∠KBI</b>
+            <p>∠KBI = ∠KBC + ∠CBI = <span class="m">A</span>/2 + <span class="m">B</span>/2 = 90° − <span class="m">C</span>/2。<br>其中 ∠KBC = ∠KAC = <span class="m">A</span>/2（同弧 KC 的圆周角），∠CBI = <span class="m">B</span>/2（角平分线）。</p>
+          </div>
+        </div>
+        <div class="step" data-step="3">
+          <span class="idx">3</span>
+          <div><b>外角求出 ∠BIK，等角对等边</b>
+            <p>内心经典结论 ∠AIB = 90° + <span class="m">C</span>/2；A、I、K 共线 ⇒ ∠BIK = 180° − ∠AIB = 90° − <span class="m">C</span>/2 = ∠KBI。<br>在 △KBI 中，等角对等边 ⇒ <b>KB = KI</b>。</p>
+          </div>
+        </div>
+        <div class="card purple" style="margin-top:2px"><h3>🌷 心法一句话</h3><p>要把“内心”的结论搬到“圆”上用，鸡爪定理就是那座桥：<b>角 → 弧 → 弦</b>，来回自由切换。</p></div>
+        <div class="mini" style="text-align:center;margin-top:8px">合并三招：KB = KC = KI ∎</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7 拓展 ============ -->
+<section class="slide">
+  <div class="wrap">
+    <div class="slidehead"><span class="slabel">STEP 06 · 拓展</span></div>
+    <h2 class="h2">🐾 进阶彩蛋：<span class="hl">四趾鸡爪</span></h2>
+    <div class="cols" style="grid-template-columns:.92fr 1.08fr">
+      <div class="col">
+        <div class="figbox" data-fig="excenter"></div>
+        <div class="figcap">虚线圆以 K 为圆心 —— B、C、I 和旁心 I<sub>A</sub> 全都在圆上！</div>
+      </div>
+      <div class="col">
+        <div class="thm purple">
+          <div class="thm-tag">拓展 · 旁心版</div>
+          设 I 是内心，<b>I<sub>A</sub></b> 是 ∠A 所对的<b>旁心</b>（A-旁心，与 I 同在 ∠A 的平分线上，在 BC 的另一侧）。则：
+          <div class="eqbig">KB = KC = KI = KI<sub>A</sub></div>
+          <div class="mini" style="text-align:center">更强的是：<b>K 恰好是 II<sub>A</sub> 的中点</b>（爪尖轻轻一点，不偏不倚）</div>
+        </div>
+        <div class="card blue" style="margin-top:14px"><h3>🔎 一行角追就能证</h3>
+          <p>∠KBI<sub>A</sub> = ∠CBI<sub>A</sub> − ∠CBK = (90° − <span class="m">B</span>/2) − <span class="m">A</span>/2 = <span class="m">C</span>/2；</p>
+          <p>又 ∠BI<sub>A</sub>K = ∠BI<sub>A</sub>A = <span class="m">C</span>/2（在 △ABI<sub>A</sub> 中算得），等角对等边 ⇒ KB = KI<sub>A</sub>。</p>
+        </div>
+        <div class="card yellow"><h3>🔄 换个角度看</h3><p>内、外角平分线互相垂直 ⇒ ∠IBI<sub>A</sub> = ∠ICI<sub>A</sub> = 90°，所以 B、C 都在<b>以 II<sub>A</sub> 为直径的圆</b>上——而这个圆的圆心，正是 K！</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8 例1 ============ -->
+<section class="slide">
+  <div class="wrap">
+    <div class="slidehead"><span class="slabel">STEP 07 · 例 1</span></div>
+    <h2 class="h2">⚡ 秒杀：<span class="hl">K 是 △BIC 的外心</span></h2>
+    <div class="cols" style="grid-template-columns:1.06fr .94fr">
+      <div class="col">
+        <div class="q pink"><span class="qtag">题目</span>设 I 为 △ABC 的内心，∠A 的平分线交外接圆于 K。求证：<b>K 是 △BIC 的外心</b>，并用 ∠A 表示 ∠BIC。</div>
+        <div class="card"><h3>✏️ 解</h3>
+          <p>由鸡爪定理 KB = KC = KI，即 K 到 △BIC 三个顶点的距离相等 ⇒ <b>K 是 △BIC 的外心</b>（半径即 KB）。</p>
+          <p>在 △BIC 中：∠BIC = 180° − <span class="m">B</span>/2 − <span class="m">C</span>/2 = <b>90° + <span class="m">A</span>/2</b>。</p>
+        </div>
+        <div class="card yellow"><h3>💡 顺手记（搬运神器）</h3><p>既然 K 是 △BIC 的外心，连 KC 就有圆心角关系：∠BKI = 2∠BCI = <b>∠BCA</b>，∠IKC = <b>∠ABC</b> —— 角度题里来回搬。</p></div>
+      </div>
+      <div class="col">
+        <div class="figbox" data-fig="statementK"></div>
+        <div class="figcap">虚线圆就是 △BIC 的外接圆，圆心正好是 K</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9 例2 ============ -->
+<section class="slide">
+  <div class="wrap">
+    <div class="slidehead"><span class="slabel">STEP 08 · 例 2</span></div>
+    <h2 class="h2">📏 长度公式与速算</h2>
+    <div class="cols">
+      <div class="col">
+        <div class="thm">
+          <div class="thm-tag">常用公式</div>
+          <div class="eqbig" style="white-space:nowrap;font-size:clamp(18px,2.2vw,27px)">KB = KC = KI = 2<span class="m">R</span> · sin(<span class="m">A</span>/2)</div>
+          <p class="mini">推导一行：KB 是外接圆的弦，它所对的圆周角 ∠KAB = <span class="m">A</span>/2，由弦长公式 KB = 2<span class="m">R</span>·sin(<span class="m">A</span>/2) 即得。</p>
+          <p class="mini" style="margin-top:6px">副产品：∠BKC = 180° − <span class="m">A</span>（它对着含 A 的大弧 BAC）。</p>
+        </div>
+      </div>
+      <div class="col">
+        <div class="q blue"><span class="qtag">速答</span>设外接圆半径 <span class="m">R</span> = 3，∠A = 60°，K 为弧 BC 中点。求 KI 与 ∠BKC。</div>
+        <div class="ans show" style="display:block">KI = 2 × 3 × sin30° = <b>3</b>；　∠BKC = 180° − 60° = <b>120°</b>。</div>
+        <div class="say" style="margin-top:16px">
+          <span class="av" data-mascot="sakura"></span>
+          <div class="bubble">把公式 K 到三点的距离 = 2<span class="m">R</span>·sin(<span class="m">A</span>/2) 记牢，求长度的题基本就是送分啦～</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 10 例3 欧拉 ============ -->
+<section class="slide">
+  <div class="wrap">
+    <div class="slidehead"><span class="slabel">STEP 09 · 例 3 · 挑战</span></div>
+    <h2 class="h2">🏆 用鸡爪定理证明<span class="hl">欧拉公式</span></h2>
+    <div class="cols" style="grid-template-columns:1.04fr .96fr">
+      <div class="col">
+        <div class="q purple"><span class="qtag">题目</span>设 △ABC 外接圆半径为 <span class="m">R</span>、内切圆半径为 <span class="m">r</span>，外心为 O、内心为 I。求证：<b><span class="m">OI</span>² = <span class="m">R</span>² − 2<span class="m">Rr</span></b>。</div>
+        <div class="card"><p>① 鸡爪定理 + 弦长公式：KI = KB = 2<span class="m">R</span>·sin(<span class="m">A</span>/2)；</p></div>
+        <div class="card blue"><p>② 直角三角形（A、切点、I）：I<span class="m">A</span> = <span class="m">r</span> / sin(<span class="m">A</span>/2)；</p></div>
+        <div class="card yellow"><p>③ 圆幂定理（I 在圆内，弦 AK 过 I）：I<span class="m">A</span> · IK = <span class="m">R</span>² − <span class="m">OI</span>²；</p></div>
+        <div class="card purple"><p>④ 代入：<span class="m">R</span>² − <span class="m">OI</span>² = [<span class="m">r</span>/sin(<span class="m">A</span>/2)] · [2<span class="m">R</span>·sin(<span class="m">A</span>/2)] = 2<span class="m">Rr</span> ⇒ <b><span class="m">OI</span>² = <span class="m">R</span>² − 2<span class="m">Rr</span> ∎</b></p></div>
+      </div>
+      <div class="col">
+        <div class="figbox" data-fig="euler"></div>
+        <div class="figcap">关键桥梁：过 I 的弦 AK 被 I 分成 I<span class="m">A</span>、IK 两段（粉、蓝）</div>
+        <div class="say right" style="margin-top:14px">
+          <span class="av" data-mascot="chick"></span>
+          <div class="bubble yellow">叽叽叽！一个小小的鸡爪定理，居然能证出欧拉公式，太酷了吧！</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 11 练一练 ============ -->
+<section class="slide">
+  <div class="wrap">
+    <div class="slidehead"><span class="slabel">STEP 10 · 练一练</span></div>
+    <h2 class="h2">✏️ 三连练习（先想 30 秒再看答案哦）</h2>
+    <div class="q"><span class="qtag">练 1</span>在 △ABC 中，I 为内心。若 ∠BIC = 130°，求 ∠A。
+      <br><button class="ansBtn">看答案 🌸</button>
+      <div class="ans"><b>解：</b>∠BIC = 90° + <span class="m">A</span>/2 ⇒ <span class="m">A</span>/2 = 40° ⇒ <b>∠A = 80°</b>。</div>
+    </div>
+    <div class="q pink"><span class="qtag">练 2</span>设外接圆半径 <span class="m">R</span> = 5，∠A = 60°，K 为弧 BC 中点。求 KI。
+      <br><button class="ansBtn">看答案 🌸</button>
+      <div class="ans"><b>解：</b>KI = 2<span class="m">R</span>·sin(<span class="m">A</span>/2) = 2 × 5 × sin30° = <b>5</b>。</div>
+    </div>
+    <div class="q purple"><span class="qtag">练 3</span>证明：∠BKI = ∠BCA。<span class="mini">（提示：K 是 △BIC 的外心）</span>
+      <br><button class="ansBtn">看答案 🌸</button>
+      <div class="ans"><b>证：</b>K 为 △BIC 外心 ⇒ ∠BKI 是以 K 为圆心的圆心角，对应圆周角 ∠BCI = <span class="m">C</span>/2 ⇒ ∠BKI = 2 × (<span class="m">C</span>/2) = <span class="m">C</span> = <b>∠BCA ∎</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 12 总结 ============ -->
+<section class="slide">
+  <div class="wrap">
+    <div class="slidehead"><span class="slabel">STEP 11 · 总结</span></div>
+    <h2 class="h2">🌟 本课小结 &amp; 记忆口诀</h2>
+    <div class="cols">
+      <div class="col">
+        <div class="card"><h3>📌 条件</h3><p>看到“<b>内心 I</b> + ∠A 平分线交外接圆于 <b>K</b>（弧 BC 中点）”，就召唤鸡爪！</p></div>
+        <div class="card pink"><h3>🐔 结论</h3><p>KB = KC = KI；K 是 △BIC 外心；KI = 2<span class="m">R</span>·sin(<span class="m">A</span>/2)；更强的：K 是 II<sub>A</sub> 中点。</p></div>
+        <div class="card blue"><h3>🚀 三大应用</h3><p>① 秒杀外心/角度题　② 长度速算　③ 证明欧拉公式 <span class="m">OI</span>² = <span class="m">R</span>² − 2<span class="m">Rr</span>。</p></div>
+        <div class="card yellow"><h3>⚠️ 易错提醒</h3><p>认准“<b>不含 A</b>”的弧 BC 中点；三条线段都以 <b>K</b> 为起点（别画成 AI 了哦）。</p></div>
+      </div>
+      <div class="col">
+        <div class="thm"><div class="thm-tag">口诀</div>
+          <p style="font-size:clamp(15px,1.7vw,20px);line-height:2.2;text-align:center">
+            角平分线交外圆，<br>交点就是爪尖 K；<br>连到 B、C 和内心，<br>三根趾头一样长！🐤
+          </p>
+        </div>
+        <div class="say" style="margin-top:20px">
+          <span class="av" data-mascot="sakura"></span>
+          <div class="bubble">这就是鸡爪定理的全部秘密啦！去竞赛题里找找它的身影吧～</div>
+        </div>
+        <div class="say right">
+          <span class="av" data-mascot="chick"></span>
+          <div class="bubble yellow">谢谢观看，下次见！叽！🌸🐤</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<nav class="nav">
+  <button class="nbtn" id="prevBtn" title="上一页">←</button>
+  <div class="dots" id="dots"></div>
+  <button class="nbtn" id="nextBtn" title="下一页">→</button>
+  <button class="nbtn" id="fsBtn" title="全屏">⛶</button>
+</nav>
+<div class="counter" id="counter">1 / 12</div>
+
+<script>
+/* fig.cjs —「鸡爪定理」课件共享几何引擎（Node 与浏览器通用）
+   提供：几何计算、SVG 图元渲染、各页插图构建、吉祥物 SVG */
+(function (global) {
+'use strict';
+
+/* ================= 基础工具 ================= */
+function sub(p, q) { return { x: p.x - q.x, y: p.y - q.y }; }
+function add(p, q) { return { x: p.x + q.x, y: p.y + q.y }; }
+function mul(p, k) { return { x: p.x * k, y: p.y * k }; }
+function dot(p, q) { return p.x * q.x + p.y * q.y; }
+function len(p) { return Math.sqrt(p.x * p.x + p.y * p.y); }
+function unit(p) { var l = len(p) || 1; return { x: p.x / l, y: p.y / l }; }
+function dist(p, q) { return len(sub(p, q)); }
+function mid(p, q) { return { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }; }
+function ang(p, v, q) {
+  var u1 = unit(sub(p, v)), u2 = unit(sub(q, v));
+  var c = Math.max(-1, Math.min(1, dot(u1, u2)));
+  return Math.acos(c) * 180 / Math.PI;
+}
+function f(n) { var r = Math.round(n * 100) / 100; if (r === 0) r = 0; return String(r); }
+
+/* ================= 配色 ================= */
+var COL = {
+  ink: '#4a3b57', tris: '#5b6b8c',
+  circle: '#9ec9f0', circleFill: '#f6fbff',
+  bis: '#b48ad6', claw: '#ff9f1c', clawDeep: '#d9820a',
+  I: '#e8388a', K: '#ff9f1c', O: '#2ec4b6', IA: '#7c4dff',
+  orange: '#ff9f1c', blue: '#3f8efc', red: '#ef476f', teal: '#0aa08f', purple: '#8a6bd1', pink: '#ff7eb6'
+};
+
+var S = {
+  circle: 'fill="' + COL.circleFill + '" stroke="' + COL.circle + '" stroke-width="2.5"',
+  incircle: 'fill="none" stroke="#ffc9dd" stroke-width="2" stroke-dasharray="6 6"',
+  tri: 'fill="rgba(255,255,255,0.6)" stroke="' + COL.tris + '" stroke-width="2.5" stroke-linejoin="round"',
+  bis: 'stroke="' + COL.bis + '" stroke-width="2.2" stroke-dasharray="8 7" fill="none"',
+  claw: 'stroke="' + COL.claw + '" stroke-width="5" stroke-linecap="round" fill="none"',
+  tick: 'stroke="' + COL.clawDeep + '" stroke-width="3.4" stroke-linecap="round"',
+  arcOrange: 'stroke="' + COL.orange + '" stroke-width="3.6" stroke-linecap="round"',
+  arcBlue: 'stroke="' + COL.blue + '" stroke-width="3.6" stroke-linecap="round"',
+  arcRed: 'stroke="' + COL.red + '" stroke-width="3.4" stroke-linecap="round"',
+  arcPurple: 'stroke="' + COL.purple + '" stroke-width="3" stroke-linecap="round"'
+};
+
+/* ================= 场景计算 =================
+   固定 B(-3,0)、C(3,0)，A 在上方。返回：内心 I、旁心 IA、外心 O、半径 R、
+   内切半径 r、弧中点 K（∠A 平分线与外接圆的另一交点）以及三个角。 */
+function computeScene(A) {
+  var B = { x: -3, y: 0 }, C = { x: 3, y: 0 };
+  A = { x: A.x, y: A.y };
+  var a = dist(B, C), b = dist(C, A), c = dist(A, B);
+  var O = { x: 0, y: (A.x * A.x + A.y * A.y - 9) / (2 * A.y) };
+  var R = dist(O, A);
+  var I = {
+    x: (a * A.x + b * B.x + c * C.x) / (a + b + c),
+    y: (a * A.y + b * B.y + c * C.y) / (a + b + c)
+  };
+  var IA = {
+    x: (-a * A.x + b * B.x + c * C.x) / (-a + b + c),
+    y: (-a * A.y + b * B.y + c * C.y) / (-a + b + c)
+  };
+  var r = Math.abs(I.y); /* 底边 BC 在 y = 0 上 */
+  var d = sub(I, A);
+  var t = -2 * dot(d, sub(A, O)) / dot(d, d);
+  var K = add(A, mul(d, t));
+  return {
+    A: A, B: B, C: C, O: O, R: R, I: I, IA: IA, K: K, r: r,
+    angA: ang(B, A, C), angB: ang(A, B, C), angC: ang(A, B, C) /* 占位，见下行修正 */
+  };
+}
+/* 修正 angC（上面的对象字面量里写法保持简单） */
+function computeSceneFixed(A) {
+  var sc = computeScene(A);
+  sc.angC = ang(A, sc.C, sc.B);
+  return sc;
+}
+
+/* ================= 渲染器 ================= */
+function renderer(scale) {
+  var s = scale || 52;
+  function P(p) { return { x: s * p.x, y: -s * p.y }; }
+  return {
+    s: s,
+    P: P,
+    line: function (p, q, attrs) {
+      var a = P(p), b = P(q);
+      return '<line x1="' + f(a.x) + '" y1="' + f(a.y) + '" x2="' + f(b.x) + '" y2="' + f(b.y) + '" ' + (attrs || '') + '/>';
+    },
+    circle: function (c, r2, attrs) {
+      var o = P(c);
+      return '<circle cx="' + f(o.x) + '" cy="' + f(o.y) + '" r="' + f(s * r2) + '" ' + (attrs || '') + '/>';
+    },
+    dot: function (p, color, rad) {
+      var o = P(p);
+      return '<circle cx="' + f(o.x) + '" cy="' + f(o.y) + '" r="' + f(rad || 5) + '" fill="' + color + '" stroke="#ffffff" stroke-width="2.4"/>';
+    },
+    poly: function (pts, attrs) {
+      var d = pts.map(function (p) { var o = P(p); return f(o.x) + ',' + f(o.y); }).join(' ');
+      return '<polygon points="' + d + '" ' + (attrs || '') + '/>';
+    },
+    pathRaw: function (d, attrs) { return '<path d="' + d + '" ' + (attrs || '') + '/>'; },
+    label: function (p, text, dx, dy, color, size) {
+      var o = P(p);
+      var x = f(o.x + (dx || 0)), y = f(o.y + (dy || 0));
+      color = color || COL.ink; size = size || 19;
+      var common = 'x="' + x + '" y="' + y + '" font-size="' + size + '" font-weight="700" text-anchor="middle" font-family="\'PingFang SC\',\'Hiragino Sans GB\',system-ui,sans-serif"';
+      return '<text ' + common + ' stroke="#ffffff" stroke-width="4.5" fill="#ffffff" stroke-linejoin="round" opacity="0.94">' + text + '</text>' +
+             '<text ' + common + ' fill="' + color + '">' + text + '</text>';
+    },
+    labelSub: function (p, main, sub, dx, dy, color, size) {
+      var o = P(p);
+      var x = f(o.x + (dx || 0)), y = f(o.y + (dy || 0));
+      color = color || COL.ink; size = size || 19;
+      var common = 'x="' + x + '" y="' + y + '" font-size="' + size + '" font-weight="700" text-anchor="middle" font-family="\'PingFang SC\',\'Hiragino Sans GB\',system-ui,sans-serif"';
+      function pair(mode) {
+        return '<text ' + common + ' ' + mode + '>' + main + '<tspan dx="1" dy="5" font-size="' + (size - 6) + '">' + sub + '</tspan></text>';
+      }
+      return pair('stroke="#ffffff" stroke-width="4.5" fill="#ffffff" opacity="0.94"') + pair('fill="' + color + '"');
+    },
+    arc: function (v, p1, p2, rad, attrs) {
+      var u1 = unit(sub(p1, v)), u2 = unit(sub(p2, v));
+      var a = { x: v.x + u1.x * rad, y: v.y + u1.y * rad };
+      var b = { x: v.x + u2.x * rad, y: v.y + u2.y * rad };
+      var A2 = P(a), B2 = P(b), V2 = P(v);
+      var d1 = { x: A2.x - V2.x, y: A2.y - V2.y };
+      var d2 = { x: B2.x - V2.x, y: B2.y - V2.y };
+      var sweep = (d1.x * d2.y - d1.y * d2.x) > 0 ? 1 : 0;
+      var rp = s * rad;
+      return '<path d="M ' + f(A2.x) + ' ' + f(A2.y) + ' A ' + f(rp) + ' ' + f(rp) + ' 0 0 ' + sweep + ' ' + f(B2.x) + ' ' + f(B2.y) + '" ' + attrs + ' fill="none"/>';
+    },
+    circArc: function (c, r2, p1, p2, attrs) {
+      var C2 = P(c), A2 = P(p1), B2 = P(p2);
+      var d1 = { x: A2.x - C2.x, y: A2.y - C2.y };
+      var d2 = { x: B2.x - C2.x, y: B2.y - C2.y };
+      var sweep = (d1.x * d2.y - d1.y * d2.x) > 0 ? 1 : 0;
+      var rp = s * r2;
+      return '<path d="M ' + f(A2.x) + ' ' + f(A2.y) + ' A ' + f(rp) + ' ' + f(rp) + ' 0 0 ' + sweep + ' ' + f(B2.x) + ' ' + f(B2.y) + '" ' + attrs + ' fill="none"/>';
+    },
+    tick: function (p, q, t, count, attrs) {
+      var u = unit(sub(q, p));
+      var n = { x: -u.y, y: u.x };
+      var pos = { x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t };
+      var half = 0.12, gap = 0.09, out = '';
+      for (var i = 0; i < count; i++) {
+        var off = count === 1 ? 0 : (i - (count - 1) / 2) * gap;
+        var base = { x: pos.x + u.x * off, y: pos.y + u.y * off };
+        var a = { x: base.x - n.x * half, y: base.y - n.y * half };
+        var b = { x: base.x + n.x * half, y: base.y + n.y * half };
+        out += this.line(a, b, attrs);
+      }
+      return out;
+    },
+    wrap: function (vbStr, body, cls) {
+      return '<svg viewBox="' + vbStr + '" xmlns="http://www.w3.org/2000/svg" class="' + (cls || 'figsvg') + '">' + body + '</svg>';
+    }
+  };
+}
+
+/* ================= viewBox 辅助 ================= */
+function circlePts(c, r) {
+  return [{ x: c.x - r, y: c.y }, { x: c.x + r, y: c.y }, { x: c.x, y: c.y - r }, { x: c.x, y: c.y + r }];
+}
+function viewBox(scale, pts, pad) {
+  pad = pad == null ? 44 : pad;
+  var xs = pts.map(function (p) { return scale * p.x; });
+  var ys = pts.map(function (p) { return -scale * p.y; });
+  var minX = Math.min.apply(null, xs) - pad, maxX = Math.max.apply(null, xs) + pad;
+  var minY = Math.min.apply(null, ys) - pad, maxY = Math.max.apply(null, ys) + pad;
+  return {
+    minX: minX, minY: minY, w: maxX - minX, h: maxY - minY,
+    str: f(minX) + ' ' + f(minY) + ' ' + f(maxX - minX) + ' ' + f(maxY - minY)
+  };
+}
+
+/* ================= 公共零件 ================= */
+function baseParts(R, sc, cfg) {
+  cfg = cfg || {};
+  var p = [];
+  p.push(R.circle(sc.O, sc.R, S.circle));
+  if (cfg.incircle !== false) p.push(R.circle(sc.I, sc.r, S.incircle));
+  p.push(R.poly([sc.A, sc.B, sc.C], S.tri));
+  if (cfg.bis !== false) p.push(R.line(sc.A, sc.K, S.bis));
+  return p.join('');
+}
+function clawParts(R, sc, targets) {
+  var p = ['<g class="toes">'];
+  targets.forEach(function (t) { p.push(R.line(sc.K, t, S.claw)); });
+  targets.forEach(function (t) { p.push(R.tick(sc.K, t, 0.5, 1, S.tick)); });
+  p.push('</g>');
+  return p.join('');
+}
+function rightAngle(R, v, p1, p2, size) {
+  var u1 = unit(sub(p1, v)), u2 = unit(sub(p2, v));
+  var a = add(v, mul(u1, size));
+  var c = add(a, mul(u2, size));
+  var b = add(v, mul(u2, size));
+  var A2 = R.P(a), B2 = R.P(b), C2 = R.P(c);
+  return '<path d="M ' + f(A2.x) + ' ' + f(A2.y) + ' L ' + f(C2.x) + ' ' + f(C2.y) + ' L ' + f(B2.x) + ' ' + f(B2.y) + '" fill="none" stroke="' + COL.blue + '" stroke-width="2.6" stroke-linejoin="round"/>';
+}
+function arcMid(c, r, p1, p2) {
+  var a1 = Math.atan2(p1.y - c.y, p1.x - c.x);
+  var a2 = Math.atan2(p2.y - c.y, p2.x - c.x);
+  var d = a2 - a1;
+  while (d > Math.PI) d -= 2 * Math.PI;
+  while (d < -Math.PI) d += 2 * Math.PI;
+  var am = a1 + d / 2;
+  return { x: c.x + r * Math.cos(am), y: c.y + r * Math.sin(am) };
+}
+function outPt(c, p, r, off) { return add(c, mul(unit(sub(p, c)), r + off)); }
+function gwrap(cls, parts, on) {
+  return '<g class="' + cls + '" style="opacity:' + (on ? 1 : 0) + ';transition:opacity .4s ease">' + parts.join('') + '</g>';
+}
+
+/* ================= 各页插图 ================= */
+var DEFAULT_A = { x: 0.9, y: 4.3 };
+
+function buildStatement(opts) {
+  opts = opts || {};
+  var sc = computeSceneFixed(opts.A || DEFAULT_A);
+  var R = renderer(52);
+  var sup = [sc.A, sc.B, sc.C, sc.I, sc.K, sc.O].concat(circlePts(sc.O, sc.R));
+  if (opts.circleK) sup = sup.concat(circlePts(sc.K, dist(sc.K, sc.B)));
+  var vb = viewBox(52, sup, 46);
+  var b = baseParts(R, sc);
+  if (opts.circleK) b += R.circle(sc.K, dist(sc.K, sc.B), 'fill="none" stroke="#ffbe55" stroke-width="2.6" stroke-dasharray="9 7"');
+  b += clawParts(R, sc, [sc.B, sc.C, sc.I]);
+  b += R.dot(sc.A, COL.tris) + R.dot(sc.B, COL.tris) + R.dot(sc.C, COL.tris);
+  b += R.dot(sc.I, COL.I, 5.5) + R.dot(sc.K, COL.K, 7);
+  b += R.label(sc.A, 'A', 14, -18)
+     + R.label(sc.B, 'B', -32, 10)
+     + R.label(sc.C, 'C', 18, 12)
+     + R.label(sc.I, 'I', -34, -8, COL.I)
+     + R.label(sc.K, 'K', 14, 34, COL.clawDeep);
+  if (!opts.hideO) {
+    b += R.dot(sc.O, COL.O, 4.5) + R.label(sc.O, 'O', -30, -14, COL.O, 17);
+  }
+  return R.wrap(vb.str, b);
+}
+
+function buildProof(opts) {
+  opts = opts || {};
+  var vis = opts.visible || [true, false, false];
+  var sc = computeSceneFixed(opts.A || DEFAULT_A);
+  var R = renderer(52);
+  var sup = [sc.A, sc.B, sc.C, sc.I, sc.K].concat(circlePts(sc.O, sc.R));
+  var vb = viewBox(52, sup, 52);
+
+  var g1 = [
+    R.arc(sc.A, sc.B, sc.K, 0.52, S.arcPurple),
+    R.arc(sc.A, sc.K, sc.C, 0.52, S.arcPurple),
+    R.circArc(sc.O, sc.R, sc.B, sc.K, S.arcOrange),
+    R.circArc(sc.O, sc.R, sc.K, sc.C, S.arcOrange),
+    R.line(sc.K, sc.B, S.claw),
+    R.line(sc.K, sc.C, S.claw),
+    R.tick(sc.K, sc.B, 0.52, 1, S.tick),
+    R.tick(sc.K, sc.C, 0.52, 1, S.tick)
+  ];
+  var mBK = arcMid(sc.O, sc.R, sc.B, sc.K);
+  var mKC = arcMid(sc.O, sc.R, sc.K, sc.C);
+  g1.push(R.label(outPt(sc.O, mBK, sc.R, 0.66), '弧BK', 0, 0, COL.clawDeep, 15));
+  g1.push(R.label(outPt(sc.O, mKC, sc.R, 0.66), '弧KC', 0, 0, COL.clawDeep, 15));
+
+  var g2 = [
+    R.arc(sc.B, sc.K, sc.C, 0.58, S.arcOrange),
+    R.arc(sc.B, sc.K, sc.C, 0.76, S.arcOrange),
+    R.arc(sc.A, sc.K, sc.C, 0.66, S.arcOrange),
+    R.arc(sc.A, sc.K, sc.C, 0.84, S.arcOrange),
+    R.arc(sc.B, sc.C, sc.I, 1.02, S.arcBlue),
+    R.arc(sc.B, sc.A, sc.I, 1.18, S.arcBlue)
+  ];
+
+  var g3 = [
+    R.poly([sc.K, sc.B, sc.I], 'fill="rgba(255,126,182,0.22)" stroke="none"'),
+    R.tick(sc.K, sc.B, 0.34, 1, S.tick),
+    R.tick(sc.K, sc.I, 0.5, 1, S.tick),
+    R.arc(sc.B, sc.K, sc.I, 1.42, S.arcRed),
+    R.arc(sc.I, sc.B, sc.K, 0.62, S.arcRed)
+  ];
+
+  var b = baseParts(R, sc, { incircle: false });
+  b += gwrap('g1', g1, vis[0]);
+  b += gwrap('g2', g2, vis[1]);
+  b += gwrap('g3', g3, vis[2]);
+  b += R.dot(sc.A, COL.tris) + R.dot(sc.B, COL.tris) + R.dot(sc.C, COL.tris) + R.dot(sc.I, COL.I, 5.5) + R.dot(sc.K, COL.K, 7);
+  b += R.label(sc.A, 'A', 14, -18)
+     + R.label(sc.B, 'B', -32, 10)
+     + R.label(sc.C, 'C', 18, 12)
+     + R.label(sc.I, 'I', -34, -8, COL.I)
+     + R.label(sc.K, 'K', 14, 34, COL.clawDeep);
+  return R.wrap(vb.str, b);
+}
+
+function buildExcenter(opts) {
+  opts = opts || {};
+  var sc = computeSceneFixed(opts.A || DEFAULT_A);
+  var R = renderer(44);
+  var sup = [sc.A, sc.B, sc.C, sc.I, sc.K, sc.IA, { x: sc.IA.x, y: 0 }].concat(circlePts(sc.O, sc.R));
+  var vb = viewBox(44, sup, 48);
+  var b = baseParts(R, sc, { bis: false });
+  b += R.line(sc.A, sc.IA, S.bis);
+  b += R.line(sc.IA, { x: sc.IA.x, y: 0 }, 'stroke="' + COL.bis + '" stroke-width="1.8" stroke-dasharray="5 5" fill="none"');
+  b += R.circle(sc.K, dist(sc.K, sc.B), 'fill="none" stroke="#ffbe55" stroke-width="2.6" stroke-dasharray="9 7"');
+  b += rightAngle(R, sc.B, sc.I, sc.IA, 0.32);
+  b += rightAngle(R, sc.C, sc.I, sc.IA, 0.32);
+  b += clawParts(R, sc, [sc.B, sc.C, sc.I, sc.IA]);
+  b += R.dot(sc.A, COL.tris) + R.dot(sc.B, COL.tris) + R.dot(sc.C, COL.tris);
+  b += R.dot(sc.I, COL.I, 5.5) + R.dot(sc.K, COL.K, 6.5) + R.dot(sc.IA, COL.IA, 5.5);
+  b += R.label(sc.A, 'A', 14, -18)
+     + R.label(sc.B, 'B', -32, 10)
+     + R.label(sc.C, 'C', 20, 12)
+     + R.label(sc.I, 'I', -28, -4, COL.I)
+     + R.label(sc.K, 'K', 16, 34, COL.clawDeep)
+     + R.labelSub(sc.IA, 'I', 'A', -26, 20, COL.IA);
+  return R.wrap(vb.str, b);
+}
+
+function buildEuler(opts) {
+  opts = opts || {};
+  var sc = computeSceneFixed(opts.A || DEFAULT_A);
+  var R = renderer(52);
+  var sup = [sc.A, sc.B, sc.C, sc.I, sc.K, sc.O].concat(circlePts(sc.O, sc.R));
+  var vb = viewBox(52, sup, 46);
+  var b = baseParts(R, sc);
+  b += R.line(sc.O, sc.A, 'stroke="' + COL.O + '" stroke-width="2.4" stroke-dasharray="2 7" stroke-linecap="round" fill="none"');
+  b += R.line(sc.O, sc.I, 'stroke="' + COL.teal + '" stroke-width="3" stroke-dasharray="8 6" fill="none"');
+  b += R.line(sc.I, sc.A, 'stroke="' + COL.pink + '" stroke-width="5.5" stroke-linecap="round" fill="none"');
+  b += R.line(sc.I, sc.K, 'stroke="' + COL.blue + '" stroke-width="5.5" stroke-linecap="round" fill="none"');
+  b += R.dot(sc.A, COL.tris) + R.dot(sc.B, COL.tris) + R.dot(sc.C, COL.tris);
+  b += R.dot(sc.I, COL.I, 5.5) + R.dot(sc.K, COL.K, 7) + R.dot(sc.O, COL.O, 4.5);
+  b += R.label(sc.A, 'A', 14, -18)
+     + R.label(sc.B, 'B', -32, 10)
+     + R.label(sc.C, 'C', 18, 12)
+     + R.label(sc.I, 'I', 38, -6, COL.I)
+     + R.label(sc.K, 'K', 14, 34, COL.clawDeep)
+     + R.label(sc.O, 'O', -26, -12, COL.O, 17)
+     + R.label(mid(sc.I, sc.A), 'IA', 24, -10, '#e75480', 16)
+     + R.label(mid(sc.I, sc.K), 'IK', 32, 4, COL.blue, 16)
+     + R.label(mid(sc.O, sc.A), 'R', -16, -6, COL.teal, 15);
+  return R.wrap(vb.str, b);
+}
+
+function buildLiveSVG(A) {
+  var sc = computeSceneFixed(A);
+  var R = renderer(52);
+  var b = baseParts(R, sc);
+  b += clawParts(R, sc, [sc.B, sc.C, sc.I]);
+  b += R.dot(sc.A, COL.tris) + R.dot(sc.B, COL.tris) + R.dot(sc.C, COL.tris);
+  b += R.dot(sc.I, COL.I, 5.5) + R.dot(sc.K, COL.K, 7) + R.dot(sc.O, COL.O, 4);
+  b += R.label(sc.A, 'A', 14, -18)
+     + R.label(sc.B, 'B', -32, 10)
+     + R.label(sc.C, 'C', 18, 12)
+     + R.label(sc.I, 'I', -34, -8, COL.I)
+     + R.label(sc.K, 'K', 14, 34, COL.clawDeep)
+     + R.label(sc.O, 'O', -26, -12, COL.O, 16);
+  return R.wrap('-218.4 -312 436.8 551.2', b);
+}
+
+/* ================= 吉祥物 ================= */
+var mascots = {
+  sakura: function () {
+    return '' +
+    '<svg viewBox="0 0 150 162" xmlns="http://www.w3.org/2000/svg" class="mascot-svg">' +
+      '<path d="M38 64 C12 72 8 108 22 130 C28 108 40 94 54 88 Z" fill="#ff9ec7"/>' +
+      '<path d="M112 64 C138 72 142 108 128 130 C122 108 110 94 96 88 Z" fill="#ff9ec7"/>' +
+      '<ellipse cx="75" cy="70" rx="46" ry="44" fill="#ffb3d6"/>' +
+      '<ellipse cx="75" cy="76" rx="36" ry="34" fill="#ffe9dc"/>' +
+      '<path d="M39 72 C40 34 58 24 75 24 C92 24 110 34 111 72 C104 50 96 44 88 47 C84 35 66 35 62 47 C54 44 46 50 39 72 Z" fill="#ff9ec7"/>' +
+      '<path d="M104 32 l3.5 7.5 7.5 3.5 -7.5 3.5 -3.5 7.5 -3.5 -7.5 -7.5 -3.5 7.5 -3.5 Z" fill="#ffd93b"/>' +
+      '<ellipse cx="60" cy="82" rx="6.5" ry="8.5" fill="#5b3d63"/>' +
+      '<ellipse cx="90" cy="82" rx="6.5" ry="8.5" fill="#5b3d63"/>' +
+      '<circle cx="62.5" cy="78.5" r="2.6" fill="#ffffff"/>' +
+      '<circle cx="92.5" cy="78.5" r="2.6" fill="#ffffff"/>' +
+      '<ellipse cx="50" cy="92" rx="7" ry="4" fill="#ffb3c1" opacity="0.85"/>' +
+      '<ellipse cx="100" cy="92" rx="7" ry="4" fill="#ffb3c1" opacity="0.85"/>' +
+      '<path d="M69 94 Q75 101 81 94" stroke="#c96a7c" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
+      '<path d="M52 114 C58 106 92 106 98 114 C104 138 100 152 98 156 L52 156 C50 152 46 138 52 114 Z" fill="#7ec2ff"/>' +
+      '<path d="M56 114 L75 130 L94 114 C88 108 62 108 56 114 Z" fill="#ffffff"/>' +
+      '<path d="M70 126 l-11 -6 0 13 Z" fill="#ff6b9d"/>' +
+      '<path d="M80 126 l11 -6 0 13 Z" fill="#ff6b9d"/>' +
+      '<circle cx="75" cy="126" r="5" fill="#ff6b9d"/>' +
+    '</svg>';
+  },
+  chick: function () {
+    return '' +
+    '<svg viewBox="0 0 124 134" xmlns="http://www.w3.org/2000/svg" class="mascot-svg">' +
+      '<g stroke="#f4a52c" stroke-width="4.6" stroke-linecap="round" fill="none">' +
+        '<path d="M50 116 L50 124 M50 124 L43 130 M50 124 L50 131 M50 124 L57 130"/>' +
+        '<path d="M74 116 L74 124 M74 124 L67 130 M74 124 L74 131 M74 124 L81 130"/>' +
+      '</g>' +
+      '<circle cx="62" cy="70" r="40" fill="#ffd93b"/>' +
+      '<path d="M26 64 C14 72 14 88 28 94 C24 82 26 72 32 68 Z" fill="#ffc93c"/>' +
+      '<path d="M98 64 C110 72 110 88 96 94 C100 82 98 72 92 68 Z" fill="#ffc93c"/>' +
+      '<path d="M58 32 C58 22 63 15 70 12 C67 21 69 25 74 30 C68 34 62 34 58 32 Z" fill="#ffc93c"/>' +
+      '<circle cx="49" cy="62" r="5.6" fill="#3a2d1f"/>' +
+      '<circle cx="75" cy="62" r="5.6" fill="#3a2d1f"/>' +
+      '<circle cx="51" cy="59.6" r="2" fill="#ffffff"/>' +
+      '<circle cx="77" cy="59.6" r="2" fill="#ffffff"/>' +
+      '<path d="M55 72 L69 72 L62 82 Z" fill="#f4a52c" stroke="#e59520" stroke-width="1.5" stroke-linejoin="round"/>' +
+      '<ellipse cx="40" cy="74" rx="6.5" ry="4" fill="#ffab9c" opacity="0.85"/>' +
+      '<ellipse cx="84" cy="74" rx="6.5" ry="4" fill="#ffab9c" opacity="0.85"/>' +
+    '</svg>';
+  }
+};
+
+function clawIcon() {
+  return '' +
+  '<svg viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg" class="claw-svg">' +
+    '<g stroke="' + COL.claw + '" stroke-width="15" stroke-linecap="round" fill="none">' +
+      '<path d="M52 52 C 64 100 66 132 60 158"/>' +
+      '<path d="M52 52 C 88 88 108 116 118 148"/>' +
+      '<path d="M52 52 C 106 64 142 90 158 126"/>' +
+    '</g>' +
+    '<circle cx="60" cy="158" r="9" fill="' + COL.claw + '"/>' +
+    '<circle cx="118" cy="148" r="9" fill="' + COL.claw + '"/>' +
+    '<circle cx="158" cy="126" r="9" fill="' + COL.claw + '"/>' +
+    '<circle cx="52" cy="52" r="17" fill="#ffb84d" stroke="#ffffff" stroke-width="5"/>' +
+    '<text x="52" y="59" text-anchor="middle" font-size="19" font-weight="800" fill="#ffffff">K</text>' +
+    '<path d="M150 34 l4 9 9 4 -9 4 -4 9 -4 -9 -9 -4 9 -4 Z" fill="#ffd93b"/>' +
+    '<path d="M170 70 l2.6 6 6 2.6 -6 2.6 -2.6 6 -2.6 -6 -6 -2.6 6 -2.6 Z" fill="#ffd93b" opacity="0.85"/>' +
+  '</svg>';
+}
+
+/* ================= 导出 ================= */
+var FIG = {
+  sub: sub, add: add, mul: mul, dist: dist, mid: mid, unit: unit, ang: ang,
+  COL: COL,
+  computeScene: computeSceneFixed,
+  renderer: renderer,
+  viewBox: viewBox,
+  buildStatement: buildStatement,
+  buildProof: buildProof,
+  buildExcenter: buildExcenter,
+  buildEuler: buildEuler,
+  buildLiveSVG: buildLiveSVG,
+  mascots: mascots,
+  clawIcon: clawIcon
+};
+
+global.FIG = FIG;
+if (typeof module !== 'undefined' && module.exports) module.exports = FIG;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  /* ---------- 樱花花瓣 ---------- */
+  if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var holder = $('#petals');
+    for (var i = 0; i < 16; i++) {
+      var sp = document.createElement('span');
+      sp.className = 'petal';
+      var sz = 9 + Math.random() * 9;
+      sp.style.left = (Math.random() * 100) + 'vw';
+      sp.style.width = sz + 'px';
+      sp.style.height = (sz * 0.9) + 'px';
+      sp.style.animationDuration = (11 + Math.random() * 10) + 's';
+      sp.style.animationDelay = (-Math.random() * 20) + 's';
+      sp.style.opacity = 0.3 + Math.random() * 0.5;
+      holder.appendChild(sp);
+    }
+  }
+
+  /* ---------- 吉祥物与插图挂载 ---------- */
+  $$('[data-mascot]').forEach(function (el) {
+    var k = el.getAttribute('data-mascot');
+    if (k === 'sakura') el.innerHTML = FIG.mascots.sakura();
+    else if (k === 'chick') el.innerHTML = FIG.mascots.chick();
+    else if (k === 'claw') el.innerHTML = FIG.clawIcon();
+  });
+  $('[data-fig="statement"]').innerHTML = FIG.buildStatement({});
+  $('[data-fig="statementK"]').innerHTML = FIG.buildStatement({ circleK: true, hideO: true });
+  $('[data-fig="excenter"]').innerHTML = FIG.buildExcenter({});
+  $('[data-fig="euler"]').innerHTML = FIG.buildEuler({});
+
+  /* ---------- 证明步骤联动 ---------- */
+  var figProof = $('#figProof');
+  figProof.innerHTML = FIG.buildProof({ visible: [true, false, false] });
+  var psvg = figProof.querySelector('svg');
+  var pgs = [psvg.querySelector('g.g1'), psvg.querySelector('g.g2'), psvg.querySelector('g.g3')];
+  var proofVis = [true, false, false];
+  var stepEls = $$('#proofSteps .step');
+  function applyProof() {
+    pgs.forEach(function (g, i) { g.style.opacity = proofVis[i] ? '1' : '0'; });
+    stepEls.forEach(function (el, i) { el.classList.toggle('on', proofVis[i]); });
+  }
+  stepEls.forEach(function (el, i) {
+    el.addEventListener('click', function () { proofVis[i] = !proofVis[i]; applyProof(); });
+  });
+  applyProof();
+
+  /* ---------- 互动图形 ---------- */
+  var figLive = $('#figLive'), sxA = $('#sxA'), syA = $('#syA');
+  var nKB = $('#nKB'), nKC = $('#nKC'), nKI = $('#nKI'), eqOut = $('#eqOut'), angOut = $('#angOut');
+  function drawLive() {
+    var A = { x: parseFloat(sxA.value), y: parseFloat(syA.value) };
+    var sc = FIG.computeScene(A);
+    figLive.innerHTML = FIG.buildLiveSVG(A);
+    var KB = FIG.dist(sc.K, sc.B), KC = FIG.dist(sc.K, sc.C), KI = FIG.dist(sc.K, sc.I);
+    nKB.textContent = KB.toFixed(3);
+    nKC.textContent = KC.toFixed(3);
+    nKI.textContent = KI.toFixed(3);
+    var d = Math.max(Math.abs(KB - KC), Math.abs(KB - KI));
+    var ok = d < 0.0005;
+    eqOut.textContent = ok ? '✓ KB = KC = KI 恒成立！鸡爪认证 🐤' : '咦？差值 = ' + d.toFixed(4) + '，再拖拖看';
+    eqOut.className = 'eq' + (ok ? ' ok' : '');
+    angOut.textContent = '∠A = ' + sc.angA.toFixed(1) + '°　∠B = ' + sc.angB.toFixed(1) + '°　∠C = ' + sc.angC.toFixed(1) + '°';
+  }
+  sxA.addEventListener('input', drawLive);
+  syA.addEventListener('input', drawLive);
+  $('#randBtn').addEventListener('click', function () {
+    sxA.value = (Math.random() * 4.4 - 2.2).toFixed(2);
+    syA.value = (2.6 + Math.random() * 2.6).toFixed(2);
+    drawLive();
+  });
+  drawLive();
+
+  /* ---------- 练习答案 ---------- */
+  $$('.ansBtn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var a = btn.parentElement.querySelector('.ans');
+      var open = a.classList.toggle('show');
+      btn.textContent = open ? '收起答案' : '看答案 🌸';
+    });
+  });
+
+  /* ---------- 翻页导航 ---------- */
+  var slides = $$('.slide');
+  var dotsBox = $('#dots');
+  var cur = 0;
+  slides.forEach(function (s, i) {
+    var d = document.createElement('span');
+    d.className = 'dot';
+    d.title = '第 ' + (i + 1) + ' 页';
+    d.addEventListener('click', function () { go(i); });
+    dotsBox.appendChild(d);
+  });
+  var dots = $$('.dot', dotsBox);
+  function go(i) {
+    cur = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach(function (s, k) { s.classList.toggle('active', k === cur); });
+    dots.forEach(function (d, k) { d.classList.toggle('on', k === cur); });
+    $('#bar').style.width = ((cur + 1) / slides.length * 100) + '%';
+    $('#counter').textContent = (cur + 1) + ' / ' + slides.length;
+    $('#prevBtn').disabled = cur === 0;
+    $('#nextBtn').disabled = cur === slides.length - 1;
+    slides[cur].scrollTop = 0;
+  }
+  $('#prevBtn').addEventListener('click', function () { go(cur - 1); });
+  $('#nextBtn').addEventListener('click', function () { go(cur + 1); });
+  $('#startBtn').addEventListener('click', function () { go(1); });
+  $('#fsBtn').addEventListener('click', function () {
+    if (!document.fullscreenElement) {
+      if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+    } else if (document.exitFullscreen) {
+      document.exitFullscreen();
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    var t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { go(cur + 1); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { go(cur - 1); e.preventDefault(); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(slides.length - 1);
+  });
+  go(0);
+  var m = /#p(\d+)/.exec(location.hash || '');
+  if (m) { var n = parseInt(m[1], 10); if (n >= 1 && n <= slides.length) go(n - 1); }
+})();
+</script>
+</body>
+</html>

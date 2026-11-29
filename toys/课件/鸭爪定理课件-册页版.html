@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>鸭爪定理 · 几何竞赛讲义（册页版）</title>
+<style>
+:root{
+  --ink:#231f17;
+  --paper:#f7f0de;
+  --paper2:#f1e8d0;
+  --red:#a5331f;
+  --red-dark:#8d2a19;
+  --blue:#2f4d6b;
+  --gray:#8a8070;
+  --line:#cbbf9f;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  color:var(--ink);
+  font-family:Georgia,'Times New Roman','Songti SC','STSong','Noto Serif SC',serif;
+  background-color:#1d1913;
+  background-image:
+    radial-gradient(1400px 900px at 50% -10%, #322b22 0%, #1d1913 62%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='5'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E");
+  overflow:hidden;
+}
+
+/* ---------- 外框：顶栏 / 舞台 / 底栏 ---------- */
+.wall{height:100%; display:flex; flex-direction:column; min-height:0}
+.deckbar{
+  flex:0 0 auto;
+  display:flex; justify-content:space-between; align-items:center; gap:14px;
+  padding:12px 26px 8px;
+  color:#cfc4a6; font-size:12.5px; letter-spacing:.3em;
+}
+.deckbar .hint{letter-spacing:.14em; color:#9d9074}
+.deck-viewport{flex:1 1 auto; position:relative; overflow:hidden; min-height:0}
+.deck-stage{
+  position:absolute; left:50%; top:50%;
+  width:1040px; height:720px;
+  transform:translate(-50%,-50%);
+  transform-origin:center center;
+}
+.deckfoot{
+  flex:0 0 auto;
+  display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:10px;
+  padding:8px 26px 14px;
+  color:#cfc4a6; font-size:12.5px; letter-spacing:.22em;
+}
+.deckfoot .foot-page{text-align:right; font-variant-numeric:tabular-nums}
+.nav{display:flex; align-items:center; gap:14px}
+.navbtn{
+  font:inherit; font-size:12.5px; letter-spacing:.14em;
+  color:#e6dab8; background:rgba(247,240,222,.06);
+  border:1.5px solid #6f6247; border-radius:3px;
+  padding:6px 13px; cursor:pointer; transition:all .12s ease;
+}
+.navbtn:hover{background:rgba(247,240,222,.15); border-color:#a5946c}
+.dots{display:flex; gap:7px}
+.dot{
+  width:9px; height:9px; padding:0; border-radius:50%;
+  border:1.5px solid #9a8c6c; background:transparent; cursor:pointer; transition:all .15s;
+}
+.dot:hover{border-color:#c05540}
+.dot.on{background:#c05540; border-color:#c05540}
+
+/* ---------- 册页 ---------- */
+.page{
+  position:absolute; inset:0;
+  padding:44px 58px 34px;
+  background-color:var(--paper);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='4'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+  border:1px solid #d9cfb4;
+  box-shadow:0 30px 80px rgba(0,0,0,.62);
+  display:flex; flex-direction:column;
+  opacity:0; transform:translateX(56px);
+  transition:opacity .38s ease, transform .46s cubic-bezier(.22,.75,.26,1);
+  pointer-events:none;
+  overflow:hidden;
+}
+.page::before{
+  content:""; position:absolute; inset:12px;
+  border:1px solid rgba(35,31,23,.26);
+  pointer-events:none;
+}
+.page.before{transform:translateX(-56px)}
+.page.active{opacity:1; transform:translateX(0); pointer-events:auto}
+.deck-stage:not(.ready) .page{transition:none}
+.sheet-head{
+  flex:0 0 auto;
+  display:flex; justify-content:space-between; align-items:center; gap:12px;
+  font-size:12px; letter-spacing:.3em; color:var(--gray);
+  border-bottom:1px solid var(--line);
+  padding-bottom:9px; margin-bottom:14px;
+}
+.sheet-body{flex:1 1 auto; min-height:0; display:flex; flex-direction:column}
+.sheet-foot{
+  flex:0 0 auto;
+  text-align:center; font-size:12px; letter-spacing:.5em; color:var(--gray);
+  border-top:1px solid var(--line);
+  padding-top:8px; margin-top:12px;
+}
+
+/* ---------- 通用排版 ---------- */
+h2.ptitle{
+  display:flex; align-items:center; gap:14px;
+  font-size:26px; letter-spacing:.15em; font-weight:900;
+  margin:0 0 14px;
+}
+h2.ptitle .num{
+  width:42px; height:42px; flex:0 0 auto;
+  background:var(--red); color:var(--paper);
+  border-radius:5px; display:grid; place-items:center;
+  font-size:19px; letter-spacing:0;
+  box-shadow:2px 3px 0 rgba(0,0,0,.22);
+}
+p{font-size:15.5px; line-height:1.95; margin:10px 0; text-align:justify}
+.lead{font-size:16px}
+sub{font-size:.68em}
+.dim{color:var(--gray); font-size:.86em}
+.hl{color:var(--red); font-weight:700}
+.g2{display:grid; gap:26px; align-items:start}
+.center{text-align:center}
+
+/* 图版 */
+.plate{margin:0; border:3px double var(--ink); background:var(--paper); padding:10px 10px 4px}
+.plate svg{display:block; width:100%; height:auto}
+.plate figcaption{text-align:center; font-size:12.5px; color:var(--gray); letter-spacing:.12em; padding:8px 0 4px}
+.plate figcaption b{color:var(--red)}
+.legend{display:flex; gap:26px; justify-content:center; align-items:center; font-size:12.5px; color:#5c5342; letter-spacing:.06em}
+.mark{display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:middle}
+
+/* 定理框 / 注释 / 公式 */
+.thm{border:2px solid var(--ink); border-left:8px solid var(--red); background:var(--paper2); padding:13px 20px 10px; font-size:15px; line-height:1.9}
+.thm .thm-tag{display:inline-block; background:var(--ink); color:var(--paper); font-size:12.5px; letter-spacing:.28em; padding:2px 11px 2px 13px; margin:0 10px 6px 0}
+.thm p{font-size:15px; margin:8px 0 6px}
+.note{border:1px dashed #ab9d7c; background:#f5edd8; padding:10px 18px; margin:14px 0 0; font-size:14px; line-height:1.85; color:#4c4433}
+.note::before{content:"注 "; color:var(--red); font-weight:700}
+.formula{text-align:center; font-size:20px; letter-spacing:.04em; margin:18px 0; color:var(--ink)}
+.formula b{color:var(--red)}
+
+/* 步骤 */
+.steps{list-style:none; padding:0; margin:4px 0 0}
+.steps li{position:relative; padding:11px 0 11px 56px; border-bottom:1px dashed var(--line); font-size:15px; line-height:1.9; text-align:justify}
+.steps li:last-child{border-bottom:0}
+.steps .stnum{position:absolute; left:0; top:13px; width:36px; height:36px; border-radius:50%; background:var(--red); color:var(--paper); display:grid; place-items:center; font-size:16px; font-weight:700; box-shadow:2px 2px 0 rgba(0,0,0,.2)}
+
+/* 卡片 */
+.cards{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:12px}
+.card{border:2px solid var(--ink); background:#fbf6ea; padding:12px 16px 10px}
+.card h4{margin:0 0 6px; font-size:15.5px; letter-spacing:.08em}
+.card h4 .hl{font-size:13px; letter-spacing:.2em}
+.card p{font-size:14px; line-height:1.8; margin:6px 0}
+.ansline{color:#5c5342; font-size:13.5px; border-top:1px dashed var(--line); padding-top:8px; margin-top:8px}
+.ansline b{color:var(--red)}
+
+/* 例题 */
+.ex-tag{display:inline-block; border:2px solid var(--ink); padding:1px 9px; font-size:13px; letter-spacing:.18em; margin-right:8px; background:var(--paper); vertical-align:2px}
+.ex-q{font-size:15.5px; line-height:1.9; text-align:justify}
+.sol{border-left:6px solid var(--red); background:var(--paper2); padding:10px 16px; margin-top:12px}
+.sol .sol-tag{color:var(--red); font-weight:700; letter-spacing:.2em; font-size:14px}
+.sol p{font-size:14.5px; line-height:1.88; margin:6px 0}
+
+/* ---------- 封面 ---------- */
+.cover-grid{display:grid; grid-template-columns:1fr 470px; gap:20px; height:100%; align-items:center}
+.cover-kicker{font-size:13px; letter-spacing:.6em; color:var(--gray); margin-bottom:16px}
+.cover-title{font-size:64px; letter-spacing:.18em; margin:0 0 8px; line-height:1.14; text-shadow:2px 3px 0 rgba(165,51,31,.16)}
+.cover-rule{width:110px; height:0; border-top:2px solid var(--red); margin:16px 0}
+.cover-sub{font-size:16.5px; letter-spacing:.06em; color:#45392b; margin:0}
+.cover-toc{font-size:13px; color:var(--gray); letter-spacing:.1em; margin-top:40px; line-height:2}
+.cover-toc b{color:var(--red)}
+.cover-right{display:flex; flex-direction:column; align-items:center; gap:18px}
+.seal{
+  width:84px; height:172px;
+  background:var(--red); color:#f6e8cf;
+  border:3px solid var(--red-dark); border-radius:7px;
+  box-shadow:2px 3px 0 rgba(0,0,0,.28), 0 0 0 2px rgba(141,42,25,.25) inset;
+  writing-mode:vertical-rl; text-orientation:upright;
+  padding:12px 0;
+  font-size:26px; font-weight:700; letter-spacing:.24em;
+  opacity:.93; transform:rotate(3.2deg);
+  user-select:none; pointer-events:none;
+}
+.seal span{margin:0 auto}
+
+/* ---------- 实验室 ---------- */
+.lab{display:grid; grid-template-columns:1fr 298px; gap:20px; align-items:stretch}
+.lab-stage{border:3px double var(--ink); background:var(--paper); padding:7px}
+.lab-stage svg{display:block; width:100%; height:auto; touch-action:none; user-select:none; -webkit-user-select:none}
+#live-svg text{font-family:Georgia,'Times New Roman','Songti SC','STSong',serif}
+.lab-ctrl{display:flex; flex-direction:column; gap:9px}
+.lab-tip{font-size:13px; color:#5c5342; border:1px dashed var(--line); padding:7px 12px; background:#f5edd8}
+.lab-tip b{color:var(--red)}
+.switches{display:flex; flex-wrap:wrap; gap:7px}
+.lab-btns{display:flex; gap:7px}
+.btn{
+  font:inherit; font-size:13.5px; padding:6px 12px;
+  border:2px solid var(--ink); background:var(--paper); color:var(--ink);
+  cursor:pointer; border-radius:3px;
+  box-shadow:2px 2px 0 var(--ink);
+  transition:transform .06s ease, box-shadow .06s ease;
+}
+.btn:hover{transform:translate(-1px,-1px); box-shadow:3px 3px 0 var(--ink)}
+.btn:active{transform:translate(1px,1px); box-shadow:1px 1px 0 var(--ink)}
+.btn[aria-pressed="true"]{background:var(--ink); color:var(--paper)}
+.panel{border:2px solid var(--ink); background:var(--paper); font-size:13px}
+.panel .prow{display:flex; align-items:baseline; gap:8px; padding:8px 12px; border-bottom:1px solid #ddd1ad; line-height:1.6}
+.panel .prow:last-child{border-bottom:0}
+.panel .pk{color:var(--red); font-weight:700; white-space:nowrap; font-size:12.5px}
+.panel .pv{font-variant-numeric:tabular-nums}
+.panel b{color:var(--red)}
+.panel .dim{font-size:11.5px; color:var(--gray)}
+.panel-foot{font-size:11.5px; color:var(--gray); line-height:1.7}
+
+/* ---------- 尾页 ---------- */
+.close-body{align-items:center; justify-content:center; text-align:center; gap:6px}
+.close-duck{margin-bottom:2px}
+.close-title{font-size:34px; letter-spacing:.5em; margin:16px 0 6px; font-weight:900}
+.close-line{font-size:14.5px; color:#5c5342; letter-spacing:.3em}
+.close-note{font-size:12.5px; color:var(--gray); letter-spacing:.08em}
+
+/* 留白页的字号与底栏微调 */
+.pg-air p{font-size:16.5px; line-height:2.05}
+.pg-air .card p{font-size:15px; line-height:1.9}
+.pg-air .note{font-size:15px; line-height:1.95}
+.pg-air .steps li{font-size:15.5px; line-height:2; padding:14px 0 14px 58px}
+.pg-air .steps .stnum{top:16px}
+.pg-air .thm{font-size:15.5px}
+.pg-air .thm p{font-size:15.5px}
+.pg-air .legend{margin-top:auto}
+.pg-air .next-hint{text-align:center; color:var(--gray); font-size:13px; letter-spacing:.22em; margin:10px 0 0}
+
+@media (max-width:700px){
+  .deckbar{font-size:11px; letter-spacing:.18em; padding:9px 12px 6px}
+  .deckbar .hint{display:none}
+  .deckfoot{font-size:11px; padding:6px 12px 10px; gap:6px}
+  .navbtn{padding:5px 9px; font-size:11px}
+}
+</style>
+</head>
+<body>
+<div class="wall">
+
+  <header class="deckbar">
+    <span>鸭爪定理 · 版画册页</span>
+    <span class="hint">← → 翻页 · 顶部圆点跳页 · 第 6 页可拖动顶点</span>
+  </header>
+
+  <div class="deck-viewport" id="deck-viewport">
+    <div class="deck-stage" id="deck-stage">
+
+      <!-- ============ 一 · 封面 ============ -->
+      <section class="page" id="pg1">
+        <div class="sheet-head"><span>数学竞赛 · 平面几何讲义</span><span>鸭爪定理 · 壹册</span></div>
+        <div class="sheet-body">
+          <div class="cover-grid">
+            <div>
+              <div class="cover-kicker">数 学 竞 赛 · 平 面 几 何</div>
+              <h1 class="cover-title">鸭爪定理</h1>
+              <div class="cover-rule"></div>
+              <p class="cover-sub">三角形垂心关于三边的对称点，尽在外接圆上</p>
+              <p class="cover-toc">
+                本册目录：<b>壹</b> 定理陈述 · <b>贰</b> 定理证明 · <b>叁</b> 拖动实验室<br>
+                <b>肆</b> 推论与应用 · <b>伍</b> 例题 · <b>陆</b> 小结与练习
+              </p>
+            </div>
+            <div class="cover-right">
+              <div class="seal"><span>鸭爪定理</span></div>
+              <figure class="plate" style="width:430px">
+                <div data-fig="cover"></div>
+              </figure>
+            </div>
+          </div>
+        </div>
+        <div class="sheet-foot"><span>— 一 —</span></div>
+      </section>
+
+      <!-- ============ 二 · 定理陈述（图 + 定理） ============ -->
+      <section class="page" id="pg2">
+        <div class="sheet-head"><span>壹 · 定理陈述</span><span>鸭爪定理 · 几何讲义</span></div>
+        <div class="sheet-body">
+          <h2 class="ptitle"><span class="num">壹</span>定理陈述</h2>
+          <p class="lead">把垂心 H 绕三条边各「翻」一次，得到三个镜像点。它们会飘到哪里去？答案很安静——一步也不多，全都停在同一枚圆上。</p>
+          <div class="g2" style="grid-template-columns:404px 1fr; margin-top:6px;">
+            <div class="thm" style="margin-top:2px">
+              <span class="thm-tag">鸭爪定理</span>
+              <p>设 H 是 △ABC 的垂心，H<sub>a</sub>、H<sub>b</sub>、H<sub>c</sub> 分别是 H 关于边 BC、CA、AB 的对称点。</p>
+              <p>则 <span class="hl">H<sub>a</sub>、H<sub>b</sub>、H<sub>c</sub> 三点都在 △ABC 的外接圆 ⊙O 上</span>。</p>
+            </div>
+            <figure class="plate">
+              <div data-fig="statement" style="max-width:460px; margin:0 auto"></div>
+              <figcaption>图一 · 三枚朱红点 H<sub>a</sub>、H<sub>b</sub>、H<sub>c</sub> 全在 ⊙O 上</figcaption>
+            </figure>
+          </div>
+        </div>
+        <div class="sheet-foot"><span>— 二 —</span></div>
+      </section>
+
+      <!-- ============ 三 · 定理陈述（读法与名字） ============ -->
+      <section class="page pg-air" id="pg3">
+        <div class="sheet-head"><span>壹 · 定理陈述（续）</span><span>鸭爪定理 · 几何讲义</span></div>
+        <div class="sheet-body">
+          <h2 class="ptitle"><span class="num">壹</span>三条读法 · 一个名字</h2>
+          <p><b>等价的说法。</b>三条高 AD、BE、CF 延长后与 ⊙O 又各有一个交点——这些交点正是 H<sub>a</sub>、H<sub>b</sub>、H<sub>c</sub>。换句话说：<span class="hl">高的延长线落在圆上的那一点，恰好就是垂心关于这条边的镜像</span>。这条「再认」在解题时比定理本身还常用。</p>
+          <p><b>名字的来历。</b>把垂心 H 到三个对称点的线段画出来（图一中三根朱红的「趾」），三趾岔开、汇于垂心，像极了拓在纸上的鸭掌纹，于是得了「鸭爪」这个民间爱称。</p>
+          <div class="cards">
+            <div class="card">
+              <h4>姊妹一 · 鸡爪定理 <span class="hl">内心</span></h4>
+              <p>角 A 的平分线与外接圆交于 M，I 为内心，则 <b>MB = MC = MI</b>。四条等长线段从 M 张开，像一只鸡爪。</p>
+            </div>
+            <div class="card">
+              <h4>姊妹二 · 鸭爪定理 <span class="hl">垂心</span></h4>
+              <p>H 关于三边的镜像 H<sub>a</sub>、H<sub>b</sub>、H<sub>c</sub> 全在外接圆上。三根「趾」从 H 岔开，像一只鸭掌。</p>
+            </div>
+          </div>
+          <div class="note">本章配图取锐角三角形，图形最舒展；结论对任意非退化三角形都成立——第 6 页的拖动实验室里，可以亲手把它拖成钝角验证。</div>
+        </div>
+        <div class="sheet-foot"><span>— 三 —</span></div>
+      </section>
+
+      <!-- ============ 四 · 证明（关键结构图） ============ -->
+      <section class="page" id="pg4">
+        <div class="sheet-head"><span>贰 · 定理证明</span><span>鸭爪定理 · 几何讲义</span></div>
+        <div class="sheet-body">
+          <h2 class="ptitle"><span class="num">贰</span>定理证明 · 关键结构</h2>
+          <figure class="plate" style="width:600px; margin:0 auto">
+            <div data-fig="proof"></div>
+            <figcaption>图二 · 一次对称（①）＋一次垂心计算（②）→ 共圆（③）</figcaption>
+          </figure>
+        </div>
+        <div class="sheet-foot"><span>— 四 —</span></div>
+      </section>
+
+      <!-- ============ 五 · 证明（三步走） ============ -->
+      <section class="page pg-air" id="pg5">
+        <div class="sheet-head"><span>贰 · 定理证明（步骤）</span><span>鸭爪定理 · 几何讲义</span></div>
+        <div class="sheet-body">
+          <h2 class="ptitle"><span class="num">贰</span>证明 · 三步走</h2>
+          <ol class="steps">
+            <li><span class="stnum">①</span><b>对称第一步。</b>H 与 H<sub>a</sub> 关于 BC 对称，于是 BC 是 HH<sub>a</sub> 的垂直平分线：垂足 D 是 HH<sub>a</sub> 的中点，且对称不改张开的角度——<span class="hl">∠BH<sub>a</sub>C = ∠BHC</span>。</li>
+            <li><span class="stnum">②</span><b>垂心的一行计算。</b>因为 BH ⊥ AC、CH ⊥ AB，所以 ∠HBC = 90° − ∠C，∠HCB = 90° − ∠B。在 △BHC 中：<br><b>∠BHC = 180° − (90° − ∠C) − (90° − ∠B) = ∠B + ∠C = 180° − ∠A。</b></li>
+            <li><span class="stnum">③</span><b>圆就在眼前。</b>把两步接起来：∠BH<sub>a</sub>C = 180° − ∠A，即 <span class="hl">∠BH<sub>a</sub>C + ∠BAC = 180°</span>。锐角三角形中 H<sub>a</sub> 与 A 分居 BC 两侧，由「对角互补」判定知 A、B、H<sub>a</sub>、C 四点共圆；而 A、B、C 确定唯一的圆，正是外接圆 ⊙O。所以 H<sub>a</sub> ∈ ⊙O。对 H<sub>b</sub>、H<sub>c</sub> 完全同理。∎</li>
+          </ol>
+          <div class="note">解题时更常用它的「角语言」：见到外接圆上的点 P 与其关于某边的对称点 P′，立刻有 ∠BP′C = ∠BPC（对称），再配合圆周角关系（∠BPC = ∠BAC 或 180° − ∠A），往往一步导出四点共圆或角相等。「逆定理」不新鲜，就是这记「对称 + 导角」的组合拳。</div>
+        </div>
+        <div class="sheet-foot"><span>— 五 —</span></div>
+      </section>
+
+      <!-- ============ 六 · 拖动实验室 ============ -->
+      <section class="page" id="pg6">
+        <div class="sheet-head"><span>叁 · 拖动实验室</span><span>鸭爪定理 · 几何讲义</span></div>
+        <div class="sheet-body">
+          <h2 class="ptitle"><span class="num">叁</span>拖动实验室</h2>
+          <p class="lead" style="margin:0 0 10px">拖动顶点 A、B、C 任意改变三角形（锐角、钝角随时切换）。右侧面板实时演算三件事：对称保角、共圆判据、以及「到 O 的距离恒等于 R」。</p>
+          <div class="lab">
+            <div class="lab-stage"><svg id="live-svg" xmlns="http://www.w3.org/2000/svg"></svg></div>
+            <div class="lab-ctrl">
+              <div class="lab-tip">按住 <b>A、B、C</b> 拖动 ⇢ 图形与数字同步刷新。</div>
+              <div class="switches">
+                <button class="btn" data-toggle="circle" aria-pressed="true">外接圆</button>
+                <button class="btn" data-toggle="alt" aria-pressed="true">高线</button>
+                <button class="btn" data-toggle="claw" aria-pressed="true">爪线</button>
+                <button class="btn" data-toggle="nine" aria-pressed="false">九点圆</button>
+              </div>
+              <div class="lab-btns">
+                <button class="btn" id="btn-reset">重置图形</button>
+                <button class="btn" id="btn-rand">随机形状</button>
+              </div>
+              <div class="panel">
+                <div class="prow"><span class="pk">① 对称保角</span><span class="pv" id="p1">—</span></div>
+                <div class="prow"><span class="pk">② 共圆判据</span><span class="pv" id="p2">—</span></div>
+                <div class="prow"><span class="pk">③ 落在圆上</span><span class="pv" id="p3">—</span></div>
+              </div>
+              <div class="panel-foot">面板只验证 H<sub>a</sub> 一组；H<sub>b</sub>、H<sub>c</sub> 完全同理。<span id="p4" style="display:block;margin-top:3px"></span></div>
+            </div>
+          </div>
+        </div>
+        <div class="sheet-foot"><span>— 六 —</span></div>
+      </section>
+
+      <!-- ============ 七 · 推论一 九点圆（文） ============ -->
+      <section class="page pg-air" id="pg7">
+        <div class="sheet-head"><span>肆 · 推论与应用</span><span>鸭爪定理 · 几何讲义</span></div>
+        <div class="sheet-body">
+          <h2 class="ptitle"><span class="num">肆</span>推论一 · 九点圆</h2>
+          <div class="g2" style="grid-template-columns:1fr 430px; margin:auto 0;">
+            <div>
+              <p>以 H 为中心、比例 1∶2 作位似（把每个点映到它与 H 连线的中点），外接圆 ⊙O 会被压成半径 R/2 的小圆 ⊙N，圆心 N 是 OH 的中点。现在看鸭爪定理的「发货」——</p>
+              <p>九个点（三垂足、三高线中点、三边中点）躺进同一个圆里，这就是著名的<span class="hl">九点圆</span>。鸭爪定理，正是它最轻的入门证明。</p>
+            </div>
+            <div class="thm" style="margin-top:2px">
+              H<sub>a</sub> 在 ⊙O 上，而 HH<sub>a</sub> 的中点正是垂足 D —— 所以 <b>D ∈ ⊙N</b>，同理 E、F ∈ ⊙N；<br>
+              A、B、C 在 ⊙O 上 —— 所以三条高线的中点 <b>∈ ⊙N</b>；<br>
+              再借例题 2 的引理（A′ 与 H 关于 BC 中点对称）—— 所以三边中点 <b>∈ ⊙N</b>。
+            </div>
+          </div>
+          <div class="legend">
+            <span><span class="mark" style="background:#231f17"></span>垂足 ×3</span>
+            <span><span class="mark" style="background:#f7f0de;border:1.8px solid #231f17"></span>三边中点 ×3</span>
+            <span><span class="mark" style="background:#f7f0de;border:1.8px solid #a5331f"></span>高线中点 ×3</span>
+          </div>
+          <p class="next-hint">▼ 九个点的全貌，见图版 · 下一页</p>
+        </div>
+        <div class="sheet-foot"><span>— 七 —</span></div>
+      </section>
+
+      <!-- ============ 八 · 图版：九点圆 ============ -->
+      <section class="page" id="pg8">
+        <div class="sheet-head"><span>图版 · 九点圆</span><span>鸭爪定理 · 几何讲义</span></div>
+        <div class="sheet-body">
+          <figure class="plate" style="width:620px; margin:0 auto">
+            <div data-fig="nine"></div>
+            <figcaption>图三 · 外接圆经 1∶2 位似得到的小圆 ⊙N，恰好穿过九个点</figcaption>
+          </figure>
+          <div class="legend" style="margin-top:10px;">
+            <span><span class="mark" style="background:#231f17"></span>垂足</span>
+            <span><span class="mark" style="background:#f7f0de;border:1.8px solid #231f17"></span>三边中点</span>
+            <span><span class="mark" style="background:#f7f0de;border:1.8px solid #a5331f"></span>高线中点</span>
+          </div>
+        </div>
+        <div class="sheet-foot"><span>— 八 —</span></div>
+      </section>
+
+      <!-- ============ 九 · 推论二 等角共轭 ============ -->
+      <section class="page" id="pg9">
+        <div class="sheet-head"><span>肆 · 推论与应用（续）</span><span>鸭爪定理 · 几何讲义</span></div>
+        <div class="sheet-body">
+          <h2 class="ptitle"><span class="num">肆</span>推论二 · 等角共轭的影子</h2>
+          <p>高线与半径，是一对「镜子里的恋人」：AH 与 AO 关于 ∠A 的平分线对称，于是有</p>
+          <figure class="plate" style="width:500px; margin:2px auto 0">
+            <div data-fig="angleLine"></div>
+          </figure>
+          <p style="margin-top:12px">图六中，红弧 ∠BAH 与蓝弧 ∠CAO 相等（均 = 90° − ∠B）：前者来自 AH ⊥ BC，后者来自 △AOC 等腰、圆心角 ∠AOC = 2∠B。这枚等角关系，是「O 与 H 互为等角共轭点」的开端，也是许多题目的暗门。</p>
+        </div>
+        <div class="sheet-foot"><span>— 九 —</span></div>
+      </section>
+
+      <!-- ============ 十 · 例 1 ============ -->
+      <section class="page" id="pg10">
+        <div class="sheet-head"><span>伍 · 例题</span><span>鸭爪定理 · 几何讲义</span></div>
+        <div class="sheet-body">
+          <h2 class="ptitle"><span class="num">伍</span>例题 · 一</h2>
+          <div class="g2" style="grid-template-columns:432px 1fr;">
+            <figure class="plate">
+              <div data-fig="ex1"></div>
+              <figcaption>图四 · K 就是 H 关于 BC 的对称点</figcaption>
+            </figure>
+            <div>
+              <p class="ex-q"><span class="ex-tag">例 1</span>设 H 为锐角 △ABC 的垂心，AD ⊥ BC 于 D，AD 的延长线交外接圆于点 K。求证：<b>HD = DK</b>。</p>
+              <div class="sol">
+                <span class="sol-tag">解</span>
+                <p>由鸭爪定理，H 关于 BC 的对称点既在直线 AH 上、又在 ⊙O 上。而直线 AD（即直线 AH）与 ⊙O 除 A 之外的唯一交点正是 K——所以 <b>K 是 H 的镜像点</b>。</p>
+                <p>镜像意味着 BC 垂直平分 HK；D 在 BC 上，故 D 是 HK 的中点，<b>HD = DK</b>。∎</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="sheet-foot"><span>— 十 —</span></div>
+      </section>
+
+      <!-- ============ 十一 · 例 2 ============ -->
+      <section class="page" id="pg11">
+        <div class="sheet-head"><span>伍 · 例题（续）</span><span>鸭爪定理 · 几何讲义</span></div>
+        <div class="sheet-body">
+          <h2 class="ptitle"><span class="num">伍</span>例题 · 二</h2>
+          <div class="g2" style="grid-template-columns:432px 1fr;">
+            <figure class="plate">
+              <div data-fig="app"></div>
+              <figcaption>图五 · 斜线区域为平行四边形 BA′CH</figcaption>
+            </figure>
+            <div>
+              <p class="ex-q"><span class="ex-tag">例 2</span>设 A′ 是 △ABC 外接圆上 A 的对径点（AA′ 为直径）。求证：四边形 <b>BA′CH</b> 是平行四边形。</p>
+              <div class="sol">
+                <span class="sol-tag">解</span>
+                <p>AA′ 为直径 ⇒ ∠ABA′ = ∠ACA′ = 90°（直径所对的圆周角），即 A′B ⊥ AB、A′C ⊥ AC。</p>
+                <p>又 CH ⊥ AB、BH ⊥ AC（垂心定义），于是 <b>A′B ∥ CH，A′C ∥ BH</b>，两组对边分别平行，<b>BA′CH 是平行四边形</b>。∎</p>
+                <p class="dim">顺带：对角线互相平分给出 A′ 与 H 关于 BC 中点对称——这正是九点圆里借用的那条引理。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="sheet-foot"><span>— 十一 —</span></div>
+      </section>
+
+      <!-- ============ 十二 · 小结与练习 ============ -->
+      <section class="page" id="pg12">
+        <div class="sheet-head"><span>陆 · 小结与练习</span><span>鸭爪定理 · 几何讲义</span></div>
+        <div class="sheet-body">
+          <h2 class="ptitle"><span class="num">陆</span>小结与练习</h2>
+          <div class="thm">
+            <span class="thm-tag">速记卡</span>
+            <p><b>一句话：</b>垂心关于三边的镜像，三个都落在（同一个）外接圆上。</p>
+            <p><b>三个抓手：</b>① 找等长——镜像是中点、垂直平分线段；② 找圆——「对称 + 补角」是四点共圆的快捷键；③ 导角——∠BH<sub>a</sub>C = ∠BHC = 180° − ∠A。</p>
+            <p><b>一个提醒：</b>钝角情形判据自动切换（对角互补 ↔ 同侧等角），结论岿然不动。</p>
+          </div>
+          <div class="cards" style="margin-top:16px;">
+            <div class="card">
+              <h4>练 1</h4>
+              <p>已知 ∠A = 70°，求 ∠BH<sub>a</sub>C 的度数。</p>
+              <p class="ansline">答：180° − 70° = <b>110°</b>。这正是「四点共圆」成立的理由本身。</p>
+            </div>
+            <div class="card">
+              <h4>练 2</h4>
+              <p>到拖动实验室把 A 拖成钝角、再拖回锐角：② 号面板的等式形式发生了什么变化？为什么 ③ 号永远成立？</p>
+              <p class="ansline">答：同侧时「对角互补」切换成「同侧等角」；③ 恒成立因为「到 O 的距离等于 R」正是「在 ⊙O 上」的定义。</p>
+            </div>
+          </div>
+        </div>
+        <div class="sheet-foot"><span>— 十二 —</span></div>
+      </section>
+
+      <!-- ============ 十三 · 尾页 ============ -->
+      <section class="page" id="pg13">
+        <div class="sheet-head"><span>尾页</span><span>鸭爪定理 · 几何讲义</span></div>
+        <div class="sheet-body close-body">
+          <div class="close-duck" data-duck="104"></div>
+          <h1 class="close-title">— 终 —</h1>
+          <p class="close-line">鸭爪定理 · 数学奥林匹克几何系列</p>
+          <p class="close-note">本册全部几何结论均经数值验证（40113 项随机检查全部通过，最大误差 &lt; 10⁻¹¹）。</p>
+        </div>
+        <div class="sheet-foot"><span>— 十三 —</span></div>
+      </section>
+
+    </div>
+  </div>
+
+  <footer class="deckfoot">
+    <span class="foot-title">鸭爪定理 · 几何讲义</span>
+    <span class="nav">
+      <button class="navbtn" id="btn-prev" type="button">‹ 上一页</button>
+      <span class="dots" id="dots"></span>
+      <button class="navbtn" id="btn-next" type="button">下一页 ›</button>
+    </span>
+    <span class="foot-page" id="pg-ind">1 / 13</span>
+  </footer>
+
+</div>
+
+<script>// ============================================================
+//  鸭爪定理 · 几何核心（浏览器 / Node 通用，不含 DOM 依赖）
+//  结论：垂心 H 关于三边 BC/CA/AB 的对称点 H_a/H_b/H_c 均在外接圆上
+// ============================================================
+
+const V = {
+  add: (a, b) => ({ x: a.x + b.x, y: a.y + b.y }),
+  sub: (a, b) => ({ x: a.x - b.x, y: a.y - b.y }),
+  mul: (a, k) => ({ x: a.x * k, y: a.y * k }),
+  dot: (a, b) => a.x * b.x + a.y * b.y,
+  cross: (a, b) => a.x * b.y - a.y * b.x,
+  len: (a) => Math.hypot(a.x, a.y),
+  norm: (a) => {
+    const l = Math.hypot(a.x, a.y) || 1;
+    return { x: a.x / l, y: a.y / l };
+  },
+  dist: (a, b) => Math.hypot(a.x - b.x, a.y - b.y),
+  lerp: (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }),
+  rot: (a, t) => ({
+    x: a.x * Math.cos(t) - a.y * Math.sin(t),
+    y: a.x * Math.sin(t) + a.y * Math.cos(t),
+  }),
+};
+
+function signedArea(a, b, c) {
+  return V.cross(V.sub(b, a), V.sub(c, a)) / 2;
+}
+
+/** 外心：返回 {x,y}，退化（三点共线）返回 null */
+function circumcenter(a, b, c) {
+  const d = 2 * (a.x * (b.y - c.y) + b.x * (c.y - a.y) + c.x * (a.y - b.y));
+  if (Math.abs(d) < 1e-12) return null;
+  const ax2 = a.x * a.x + a.y * a.y;
+  const bx2 = b.x * b.x + b.y * b.y;
+  const cx2 = c.x * c.x + c.y * c.y;
+  return {
+    x: (ax2 * (b.y - c.y) + bx2 * (c.y - a.y) + cx2 * (a.y - b.y)) / d,
+    y: (ax2 * (c.x - b.x) + bx2 * (a.x - c.x) + cx2 * (b.x - a.x)) / d,
+  };
+}
+
+/** 垂心（向量恒等式 H = A + B + C − 2O，O 为外心） */
+function orthocenter(a, b, c, o) {
+  o = o || circumcenter(a, b, c);
+  return { x: a.x + b.x + c.x - 2 * o.x, y: a.y + b.y + c.y - 2 * o.y };
+}
+
+/** P 关于直线 AB 的垂足 */
+function footPoint(p, a, b) {
+  const ab = V.sub(b, a);
+  const t = V.dot(V.sub(p, a), ab) / V.dot(ab, ab);
+  return V.add(a, V.mul(ab, t));
+}
+
+/** P 关于直线 AB 的对称点 */
+function reflectPoint(p, a, b) {
+  const f = footPoint(p, a, b);
+  return { x: 2 * f.x - p.x, y: 2 * f.y - p.y };
+}
+
+/** ∠XPY，取值 [0, π]（弧度） */
+function angleAt(p, x, y) {
+  const u = V.sub(x, p);
+  const w = V.sub(y, p);
+  const c = V.dot(u, w) / (V.len(u) * V.len(w));
+  return Math.acos(Math.min(1, Math.max(-1, c)));
+}
+
+const DEG = 180 / Math.PI;
+
+/** 由三点计算鸭爪定理的完整结构 */
+function duckFrame(a, b, c) {
+  const o = circumcenter(a, b, c);
+  if (!o) return null;
+  const R = V.dist(o, a);
+  const H = orthocenter(a, b, c, o);
+  const Ha = reflectPoint(H, b, c); // 关于 BC 的对称点
+  const Hb = reflectPoint(H, c, a); // 关于 CA 的对称点
+  const Hc = reflectPoint(H, a, b); // 关于 AB 的对称点
+  const Da = footPoint(H, b, c); // BC 上的垂足（即 HH_a 的中点）
+  const Db = footPoint(H, c, a);
+  const Dc = footPoint(H, a, b);
+  const A2 = { x: 2 * o.x - a.x, y: 2 * o.y - a.y }; // A 的对径点
+  const mid = (p, q) => V.mul(V.add(p, q), 0.5);
+  const n9 = mid(o, H); // 九点圆心
+  const ninePoints = {
+    side: [mid(b, c), mid(c, a), mid(a, b)], // 三边中点
+    foot: [Da, Db, Dc], // 三垂足
+    hop: [mid(a, H), mid(b, H), mid(c, H)], // AH/BH/CH 中点
+  };
+  return { a, b, c, o, R, H, Ha, Hb, Hc, Da, Db, Dc, A2, n9, ninePoints };
+}
+
+
+/* ============================== */
+
+// ============================================================
+//  鸭爪定理 · 版画风 SVG 图形库
+//  所有图形在"屏幕坐标"里完成计算（fit 映射含 y 翻转，
+//  保持共线/垂直/角度关系，弧与直角标记直接在屏幕系里画）
+// ============================================================
+
+const INK = '#231f17';
+const PAPER = '#f7f0de';
+const RED = '#a5331f';
+const BLUE = '#2f4d6b';
+const GRAY = '#8a8070';
+
+const f = (n) => String(Math.round(n * 100) / 100);
+const SERIF = "Georgia, 'Times New Roman', 'Songti SC', 'STSong', 'Noto Serif SC', serif";
+
+function svgWrap(w, h, body) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="100%" role="img">` +
+    `<style>text{font-family:${SERIF}}</style>${body}</svg>`;
+}
+
+// ---------- 基础图元 ----------
+function line(p, q, o = {}) {
+  const { c = INK, w = 2.2, dash = '', cap = 'round', op = 1 } = o;
+  return `<line x1="${f(p.x)}" y1="${f(p.y)}" x2="${f(q.x)}" y2="${f(q.y)}" stroke="${c}" stroke-width="${w}" stroke-linecap="${cap}"${dash ? ` stroke-dasharray="${dash}"` : ''}${op < 1 ? ` opacity="${op}"` : ''}/>`;
+}
+
+function poly(pts, o = {}) {
+  const { c = INK, w = 2.2, dash = '', fill = 'none', op = 1 } = o;
+  const d = pts.map((p) => `${f(p.x)},${f(p.y)}`).join(' ');
+  return `<polygon points="${d}" fill="${fill}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"${dash ? ` stroke-dasharray="${dash}"` : ''}${op < 1 ? ` opacity="${op}"` : ''}/>`;
+}
+
+function circleAt(cp, r, o = {}) {
+  const { c = INK, w = 2, dash = '', fill = 'none', op = 1 } = o;
+  return `<circle cx="${f(cp.x)}" cy="${f(cp.y)}" r="${f(r)}" fill="${fill}" stroke="${c}" stroke-width="${w}"${dash ? ` stroke-dasharray="${dash}"` : ''}${op < 1 ? ` opacity="${op}"` : ''}/>`;
+}
+
+function disk(p, r, o = {}) {
+  const { c = INK, op = 1 } = o;
+  return `<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(r)}" fill="${c}"${op < 1 ? ` opacity="${op}"` : ''}/>`;
+}
+
+function ringDot(p, r, o = {}) {
+  const { c = INK, w = 2.2, fill = PAPER } = o;
+  return `<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(r)}" fill="${fill}" stroke="${c}" stroke-width="${w}"/>`;
+}
+
+function text(p, str, o = {}) {
+  const { size = 20, c = INK, anchor = 'middle', italic = true, halo = true, weight = 400, op = 1 } = o;
+  const haloAttr = halo ? ` style="paint-order:stroke;stroke:${PAPER};stroke-width:5px;stroke-linejoin:round"` : '';
+  return `<text x="${f(p.x)}" y="${f(p.y)}" font-size="${size}" fill="${c}" text-anchor="${anchor}" font-weight="${weight}"` +
+    `${italic ? ' font-style="italic"' : ''}${haloAttr}${op < 1 ? ` opacity="${op}"` : ''}>${str}</text>`;
+}
+
+/** H_a 这类下标文本 */
+function sub(base, sb, o = {}) {
+  const size = o.size || 20;
+  return `${base}<tspan dy="${Math.round(size * 0.28)}" font-size="${Math.round(size * 0.7)}">${sb}</tspan>`;
+}
+
+/** 直角小方块标记 */
+function rightAngle(v, p1, p2, s = 8, o = {}) {
+  const u1 = V.mul(V.norm(V.sub(p1, v)), s);
+  const u2 = V.mul(V.norm(V.sub(p2, v)), s);
+  const a = V.add(v, u1);
+  const m = V.add(v, V.add(u1, u2));
+  const b2 = V.add(v, u2);
+  return `<path d="M ${f(a.x)} ${f(a.y)} L ${f(m.x)} ${f(m.y)} L ${f(b2.x)} ${f(b2.y)}" fill="none" stroke="${o.c || INK}" stroke-width="${o.w || 1.7}"/>`;
+}
+
+/** 角度弧线（屏幕坐标） */
+function angleArc(v, p1, p2, r, o = {}) {
+  const s1 = V.add(v, V.mul(V.norm(V.sub(p1, v)), r));
+  const s2 = V.add(v, V.mul(V.norm(V.sub(p2, v)), r));
+  const large = angleAt(v, p1, p2) > Math.PI ? 1 : 0;
+  const sweep = V.cross(V.sub(p1, v), V.sub(p2, v)) > 0 ? 1 : 0;
+  return `<path d="M ${f(s1.x)} ${f(s1.y)} A ${f(r)} ${f(r)} 0 ${large} ${sweep} ${f(s2.x)} ${f(s2.y)}" fill="none" stroke="${o.c || INK}" stroke-width="${o.w || 1.9}"${o.dash ? ` stroke-dasharray="${o.dash}"` : ''}/>`;
+}
+
+/** 垂直于 dir 的小刻度线（等长记号） */
+function tick(p, dir, o = {}) {
+  const d = V.norm(dir);
+  const n = { x: -d.y, y: d.x };
+  const s = o.s || 6;
+  return line(V.add(p, V.mul(n, -s)), V.add(p, V.mul(n, s)), { c: o.c || INK, w: o.w || 1.7 });
+}
+
+/** 红底白字步骤徽章 */
+function badge(p, t, o = {}) {
+  const r = o.r || 11;
+  return `<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${r}" fill="${RED}"/>` +
+    `<text x="${f(p.x)}" y="${f(p.y + 4.6)}" font-size="13.5" fill="${PAPER}" text-anchor="middle" font-weight="700" font-family="Georgia, serif">${t}</text>`;
+}
+
+// ---------- 适配 ----------
+function makeFit(points, W, H, pad) {
+  let minx = Infinity, miny = Infinity, maxx = -Infinity, maxy = -Infinity;
+  for (const p of points) {
+    if (p.x < minx) minx = p.x;
+    if (p.y < miny) miny = p.y;
+    if (p.x > maxx) maxx = p.x;
+    if (p.y > maxy) maxy = p.y;
+  }
+  const w = Math.max(maxx - minx, 1e-6);
+  const h = Math.max(maxy - miny, 1e-6);
+  const k = Math.min((W - 2 * pad) / w, (H - 2 * pad) / h);
+  const offx = (W - w * k) / 2;
+  const offy = (H - h * k) / 2;
+  const fn = (p) => ({ x: offx + (p.x - minx) * k, y: H - offy - (p.y - miny) * k });
+  const inv = (p) => ({ x: (p.x - offx) / k + minx, y: (H - offy - p.y) / k + miny });
+  return { f: fn, k, inv };
+}
+
+/** 在 P 点外侧、沿 from→P 方向偏移 dist 的标签位置 */
+function outward(P, from, dist = 26) {
+  const n = V.norm(V.sub(P, from));
+  return { x: P.x + n.x * dist, y: P.y + n.y * dist };
+}
+
+// ---------- 鸭掌图标 ----------
+function duckFoot(x, y, size, color = INK, accent = null) {
+  const k = size / 64;
+  const toes =
+    `<ellipse cx="32" cy="13" rx="5.6" ry="12" fill="${color}"/>` +
+    `<ellipse cx="15" cy="21" rx="5.4" ry="11" transform="rotate(-32 15 21)" fill="${color}"/>` +
+    `<ellipse cx="49" cy="21" rx="5.4" ry="11" transform="rotate(32 49 21)" fill="${color}"/>`;
+  const web =
+    `<path d="M32 24 C 19 24 9.5 33 8 45 C 7.2 52.5 13 57.5 19 55.5 C 23 54.2 26 50.5 27.2 47 C 28.6 50.8 35.4 50.8 36.8 47 C 38 50.5 41 54.2 45 55.5 C 51 57.5 56.8 52.5 56 45 C 54.5 33 45 24 32 24 Z" fill="${accent || color}"/>`;
+  return `<g transform="translate(${f(x)} ${f(y)}) scale(${k})">${web}${toes}</g>`;
+}
+
+// ---------- 样本三角形 ----------
+function caseFrame() {
+  const a = { x: 0.35, y: 4.2 };
+  const b = { x: -2.5, y: 0.0 };
+  const c = { x: 2.9, y: 0.55 };
+  return duckFrame(a, b, c);
+}
+
+// ---------- 通用：绘制一套"鸭爪全图" ----------
+// opt: { gw: 高线宽, pw: 爪宽, tw: 三角宽, labels: bool, dim: bool }
+function drawFull(F, P, k, opt = {}) {
+  const { gw = 1.25, pw = 2.6, tw = 2.8, labels = true, dimOuter = false } = opt;
+  const { a, b, c, o, R, H: Hh, Ha, Hb, Hc, Da, Db, Dc } = F;
+  const A = P(a), B = P(b), C = P(c), O = P(o), Hp = P(Hh);
+  const HA = P(Ha), HB = P(Hb), HC = P(Hc);
+  const D = P(Da), E = P(Db), Fc = P(Dc);
+  let s = '';
+  // 外接圆
+  s += circleAt(O, R * k, { c: BLUE, w: 1.9 });
+  // 三条高线的完整延长（顶点 → 对称点）
+  const gcol = dimOuter ? GRAY : INK;
+  s += line(A, HA, { c: dimOuter ? INK : gcol, w: gw, op: dimOuter ? 0.85 : 0.85 });
+  s += line(B, HB, { c: gcol, w: gw, op: dimOuter ? 0.7 : 0.85 });
+  s += line(C, HC, { c: gcol, w: gw, op: dimOuter ? 0.7 : 0.85 });
+  // 爪趾（H → 各对称点）
+  s += line(Hp, HA, { c: RED, w: pw });
+  s += line(Hp, HB, { c: dimOuter ? GRAY : RED, w: dimOuter ? 1.5 : pw, dash: dimOuter ? '5 4' : '' });
+  s += line(Hp, HC, { c: dimOuter ? GRAY : RED, w: dimOuter ? 1.5 : pw, dash: dimOuter ? '5 4' : '' });
+  // 三角形
+  s += poly([A, B, C], { c: INK, w: tw });
+  // 直角标记（只标 BC 或全部）
+  s += rightAngle(D, B, Hp, 8.5);
+  if (!dimOuter) {
+    s += rightAngle(E, C, Hp, 8.5);
+    s += rightAngle(Fc, A, Hp, 8.5);
+  }
+  // 中点刻度（D 处）
+  const dirD = V.sub(HA, Hp);
+  s += tick(V.add(D, V.mul(V.norm(dirD), -4.2)), dirD, { s: 6.5 });
+  s += tick(V.add(D, V.mul(V.norm(dirD), 4.2)), dirD, { s: 6.5 });
+  // 点
+  s += disk(Hp, 5, { c: INK });
+  s += disk(HA, 5.4, { c: RED });
+  if (dimOuter) { s += disk(HB, 4.2, { c: GRAY }); s += disk(HC, 4.2, { c: GRAY }); }
+  else { s += disk(HB, 5.4, { c: RED }); s += disk(HC, 5.4, { c: RED }); }
+  s += ringDot(A, 5, { c: INK, w: 2.3 });
+  s += ringDot(B, 5, { c: INK, w: 2.3 });
+  s += ringDot(C, 5, { c: INK, w: 2.3 });
+  s += ringDot(O, 3.3, { c: BLUE, w: 1.7 });
+  // 标签
+  if (labels) {
+    s += text(V.add(A, { x: -3, y: -21 }), 'A', { size: 21 });
+    s += text(V.add(B, { x: -19, y: 21 }), 'B', { size: 21, anchor: 'end' });
+    s += text(V.add(C, { x: 19, y: 23 }), 'C', { size: 21, anchor: 'start' });
+    s += text(V.add(Hp, { x: -21, y: 24 }), 'H', { size: 21 });
+    s += text(outward(HA, Hp, 30), sub('H', 'a'), { size: 21 });
+    if (!dimOuter) {
+      s += text(outward(HB, Hp, 30), sub('H', 'b'), { size: 21 });
+      s += text(outward(HC, Hp, 30), sub('H', 'c'), { size: 21 });
+    } else {
+      s += text(outward(HB, Hp, 26), sub('H', 'b'), { size: 18, c: GRAY, op: 0.9 });
+      s += text(outward(HC, Hp, 26), sub('H', 'c'), { size: 18, c: GRAY, op: 0.9 });
+    }
+    s += text(V.add(O, { x: 20, y: 2 }), 'O', { size: 18, c: BLUE });
+  }
+  return s;
+}
+
+// ============================================================
+//  图一：定理总览（statement）
+// ============================================================
+function figStatement() {
+  const F = caseFrame();
+  const W = 800, H = 640, PAD = 70;
+  const { o, R } = F;
+  const { f: P, k } = makeFit(
+    [{ x: o.x - R, y: o.y - R }, { x: o.x + R, y: o.y + R }],
+    W, H, PAD
+  );
+  return svgWrap(W, H, drawFull(F, P, k, { labels: true }));
+}
+
+// ============================================================
+//  图二：证明（proof）——聚焦 BC 一侧，步骤 ①②③
+// ============================================================
+function figProof() {
+  const F = caseFrame();
+  const W = 800, H = 640, PAD = 72;
+  const { a, b, c, o, R, H: Hh, Ha, Da } = F;
+  const { f: P, k } = makeFit(
+    [{ x: o.x - R, y: o.y - R }, { x: o.x + R, y: o.y + R }],
+    W, H, PAD
+  );
+  const A = P(a), B = P(b), C = P(c), Hp = P(Hh), HA = P(Ha), D = P(Da);
+  let s = drawFull(F, P, k, { dimOuter: true, labels: true });
+  // 角度弧
+  s += angleArc(A, B, C, 46, { c: INK, w: 2 });
+  s += angleArc(Hp, B, C, 48, { c: RED, w: 2.4 });
+  s += angleArc(HA, B, C, 38, { c: RED, w: 2.2 });
+  // 角度标注
+  s += text(V.add(A, { x: 66, y: 30 }), '∠A', { size: 18 });
+  s += text(V.add(Hp, { x: -84, y: 48 }), '∠BHC', { size: 18, c: RED, italic: false });
+  s += text(V.add(HA, { x: -80, y: -42 }), '∠BH<tspan dy="5" font-size="13">a</tspan>C', { size: 18, c: RED, italic: false });
+  // 步骤徽章
+  s += badge(V.add(D, { x: 34, y: 38 }), '1');
+  s += badge(V.add(Hp, { x: 58, y: 18 }), '2');
+  s += badge(V.add(HA, { x: 40, y: 22 }), '3');
+  return svgWrap(W, H, s);
+}
+
+// ============================================================
+//  图四：九点圆（nine）
+// ============================================================
+function figNine() {
+  const F = caseFrame();
+  const W = 800, H = 640, PAD = 70;
+  const { a, b, c, o, R, H: Hh, n9, Da, Db, Dc, Ha, Hb, Hc } = F;
+  const { f: P, k } = makeFit(
+    [{ x: o.x - R, y: o.y - R }, { x: o.x + R, y: o.y + R }],
+    W, H, PAD
+  );
+  const A = P(a), B = P(b), C = P(c), O = P(o), Hp = P(Hh), N9 = P(n9);
+  const r9 = (R * k) / 2;
+  let s = '';
+  s += circleAt(O, R * k, { c: BLUE, w: 1.7 });
+  s += circleAt(N9, r9, { c: RED, w: 1.7 });
+  // 三条高线（细）
+  s += line(A, P(Ha), { c: INK, w: 1.1, op: 0.55 });
+  s += line(B, P(Hb), { c: INK, w: 1.1, op: 0.55 });
+  s += line(C, P(Hc), { c: INK, w: 1.1, op: 0.55 });
+  s += poly([A, B, C], { c: INK, w: 2.6 });
+  // 九个点：垂足（实心）/ 边中点（白芯黑圈）/ 高线中点（白芯红圈）
+  [Da, Db, Dc].forEach((p) => (s += disk(P(p), 3.4, { c: INK })));
+  F.ninePoints.side.forEach((p) => (s += ringDot(P(p), 3.8, { c: INK, w: 1.8 })));
+  F.ninePoints.hop.forEach((p) => (s += ringDot(P(p), 3.4, { c: RED, w: 1.8 })));
+  s += disk(Hp, 5, { c: INK });
+  s += ringDot(O, 3.3, { c: BLUE, w: 1.7 });
+  s += ringDot(A, 5, { c: INK, w: 2.3 });
+  s += ringDot(B, 5, { c: INK, w: 2.3 });
+  s += ringDot(C, 5, { c: INK, w: 2.3 });
+  // 标签
+  s += text(V.add(A, { x: -3, y: -21 }), 'A', { size: 21 });
+  s += text(V.add(B, { x: -19, y: 21 }), 'B', { size: 21, anchor: 'end' });
+  s += text(V.add(C, { x: 19, y: 23 }), 'C', { size: 21, anchor: 'start' });
+  s += text(V.add(Hp, { x: -20, y: 24 }), 'H', { size: 21 });
+  s += text(V.add(O, { x: -20, y: 25 }), 'O', { size: 18, c: BLUE });
+  s += text({ x: N9.x + r9 * 0.62 + 12, y: N9.y + r9 * 0.62 + 20 }, '九点圆', { size: 17, c: RED, italic: false });
+  return svgWrap(W, H, s);
+}
+
+// ============================================================
+//  图五：A 的对径点（app）—— BA′CH 为平行四边形
+// ============================================================
+function figApp() {
+  const F = caseFrame();
+  const W = 800, H = 640, PAD = 70;
+  const { a, b, c, o, R, H: Hh, A2 } = F;
+  const { f: P, k } = makeFit(
+    [{ x: o.x - R, y: o.y - R }, { x: o.x + R, y: o.y + R }],
+    W, H, PAD
+  );
+  const defs =
+    `<defs><pattern id="appHatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">` +
+    `<line x1="0" y1="0" x2="0" y2="7" stroke="${RED}" stroke-width="1.2" opacity="0.4"/></pattern></defs>`;
+  const A = P(a), B = P(b), C = P(c), O = P(o), Hp = P(Hh), AP = P(A2);
+  const M = P(V.mul(V.add(b, c), 0.5));
+  let s = defs;
+  // 平行四边形淡排线填充（底层）
+  s += poly([B, AP, C, Hp], { fill: 'url(#appHatch)', c: 'none', w: 0 });
+  s += circleAt(O, R * k, { c: BLUE, w: 1.7 });
+  // 高线（细灰）
+  s += line(A, P(F.Ha), { c: INK, w: 1.1, op: 0.5 });
+  s += line(B, P(F.Hb), { c: INK, w: 1.1, op: 0.5 });
+  s += line(C, P(F.Hc), { c: INK, w: 1.1, op: 0.5 });
+  s += poly([A, B, C], { c: INK, w: 2.6 });
+  // 平行四边形边（红）
+  s += line(B, AP, { c: RED, w: 1.9 });
+  s += line(AP, C, { c: RED, w: 1.9 });
+  s += line(C, Hp, { c: RED, w: 1.9 });
+  s += line(Hp, B, { c: RED, w: 1.9 });
+  // 对角线 A′H（灰虚）+ 交点 M
+  s += line(AP, Hp, { c: GRAY, w: 1.3, dash: '6 5' });
+  s += disk(M, 3.4, { c: INK });
+  // 点
+  s += disk(Hp, 5, { c: INK });
+  s += ringDot(A, 5, { c: INK, w: 2.3 });
+  s += ringDot(B, 5, { c: INK, w: 2.3 });
+  s += ringDot(C, 5, { c: INK, w: 2.3 });
+  s += ringDot(AP, 5.2, { c: RED, w: 2.3 });
+  s += ringDot(O, 3.3, { c: BLUE, w: 1.7 });
+  // 标签
+  s += text(V.add(A, { x: -3, y: -21 }), 'A', { size: 21 });
+  s += text(V.add(B, { x: -19, y: 21 }), 'B', { size: 21, anchor: 'end' });
+  s += text(V.add(C, { x: 19, y: 23 }), 'C', { size: 21, anchor: 'start' });
+  s += text(V.add(Hp, { x: -20, y: 24 }), 'H', { size: 21 });
+  s += text(V.add(O, { x: 20, y: 2 }), 'O', { size: 18, c: BLUE });
+  s += text(outward(AP, O, 30), 'A′', { size: 21, c: RED });
+  s += text(V.add(M, { x: 16, y: -10 }), 'M', { size: 18 });
+  return svgWrap(W, H, s);
+}
+
+// ============================================================
+//  图六：例题 1（ex1）—— AD 延长交外接圆于 K，DH = DK
+// ============================================================
+function figEx1() {
+  const F = caseFrame();
+  const W = 680, H = 560, PAD = 60;
+  const { a, b, c, o, R, H: Hh, Ha, Da } = F;
+  const { f: P, k } = makeFit(
+    [{ x: o.x - R, y: o.y - R }, { x: o.x + R, y: o.y + R }],
+    W, H, PAD
+  );
+  const A = P(a), B = P(b), C = P(c), O = P(o), Hp = P(Hh), K = P(Ha), D = P(Da);
+  let s = '';
+  s += circleAt(O, R * k, { c: BLUE, w: 1.7 });
+  s += line(A, K, { c: INK, w: 1.4 });
+  s += poly([A, B, C], { c: INK, w: 2.6 });
+  s += rightAngle(D, B, Hp, 8.5);
+  const dirK = V.sub(K, Hp);
+  s += tick(V.add(D, V.mul(V.norm(dirK), -4.2)), dirK, { s: 6.5 });
+  s += tick(V.add(D, V.mul(V.norm(dirK), 4.2)), dirK, { s: 6.5 });
+  s += disk(Hp, 4.8, { c: INK });
+  s += disk(K, 5.2, { c: RED });
+  s += ringDot(A, 5, { c: INK, w: 2.3 });
+  s += ringDot(B, 5, { c: INK, w: 2.3 });
+  s += ringDot(C, 5, { c: INK, w: 2.3 });
+  s += ringDot(O, 3.2, { c: BLUE, w: 1.6 });
+  s += text(V.add(A, { x: -3, y: -20 }), 'A', { size: 20 });
+  s += text(V.add(B, { x: -18, y: 21 }), 'B', { size: 20, anchor: 'end' });
+  s += text(V.add(C, { x: 18, y: 22 }), 'C', { size: 20, anchor: 'start' });
+  s += text(V.add(Hp, { x: -20, y: 23 }), 'H', { size: 20 });
+  s += text(V.add(D, { x: 20, y: 22 }), 'D', { size: 18 });
+  s += text(outward(K, Hp, 28), 'K', { size: 20, c: RED });
+  s += text(V.add(O, { x: 20, y: 2 }), 'O', { size: 17, c: BLUE });
+  return svgWrap(W, H, s);
+}
+
+// ============================================================
+//  图七：等角线（angleLine）—— ∠BAH = ∠CAO
+// ============================================================
+function figAngleLine() {
+  const F = caseFrame();
+  const W = 700, H = 520, PAD = 56;
+  const { a, b, c, o, R, H: Hh, A2 } = F;
+  const { f: P, k } = makeFit(
+    [{ x: o.x - R, y: o.y - R }, { x: o.x + R, y: o.y + R }],
+    W, H, PAD
+  );
+  const A = P(a), B = P(b), C = P(c), O = P(o), Hp = P(Hh), AP = P(A2);
+  // 角平分线方向（与 BC 的交点）
+  const bisDir = V.norm(V.add(V.norm(V.sub(b, a)), V.norm(V.sub(c, a))));
+  const w1 = V.sub(c, b);
+  const tbis = V.cross(V.sub(b, a), w1) / V.cross(bisDir, w1);
+  const Ft = P(V.add(a, V.mul(bisDir, tbis)));
+  let s = '';
+  s += circleAt(O, R * k, { c: BLUE, w: 1.5, op: 0.9 });
+  s += line(A, O, { c: BLUE, w: 2.2 }); // 半径 AO
+  s += line(A, Hp, { c: RED, w: 2.2 }); // 高 AH
+  s += line(A, Ft, { c: GRAY, w: 1.5, dash: '7 5' }); // 角平分线
+  s += poly([A, B, C], { c: INK, w: 2.6 });
+  s += angleArc(A, B, Hp, 48, { c: RED, w: 2.2 });
+  s += angleArc(A, C, O, 36, { c: BLUE, w: 2.2 });
+  s += disk(Hp, 4.8, { c: INK });
+  s += ringDot(O, 3.2, { c: BLUE, w: 1.6 });
+  s += ringDot(A, 5, { c: INK, w: 2.3 });
+  s += ringDot(B, 5, { c: INK, w: 2.3 });
+  s += ringDot(C, 5, { c: INK, w: 2.3 });
+  s += text(V.add(A, { x: -4, y: -20 }), 'A', { size: 21 });
+  s += text(V.add(B, { x: -19, y: 21 }), 'B', { size: 21, anchor: 'end' });
+  s += text(V.add(C, { x: 19, y: 23 }), 'C', { size: 21, anchor: 'start' });
+  s += text(V.add(Hp, { x: -21, y: 10 }), 'H', { size: 21 });
+  s += text(V.add(O, { x: 20, y: 2 }), 'O', { size: 18, c: BLUE });
+  s += text(V.add(A, { x: -64, y: 74 }), '∠BAH', { size: 16, c: RED, italic: false });
+  s += text(V.add(A, { x: 62, y: 72 }), '∠CAO', { size: 16, c: BLUE, italic: false });
+  return svgWrap(W, H, s);
+}
+
+// ============================================================
+//  图三：封面主视觉（cover）
+// ============================================================
+function figCover() {
+  const F = caseFrame();
+  const W = 860, H = 560, PAD = 34;
+  const { o, R } = F;
+  const { f: P, k } = makeFit(
+    [{ x: o.x - R, y: o.y - R }, { x: o.x + R, y: o.y + R }],
+    W, H, PAD
+  );
+  let s = '';
+  // 装饰双圈
+  s += circleAt(P(o), R * k + 15, { c: INK, w: 2.8 });
+  s += circleAt(P(o), R * k + 7, { c: RED, w: 1.4 });
+  s += drawFull(F, P, k, { labels: false, tw: 3, pw: 3 });
+  return svgWrap(W, H, s);
+}
+
+
+/* ============================== */
+
+/* ============================================================
+   鸭爪定理课件（册页版）· 页面初始化与交互
+   依赖：core.mjs 与 figures.mjs 的内容已注入同一作用域
+   ============================================================ */
+(function () {
+  'use strict';
+
+  function el(id) { return document.getElementById(id); }
+  function clone(p) { return { x: p.x, y: p.y }; }
+
+  /* ---------- 木刻抖动纹理（每图独立 id，避免冲突） ---------- */
+  function roughify(svgStr, id, scale) {
+    var defs =
+      '<defs><filter id="' + id + '" x="-8%" y="-8%" width="116%" height="116%">' +
+      '<feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="9" result="n"/>' +
+      '<feDisplacementMap in="SourceGraphic" in2="n" scale="' + scale + '" xChannelSelector="R" yChannelSelector="G"/>' +
+      '</filter></defs>';
+    return svgStr.replace(/(<\/style>)([\s\S]*)(<\/svg>)$/, function (m, p1, p2, p3) {
+      return p1 + defs + '<g filter="url(#' + id + ')">' + p2 + '</g>' + p3;
+    });
+  }
+
+  /* ---------- 静态插图与鸭掌图标注入 ---------- */
+  function injectPlates() {
+    var reg = {
+      cover: figCover,
+      statement: figStatement,
+      proof: figProof,
+      nine: figNine,
+      app: figApp,
+      ex1: figEx1,
+      angleLine: figAngleLine,
+    };
+    var slots = document.querySelectorAll('[data-fig]');
+    for (var i = 0; i < slots.length; i++) {
+      var name = slots[i].getAttribute('data-fig');
+      if (!reg[name]) continue;
+      slots[i].innerHTML = roughify(reg[name](), 'r-' + name, 2.2);
+    }
+    var ducks = document.querySelectorAll('[data-duck]');
+    for (var d = 0; d < ducks.length; d++) {
+      var sz = parseInt(ducks[d].getAttribute('data-duck'), 10) || 28;
+      ducks[d].innerHTML =
+        '<svg viewBox="-4 -4 72 74" width="' + sz + '" height="' + Math.round(sz * 74 / 72) +
+        '" aria-hidden="true">' + duckFoot(0, 0, 64, RED) + '</svg>';
+    }
+  }
+
+  /* ---------- 交互实验室 ---------- */
+  var W = 800, H = 620, PAD = 62;
+  var stage = el('live-svg');
+  var show = { circle: true, alt: true, claw: true, nine: false };
+  var tri = null, START = null, P = null, INV = null, K = 1;
+
+  function validTri(t) {
+    var cr = Math.abs(V.cross(V.sub(t.b, t.a), V.sub(t.c, t.a)));
+    if (cr < 6) return false; // 面积过小（退化）则拒绝
+    if (V.dist(t.a, t.b) < 1.3 || V.dist(t.b, t.c) < 1.3 || V.dist(t.c, t.a) < 1.3) return false;
+    return true;
+  }
+
+  function handle(key, p) {
+    return '<circle data-handle="' + key + '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) +
+      '" r="17" fill="rgba(0,0,0,0)" style="cursor:grab"/>';
+  }
+
+  function draw() {
+    if (!stage || !tri) return;
+    var Fd = duckFrame(tri.a, tri.b, tri.c);
+    if (!Fd) return;
+    var A = P(tri.a), B = P(tri.b), C = P(tri.c);
+    var O = P(Fd.o), Rk = Fd.R * K;
+    var Hp = P(Fd.H), HA = P(Fd.Ha), HB = P(Fd.Hb), HC = P(Fd.Hc);
+    var D = P(Fd.Da);
+    var out = '';
+    if (show.circle) out += circleAt(O, Rk, { c: BLUE, w: 1.8 });
+    if (show.nine) out += circleAt(P(Fd.n9), Rk / 2, { c: RED, w: 1.3, dash: '7 6', op: 0.85 });
+    if (show.alt) {
+      out += line(A, HA, { c: INK, w: 1.1, op: 0.65 });
+      out += line(B, HB, { c: INK, w: 1.1, op: 0.65 });
+      out += line(C, HC, { c: INK, w: 1.1, op: 0.65 });
+    }
+    if (show.claw) {
+      out += line(Hp, HA, { c: RED, w: 2.5 });
+      out += line(Hp, HB, { c: RED, w: 2.5 });
+      out += line(Hp, HC, { c: RED, w: 2.5 });
+    }
+    out += poly([A, B, C], { c: INK, w: 2.7 });
+    out += rightAngle(D, B, Hp, 8);
+    var dirD = V.sub(HA, Hp);
+    out += tick(V.add(D, V.mul(V.norm(dirD), -4)), dirD, { s: 6 });
+    out += tick(V.add(D, V.mul(V.norm(dirD), 4)), dirD, { s: 6 });
+    // 关键点
+    out += disk(Hp, 5, { c: INK });
+    out += disk(HA, 5.2, { c: RED });
+    out += disk(HB, 5.2, { c: RED });
+    out += disk(HC, 5.2, { c: RED });
+    out += ringDot(O, 3.2, { c: BLUE, w: 1.6 });
+    // 顶点（同时是拖拽把手）
+    out += ringDot(A, 5.2, { c: INK, w: 2.4 });
+    out += ringDot(B, 5.2, { c: INK, w: 2.4 });
+    out += ringDot(C, 5.2, { c: INK, w: 2.4 });
+    out += handle('a', A) + handle('b', B) + handle('c', C);
+    // 标签
+    out += text(V.add(A, { x: -4, y: -20 }), 'A', { size: 21 });
+    out += text(V.add(B, { x: -19, y: 21 }), 'B', { size: 21, anchor: 'end' });
+    out += text(V.add(C, { x: 19, y: 23 }), 'C', { size: 21, anchor: 'start' });
+    out += text(V.add(Hp, { x: -20, y: 24 }), 'H', { size: 21 });
+    out += text(outward(HA, Hp, 30), sub('H', 'a'), { size: 21 });
+    out += text(outward(HB, Hp, 30), sub('H', 'b'), { size: 21 });
+    out += text(outward(HC, Hp, 30), sub('H', 'c'), { size: 21 });
+    out += text(V.add(O, { x: 20, y: 2 }), 'O', { size: 18, c: BLUE });
+    stage.innerHTML = out;
+    updatePanel(Fd);
+  }
+
+  function updatePanel(Fd) {
+    var Adeg = angleAt(Fd.a, Fd.b, Fd.c) * DEG;
+    var angH = angleAt(Fd.H, Fd.b, Fd.c) * DEG;
+    var angHa = angleAt(Fd.Ha, Fd.b, Fd.c) * DEG;
+    var sA = Math.sign(V.cross(V.sub(Fd.c, Fd.b), V.sub(Fd.a, Fd.b)));
+    var sHa = Math.sign(V.cross(V.sub(Fd.c, Fd.b), V.sub(Fd.Ha, Fd.b)));
+    var opposite = sA * sHa < 0;
+    var p1 = el('p1'), p2 = el('p2'), p3 = el('p3'), p4 = el('p4');
+    if (p1) {
+      p1.innerHTML = '∠BH<sub>a</sub>C = ∠BHC = <b>' + angHa.toFixed(2) + '°</b>' +
+        '<span class="dim">（差 ' + Math.abs(angHa - angH).toFixed(3) + '°）</span>';
+    }
+    if (p2) {
+      p2.innerHTML = opposite
+        ? '∠A + ∠BH<sub>a</sub>C = ' + Adeg.toFixed(2) + '° + ' + angHa.toFixed(2) +
+          '° = <b>180.00°</b><span class="dim">（H<sub>a</sub> 与 A 异侧 · 对角互补）</span>'
+        : '∠A = ∠BH<sub>a</sub>C = <b>' + Adeg.toFixed(2) +
+          '°</b><span class="dim">（H<sub>a</sub> 与 A 同侧 · 等角判据）</span>';
+    }
+    if (p3) {
+      p3.innerHTML = '|OH<sub>a</sub>| = <b>' + V.dist(Fd.o, Fd.Ha).toFixed(2) +
+        '</b> ，R = ' + Fd.R.toFixed(2) +
+        '<span class="dim">（差 ' + Math.abs(V.dist(Fd.o, Fd.Ha) - Fd.R).toFixed(4) + '）</span>';
+    }
+    if (p4) {
+      p4.textContent = '∠A 现在是' + (Adeg < 90 ? '锐角' : '钝角') + '（' + Adeg.toFixed(1) + '°）——无论怎么拖，③ 号验证始终成立。';
+    }
+  }
+
+  /* ---------- 拖拽 ---------- */
+  var dragKey = null, dragId = -1, rafPending = 0, lastEvt = null;
+
+  function toUser(cx, cy) {
+    var m = stage.getScreenCTM();
+    if (!m) return { x: cx, y: cy };
+    var im = m.inverse();
+    var pt = new DOMPoint(cx, cy).matrixTransform(im);
+    return { x: pt.x, y: pt.y };
+  }
+
+  function applyDrag(key, w) {
+    var test = { a: tri.a, b: tri.b, c: tri.c };
+    test[key] = w;
+    if (validTri(test)) {
+      tri = test;
+      draw();
+      return;
+    }
+    var old = tri[key];
+    var best = null, lo = 0, hi = 1;
+    for (var i = 0; i < 9; i++) {
+      var mid = (lo + hi) / 2;
+      var t2 = { a: tri.a, b: tri.b, c: tri.c };
+      t2[key] = V.lerp(old, w, mid);
+      if (validTri(t2)) { best = t2; lo = mid; } else { hi = mid; }
+    }
+    if (best) { tri = best; draw(); }
+  }
+
+  function onMoveFrame() {
+    rafPending = 0;
+    var e = lastEvt;
+    lastEvt = null;
+    if (!e || dragKey === null) return;
+    var m = toUser(e.clientX, e.clientY);
+    m.x = Math.min(Math.max(m.x, 26), W - 26);
+    m.y = Math.min(Math.max(m.y, 26), H - 26);
+    applyDrag(dragKey, INV(m));
+  }
+
+  function endDrag(e) {
+    if (dragKey === null) return;
+    if (e && e.pointerId !== dragId) return;
+    dragKey = null;
+    dragId = -1;
+    stage.classList.remove('dragging');
+  }
+
+  function initLab() {
+    if (!stage) return;
+    stage.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    var base = caseFrame();
+    START = { a: clone(base.a), b: clone(base.b), c: clone(base.c) };
+    tri = { a: clone(START.a), b: clone(START.b), c: clone(START.c) };
+    var fit = makeFit(
+      [{ x: base.o.x - base.R, y: base.o.y - base.R }, { x: base.o.x + base.R, y: base.o.y + base.R }],
+      W, H, PAD
+    );
+    P = fit.f;
+    INV = fit.inv;
+    K = fit.k;
+
+    stage.addEventListener('pointerdown', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest('[data-handle]') : null;
+      if (!t) return;
+      dragKey = t.getAttribute('data-handle');
+      dragId = e.pointerId;
+      try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+      stage.classList.add('dragging');
+      e.preventDefault();
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (dragKey === null || e.pointerId !== dragId) return;
+      lastEvt = { clientX: e.clientX, clientY: e.clientY };
+      if (!rafPending) rafPending = requestAnimationFrame(onMoveFrame);
+    });
+    stage.addEventListener('pointerup', endDrag);
+    stage.addEventListener('pointercancel', endDrag);
+
+    // 开关按钮
+    var btns = document.querySelectorAll('.switches [data-toggle]');
+    for (var i = 0; i < btns.length; i++) {
+      (function (b) {
+        b.addEventListener('click', function () {
+          var key = b.getAttribute('data-toggle');
+          show[key] = !show[key];
+          b.setAttribute('aria-pressed', show[key] ? 'true' : 'false');
+          draw();
+        });
+      })(btns[i]);
+    }
+    var rs = el('btn-reset');
+    if (rs) rs.addEventListener('click', function () {
+      tri = { a: clone(START.a), b: clone(START.b), c: clone(START.c) };
+      draw();
+    });
+    var rd = el('btn-rand');
+    if (rd) rd.addEventListener('click', function () {
+      for (var attempt = 0; attempt < 120; attempt++) {
+        var t = {
+          a: { x: START.a.x + (Math.random() - 0.5) * 2.8, y: START.a.y + (Math.random() - 0.5) * 2.2 },
+          b: { x: START.b.x + (Math.random() - 0.5) * 2.8, y: START.b.y + (Math.random() - 0.5) * 2.2 },
+          c: { x: START.c.x + (Math.random() - 0.5) * 2.8, y: START.c.y + (Math.random() - 0.5) * 2.2 },
+        };
+        if (!validTri(t)) continue;
+        var F2 = duckFrame(t.a, t.b, t.c);
+        if (!F2) continue;
+        var mins = Math.min(
+          angleAt(t.a, t.b, t.c),
+          angleAt(t.b, t.c, t.a),
+          angleAt(t.c, t.a, t.b)
+        ) * DEG;
+        if (mins > 18) { tri = t; break; }
+      }
+      draw();
+    });
+
+    draw();
+  }
+
+  /* ---------- 册页导航 ---------- */
+  function initDeck() {
+    var pages = document.querySelectorAll('.page');
+    if (!pages || !pages.length) return;
+    var cur = 0;
+    var dotsWrap = el('dots');
+    var ind = el('pg-ind');
+
+    function paint() {
+      for (var k = 0; k < pages.length; k++) {
+        pages[k].classList.toggle('active', k === cur);
+        pages[k].classList.toggle('before', k < cur);
+      }
+      if (dotsWrap) {
+        var ds = dotsWrap.querySelectorAll('.dot');
+        for (var m = 0; m < ds.length; m++) ds[m].classList.toggle('on', m === cur);
+      }
+      if (ind) ind.textContent = (cur + 1) + ' / ' + pages.length;
+    }
+
+    function show(i) {
+      i = Math.max(0, Math.min(pages.length - 1, i));
+      cur = i;
+      paint();
+      try { history.replaceState(null, '', '#pg' + (i + 1)); } catch (err) {}
+    }
+
+    if (dotsWrap) {
+      var html = '';
+      for (var i = 0; i < pages.length; i++) {
+        html += '<button class="dot" type="button" data-i="' + i + '" aria-label="第 ' + (i + 1) + ' 页"></button>';
+      }
+      dotsWrap.innerHTML = html;
+      dotsWrap.addEventListener('click', function (e) {
+        var b = e.target && e.target.closest ? e.target.closest('.dot') : null;
+        if (b) show(parseInt(b.getAttribute('data-i'), 10));
+      });
+    }
+
+    var prev = el('btn-prev'), next = el('btn-next');
+    if (prev) prev.addEventListener('click', function () { show(cur - 1); });
+    if (next) next.addEventListener('click', function () { show(cur + 1); });
+
+    document.addEventListener('keydown', function (e) {
+      var t = e.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+      var k = e.key;
+      if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' ') {
+        show(cur + 1); e.preventDefault();
+      } else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp') {
+        show(cur - 1); e.preventDefault();
+      } else if (k === 'Home') { show(0); e.preventDefault(); }
+      else if (k === 'End') { show(pages.length - 1); e.preventDefault(); }
+    });
+
+    var touchX = null;
+    document.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) { touchX = null; return; }
+      var t = e.target;
+      if (t && t.closest && t.closest('.lab-stage')) { touchX = null; return; }
+      touchX = e.touches[0].clientX;
+    }, { passive: true });
+    document.addEventListener('touchend', function (e) {
+      if (touchX === null) return;
+      var x = (e.changedTouches && e.changedTouches.length) ? e.changedTouches[0].clientX : touchX;
+      var dx = x - touchX;
+      touchX = null;
+      if (Math.abs(dx) > 70) show(dx < 0 ? cur + 1 : cur - 1);
+    });
+
+    /* 自适应缩放：画幅 1040 × 720 */
+    var wrap = el('deck-viewport');
+    var st = el('deck-stage');
+    function fit() {
+      if (!wrap || !st) return;
+      var s = Math.min(wrap.clientWidth / 1040, wrap.clientHeight / 720);
+      st.style.transform = 'translate(-50%, -50%) scale(' + (Math.round(s * 1000) / 1000) + ')';
+    }
+    window.addEventListener('resize', fit);
+    if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+      document.fonts.ready.then(fit)['catch'](function () {});
+    }
+    fit();
+
+    window.addEventListener('hashchange', function () {
+      var m = /^#pg(\d+)$/.exec(location.hash);
+      if (m) {
+        var t = parseInt(m[1], 10) - 1;
+        if (t !== cur && t >= 0 && t < pages.length) { cur = t; paint(); }
+      }
+    });
+
+    var m0 = /^#pg(\d+)$/.exec(location.hash);
+    cur = m0 ? Math.max(0, Math.min(pages.length - 1, parseInt(m0[1], 10) - 1)) : 0;
+    paint();
+    if (st) {
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { st.classList.add('ready'); });
+      });
+    }
+  }
+
+  injectPlates();
+  initLab();
+  initDeck();
+})();
+</script>
+</body>
+</html>

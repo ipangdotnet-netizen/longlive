@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A4 百格表</title>
+<style>
+  /* ===== 打印纸张设置：A4，无边距 ===== */
+  @page { size: A4; margin: 0; }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    background: #e9edf2;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system,
+                 BlinkMacSystemFont, "Segoe UI", sans-serif;
+    padding: 12px 0 40px;
+  }
+
+  /* ===== 一叠 A4 纸 ===== */
+  #sheets {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  /* 单张 A4 纸。注意：这里的尺寸必须与 JS 里的 LAYOUT 保持一致 */
+  .page {
+    width: 210mm;
+    height: 296mm;              /* 略小于 297mm，避免打印时溢出到空白页 */
+    flex: 0 0 auto;
+    background: #fff;
+    padding: 12mm;
+    display: flex;
+    flex-direction: column;
+    gap: 8mm;                   /* = LAYOUT.gapTitle */
+    box-shadow: 0 2px 18px rgba(0, 0, 0, .22);
+    overflow: hidden;
+  }
+
+  /* ===== 顶部大字号文本框：高度固定 = 100 格时的实际高度（78mm） ===== */
+  .title-box {
+    flex: 0 0 auto;
+    height: 78mm;                /* = LAYOUT.titleH */
+    border: 1.2pt solid #000;
+    border-radius: 1mm;
+    padding: 6mm 7mm;
+    font-size: 30pt;
+    line-height: 1.28;
+    font-weight: 700;
+    color: #000;
+    outline: none;
+    overflow: auto;
+    word-break: break-word;
+    white-space: pre-wrap;
+  }
+  .title-box.empty::before {
+    content: attr(data-placeholder);
+    color: #b9c0c9;
+    font-weight: 400;
+  }
+
+  /* ===== 方格区：固定尺寸，每行 10 格 ===== */
+  .grid { display: flex; flex-direction: column; gap: 2mm; }
+  .row  { display: flex; gap: 2mm; break-inside: avoid; page-break-inside: avoid; }
+
+  .cell {
+    width: 16.8mm;              /* 固定格子边长，与 100 格时完全一致 */
+    height: 16.8mm;             /* = (210 - 24 - 9×2) ÷ 10 */
+    flex: 0 0 auto;
+    border: 1pt solid #000;
+    border-radius: .6mm;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    color: #000;                /* 数字为黑色 */
+    font-size: 11.5pt;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background .06s linear, color .06s linear;
+  }
+
+  /* 左键循环：白 → 红 → 绿 → 黑 → 黄 → 蓝 → 白 */
+  .cell.lv1 { background: #e11d1d; color: #fff; }  /* 红 */
+  .cell.lv2 { background: #12a150; color: #fff; }  /* 绿 */
+  .cell.lv3 { background: #000;    color: #fff; }  /* 黑 */
+  .cell.lv4 { background: #ffd400; color: #000; }  /* 黄（黑字更清楚） */
+  .cell.lv5 { background: #1d4ed8; color: #fff; }  /* 蓝 */
+
+  /* 右键循环：白 → 紫 → 橙 → 灰 → 粉红 → 青 → 白 */
+  .cell.lv6  { background: #7c3aed; color: #fff; }  /* 紫 */
+  .cell.lv7  { background: #e8590c; color: #fff; }  /* 橙 */
+  .cell.lv8  { background: #9ca3af; color: #000; }  /* 灰（黑字更清楚） */
+  .cell.lv9  { background: #ff6fb5; color: #000; }  /* 粉红 */
+  .cell.lv10 { background: #00c2d1; color: #000; }  /* 青 */
+
+  /* 统一转换色：赭色（赭石 #a0522d） */
+  .cell.lv11 { background: #a0522d; color: #fff; }
+
+  /* ===== 屏幕上的工具条（打印时自动隐藏） ===== */
+  .toolbar {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    max-width: calc(100vw - 36px);
+    background: rgba(255, 255, 255, .96);
+    border: 1px solid #d3d8e0;
+    border-radius: 12px;
+    padding: 8px 12px;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, .16);
+    font-size: 13px;
+    color: #444;
+    z-index: 99;
+  }
+  .toolbar button {
+    font: inherit;
+    font-size: 14px;
+    padding: 8px 16px;
+    border-radius: 9px;
+    border: 1px solid #cfd5de;
+    background: #fff;
+    color: #222;
+    cursor: pointer;
+  }
+  .toolbar button:hover { background: #f3f6fa; }
+  .toolbar button.primary {
+    background: #111;
+    border-color: #111;
+    color: #fff;
+  }
+  .toolbar button.primary:hover { background: #333; }
+  .field {
+    display: flex; align-items: center; gap: 6px;
+    padding-right: 10px; border-right: 1px solid #e2e6ec;
+  }
+  .field input {
+    font: inherit; font-size: 14px;
+    padding: 7px 9px;
+    border: 1px solid #cfd5de; border-radius: 8px;
+    outline: none; color: #222;
+  }
+  .field input:focus { border-color: #111; box-shadow: 0 0 0 2px rgba(0,0,0,.08); }
+  #prefix   { width: 92px; }
+  #countInput { width: 72px; }
+  .count { font-variant-numeric: tabular-nums; }
+  .legend { display: flex; align-items: center; gap: 5px; }
+  .dot {
+    width: 11px; height: 11px; border-radius: 3px;
+    display: inline-block; margin-left: 4px;
+  }
+  .dot.lv1 { background: #e11d1d; }
+  .dot.lv2 { background: #12a150; }
+  .dot.lv3 { background: #000; }
+  .dot.lv4 { background: #ffd400; }
+  .dot.lv5 { background: #1d4ed8; }
+  .dot.lv6  { background: #7c3aed; }
+  .dot.lv7  { background: #e8590c; }
+  .dot.lv8  { background: #9ca3af; }
+  .dot.lv9  { background: #ff6fb5; }
+  .dot.lv10 { background: #00c2d1; }
+  .dot.lv11 { background: #a0522d; }
+  .legend .sep {
+    display: inline-block; width: 1px; height: 14px;
+    background: #e2e6ec; margin: 0 7px; font-style: normal;
+  }
+
+  /* ===== 屏幕上的轻提示 ===== */
+  .toast {
+    position: fixed; left: 50%; bottom: 88px;
+    transform: translateX(-50%);
+    background: rgba(17, 17, 17, .93);
+    color: #fff; font-size: 13px; line-height: 1.5;
+    padding: 9px 16px; border-radius: 10px;
+    max-width: 80vw; text-align: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity .18s; z-index: 100;
+  }
+  .toast.show { opacity: 1; }
+
+  /* ===== 打印专用规则 ===== */
+  @media print {
+    body { background: #fff; padding: 0; }
+    /* 打印时改成块级流，浏览器分页最可靠：一张纸 = 一页 */
+    #sheets { zoom: 1 !important; display: block; }
+    .page {
+      box-shadow: none;
+      margin: 0;
+      height: 296mm;
+      overflow: hidden;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    /* 每张纸单独占一页 */
+    .page:not(:last-child) {
+      break-after: page;
+      page-break-after: always;
+    }
+    .toolbar { display: none !important; }
+    .toast { display: none !important; }
+    .title-box { overflow: hidden; }
+    /* 让彩色底块与白字能真正打印出来 */
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .cell.lv1 { background: #e11d1d !important; color: #fff !important; }
+    .cell.lv2 { background: #12a150 !important; color: #fff !important; }
+    .cell.lv3 { background: #000    !important; color: #fff !important; }
+    .cell.lv4 { background: #ffd400 !important; color: #000 !important; }
+    .cell.lv5 { background: #1d4ed8 !important; color: #fff !important; }
+    .cell.lv6  { background: #7c3aed !important; color: #fff !important; }
+    .cell.lv7  { background: #e8590c !important; color: #fff !important; }
+    .cell.lv8  { background: #9ca3af !important; color: #000 !important; }
+    .cell.lv9  { background: #ff6fb5 !important; color: #000 !important; }
+    .cell.lv10 { background: #00c2d1 !important; color: #000 !important; }
+    .cell.lv11 { background: #a0522d !important; color: #fff !important; }
+  }
+</style>
+</head>
+<body>
+
+  <div id="sheets">
+    <div class="page" id="firstSheet">
+      <div class="title-box empty" id="titleBox" contenteditable="true"
+           data-placeholder="在此输入标题或说明文字…（第一行文字将作为保存时的文件名）"></div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <label class="field">编号前缀
+      <input id="prefix" type="text" maxlength="8" placeholder="如 A-" autocomplete="off">
+    </label>
+    <label class="field">方格数
+      <input id="countInput" type="number" min="1" max="1000" step="1" value="100">
+    </label>
+    <span class="legend">
+      <i class="dot lv1"></i>红 <i class="dot lv2"></i>绿 <i class="dot lv3"></i>黑
+      <i class="dot lv4"></i>黄 <i class="dot lv5"></i>蓝
+      <em class="sep"></em>右键：
+      <i class="dot lv6"></i>紫 <i class="dot lv7"></i>橙 <i class="dot lv8"></i>灰
+      <i class="dot lv9"></i>粉红 <i class="dot lv10"></i>青
+      <em class="sep"></em><i class="dot lv11"></i>赭色
+    </span>
+    <span class="count">已标记 <b id="sumMarked">0</b>/<b id="sumTotal">100</b>
+      （左：<b id="c1">0</b>·<b id="c2">0</b>·<b id="c3">0</b>·<b id="c4">0</b>·<b id="c5">0</b>
+       右：<b id="c6">0</b>·<b id="c7">0</b>·<b id="c8">0</b>·<b id="c9">0</b>·<b id="c10">0</b>·赭：<b id="c11">0</b>）</span>
+    <button type="button" id="ochreBtn">选中变赭色</button>
+    <button type="button" id="clearBtn">清空</button>
+    <button type="button" id="saveBtn">保存文件</button>
+    <button type="button" id="openBtn">打开文件</button>
+    <button type="button" class="primary" id="printBtn">打印</button>
+    <input type="file" id="fileInput" accept=".html,.htm,.json,text/html,application/json" hidden>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  const KEY = 'a4-hundred-grid-v1';
+
+  /* 布局常量 —— 必须与 CSS 里的 .page / .cell 尺寸一致 */
+  const LAYOUT = {
+    sheetH: 296,   // 纸高 mm
+    pad: 12,       // 页边距 mm
+    gapTitle: 8,   // 标题框与方格区的间距 mm
+    titleH: 78,    // 标题框固定高度 mm（= 100 个方格时的实际高度）
+    cell: 16.8,    // 格子边长 mm（固定不变）
+    gap: 2,        // 格子间距 mm
+    cols: 10       // 每行格子数
+  };
+  const MAXCOUNT = 1000;
+
+  const sheetsEl = document.getElementById('sheets');
+  const titleBox = document.getElementById('titleBox');
+  const prefixEl = document.getElementById('prefix');
+  const countInput = document.getElementById('countInput');
+  const sumMarkedEl = document.getElementById('sumMarked');
+  const sumTotalEl  = document.getElementById('sumTotal');
+  /* 各颜色的格子数：[1]=红 … [5]=蓝（左键），[6]=紫 … [10]=青（右键），[11]=赭色（统一转换） */
+  const tallyEls = [null].concat(
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(k => document.getElementById('c' + k))
+  );
+  const saveBtn   = document.getElementById('saveBtn');
+  const openBtn   = document.getElementById('openBtn');
+  const fileInput = document.getElementById('fileInput');
+
+  /* ---------- 状态：0=空白；左键 1=红 2=绿 3=黑 4=黄 5=蓝；右键 6=紫 7=橙 8=灰 9=粉红 10=青；11=赭色 ---------- */
+  let cellCount = 100;
+  let levels = new Array(100).fill(0);
+  let cells = [];
+
+  /* ---------- 计算每张纸能放几行 ---------- */
+  function rowsPerSheet(withTitle) {
+    const inner = LAYOUT.sheetH - LAYOUT.pad * 2;
+    const avail = withTitle ? inner - LAYOUT.titleH - LAYOUT.gapTitle : inner;
+    // k 行占高 = k*cell + (k-1)*gap <= avail
+    return Math.max(1, Math.floor((avail + LAYOUT.gap) / (LAYOUT.cell + LAYOUT.gap) + 1e-9));
+  }
+  function planRows(totalRows) {
+    const plan = [];
+    let left = totalRows;
+    let first = true;
+    while (left > 0) {
+      const k = Math.min(left, rowsPerSheet(first));
+      plan.push(k);
+      left -= k;
+      first = false;
+    }
+    return plan.length ? plan : [0];
+  }
+
+  /* ---------- 按当前数量重建所有纸面与方格 ---------- */
+  function buildLayout() {
+    sheetsEl.innerHTML = '';      // 标题框会被暂时摘下，随后挂回第 1 张纸
+    const totalRows = Math.ceil(cellCount / LAYOUT.cols);
+    const plan = planRows(totalRows);
+    let idx = 0;
+
+    plan.forEach((rowCount, sheetIndex) => {
+      const sheet = document.createElement('div');
+      sheet.className = 'page';
+      sheet.dataset.sheet = sheetIndex + 1;
+      if (sheetIndex === 0) sheet.appendChild(titleBox);   // 只有第 1 张纸带标题框
+
+      const grid = document.createElement('div');
+      grid.className = 'grid';
+
+      for (let r = 0; r < rowCount; r++) {
+        const row = document.createElement('div');
+        row.className = 'row';
+        for (let c = 0; c < LAYOUT.cols && idx < cellCount; c++, idx++) {
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+          cell.dataset.index = idx;
+          cell.setAttribute('role', 'button');
+          row.appendChild(cell);
+        }
+        grid.appendChild(row);
+      }
+      sheet.appendChild(grid);
+      sheetsEl.appendChild(sheet);
+    });
+  }
+
+  /* ---------- 方格文字：前缀 + 编号（前缀过长时自动缩小字号） ---------- */
+  function updateLabels() {
+    const p = prefixEl.value;
+    cells.forEach((c, i) => {
+      const label = p + (i + 1);
+      c.textContent = label;
+      const len = label.length;
+      c.style.fontSize = len <= 3 ? '' : (len <= 4 ? '9.5pt' : (len <= 5 ? '7.5pt' : '6pt'));
+    });
+  }
+
+  /* ---------- 重绘颜色与计数 ---------- */
+  const LV_CLASS = ['', 'lv1', 'lv2', 'lv3', 'lv4', 'lv5', 'lv6', 'lv7', 'lv8', 'lv9', 'lv10', 'lv11'];
+  const LV_MAX = 11;   // 最大状态值
+
+  function render() {
+    const tally = new Array(LV_MAX + 1).fill(0);   // 下标 = 状态值
+    cells.forEach((c, i) => {
+      const lv = levels[i] || 0;
+      for (let k = 1; k <= LV_MAX; k++) c.classList.toggle(LV_CLASS[k], lv === k);
+      c.dataset.level = lv;
+      c.setAttribute('aria-pressed', lv ? 'true' : 'false');
+      tally[lv]++;
+    });
+    sumMarkedEl.textContent = cellCount - tally[0];
+    sumTotalEl.textContent = cellCount;
+    for (let k = 1; k <= LV_MAX; k++) tallyEls[k].textContent = tally[k];
+  }
+
+  /* ---------- 改变方格数量（默认保留原有标记，多余的截断） ---------- */
+  function setCount(n, keepMarks) {
+    n = Math.round(Number(n));
+    if (!isFinite(n)) return;
+    n = Math.max(1, Math.min(MAXCOUNT, n));
+    if (keepMarks === undefined) keepMarks = true;
+
+    const old = levels, oldCount = cellCount;
+    cellCount = n;
+    levels = new Array(n).fill(0);
+    if (keepMarks) {
+      for (let i = 0; i < Math.min(n, oldCount); i++) levels[i] = old[i] || 0;
+    }
+    buildLayout();
+    cells = Array.from(sheetsEl.querySelectorAll('.cell'));
+    updateLabels();
+    render();
+    if (countInput.value !== String(n)) countInput.value = n;
+  }
+
+  /* ---------- 状态存取 ---------- */
+  function stateObj() {
+    return {
+      v: 2,
+      count: cellCount,
+      levels: levels,
+      title: titleBox.innerHTML,
+      prefix: prefixEl.value,
+      savedAt: Date.now()
+    };
+  }
+
+  function applyState(data) {
+    if (!data) return false;
+    const hasLevels = Array.isArray(data.levels) || Array.isArray(data.marked);
+    if (!hasLevels) return false;
+
+    let n = Number(data.count);
+    if (!(n >= 1 && n <= MAXCOUNT)) {
+      n = Array.isArray(data.levels) ? data.levels.length
+        : (Array.isArray(data.marked) ? Math.max.apply(null, data.marked.concat([99])) + 1 : 100);
+    }
+    setCount(n, false);                    // 先重建方格，再灌入颜色
+    levels.fill(0);
+    if (Array.isArray(data.levels)) {
+      for (let i = 0; i < Math.min(cellCount, data.levels.length); i++) {
+        const lv = Number(data.levels[i]) || 0;
+        levels[i] = (lv >= 0 && lv <= 11) ? lv : 0;
+      }
+    } else {
+      // 兼容最早期版本（只有黑白两态）：已标记的按“黑”恢复
+      data.marked.forEach(i => { if (i >= 0 && i < cellCount) levels[i] = 3; });
+    }
+    if (typeof data.title === 'string') titleBox.innerHTML = data.title;
+    if (typeof data.prefix === 'string') prefixEl.value = data.prefix;
+    return true;
+  }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(stateObj())); }
+    catch (e) { /* 隐私模式下忽略 */ }
+  }
+
+  /* 读取“保存文件”里内嵌的状态（在 <head> 里的 #embedded-state） */
+  function readEmbedded() {
+    const el = document.getElementById('embedded-state');
+    if (!el) return null;
+    try { return JSON.parse(el.textContent); } catch (e) { return null; }
+  }
+
+  function load() {
+    let local = null;
+    try { local = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { local = null; }
+    const emb = readEmbedded();
+    // 打开保存的文件时以文件里的状态为准；但本地更新的编辑不能被旧文件覆盖
+    const useEmb = !!emb && (!local || (emb.savedAt || 0) >= (local.savedAt || 0));
+    applyState(useEmb ? emb : local);
+  }
+
+  /* ---------- 左键点击：白 → 红 → 绿 → 黑 → 黄 → 蓝 → 白（与之前完全一致） ---------- */
+  sheetsEl.addEventListener('click', (e) => {
+    if (typeof e.button === 'number' && e.button !== 0) return;   // 只响应左键
+    const cell = e.target.closest('.cell');
+    if (!cell) return;
+    const i = Number(cell.dataset.index);
+    if (!(i >= 0 && i < cellCount)) return;
+    const cur = levels[i] || 0;
+    const L = (cur >= 1 && cur <= 5) ? cur : 0;   // 若是右键留下的颜色，则从「红」重新开始
+    levels[i] = (L + 1) % 6;                      // 0=白，1-5=红绿黑黄蓝
+    render();
+    save();
+  });
+
+  /* ---------- 右键点击 1、2、3、4、5 次，依次变紫、橙、灰、粉红、青；第 6 次回白 ---------- */
+  sheetsEl.addEventListener('contextmenu', (e) => {
+    const cell = e.target.closest('.cell');
+    if (!cell) return;
+    e.preventDefault();                           // 屏蔽浏览器右键菜单
+    const i = Number(cell.dataset.index);
+    if (!(i >= 0 && i < cellCount)) return;
+    const cur = levels[i] || 0;
+    const R = (cur >= 6 && cur <= 10) ? cur - 5 : 0;   // 0..5
+    const next = (R + 1) % 6;                          // 第 6 次回到白
+    levels[i] = next === 0 ? 0 : next + 5;             // 6=紫 7=橙 8=灰 9=粉红 10=青
+    render();
+    save();
+  });
+
+  /* ---------- 中键 / 侧键点方格：颜色同样不变 ---------- */
+  sheetsEl.addEventListener('auxclick', (e) => {
+    if (e.target.closest('.cell')) e.preventDefault();
+  });
+
+  /* ---------- 文本框：占位提示 + 自动保存 ---------- */
+  function syncTitle() {
+    titleBox.classList.toggle('empty', titleBox.textContent.trim() === '');
+  }
+  titleBox.addEventListener('input', () => { syncTitle(); save(); });
+  titleBox.addEventListener('blur', syncTitle);
+
+  /* ---------- 编号前缀 ---------- */
+  prefixEl.addEventListener('input', () => { updateLabels(); save(); });
+
+  /* ---------- 方格数输入 ---------- */
+  countInput.addEventListener('input', () => {
+    const n = Math.round(Number(countInput.value));
+    if (isFinite(n) && n >= 1 && n <= MAXCOUNT && n !== cellCount) {
+      setCount(n);
+      save();
+    }
+  });
+  countInput.addEventListener('blur', () => {
+    const n = Math.round(Number(countInput.value));
+    if (!isFinite(n) || n < 1 || n > MAXCOUNT) countInput.value = cellCount;
+  });
+
+  /* ---------- 按钮 ---------- */
+  document.getElementById('printBtn').addEventListener('click', () => {
+    fitScreen(1);            // 打印前还原为真实 A4 尺寸
+    window.print();
+  });
+
+  document.getElementById('clearBtn').addEventListener('click', () => {
+    if (!levels.some(v => v > 0) && !titleBox.textContent.trim()) return;
+    if (confirm('确定要清空所有已标记的方格和文本框内容吗？')) {
+      levels.fill(0);
+      titleBox.innerHTML = '';
+      syncTitle();
+      render();
+      save();
+    }
+  });
+
+  /* ---------- 一键把所有已选中的方格变成赭色 ---------- */
+  document.getElementById('ochreBtn').addEventListener('click', () => {
+    let n = 0;
+    for (let i = 0; i < cellCount; i++) if (levels[i] > 0) n++;
+    if (!n) { toast('还没有选中任何方格'); return; }
+    if (!confirm('把所有已选中的 ' + n + ' 个方格都改成赭色？\n（原本的红/绿/黑/黄/蓝/紫/橙/灰/粉红/青都会被覆盖）')) return;
+    for (let i = 0; i < cellCount; i++) if (levels[i] > 0) levels[i] = 11;
+    render();
+    save();
+    toast('已把 ' + n + ' 个方格改成赭色');
+  });
+
+  /* ---------- 保存文件：文件名 = 文本框里的第一行文字 ---------- */
+  /* 取“逻辑第一行”（只看硬回车/段落，不受自动换行影响） */
+  function firstLineOfTitle() {
+    let h = titleBox.innerHTML;
+    h = h.replace(/<br\s*\/?>/gi, '\n')
+         .replace(/<\/(div|p|li|h[1-6]|section)>/gi, '\n')
+         .replace(/<[^>]*>/g, '');
+    h = h.replace(/&nbsp;/g, ' ')
+         .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+         .replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+         .replace(/&amp;/g, '&');
+    const line = h.split('\n').map(s => s.trim()).find(s => s.length > 0);
+    return line || '';
+  }
+
+  function saveFileName() {
+    let name = firstLineOfTitle()
+      .replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_')   // 去掉文件名非法字符
+      .replace(/\s+/g, ' ')
+      .replace(/\.(html?|json)$/i, '')
+      .slice(0, 60)
+      .trim()
+      .replace(/^\.+/, '');
+    if (!name) name = '百格表';
+    return name + '.html';
+  }
+
+  /* ---------- 把当前状态打包成一份可独立打开的完整 HTML ---------- */
+  function buildSaveHtml() {
+    /* 把状态内嵌进页面，再序列化成完整的 HTML ——
+       保存下来的文件双击即可打开，并且能继续编辑、再次保存 */
+    const old = document.getElementById('embedded-state');
+    if (old) old.remove();
+    const st = document.createElement('script');
+    st.type = 'application/json';
+    st.id = 'embedded-state';
+    st.textContent = JSON.stringify(stateObj()).replace(/</g, '\\u003c');
+    document.head.appendChild(st);
+
+    const zoomBackup = sheetsEl.style.zoom;
+    sheetsEl.style.zoom = '';             // 存成真实 A4 尺寸，不带屏幕缩放
+    const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    sheetsEl.style.zoom = zoomBackup;
+    st.remove();
+    return html;
+  }
+
+  /* ---------- 轻提示 ---------- */
+  const toastEl = document.getElementById('toast');
+  let toastTimer = 0;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 4200);
+  }
+
+  /* ---------- 回退方案：普通下载（进浏览器默认下载目录） ---------- */
+  function downloadBlob(html, name) {
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+  }
+
+  /* ---------- 当前文件句柄：打开过的文件 / 上次保存到的文件 ---------- */
+  let currentFileHandle = null;
+  let currentFileName = '';       // 显示用
+
+  /* 文件写入权限（需用户点击触发） */
+  async function ensureFilePermission(fh) {
+    if (!fh || !fh.queryPermission) return false;
+    const opts = { mode: 'readwrite' };
+    try {
+      if (await fh.queryPermission(opts) === 'granted') return true;
+      if (await fh.requestPermission(opts) === 'granted') return true;
+    } catch (e) { /* 忽略 */ }
+    return false;
+  }
+
+  async function writeToFileHandle(fh, html) {
+    const w = await fh.createWritable();
+    await w.write(new Blob([html], { type: 'text/html;charset=utf-8' }));
+    await w.close();
+  }
+
+  function rememberFile(fh) {
+    if (!fh) return;
+    currentFileHandle = fh;
+    currentFileName = fh.name || '';
+    saveBtn.title = currentFileName
+      ? '保存文件时会直接写回「' + currentFileName + '」所在的文件夹'
+      : '';
+  }
+
+  /* 支持 File System Access 的浏览器可以记住文件位置，否则提示用户 */
+  const CAN_PICK_SAVE = typeof window.showSaveFilePicker === 'function';
+  const CAN_PICK_OPEN = typeof window.showOpenFilePicker === 'function';
+
+
+  /* ---------- 保存文件 ---------- */
+  async function doSave(html, name) {
+    /* 1) 已经有文件句柄（刚打开的文件 / 上次保存到的文件）且文件名没变
+          → 直接写回原处，也就是「打开文件的那个文件夹」 */
+    if (currentFileHandle) {
+      try {
+        if ((!currentFileName || currentFileName === name) && await ensureFilePermission(currentFileHandle)) {
+          await writeToFileHandle(currentFileHandle, html);
+          toast('已保存：' + currentFileHandle.name + '（与原文件同一个位置）');
+          return;
+        }
+      } catch (e) { currentFileHandle = null; currentFileName = ''; }
+    }
+
+    /* 2) 没有句柄，或文件名已变 → 让用户选择保存位置 */
+    if (CAN_PICK_SAVE) {
+      try {
+        const fh = await window.showSaveFilePicker({
+          suggestedName: name,
+          types: [{ description: 'HTML 文件', accept: { 'text/html': ['.html'] } }]
+        });
+        await writeToFileHandle(fh, html);
+        rememberFile(fh);
+        toast('已保存：' + fh.name);
+        return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;      // 用户取消
+        /* 其它错误 → 退回下载 */
+      }
+    }
+
+    /* 3) 普通下载：文件会进浏览器默认下载目录 */
+    downloadBlob(html, name);
+    toast('已将 ' + name + ' 下载到浏览器默认下载目录\n（此浏览器不支持选择保存位置）');
+  }
+
+  saveBtn.addEventListener('click', async () => {
+    save();
+    const html = buildSaveHtml();
+    await doSave(html, saveFileName());
+  });
+
+  /* ---------- 打开文件：把之前保存的状态读回来 ---------- */
+  /* 返回 true 表示读取成功（并已应用到界面） */
+  function applyText(text) {
+    let data = null;
+    const m = text.match(/<script[^>]*id="embedded-state"[^>]*>([\s\S]*?)<\/script>/i);
+    if (m) { try { data = JSON.parse(m[1]); } catch (e) { data = null; } }
+    if (!data) { try { data = JSON.parse(text); } catch (e) { data = null; } }
+    if (!data || !applyState(data)) {
+      alert('没能在该文件里找到可读的状态数据。\n请选择由本程序“保存文件”生成的文件。');
+      return false;
+    }
+    updateLabels();
+    syncTitle();
+    render();
+    save();
+    return true;
+  }
+
+  openBtn.addEventListener('click', async () => {
+    /* 优先用文件选择器：能拿到文件句柄，之后“保存文件”就直接写回同一位置 */
+    if (CAN_PICK_OPEN) {
+      try {
+        const [fh] = await window.showOpenFilePicker({
+          types: [
+            { description: '百格表文件', accept: { 'text/html': ['.html', '.htm'] } },
+            { description: '状态文件', accept: { 'application/json': ['.json'] } }
+          ]
+        });
+        const file = await fh.getFile();
+        const text = await file.text();
+        if (applyText(text)) {
+          rememberFile(fh);
+          toast('已打开：' + fh.name + '\n之后“保存文件”会写回同一个文件夹');
+        }
+      } catch (e) { /* 用户取消 */ }
+      return;
+    }
+    fileInput.click();     // 旧浏览器/不支持时回退到 input
+  });
+
+  fileInput.addEventListener('change', () => {
+    const f = fileInput.files && fileInput.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => applyText(String(reader.result || ''));
+    reader.readAsText(f, 'utf-8');
+    fileInput.value = '';
+  });
+
+  /* Ctrl / Cmd + S 直接保存文件 */
+  window.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      saveBtn.click();
+    }
+  });
+
+  /* ---------- 屏幕上把 A4 缩放到窗口内 ---------- */
+  function fitScreen(forceZoom) {
+    sheetsEl.style.zoom = '';
+    const natural = sheetsEl.getBoundingClientRect().width;   // ≈ 210mm 对应像素
+    const avail = window.innerWidth - 24;
+    const z = (typeof forceZoom === 'number') ? forceZoom : Math.min(1, avail / natural);
+    sheetsEl.style.zoom = z;
+  }
+  window.addEventListener('resize', () => fitScreen());
+  window.addEventListener('beforeprint', () => { sheetsEl.style.zoom = 1; });
+  window.addEventListener('afterprint', () => fitScreen());
+
+  /* ---------- 初始化 ---------- */
+  setCount(100, false);
+  load();
+  syncTitle();
+  updateLabels();
+  render();
+  fitScreen();
+</script>
+</body>
+</html>

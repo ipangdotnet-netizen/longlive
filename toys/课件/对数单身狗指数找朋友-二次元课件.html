@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>对数单身狗，指数找朋友 · 二次元导数课件</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%90%B6%3C/text%3E%3C/svg%3E">
+<style>
+/* ================= 基础变量 ================= */
+:root{
+  --ink:#3f2f63; --ink2:#6b5a92; --paper:#fffdf8;
+  --pink:#ff8ec9; --pink-d:#ff5fae; --pink-l:#ffe4f2;
+  --purple:#a78bfa; --purple-l:#efe9ff;
+  --cyan:#5ecbff; --cyan-l:#e2f5ff;
+  --mint:#5fe0b7; --yellow:#ffd166; --yellow-l:#fff3d1;
+  --font-round:"Yuanti SC","YouYuan","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --font-body:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+}
+*{ box-sizing:border-box; }
+html,body{ margin:0; padding:0; }
+body{
+  font-family:var(--font-body); color:var(--ink);
+  background:linear-gradient(160deg,#fff2f9 0%, #eef4ff 44%, #f7f0ff 100%);
+  background-attachment:fixed; overflow-x:hidden;
+  -webkit-print-color-adjust:exact; print-color-adjust:exact;
+}
+::selection{ background:#ffd1e8; }
+h1,h2,h3{ font-family:var(--font-round); margin:0; }
+body::before{
+  content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background-image:radial-gradient(rgba(255,110,180,.14) 1.5px, transparent 1.5px);
+  background-size:26px 26px;
+}
+/* ================= 背景装饰 ================= */
+.blob{ position:fixed; border-radius:50%; filter:blur(70px); opacity:.55; z-index:0; pointer-events:none;
+  animation:blobmove 20s ease-in-out infinite alternate; }
+.blob.b1{ width:42vmax; height:42vmax; left:-14vmax; top:-16vmax; background:#ffd7ec; }
+.blob.b2{ width:36vmax; height:36vmax; right:-12vmax; top:6vmax; background:#d8ecff; animation-delay:-6s; }
+.blob.b3{ width:38vmax; height:38vmax; left:16vmax; bottom:-20vmax; background:#e9ddff; animation-delay:-12s; }
+@keyframes blobmove{ from{ transform:translate(0,0) scale(1); } to{ transform:translate(3.5vmax,2.5vmax) scale(1.14); } }
+.deco{ position:fixed; inset:0; z-index:0; pointer-events:none; }
+.deco i{ position:absolute; font-style:normal; opacity:.5; animation:drift 7.5s ease-in-out infinite; }
+@keyframes drift{ 0%,100%{ transform:translateY(0) rotate(-7deg);} 50%{ transform:translateY(-18px) rotate(9deg);} }
+/* ================= 顶部进度条 & 底部导航 ================= */
+.progress{ position:fixed; inset:0 0 auto 0; height:7px; background:rgba(63,47,99,.08); z-index:80; }
+.progress > i{ display:block; height:100%; width:0; border-radius:0 99px 99px 0;
+  background:linear-gradient(90deg,var(--pink),var(--purple),var(--cyan)); transition:width .35s ease; }
+.nav{ position:fixed; left:50%; bottom:18px; transform:translateX(-50%); display:flex; align-items:center; gap:10px;
+  padding:8px 14px; background:rgba(255,255,255,.88); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  border:3px solid var(--ink); border-radius:999px; box-shadow:0 12px 26px rgba(63,47,99,.2); z-index:90; max-width:94vw; }
+.nbtn{ width:42px; height:42px; flex:0 0 auto; border:2.5px solid var(--ink); border-radius:50%; background:#fff; color:var(--ink);
+  font-size:17px; font-weight:900; cursor:pointer; display:grid; place-items:center; box-shadow:0 4px 0 rgba(63,47,99,.16); transition:.15s; }
+.nbtn:hover{ background:var(--yellow-l); transform:translateY(-2px); }
+.nbtn:active{ transform:translateY(1px); box-shadow:0 1px 0 rgba(63,47,99,.16); }
+.nbtn.wide{ width:auto; border-radius:999px; padding:0 18px; height:40px; font-size:14.5px; }
+.counter{ font-weight:900; font-size:13.5px; color:var(--ink2); min-width:52px; text-align:center; }
+.dots{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:center; max-width:42vw; padding:0 4px; }
+.dot{ width:10px; height:10px; padding:0; border-radius:50%; border:2px solid var(--ink); background:#fff; cursor:pointer; transition:.2s; }
+.dot.on{ background:var(--pink); transform:scale(1.28); }
+.nbtn:focus-visible,.dot:focus-visible,.qa-head:focus-visible{ outline:3px solid #8b5cf6; outline-offset:2px; }
+@media (max-width:560px){
+  .nav{ gap:6px; padding:7px 9px; }
+  .nbtn{ width:38px; height:38px; font-size:15px; }
+  .dots{ max-width:26vw; }
+}
+/* ================= 幻灯片布局 ================= */
+.slide{ display:none; min-height:100vh; position:relative; z-index:1;
+  padding:clamp(48px,7vh,84px) clamp(14px,3.4vw,58px) clamp(96px,13vh,124px); }
+.slide.active{ display:flex; animation:slideIn .45s ease both; }
+@keyframes slideIn{ from{ opacity:0; transform:translateY(16px);} to{ opacity:1; transform:none;} }
+.wrap{ margin:auto; width:min(1100px,100%); }
+/* ================= 页头 ================= */
+.s-head{ text-align:center; margin-bottom:clamp(14px,2.6vh,26px); }
+.tag{ display:inline-block; background:var(--yellow); border:2.5px solid var(--ink); border-radius:999px;
+  padding:3px 15px; font-weight:900; font-size:13px; letter-spacing:.6px; box-shadow:3px 3px 0 rgba(63,47,99,.14); margin-bottom:10px; }
+h2{ font-size:clamp(23px,3.4vw,37px); font-weight:900; letter-spacing:1px; line-height:1.35; }
+.grad,.gt1,.gt2{ -webkit-background-clip:text; background-clip:text; color:transparent; }
+.grad{ background:linear-gradient(92deg,var(--pink-d),#8b5cf6 55%,var(--cyan)); }
+.sub{ color:var(--ink2); font-weight:700; margin:8px 0 0; font-size:clamp(13.5px,1.6vw,16.5px); }
+/* ================= 卡片 ================= */
+.card{ background:var(--paper); border:3px solid var(--ink); border-radius:22px; padding:clamp(15px,2.1vw,26px);
+  box-shadow:0 9px 0 rgba(63,47,99,.1); }
+.mt{ margin-top:16px; }
+.card.sakura{ background:linear-gradient(180deg,#fff 30%, #ffe9f4); }
+.card.lav{ background:linear-gradient(180deg,#fff 30%, #f0eaff); }
+.card.cyanbg{ background:linear-gradient(180deg,#fff 30%, #e4f6ff); }
+.card.sun{ background:linear-gradient(180deg,#fff 30%, #fff4d8); }
+.card.mintbg{ background:linear-gradient(180deg,#fff 30%, #e3fbf2); }
+.card h3{ margin:0 0 10px; font-size:clamp(16.5px,1.9vw,21px); display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.cols2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start; }
+@media (max-width:900px){ .cols2{ grid-template-columns:1fr; } }
+.big{ font-size:clamp(14.5px,1.75vw,18px); line-height:1.95; }
+.footnote{ font-size:13px; color:var(--ink2); line-height:1.8; margin:8px 0 0; }
+.hint{ margin:16px 0 0; text-align:center; color:var(--ink2); font-weight:600; font-size:14px; line-height:2; }
+/* 高亮标记 */
+.hl{ background:linear-gradient(transparent 58%, #ffe08a 58%); font-weight:900; }
+.hl2{ background:linear-gradient(transparent 58%, #aee6ff 58%); font-weight:900; }
+/* ================= 列表 ================= */
+.tick{ list-style:none; margin:8px 0 0; padding:0; display:grid; gap:8px; }
+.tick li{ position:relative; padding-left:28px; line-height:1.85; font-size:clamp(13.5px,1.6vw,16.5px); }
+.tick li::before{ content:"✦"; position:absolute; left:2px; top:0; font-weight:900; color:var(--pink-d); }
+.tick.cy li::before{ color:#2fa9e6; }
+.tick.gn li::before{ color:#25b98b; }
+.steps{ list-style:none; margin:8px 0 0; padding:0; counter-reset:st; display:grid; gap:9px; }
+.steps li{ position:relative; padding:9px 13px 9px 50px; background:#fff; border:2.5px solid var(--ink); border-radius:15px;
+  box-shadow:4px 4px 0 rgba(63,47,99,.08); font-size:clamp(13.5px,1.6vw,16.5px); line-height:1.8; }
+.steps li::before{ counter-increment:st; content:counter(st); position:absolute; left:11px; top:50%; transform:translateY(-50%);
+  width:27px; height:27px; border-radius:50%; background:var(--yellow); border:2.5px solid var(--ink);
+  display:grid; place-items:center; font-weight:900; font-size:13.5px; }
+.steps.small li{ font-size:clamp(13px,1.5vw,15.5px); }
+/* ================= 公式 ================= */
+.m{ font-family:"Times New Roman","Songti SC",Georgia,serif; font-style:italic; }
+.m sup{ font-size:.64em; }
+.frac{ display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1.12; margin:0 .18em; font-size:.92em; }
+.frac .num{ border-bottom:2px solid currentColor; padding:0 .18em .05em; }
+.frac .den{ padding:.05em .18em 0; }
+.fbox{ border:2.5px dashed #c9b5ef; background:#fdfbff; border-radius:16px; padding:clamp(12px,1.8vw,20px); margin:10px 0;
+  text-align:center; font-size:clamp(17px,2.2vw,25px); line-height:2.1; overflow-x:auto; }
+.fbox.small{ font-size:clamp(15px,1.8vw,19px); line-height:2; }
+/* ================= 小标签 ================= */
+.chip{ display:inline-block; border:2.5px solid var(--ink); border-radius:12px; padding:2px 10px; background:#fff; font-weight:800;
+  font-size:.92em; box-shadow:2.5px 2.5px 0 rgba(63,47,99,.13); margin:2px 3px; line-height:1.65; }
+.chip.pink{ background:var(--pink-l); } .chip.lav{ background:var(--purple-l); } .chip.cy{ background:var(--cyan-l); }
+.chip.sun{ background:var(--yellow-l); } .chip.gn{ background:#e2fbf2; }
+/* ================= 表格 ================= */
+.tblwrap{ overflow-x:auto; border:3px solid var(--ink); border-radius:18px; background:#fff; box-shadow:0 9px 0 rgba(63,47,99,.1); }
+.tbl{ width:100%; min-width:760px; border-collapse:collapse; font-size:clamp(13px,1.5vw,15.5px); }
+.tbl th{ padding:10px 12px; border-bottom:3px solid var(--ink); background:#ffe9f4; font-weight:900; font-size:1.02em; text-align:left; }
+.tbl th.c2{ background:#e4f6ff; } .tbl th.c3{ background:#fff2cf; }
+.tbl td{ padding:10px 12px; border-bottom:2px dashed #e6ddf6; vertical-align:top; line-height:1.8; }
+.tbl tr:last-child td{ border-bottom:0; }
+.tbl td.k{ font-weight:900; white-space:nowrap; }
+/* ================= 问答卡 ================= */
+.qa{ border:3px solid var(--ink); border-radius:18px; background:#fff; overflow:hidden; box-shadow:0 6px 0 rgba(63,47,99,.09); }
+.qa + .qa{ margin-top:12px; }
+.qa-head{ width:100%; display:flex; align-items:center; gap:12px; padding:13px 16px; border:0; cursor:pointer; text-align:left;
+  background:linear-gradient(90deg,#fff, #f7f2ff); font-family:inherit; color:var(--ink); font-weight:800;
+  font-size:clamp(14px,1.6vw,16.5px); line-height:1.65; }
+.qa-head:hover{ background:linear-gradient(90deg,#fff3fb,#f1eaff); }
+.qn{ flex:0 0 auto; background:var(--pink); color:#fff; border:2.5px solid var(--ink); border-radius:10px; padding:1px 10px;
+  font-weight:900; font-size:14px; text-shadow:0 1px 0 rgba(63,47,99,.25); }
+.qa-head .chev{ margin-left:auto; flex:0 0 auto; font-size:12px; transition:transform .25s; color:var(--ink2); }
+.qa.open .chev{ transform:rotate(180deg); }
+.qa-body{ display:none; padding:2px 18px 16px; border-top:2px dashed #e6ddf6; font-size:clamp(13.5px,1.6vw,16px); line-height:1.95; }
+.qa.open .qa-body{ display:block; animation:slideIn .3s ease both; }
+/* ================= 吉祥物 & 对话泡 ================= */
+.duo{ display:flex; align-items:center; justify-content:center; gap:clamp(8px,1.6vw,20px); flex-wrap:wrap; }
+.mascot{ width:clamp(112px,14vw,168px); height:auto; filter:drop-shadow(0 12px 16px rgba(63,47,99,.14)); }
+.mascot.bounce{ animation:bob 3.8s ease-in-out infinite; }
+.mascot.bounce.delay{ animation-delay:-1.9s; }
+@keyframes bob{ 0%,100%{ transform:translateY(0) rotate(-1.6deg);} 50%{ transform:translateY(-10px) rotate(1.6deg);} }
+.bubble{ position:relative; max-width:330px; background:#fff; border:3px solid var(--ink); border-radius:18px;
+  padding:10px 16px; font-weight:700; font-size:clamp(13.5px,1.55vw,16px); line-height:1.7; box-shadow:4px 4px 0 rgba(63,47,99,.1); }
+.bubble b{ color:var(--pink-d); }
+.bubble.left::after,.bubble.right::after{ content:""; position:absolute; width:15px; height:15px; background:#fff; transform:rotate(45deg); }
+.bubble.left::after{ left:-10px; top:42%; border-left:3px solid var(--ink); border-bottom:3px solid var(--ink); }
+.bubble.right::after{ right:-10px; top:42%; border-right:3px solid var(--ink); border-top:3px solid var(--ink); }
+/* ================= 口号块 ================= */
+.bigquote{ background:linear-gradient(135deg,#fff7fc,#f3f0ff 60%,#eefbff); text-align:center; padding:clamp(20px,3.4vw,40px); }
+.bq{ margin:6px 0; font-family:var(--font-round); font-weight:900; font-size:clamp(32px,5.8vw,62px); line-height:1.3; letter-spacing:4px; }
+.gt1{ background:linear-gradient(95deg,#ff5fae,#c58bff); transform:rotate(-1.5deg); display:inline-block; }
+.gt2{ background:linear-gradient(95deg,#4fb8ff,#8b5cf6 55%,#ff5fae); transform:rotate(1.2deg); display:inline-block; }
+.pn{ color:var(--ink); }
+/* ================= 封面 ================= */
+.cover-wrap{ position:relative; }
+.cover-title{ text-align:center; font-weight:900; font-size:clamp(38px,7.2vw,84px); line-height:1.2; letter-spacing:2px; margin:4px 0 2px; }
+.cover-title span{ display:inline-block; }
+.cover-title .w1{ background:linear-gradient(95deg,#ff5fae,#ff8ec9 55%,#c58bff); }
+.cover-title .w2{ background:linear-gradient(95deg,#4fb8ff,#8b5cf6 60%,#ff8ec9); }
+.cover-title .w1,.cover-title .w2{ -webkit-background-clip:text; background-clip:text; color:transparent; }
+.cover-title .w1{ transform:rotate(-1.6deg); }
+.cover-title .w2{ transform:rotate(1.2deg); }
+.cover-title .comma{ color:var(--ink); }
+.squiggle{ width:min(560px,80%); height:22px; display:block; margin:2px auto 10px; }
+.cover-sub{ text-align:center; font-weight:800; color:var(--ink2); font-size:clamp(14px,1.9vw,18.5px); margin:0; }
+.badges{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:14px; }
+.stamp{ position:absolute; right:3%; top:8%; border:3px dashed var(--pink-d); color:var(--pink-d); border-radius:18px;
+  padding:10px 16px; font-weight:900; font-size:clamp(14px,1.6vw,18px); transform:rotate(-10deg);
+  font-family:var(--font-round); background:rgba(255,255,255,.75); }
+.stamp.l{ left:3%; right:auto; top:9%; transform:rotate(8deg); border-color:#39b6e8; color:#39b6e8; }
+@media (max-width:720px){ .no-sm{ display:none !important; } }
+/* ================= 杂项 ================= */
+kbd{ font-family:inherit; border:2px solid var(--ink); border-bottom-width:4px; border-radius:8px; padding:1px 8px;
+  background:#fff; font-weight:800; font-size:.92em; }
+.sfx{ display:inline-block; font-family:var(--font-round); font-weight:900; color:var(--pink-d); font-size:clamp(18px,2.2vw,26px);
+  transform:rotate(-3deg); text-shadow:2px 2px 0 #fff, 4px 4px 0 rgba(63,47,99,.14); }
+.sfx.cyan{ color:#2fa9e6; }
+.route{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-weight:800; }
+.arw{ color:var(--ink2); font-weight:900; }
+/* ================= 打印 ================= */
+@page{ margin:10mm; }
+@media print{
+  .progress,.nav,.blob,.deco{ display:none !important; }
+  body{ background:#fff; }
+  body::before{ display:none; }
+  .slide{ display:flex !important; min-height:auto; page-break-after:always; padding:20px 6px; animation:none; }
+  .slide .wrap{ margin:0 auto; }
+  .qa .qa-body{ display:block !important; }
+  .card{ break-inside:avoid; box-shadow:none; }
+}
+@media (prefers-reduced-motion:reduce){
+  *{ animation:none !important; transition:none !important; }
+}
+</style>
+</head>
+<body>
+<!-- ======== 吉祥物 SVG 精灵 ======== -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="m-dog" viewBox="0 0 240 210">
+    <path d="M62 86 C42 30 78 24 96 56 Z" fill="#f6b26b" stroke="#3f2f63" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M178 86 C198 30 162 24 144 56 Z" fill="#f6b26b" stroke="#3f2f63" stroke-width="4.5" stroke-linejoin="round"/>
+    <circle cx="120" cy="118" r="68" fill="#fff6e4" stroke="#3f2f63" stroke-width="4.5"/>
+    <ellipse cx="120" cy="142" rx="40" ry="28" fill="#fffdf7" stroke="#3f2f63" stroke-width="4.5"/>
+    <path d="M111 130 Q120 121 129 130 Q125 139 120 139 Q115 139 111 130 Z" fill="#3f2f63"/>
+    <path d="M120 139 Q120 150 132 150 M120 139 Q120 150 108 150" fill="none" stroke="#3f2f63" stroke-width="4.5" stroke-linecap="round"/>
+    <ellipse cx="92" cy="106" rx="8.5" ry="10.5" fill="#3f2f63"/>
+    <ellipse cx="148" cy="106" rx="8.5" ry="10.5" fill="#3f2f63"/>
+    <circle cx="95" cy="102" r="3" fill="#fff"/>
+    <circle cx="151" cy="102" r="3" fill="#fff"/>
+    <path d="M80 88 Q92 82 104 88" fill="none" stroke="#3f2f63" stroke-width="4" stroke-linecap="round"/>
+    <path d="M136 88 Q148 82 160 88" fill="none" stroke="#3f2f63" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="78" cy="132" rx="10" ry="6" fill="#ffb3d1" opacity="0.85"/>
+    <ellipse cx="162" cy="132" rx="10" ry="6" fill="#ffb3d1" opacity="0.85"/>
+    <path d="M84 178 Q120 196 156 178" fill="none" stroke="#3f2f63" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="120" cy="190" r="17" fill="#ffd166" stroke="#3f2f63" stroke-width="4.5"/>
+    <text x="121" y="197" text-anchor="middle" font-size="16" font-weight="700" font-style="italic" fill="#3f2f63" font-family="Times New Roman, serif">ln</text>
+  </symbol>
+  <symbol id="m-girl" viewBox="0 0 240 220">
+    <path d="M52 128 C10 148 16 196 52 204 C34 172 40 146 66 138 Z" fill="#ff9ecd" stroke="#3f2f63" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M188 128 C230 148 224 196 188 204 C206 172 200 146 174 138 Z" fill="#ff9ecd" stroke="#3f2f63" stroke-width="4.5" stroke-linejoin="round"/>
+    <ellipse cx="120" cy="110" rx="76" ry="72" fill="#ffc4e2" stroke="#3f2f63" stroke-width="4.5"/>
+    <ellipse cx="120" cy="122" rx="54" ry="50" fill="#ffe9dc" stroke="#3f2f63" stroke-width="4.5"/>
+    <path d="M64 108 C64 60 86 48 120 48 C154 48 176 60 176 108 C164 88 146 80 120 80 C94 80 76 88 64 108 Z" fill="#ff9ecd" stroke="#3f2f63" stroke-width="4.5" stroke-linejoin="round"/>
+    <g transform="translate(162 64) rotate(10)">
+      <rect x="-15" y="-12" width="32" height="25" rx="9" fill="#ffd166" stroke="#3f2f63" stroke-width="4"/>
+      <text x="1" y="6" text-anchor="middle" font-size="15" font-weight="700" font-style="italic" fill="#3f2f63" font-family="Times New Roman, serif">e</text>
+    </g>
+    <ellipse cx="94" cy="126" rx="11" ry="14" fill="#3f2f63"/>
+    <ellipse cx="146" cy="126" rx="11" ry="14" fill="#3f2f63"/>
+    <circle cx="90" cy="120" r="4" fill="#fff"/>
+    <circle cx="97" cy="131" r="2" fill="#fff"/>
+    <circle cx="142" cy="120" r="4" fill="#fff"/>
+    <circle cx="149" cy="131" r="2" fill="#fff"/>
+    <ellipse cx="74" cy="146" rx="10" ry="6" fill="#ffb3d1"/>
+    <ellipse cx="166" cy="146" rx="10" ry="6" fill="#ffb3d1"/>
+    <path d="M110 148 Q115 156 120 148 Q125 156 130 148" fill="none" stroke="#3f2f63" stroke-width="4" stroke-linecap="round"/>
+    <path d="M92 178 L148 178 L162 214 L78 214 Z" fill="#c9b6ff" stroke="#3f2f63" stroke-width="4.5" stroke-linejoin="round"/>
+    <circle cx="120" cy="184" r="9" fill="#ffd166" stroke="#3f2f63" stroke-width="4"/>
+  </symbol>
+</svg>
+
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<div class="deco" aria-hidden="true">
+  <i style="left:5%;top:14%;font-size:24px;animation-delay:-1s">🌸</i>
+  <i style="left:12%;top:72%;font-size:20px;animation-delay:-3.4s">✨</i>
+  <i style="left:88%;top:20%;font-size:22px;animation-delay:-2.2s">⭐</i>
+  <i style="left:80%;top:78%;font-size:24px;animation-delay:-5s">🌸</i>
+  <i style="left:46%;top:8%;font-size:18px;animation-delay:-4.1s">🎀</i>
+  <i style="left:30%;top:86%;font-size:20px;animation-delay:-.6s">💗</i>
+  <i style="left:66%;top:88%;font-size:18px;animation-delay:-3s">☁️</i>
+  <i style="left:94%;top:56%;font-size:18px;animation-delay:-6s">✨</i>
+  <i style="left:3%;top:44%;font-size:18px;animation-delay:-2.6s">🐾</i>
+</div>
+<div class="progress"><i id="bar"></i></div>
+
+<!-- ============ 01 封面 ============ -->
+<section class="slide active" id="s1">
+  <div class="wrap cover-wrap">
+    <span class="stamp no-sm">必背口诀</span>
+    <span class="stamp l no-sm">导数通关</span>
+    <div class="badges">
+      <span class="chip pink">高中数学 · 导数专题</span>
+      <span class="chip cy">高三冲刺 🚀</span>
+      <span class="chip sun">二次元图解 🎀</span>
+    </div>
+    <h1 class="cover-title">
+      <span class="w1">对数单身狗</span><span class="comma">，</span><br>
+      <span class="w2">指数找朋友</span>
+    </h1>
+    <svg class="squiggle" viewBox="0 0 600 26" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="gsq" x1="0" x2="1">
+        <stop offset="0" stop-color="#ff5fae"/><stop offset=".55" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5ecbff"/>
+      </linearGradient></defs>
+      <path d="M6 17 Q 80 3 150 14 T 300 13 T 450 15 T 594 11" fill="none" stroke="url(#gsq)" stroke-width="7" stroke-linecap="round"/>
+    </svg>
+    <p class="cover-sub">导数压轴通关口诀 · 1 句口诀 + 2 大心法 + 3 道例题</p>
+    <div class="duo" style="margin-top:18px">
+      <svg class="mascot bounce" viewBox="0 0 240 210" role="img" aria-label="对数单身狗"><use href="#m-dog"/></svg>
+      <div class="bubble left"><b>对数单身狗</b>报到！<br>我……比较喜欢一个人待着。</div>
+      <div class="bubble right">走开啦，我要去找<b>朋友</b>组队！<br>（拉上 x+1、x²/2 一起）</div>
+      <svg class="mascot bounce delay" viewBox="0 0 240 220" role="img" aria-label="指数酱"><use href="#m-girl"/></svg>
+    </div>
+    <p class="hint">翻页：<kbd>←</kbd> <kbd>→</kbd> 方向键，或点击下方按钮 · <kbd>F</kbd> 全屏 · <kbd>P</kbd> 导出 PDF</p>
+  </div>
+</section>
+
+<!-- ============ 02 学习目标 ============ -->
+<section class="slide" id="s2">
+  <div class="wrap">
+    <header class="s-head">
+      <span class="tag">START · 作战地图</span>
+      <h2>这节课，我们学什么？</h2>
+      <p class="sub">听懂口诀 → 学会套路 → 拿捏压轴</p>
+    </header>
+    <div class="cols2">
+      <div class="card sakura">
+        <h3>🎯 学习目标</h3>
+        <ul class="tick">
+          <li>听懂「对数单身狗，指数找朋友」到底在说什么；</li>
+          <li>掌握两大变形套路：<b class="grad">分离（散）</b> 与 <b class="grad">捆绑（聚）</b>；</li>
+          <li>能用口诀解决「恒成立求参」和「不等式证明」两类压轴题。</li>
+        </ul>
+      </div>
+      <div class="card lav">
+        <h3>🗺️ 闯关路线</h3>
+        <div class="route">
+          <span class="chip pink">① 痛点导入</span><span class="arw">→</span>
+          <span class="chip sun">② 口诀解密</span><span class="arw">→</span>
+          <span class="chip lav">③ 对数单身狗</span><span class="arw">→</span>
+          <span class="chip cy">④ 指数找朋友</span><span class="arw">→</span>
+          <span class="chip gn">⑤ 例题 ×3</span><span class="arw">→</span>
+          <span class="chip">⑥ 易错雷达</span><span class="arw">→</span>
+          <span class="chip">⑦ 小测验 + 作业</span>
+        </div>
+      </div>
+    </div>
+    <div class="card sun mt">
+      <h3>📌 一句话预告</h3>
+      <p class="big"><b class="hl">对数求“散”</b>：让 <span class="m">ln x</span> 单独出现，越“孤独”越好算；&nbsp;&nbsp;<b class="hl2">指数求“聚”</b>：给 <span class="m">e<sup>x</sup></span> 找个“朋友”捆绑在一起，让 <span class="m">e<sup>x</sup></span> 隐身，符号只看朋友。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 03 痛点导入 ============ -->
+<section class="slide" id="s3">
+  <div class="wrap">
+    <header class="s-head">
+      <span class="tag">WHY · 痛点导入</span>
+      <h2>为什么导数压轴让人“头秃”？</h2>
+      <p class="sub">先围观一道题的“常规死法”</p>
+    </header>
+    <div class="card cyanbg">
+      <h3>📝 热身题</h3>
+      <p class="big">求证：当 <span class="m">x ≥ 0</span> 时，<span class="m">e<sup>x</sup> ≥ 1 + x + <span class="frac"><span class="num">x<sup>2</sup></span><span class="den">2</span></span></span>。</p>
+    </div>
+    <div class="cols2 mt">
+      <div class="card">
+        <h3>🐢 常规打法：作差 + 求导套娃</h3>
+        <div class="fbox small">设 <span class="m">h(x) = e<sup>x</sup> − 1 − x − <span class="frac"><span class="num">x<sup>2</sup></span><span class="den">2</span></span></span></div>
+        <ul class="steps small">
+          <li><span class="m">h′(x) = e<sup>x</sup> − 1 − x</span>，<span class="m">h′(0) = 0</span> —— 符号不明 😵</li>
+          <li><span class="m">h″(x) = e<sup>x</sup> − 1</span>，<span class="m">h″(0) = 0</span> —— 还是不明 😵‍💫</li>
+          <li>只能再求三阶导 <span class="m">h‴(x) = e<sup>x</sup> &gt; 0</span>，再一阶一阶往回推……人已经麻了。</li>
+        </ul>
+      </div>
+      <div class="card sakura">
+        <h3>😱 弹幕现场</h3>
+        <p>
+          <span class="chip">又是三阶导数！</span>
+          <span class="chip">层层套娃，取点地狱</span>
+          <span class="chip">考场上时间够吗？</span>
+          <span class="chip pink">有没有一步到位的操作？？</span>
+        </p>
+        <p class="big mt">右端越复杂，套娃越深：二阶、三阶……根本停不下来。<span class="sfx">救命！</span></p>
+      </div>
+    </div>
+    <p class="hint">别急 —— 两句口诀，专治“求导套娃”。下一关见！</p>
+  </div>
+</section>
+
+<!-- ============ 04 口诀登场 ============ -->
+<section class="slide" id="s4">
+  <div class="wrap">
+    <header class="s-head">
+      <span class="tag">KEY · 口诀登场</span>
+      <h2>两句话，看穿导数的套路</h2>
+      <p class="sub">对数要“孤独”，指数要“组队”</p>
+    </header>
+    <div class="card bigquote">
+      <p class="bq"><span class="gt1">对数单身狗</span><span class="pn">，</span></p>
+      <p class="bq"><span class="gt2">指数找朋友</span><span class="pn">。</span></p>
+    </div>
+    <div class="cols2 mt">
+      <div class="card sakura">
+        <h3>🐶 对数单身狗</h3>
+        <p class="big">让 <span class="m">ln x</span> “单身”——<b>单独出现、单独待一边</b>。<br>它越孤独，求导越简单（只有 <span class="m">1/x</span> 陪着它）。</p>
+      </div>
+      <div class="card cyanbg">
+        <h3>✨ 指数找朋友</h3>
+        <p class="big">让 <span class="m">e<sup>x</sup></span> “找朋友”——<b>与其它因式相乘捆绑</b>成 <span class="m">e<sup>x</sup>·g(x)</span>。<br>组队之后，它自己隐身，符号只看朋友。</p>
+      </div>
+    </div>
+    <div class="duo mt">
+      <svg class="mascot bounce" viewBox="0 0 240 210" role="img" aria-label="对数单身狗"><use href="#m-dog"/></svg>
+      <div class="bubble left">一个人也挺好，<span class="m">1/x</span> 陪着我就够了……</div>
+      <div class="bubble right">组队才有力气！<span class="m">x+1</span>、<span class="m">x<sup>2</sup>/2</span> 都来当我的朋友！</div>
+      <svg class="mascot bounce delay" viewBox="0 0 240 220" role="img" aria-label="指数酱"><use href="#m-girl"/></svg>
+    </div>
+  </div>
+</section>
+<!-- ============ 05 心法一 · 对数单身狗 ============ -->
+<section class="slide" id="s5">
+  <div class="wrap">
+    <header class="s-head">
+      <span class="tag">STEP 1 · 心法一</span>
+      <h2>对数单身狗：让 ln x 单独出现</h2>
+      <p class="sub">越孤独，越好算</p>
+    </header>
+    <div class="cols2">
+      <div class="card sakura">
+        <h3>🤔 为什么？</h3>
+        <ul class="tick">
+          <li><span class="m">(ln x)′ = <span class="frac"><span class="num">1</span><span class="den">x</span></span></span>，简单到人畜无害；</li>
+          <li>但 <span class="m">ln x</span> 一旦与复杂因式相乘（如 <span class="m">x ln x</span>、<span class="m">(x<sup>2</sup>−1) ln x</span>），求导后 <span class="m">1/x</span> 会在整条式子里“到处乱窜”，越求越乱；</li>
+          <li>所以：<b>能拆就拆、能分离就分离</b>，让 <span class="m">ln x</span> 独自美丽。</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>🛠️ 两种“单身”操作</h3>
+        <ul class="tick cy">
+          <li><b>套路① 分离参数：</b>把参数挖到一边，恒成立问题变成最值问题，顺带让 <span class="m">ln x</span> 单独与简单函数作伴（例如 <span class="m">g(x) = ln x + <span class="frac"><span class="num">1</span><span class="den">x</span></span></span>）；</li>
+          <li><b>套路② 切线放缩：</b>让 <span class="m">ln x</span> “单挑”一次函数：<br>
+            <span class="m">ln x ≤ x − 1</span>（<span class="m">x = 1</span> 取等）；<br>
+            <span class="m">ln x ≥ 1 − <span class="frac"><span class="num">1</span><span class="den">x</span></span></span>（<span class="m">x = 1</span> 取等）。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card mt">
+      <h3>🔍 微演示：证明 <span class="m">ln x ≤ x − 1</span>（<span class="m">x &gt; 0</span>）</h3>
+      <ul class="steps">
+        <li>设 <span class="m">φ(x) = ln x − (x − 1) = ln x − x + 1</span>；</li>
+        <li>求导：<span class="m">φ′(x) = <span class="frac"><span class="num">1</span><span class="den">x</span></span> − 1 = <span class="frac"><span class="num">1 − x</span><span class="den">x</span></span></span> —— 通分一步到位，这就是「单身」的快乐；</li>
+        <li><span class="m">x ∈ (0, 1)</span> 时 <span class="m">φ′ &gt; 0</span>，<span class="m">φ</span> 递增；<span class="m">x ∈ (1, +∞)</span> 时 <span class="m">φ′ &lt; 0</span>，<span class="m">φ</span> 递减；</li>
+        <li>最大值 <span class="m">φ(1) = 0</span>，所以 <span class="m">ln x ≤ x − 1</span> 恒成立。∎</li>
+      </ul>
+    </div>
+    <div class="duo" style="justify-content:flex-start;margin-top:14px">
+      <svg class="mascot bounce" style="width:clamp(90px,10vw,128px)" viewBox="0 0 240 210" role="img" aria-label="对数单身狗"><use href="#m-dog"/></svg>
+      <div class="bubble left">一个人 + 一条切线，没人能欺负我～</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 06 心法二 · 指数找朋友 ============ -->
+<section class="slide" id="s6">
+  <div class="wrap">
+    <header class="s-head">
+      <span class="tag">STEP 2 · 心法二</span>
+      <h2>指数找朋友：让 eˣ 与“朋友”组队</h2>
+      <p class="sub">它隐身，朋友出力，符号只看朋友</p>
+    </header>
+    <div class="cols2">
+      <div class="card cyanbg">
+        <h3>🤔 为什么？</h3>
+        <div class="fbox small"><span class="m">[ e<sup>x</sup> · g(x) ]′ = e<sup>x</sup> · [ g(x) + g′(x) ]</span></div>
+        <ul class="tick cy">
+          <li><span class="m">e<sup>x</sup> &gt; 0</span> 恒成立 —— 乘积的符号完全由「朋友」<span class="m">g(x) + g′(x)</span> 决定，<span class="m">e<sup>x</sup></span> 负责隐身；</li>
+          <li>对比：让 <span class="m">e<sup>x</sup></span> 单打独斗做差，导数里 <span class="m">e<sup>x</sup></span> 阴魂不散，常常要二阶、三阶（就是上一关的套娃地狱 🤯）。</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>🛠️ 怎么操作？</h3>
+        <ul class="tick">
+          <li><b>两边同乘 <span class="m">e<sup>−x</sup></span></b>（等价于同除 <span class="m">e<sup>x</sup></span>）—— <span class="m">e<sup>−x</sup> &gt; 0</span> 恒成立，<b>不用讨论符号、不等号不会变向</b>，是最“安全”的一张牌；</li>
+          <li>目标形态：把 <span class="m">e<sup>x</sup> ≥ F(x)</span> 变成 <span class="m">1 ≥ F(x)·e<sup>−x</sup></span>，再把 <span class="m">F(x)e<sup>−x</sup></span> 当成整体求导。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card mt">
+      <h3>🔍 微演示：证明 <span class="m">e<sup>x</sup> ≥ x + 1</span>（对一切 <span class="m">x ∈ ℝ</span>）</h3>
+      <ul class="steps">
+        <li>同乘 <span class="m">e<sup>−x</sup> &gt; 0</span>：等价于 <span class="m">1 ≥ (x + 1)·e<sup>−x</sup></span>；</li>
+        <li>设 <span class="m">g(x) = (x + 1)e<sup>−x</sup></span>；</li>
+        <li>求导：<span class="m">g′(x) = e<sup>−x</sup>·[ 1 − (x + 1) ] = −x·e<sup>−x</sup></span>；</li>
+        <li><span class="m">x ∈ (−∞, 0)</span> 时 <span class="m">g′ &gt; 0</span>，<span class="m">x &gt; 0</span> 时 <span class="m">g′ &lt; 0</span>，最大值 <span class="m">g(0) = 1</span>；</li>
+        <li>所以 <span class="m">1 ≥ g(x)</span> 恒成立，原式得证。∎</li>
+      </ul>
+    </div>
+    <div class="duo" style="justify-content:flex-end;margin-top:14px">
+      <div class="bubble right">朋友扛伤害，我负责站岗（永远 &gt; 0）！</div>
+      <svg class="mascot bounce delay" style="width:clamp(90px,10vw,128px)" viewBox="0 0 240 220" role="img" aria-label="指数酱"><use href="#m-girl"/></svg>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 07 对照表 ============ -->
+<section class="slide" id="s7">
+  <div class="wrap">
+    <header class="s-head">
+      <span class="tag">STEP 3 · 一图流</span>
+      <h2>对数 <span class="grad">vs</span> 指数 对照表</h2>
+      <p class="sub">一个求“散”，一个求“聚”</p>
+    </header>
+    <div class="tblwrap">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>遇到谁</th>
+            <th class="c2">口诀 &amp; 策略</th>
+            <th class="c3">核心操作</th>
+            <th>看家公式 / 不等式</th>
+            <th>求导后的“画风”</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="k">对数 <span class="m">ln x</span></td>
+            <td><span class="chip pink">对数单身狗 · 求“散”</span></td>
+            <td>参数分离、把 <span class="m">ln x</span> 拆出来单独成项，或单独放缩</td>
+            <td><span class="m">(ln x)′ = <span class="frac"><span class="num">1</span><span class="den">x</span></span></span>；<br><span class="m">ln x ≤ x − 1</span>；<br><span class="m">ln x ≥ 1 − <span class="frac"><span class="num">1</span><span class="den">x</span></span></span></td>
+            <td><span class="m">1/x</span> 参与通分，干净利落；<br>若与复杂因式相乘，容易“炸”成一片</td>
+          </tr>
+          <tr>
+            <td class="k">指数 <span class="m">e<sup>x</sup></span></td>
+            <td><span class="chip cy">指数找朋友 · 求“聚”</span></td>
+            <td>同乘 <span class="m">e<sup>−x</sup></span>，把 <span class="m">e<sup>x</sup></span> 与因式捆绑成 <span class="m">e<sup>x</sup>·g(x)</span></td>
+            <td><span class="m">[e<sup>x</sup>g]′ = e<sup>x</sup>(g + g′)</span>；<br><span class="m">e<sup>x</sup> ≥ x + 1</span>；<br><span class="m">e<sup>x</sup> ≥ ex</span></td>
+            <td><span class="m">e<sup>x</sup></span> 提出后永不影响符号，<br>单调性只看 <span class="m">g + g′</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card sun mt">
+      <h3>💡 升级版记忆</h3>
+      <p class="big"><b class="hl">对数要孤独，指数要组队</b>；<br><b class="hl2">对数乘开“散”，指数收拢“聚”</b>。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 08 例题一 ============ -->
+<section class="slide" id="s8">
+  <div class="wrap">
+    <header class="s-head">
+      <span class="tag">STEP 4 · 例题闯关 ①</span>
+      <h2>对数单身狗 · 分离参数</h2>
+      <p class="sub">让参数“出门”，让 ln x “独居”</p>
+    </header>
+    <div class="card sakura">
+      <h3>📝 题目</h3>
+      <p class="big">设 <span class="m">a ∈ ℝ</span>，若对任意 <span class="m">x &gt; 0</span>，不等式 <span class="m">x·ln x ≥ ax − 1</span> 恒成立，求 <span class="m">a</span> 的取值范围。</p>
+    </div>
+    <div class="cols2 mt">
+      <div class="card">
+        <h3>🧭 思路：把 <span class="m">ln x</span> “救”出来</h3>
+        <div class="fbox small">
+          <span class="m">x ln x ≥ ax − 1</span><br>
+          <span style="color:var(--ink2);font-size:.8em;font-weight:800">⇕ 两边同除以 x（x &gt; 0，安全）</span><br>
+          <span class="m">ln x + <span class="frac"><span class="num">1</span><span class="den">x</span></span> ≥ a</span> 对一切 <span class="m">x &gt; 0</span> 恒成立
+        </div>
+        <p class="big">现在 <span class="m">ln x</span> 单身了，还自带一个好搭档 <span class="m">1/x</span>。</p>
+      </div>
+      <div class="card">
+        <h3>⚙️ 求解步骤</h3>
+        <ul class="steps small">
+          <li>分离参数：<span class="m">a ≤ g(x) = ln x + <span class="frac"><span class="num">1</span><span class="den">x</span></span></span>（<span class="m">x &gt; 0</span>）；</li>
+          <li>求导：<span class="m">g′(x) = <span class="frac"><span class="num">1</span><span class="den">x</span></span> − <span class="frac"><span class="num">1</span><span class="den">x<sup>2</sup></span></span> = <span class="frac"><span class="num">x − 1</span><span class="den">x<sup>2</sup></span></span></span>（通分，一步到位）；</li>
+          <li><span class="m">x ∈ (0, 1)</span>：<span class="m">g′ &lt; 0</span>，递减；<span class="m">x ∈ (1, +∞)</span>：<span class="m">g′ &gt; 0</span>，递增；</li>
+          <li>最小值 <span class="m">g(1) = 0 + 1 = 1</span>；</li>
+          <li>所以 <span class="m">a ≤ 1</span>，即 <span class="m">a ∈ (−∞, 1]</span>。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card cyanbg mt">
+      <h3>🆚 如果不分离……</h3>
+      <p class="big">直接对 <span class="m">F(x) = x ln x − ax + 1</span> 求导：<span class="m">F′(x) = ln x + 1 − a</span> —— 式子里既有 <span class="m">ln x</span> 又有参数 <span class="m">a</span>，还得对 <span class="m">a</span> 一顿分类讨论，麻烦加倍。<b class="hl">“单身”的快乐，你值得拥有。</b></p>
+    </div>
+  </div>
+</section>
+<!-- ============ 09 例题二 ============ -->
+<section class="slide" id="s9">
+  <div class="wrap">
+    <header class="s-head">
+      <span class="tag">STEP 4 · 例题闯关 ②</span>
+      <h2>指数找朋友 · 回杀痛点题</h2>
+      <p class="sub">前面第 3 页的“套娃地狱”，现在一阶求导秒杀</p>
+    </header>
+    <div class="card cyanbg">
+      <h3>📝 题目（就是那道热身题）</h3>
+      <p class="big">求证：当 <span class="m">x ≥ 0</span> 时，<span class="m">e<sup>x</sup> ≥ 1 + x + <span class="frac"><span class="num">x<sup>2</sup></span><span class="den">2</span></span></span>。</p>
+    </div>
+    <div class="card mt">
+      <h3>⚙️ 找朋友打法</h3>
+      <ul class="steps">
+        <li>同乘 <span class="m">e<sup>−x</sup> &gt; 0</span>：等价于 <span class="m">1 ≥ (1 + x + <span class="frac"><span class="num">x<sup>2</sup></span><span class="den">2</span></span>)·e<sup>−x</sup></span>；</li>
+        <li>设 <span class="m">g(x) = (1 + x + <span class="frac"><span class="num">x<sup>2</sup></span><span class="den">2</span></span>)·e<sup>−x</sup></span>（<span class="m">x ≥ 0</span>），则 <span class="m">g(0) = 1</span>；</li>
+        <li>求导：<span class="m">g′(x) = e<sup>−x</sup>·[ (1 + x) − (1 + x + <span class="frac"><span class="num">x<sup>2</sup></span><span class="den">2</span></span>) ] = −<span class="frac"><span class="num">x<sup>2</sup></span><span class="den">2</span></span>·e<sup>−x</sup> ≤ 0</span>；</li>
+        <li>所以 <span class="m">g</span> 在 <span class="m">[0, +∞)</span> 上单调递减，<span class="m">g(x) ≤ g(0) = 1</span>；</li>
+        <li>即 <span class="m">(1 + x + x²/2)e<sup>−x</sup> ≤ 1</span>，两边乘回 <span class="m">e<sup>x</sup></span>：得证。∎</li>
+      </ul>
+    </div>
+    <div class="cols2 mt">
+      <div class="card sun">
+        <h3>📊 两招对比</h3>
+        <p class="big">常规打法：三阶导数 + 一路套娃；<br>找朋友打法：<b>1 次变形 + 1 次求导</b>。<br><span class="sfx cyan">一阶搞定！</span></p>
+      </div>
+      <div class="card sakura">
+        <h3>💬 弹幕时刻</h3>
+        <p>
+          <span class="chip">朋友 (1+x+x²/2) 挨完全部火力</span>
+          <span class="chip pink">eˣ：我全程隐身 😎</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 10 例题三 ============ -->
+<section class="slide" id="s10">
+  <div class="wrap">
+    <header class="s-head">
+      <span class="tag">STEP 4 · 例题闯关 ③</span>
+      <h2>双招联动 · 压轴小菜</h2>
+      <p class="sub">单身狗 + 找朋友，一起上！</p>
+    </header>
+    <div class="card sakura">
+      <h3>📝 题目</h3>
+      <p class="big">证明：当 <span class="m">x &gt; 0</span> 时，<span class="m">e<sup>x</sup> − ln x &gt; 2</span>。</p>
+    </div>
+    <div class="cols2 mt">
+      <div class="card cyanbg">
+        <h3>✨ 左半：eˣ 找人组队</h3>
+        <p class="big">由「找朋友法」已证 <span class="m">e<sup>x</sup> ≥ x + 1</span>（对一切实数成立）；<br>当 <span class="m">x &gt; 0</span> 时等号取不到（等号只在 <span class="m">x = 0</span>），故 <span class="m">e<sup>x</sup> &gt; x + 1</span>。</p>
+      </div>
+      <div class="card">
+        <h3>🐶 右半：ln x 单独放缩</h3>
+        <p class="big">由切线不等式 <span class="m">ln x ≤ x − 1</span>（<span class="m">x = 1</span> 取等）；<br>所以 <span class="m">−ln x ≥ −(x − 1) = 1 − x</span>。</p>
+      </div>
+    </div>
+    <div class="card mt">
+      <h3>⚙️ 合体！</h3>
+      <div class="fbox"><span class="m">e<sup>x</sup> − ln x &gt; (x + 1) + (1 − x) = 2</span></div>
+      <p class="big">中间项 <span class="m">x</span> 与 <span class="m">−x</span> 刚好抵消 —— 拼图严丝合缝。∎</p>
+    </div>
+    <div class="card lav mt">
+      <h3>🎁 加餐：切线“两兄弟”</h3>
+      <p class="big"><span class="m">e<sup>x</sup> ≥ x + 1</span> 与 <span class="m">ln x ≤ x − 1</span> 对应的直线分别是 <span class="m">y = x + 1</span> 和 <span class="m">y = x − 1</span>，它们关于 <span class="m">y = x</span> 对称 —— 因为 <span class="m">e<sup>x</sup></span> 与 <span class="m">ln x</span> 互为反函数。<b class="hl">指数的下限，就是对数的上限。</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 11 易错雷达 ============ -->
+<section class="slide" id="s11">
+  <div class="wrap">
+    <header class="s-head">
+      <span class="tag">STEP 5 · 易错雷达</span>
+      <h2>五个坑，先帮你踩平</h2>
+      <p class="sub">口诀好用，但不能乱用</p>
+    </header>
+    <div class="cols2">
+      <div class="card"><h3>1️⃣ 定义域先行</h3><p class="big"><span class="m">ln x</span> 要求 <span class="m">x &gt; 0</span>；分式、根式同理。<b>先写定义域，再谈套路</b>，否则一切白算。</p></div>
+      <div class="card"><h3>2️⃣ 乘除要挑“安全牌”</h3><p class="big">同乘 <span class="m">e<sup>−x</sup></span> 永远安全（恒正）；若乘的是含 <span class="m">x</span> 的式子（比如 <span class="m">x</span> 本身），<b>必须讨论正负并注意不等号变向</b>！</p></div>
+      <div class="card"><h3>3️⃣ 分离方向别弄反</h3><p class="big"><span class="m">a ≤ g(x)</span> 恒成立 ⟺ <span class="m">a ≤ g</span> 的最小值；<span class="m">a ≥ g(x)</span> 恒成立 ⟺ <span class="m">a ≥ g</span> 的最大值。<b>最值取不到时，看端点的极限趋势</b>。</p></div>
+      <div class="card"><h3>4️⃣ 等号要能“同时成立”</h3><p class="big">多条不等式相加放缩时，取等条件往往无法兼顾（比如既要 <span class="m">x = 0</span> 又要 <span class="m">x = 1</span>）。<b>取等冲突 → 结论升级为严格不等号</b>。</p></div>
+      <div class="card"><h3>5️⃣ 放缩别“放过头”</h3><p class="big"><span class="m">ln x ≤ x − 1</span> 只在 <span class="m">x = 1</span> 取等；题目若恰在 <span class="m">x = 1</span> 附近要求精细，粗糙放缩可能证不出来 —— 需要换更贴切的切线或保留更多项。</p></div>
+      <div class="card sun"><h3>✅ 保命三连问</h3><p class="big">① 定义域写了吗？<br>② 乘的是正数吗？<br>③ 取等条件能同时满足吗？</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 12 小测验 ============ -->
+<section class="slide" id="s12">
+  <div class="wrap">
+    <header class="s-head">
+      <span class="tag">STEP 6 · 小测验</span>
+      <h2>三连问，检验成果</h2>
+      <p class="sub">先自己想 30 秒，再点开答案</p>
+    </header>
+    <div class="qa">
+      <button class="qa-head" type="button"><span class="qn">Q1</span>
+        <span>求证：当 x ≥ 0 时，e<sup>x</sup> ≥ x² + 1。用哪一招？关键一步是什么？</span>
+        <span class="chev">▼</span>
+      </button>
+      <div class="qa-body">
+        <p>用「指数找朋友」。同乘 <span class="m">e<sup>−x</sup></span> 得 <span class="m">1 ≥ (x<sup>2</sup> + 1)e<sup>−x</sup></span>，设 <span class="m">g(x) = (x<sup>2</sup> + 1)e<sup>−x</sup></span>，则 <span class="m">g′(x) = e<sup>−x</sup>(2x − x<sup>2</sup> − 1) = −(x − 1)<sup>2</sup>e<sup>−x</sup> ≤ 0</span>，<span class="m">g</span> 递减，<span class="m">g(x) ≤ g(0) = 1</span>。得证。（朋友的导数是个完全平方，舒服到不行。）</p>
+      </div>
+    </div>
+    <div class="qa">
+      <button class="qa-head" type="button"><span class="qn">Q2</span>
+        <span>若 ln x ≤ ax 对一切 x &gt; 0 恒成立，求 a 的取值范围。</span>
+        <span class="chev">▼</span>
+      </button>
+      <div class="qa-body">
+        <p>用「对数单身狗」分离参数：<span class="m">a ≥ <span class="frac"><span class="num">ln x</span><span class="den">x</span></span></span> 恒成立。设 <span class="m">h(x) = <span class="frac"><span class="num">ln x</span><span class="den">x</span></span></span>，则 <span class="m">h′(x) = <span class="frac"><span class="num">1 − ln x</span><span class="den">x<sup>2</sup></span></span></span>，在 <span class="m">x = e</span> 处取最大值 <span class="m">h(e) = <span class="frac"><span class="num">1</span><span class="den">e</span></span></span>。所以 <span class="m">a ≥ <span class="frac"><span class="num">1</span><span class="den">e</span></span></span>。</p>
+      </div>
+    </div>
+    <div class="qa">
+      <button class="qa-head" type="button"><span class="qn">Q3</span>
+        <span>回顾：证明 e<sup>x</sup> − ln x &gt; 2 时，用了哪两条不等式？</span>
+        <span class="chev">▼</span>
+      </button>
+      <div class="qa-body">
+        <p><span class="m">e<sup>x</sup> ≥ x + 1</span>（指数找朋友可证）与 <span class="m">ln x ≤ x − 1</span>（对数单身狗 · 切线放缩）。相加后 <span class="m">x</span> 项抵消，留下 2；因为取等条件（<span class="m">x = 0</span> 与 <span class="m">x = 1</span>）无法同时成立，所以是严格大于。</p>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:16px">
+      <button class="nbtn wide" id="revealAll" type="button">一键展开全部答案</button>
+    </div>
+    <p class="hint">全部会做？你已经是口诀的初级大师了 ✨</p>
+  </div>
+</section>
+<!-- ============ 13 速查卡 ============ -->
+<section class="slide" id="s13">
+  <div class="wrap">
+    <header class="s-head">
+      <span class="tag">STEP 7 · 拎包带走</span>
+      <h2>一页纸速查卡</h2>
+      <p class="sub">上考场前扫一眼，心里有底</p>
+    </header>
+    <div class="cols2">
+      <div class="card sakura">
+        <h3>🐶 口诀释义</h3>
+        <p class="big"><b>对数单身狗：</b>让 <span class="m">ln x</span> 单独出现（分离参数、独立放缩）；<br><b>指数找朋友：</b>给 <span class="m">e<sup>x</sup></span> 找个朋友捆绑（同乘 <span class="m">e<sup>−x</sup></span>）。</p>
+      </div>
+      <div class="card cyanbg">
+        <h3>⚙️ 两个求导“神器”</h3>
+        <ul class="tick cy">
+          <li><span class="m">[e<sup>x</sup>·g(x)]′ = e<sup>x</sup>·[g(x) + g′(x)]</span> → 符号只看朋友；</li>
+          <li><span class="m">(ln x)′ = <span class="frac"><span class="num">1</span><span class="den">x</span></span></span> → 通分神器。</li>
+        </ul>
+      </div>
+      <div class="card lav">
+        <h3>📐 必备不等式（切线兄弟）</h3>
+        <ul class="tick">
+          <li><span class="m">e<sup>x</sup> ≥ x + 1</span>（<span class="m">x = 0</span> 取等）</li>
+          <li><span class="m">e<sup>x</sup> ≥ ex</span>（<span class="m">x = 1</span> 取等）</li>
+          <li><span class="m">ln x ≤ x − 1</span>（<span class="m">x = 1</span> 取等）</li>
+          <li><span class="m">ln x ≥ 1 − <span class="frac"><span class="num">1</span><span class="den">x</span></span></span>（<span class="m">x = 1</span> 取等）</li>
+          <li><span class="m">ln x ≤ <span class="frac"><span class="num">x</span><span class="den">e</span></span></span>（<span class="m">x = e</span> 取等）</li>
+        </ul>
+      </div>
+      <div class="card sun">
+        <h3>🗣️ 两条咒语</h3>
+        <p class="big">对数要孤独，指数要组队；<br>乘 <span class="m">e<sup>−x</sup></span> 永远安全，分离参数看最值。</p>
+      </div>
+    </div>
+    <p class="hint">小彩蛋：<span class="m">e<sup>x</sup> ≥ ex</span> 与 <span class="m">ln x ≤ x/e</span> 也是一对“对称兄弟”（互为反函数换元即可互相推出）。</p>
+  </div>
+</section>
+
+<!-- ============ 14 课后作业 ============ -->
+<section class="slide" id="s14">
+  <div class="wrap">
+    <header class="s-head">
+      <span class="tag">STEP 8 · 课后作业</span>
+      <h2>三题闯关，巩固套路</h2>
+      <p class="sub">每题 5 分钟，先标套路再动笔</p>
+    </header>
+    <div class="card">
+      <h3>🐶 第 1 题 · 对数单身狗</h3>
+      <p class="big">求证：对一切 <span class="m">x &gt; 0</span>，<span class="m">ln x ≤ <span class="frac"><span class="num">x</span><span class="den">e</span></span></span>。</p>
+      <p class="footnote">提示：用切线不等式 <span class="m">ln t ≤ t − 1</span>，令 <span class="m">t = x/e</span>。</p>
+    </div>
+    <div class="card cyanbg mt">
+      <h3>✨ 第 2 题 · 指数找朋友</h3>
+      <p class="big">求证：对一切 <span class="m">x ∈ ℝ</span>，<span class="m">e<sup>x</sup> ≥ ex</span>。</p>
+      <p class="footnote">提示：同乘 <span class="m">e<sup>−x</sup></span>，设 <span class="m">g(x) = x·e<sup>−x</sup></span>，找它的最大值。</p>
+    </div>
+    <div class="card sun mt">
+      <h3>🎯 第 3 题 · 恒成立求参</h3>
+      <p class="big">若 <span class="m">e<sup>x</sup> ≥ ax</span> 对一切 <span class="m">x &gt; 0</span> 恒成立，求 <span class="m">a</span> 的取值范围。</p>
+      <p class="footnote">提示：分离得 <span class="m">a ≤ e<sup>x</sup>/x</span>，最小值为 <span class="m">e</span> —— 它正是第 2 题的另一张脸。</p>
+    </div>
+    <p class="hint">下期预告：指对同构 —— 当 <span class="m">ln x</span> 和 <span class="m">e<sup>x</sup></span> 同框时怎么办？😉</p>
+  </div>
+</section>
+
+<!-- ============ 15 结束页 ============ -->
+<section class="slide" id="s15">
+  <div class="wrap">
+    <div style="text-align:center">
+      <span class="tag">FINISH · 通关！</span>
+      <h2 style="font-size:clamp(28px,4.6vw,52px)">口诀记牢，压轴不慌！</h2>
+      <p class="sub">对数单身狗 · 指数找朋友</p>
+    </div>
+    <div class="duo" style="margin-top:20px">
+      <svg class="mascot bounce" viewBox="0 0 240 210" role="img" aria-label="对数单身狗"><use href="#m-dog"/></svg>
+      <div class="bubble left">下次见，我会记得带上我的切线～</div>
+      <div class="bubble right">朋友们，撤！……记得写定义域！</div>
+      <svg class="mascot bounce delay" viewBox="0 0 240 220" role="img" aria-label="指数酱"><use href="#m-girl"/></svg>
+    </div>
+    <div class="card mt" style="text-align:center">
+      <p class="big">复习三连：<span class="chip pink">口诀释义</span> → <span class="chip cy">例题套路</span> → <span class="chip sun">速查卡</span></p>
+      <div style="margin-top:12px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <button class="nbtn wide" id="toFirst" type="button">⤴ 回到第一页</button>
+        <button class="nbtn wide" id="printBtn" type="button">🖨 打印 / 导出 PDF</button>
+      </div>
+    </div>
+    <p class="footnote" style="text-align:center;margin-top:14px">本课件为教学演示 · 二次元皮肤版 · 由 Chatbox 制作 🌸</p>
+  </div>
+</section>
+
+<!-- ============ 底部导航 ============ -->
+<div class="nav" role="navigation" aria-label="幻灯片导航">
+  <button class="nbtn" id="prevBtn" title="上一页（←）" type="button">◀</button>
+  <div class="dots" id="dots"></div>
+  <span class="counter" id="counter">1 / 15</span>
+  <button class="nbtn" id="nextBtn" title="下一页（→）" type="button">▶</button>
+  <button class="nbtn" id="fsBtn" title="全屏（F）" type="button">⛶</button>
+  <button class="nbtn" id="printBtn2" title="打印 / 导出 PDF（P）" type="button">🖨</button>
+</div>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var total = slides.length, cur = 0;
+  var dotsBox = document.getElementById('dots');
+  var counter = document.getElementById('counter');
+  var bar = document.getElementById('bar');
+  slides.forEach(function(_, i){
+    var b = document.createElement('button');
+    b.className = 'dot'; b.type = 'button'; b.title = '第 ' + (i + 1) + ' 页';
+    b.addEventListener('click', function(){ go(i); this.blur(); });
+    dotsBox.appendChild(b);
+  });
+  var dots = Array.prototype.slice.call(dotsBox.children);
+  function go(n){
+    cur = Math.max(0, Math.min(total - 1, n));
+    slides.forEach(function(s, i){ s.classList.toggle('active', i === cur); });
+    dots.forEach(function(d, i){ d.classList.toggle('on', i === cur); });
+    counter.textContent = (cur + 1) + ' / ' + total;
+    bar.style.width = ((cur + 1) / total * 100) + '%';
+    window.scrollTo(0, 0);
+  }
+  function next(){ go(cur + 1); }
+  function prev(){ go(cur - 1); }
+  document.getElementById('prevBtn').addEventListener('click', function(){ prev(); this.blur(); });
+  document.getElementById('nextBtn').addEventListener('click', function(){ next(); this.blur(); });
+  function toggleFS(){
+    if (document.fullscreenElement) { document.exitFullscreen(); }
+    else if (document.documentElement.requestFullscreen) { document.documentElement.requestFullscreen(); }
+  }
+  document.getElementById('fsBtn').addEventListener('click', function(){ toggleFS(); this.blur(); });
+  function doPrint(){ window.print(); }
+  document.getElementById('printBtn2').addEventListener('click', function(){ doPrint(); this.blur(); });
+  var pb = document.getElementById('printBtn');
+  if (pb) { pb.addEventListener('click', doPrint); }
+  var tf = document.getElementById('toFirst');
+  if (tf) { tf.addEventListener('click', function(){ go(0); }); }
+  document.addEventListener('keydown', function(e){
+    var tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+    if (tag === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) { return; }
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); next(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+    else if (e.key === ' ') { e.preventDefault(); next(); }
+    else if (e.key === 'Home') { e.preventDefault(); go(0); }
+    else if (e.key === 'End') { e.preventDefault(); go(total - 1); }
+    else if (e.key === 'f' || e.key === 'F') { toggleFS(); }
+    else if (e.key === 'p' || e.key === 'P') { doPrint(); }
+  });
+  var sx = null;
+  document.addEventListener('touchstart', function(e){ sx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function(e){
+    if (sx === null) { return; }
+    var dx = e.changedTouches[0].clientX - sx;
+    if (Math.abs(dx) > 60) { if (dx < 0) { next(); } else { prev(); } }
+    sx = null;
+  }, { passive: true });
+  Array.prototype.forEach.call(document.querySelectorAll('.qa-head'), function(h){
+    h.addEventListener('click', function(){
+      var qa = h.closest('.qa');
+      if (qa) { qa.classList.toggle('open'); }
+      h.blur();
+    });
+  });
+  var ra = document.getElementById('revealAll');
+  if (ra) {
+    ra.addEventListener('click', function(){
+      var all = document.querySelectorAll('.qa');
+      var anyClosed = Array.prototype.some.call(all, function(q){ return !q.classList.contains('open'); });
+      Array.prototype.forEach.call(all, function(q){ q.classList.toggle('open', anyClosed); });
+      ra.textContent = anyClosed ? '收起全部答案' : '一键展开全部答案';
+    });
+  }
+  go(0);
+})();
+</script>
+</body>
+</html>

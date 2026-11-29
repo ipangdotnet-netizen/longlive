@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>向量的数量积 · 几何意义与解题应用</title>
+<style>
+  :root{
+    --bg:#f7f6f2;
+    --panel:#ffffff;
+    --ink:#1f2a44;
+    --muted:#5d6b85;
+    --line:#e3e7f0;
+    --brand:#2f4b8f;
+    --brand2:#3455d1;
+    --soft:#e8edf9;
+    --gold:#b97708;
+    --goldsoft:#fdf3e0;
+    --seal:#b5362c;
+    --green:#1d7a5f;
+    --greensoft:#e8f6f0;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",sans-serif;
+    --serif:"Songti SC","STSong","Noto Serif SC","SimSun",serif;
+    --math:Georgia,"Times New Roman","Songti SC",serif;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; height:100%; }
+  body{
+    font-family:var(--sans); color:var(--ink); background-color:var(--bg);
+    background-image:
+      radial-gradient(1200px 600px at 82% -10%, rgba(52,85,209,.07), transparent 62%),
+      radial-gradient(900px 500px at -10% 105%, rgba(185,119,8,.06), transparent 60%),
+      radial-gradient(rgba(47,75,143,.055) 1px, transparent 1.2px);
+    background-size:auto, auto, 26px 26px;
+    overflow:hidden;
+  }
+
+  /* ---------- 顶部进度 / 抬眉 ---------- */
+  .progress{ position:fixed; top:0; left:0; height:3px; width:8.3%; z-index:60;
+    background:linear-gradient(90deg,var(--brand2),var(--gold)); transition:width .45s ease; }
+  .hud{ position:fixed; top:0; left:0; right:0; z-index:50; pointer-events:none;
+    display:flex; justify-content:space-between; align-items:center; padding:14px 26px 0;
+    font-size:11.5px; letter-spacing:.2em; color:#93a0ba; }
+  .hud .r{ letter-spacing:.1em; }
+
+  /* ---------- 幻灯片 ---------- */
+  .slide{ position:fixed; inset:0; overflow-y:auto; overflow-x:hidden;
+    opacity:0; visibility:hidden; transform:translateY(12px);
+    transition:opacity .5s ease, transform .5s ease, visibility 0s linear .5s; }
+  .slide.active{ opacity:1; visibility:visible; transform:none;
+    transition:opacity .5s ease, transform .5s ease; }
+  .slide-inner{ min-height:100%; display:flex; flex-direction:column; justify-content:flex-start;
+    padding:58px 26px 78px; }
+  .wrap{ width:min(1160px,94vw); margin:auto; }
+
+  .anim{ opacity:0; }
+  .slide.active .anim{ animation:rise .62s cubic-bezier(.16,.7,.3,1) forwards; animation-delay:calc(var(--i,0) * 80ms); }
+  @keyframes rise{ from{ opacity:0; transform:translateY(18px); } to{ opacity:1; transform:translateY(0); } }
+  @keyframes pop{ from{ opacity:0; transform:scale(.96); } to{ opacity:1; transform:scale(1); } }
+
+  /* ---------- 通用 ---------- */
+  .card{ background:var(--panel); border:1px solid var(--line); border-radius:16px;
+    box-shadow:0 6px 24px rgba(31,42,68,.05); }
+  .kicker{ display:inline-flex; align-items:center; gap:10px; color:var(--gold);
+    font-size:13px; font-weight:700; letter-spacing:.28em; margin-bottom:12px; }
+  .kicker::before{ content:""; width:26px; height:2px; background:var(--gold); border-radius:1px; }
+  .h-main{ font-size:clamp(22px,2.5vw,33px); font-weight:800; letter-spacing:.04em; margin:0 0 4px; line-height:1.3; }
+  .h-main::after{ content:""; display:block; width:54px; height:4px; border-radius:2px;
+    background:linear-gradient(90deg,var(--brand2),var(--gold)); margin-top:11px; }
+  .head{ margin-bottom:16px; }
+  .lead{ font-size:14.6px; line-height:1.85; color:var(--muted); max-width:920px; margin:10px 0 0; }
+  .lead b{ color:var(--brand); }
+  .p{ font-size:14px; line-height:1.85; color:#33415c; margin:0 0 10px; }
+  .p b{ color:var(--brand); }
+
+  h3.t{ font-size:15.5px; margin:0 0 9px; letter-spacing:.02em; display:flex; align-items:center; gap:8px; }
+  h3.t i{ font-style:normal; width:6px; height:6px; border-radius:50%; background:var(--brand2); display:inline-block; }
+
+  .split{ display:grid; grid-template-columns:1fr 1fr; gap:26px; align-items:start; }
+  .split.canvas-l{ grid-template-columns:1.08fr .92fr; }
+  .split.canvas-r{ grid-template-columns:.92fr 1.08fr; }
+  .split.even{ align-items:center; }
+  .col-stack{ display:flex; flex-direction:column; gap:10px; }
+
+  ul.bul{ margin:0; padding:0; list-style:none; }
+  ul.bul li{ position:relative; padding-left:19px; margin:0 0 10px; font-size:14px; line-height:1.8; color:#33415c; }
+  ul.bul li::before{ content:""; position:absolute; left:2px; top:.72em; width:7px; height:7px;
+    border-radius:2px; background:var(--brand2); opacity:.5; transform:rotate(45deg); }
+  ul.bul li b{ color:var(--brand); }
+  ul.bul li.gold::before{ background:var(--gold); opacity:.8; }
+  ul.bul li.red::before{ background:var(--seal); opacity:.75; }
+  ul.bul.tight li{ margin-bottom:7px; font-size:13.6px; }
+
+  .m{ font-family:var(--math); font-size:16px; color:#22315e; }
+  .vec{ position:relative; display:inline-block; font-family:var(--math); font-style:italic;
+    line-height:1.0; padding:.22em .06em 0; margin:0 .02em; white-space:nowrap; }
+  .vec::after{ content:""; position:absolute; left:.04em; right:.04em; top:.03em; height:1.3px;
+    background:currentColor; opacity:.85; }
+  .vec::before{ content:""; position:absolute; right:-.02em; top:-.10em;
+    border-left:.28em solid currentColor; border-top:.12em solid transparent;
+    border-bottom:.12em solid transparent; opacity:.85; }
+  .big-m{ font-family:var(--math); font-size:clamp(17px,1.55vw,20px); line-height:1.85; color:#22315e; }
+
+  .chip{ display:inline-block; padding:3px 11px; border-radius:999px; font-size:12.5px;
+    background:var(--soft); color:var(--brand); border:1px solid #d6dff5; margin:0 8px 6px 0; }
+  .chip.gold{ background:var(--goldsoft); color:var(--gold); border-color:#f2e2c2; }
+  .chip.green{ background:var(--greensoft); color:var(--green); border-color:#c8e8dc; }
+  .chip.red{ background:#fbeeed; color:var(--seal); border-color:#f1d3cf; }
+
+  .fbox{ font-family:var(--math); font-size:clamp(17px,1.6vw,21px); color:#1d2b52;
+    background:linear-gradient(180deg,#fdfefe,#f2f6ff); border:1px solid #dfe6f6; border-left:4px solid var(--brand2);
+    border-radius:12px; padding:13px 18px; line-height:1.7; margin:12px 0; }
+
+  /* ---------- 封面 ---------- */
+  .cover{ display:grid; grid-template-columns:1fr 410px; gap:34px; align-items:center; margin-top:6px; }
+  .cover-title{ font-size:clamp(34px,4.3vw,56px); font-weight:800; letter-spacing:.03em;
+    margin:0 0 14px; line-height:1.16; font-family:var(--serif); }
+  .cover-title .hl{ color:var(--brand2);
+    background:linear-gradient(transparent 62%, rgba(185,119,8,.22) 62%, rgba(185,119,8,.22) 90%, transparent 90%);
+    padding:0 .06em; }
+  .cover-sub{ font-size:16px; color:var(--muted); letter-spacing:.04em; margin-bottom:24px; }
+  .cover-path{ list-style:none; margin:0; padding:0; }
+  .cover-path li{ font-size:14.2px; color:#33415c; padding:9px 0 9px 2px; line-height:1.7;
+    border-top:1px dashed var(--line); display:flex; gap:10px; align-items:baseline; }
+  .cover-path li > span{ flex:1 1 auto; min-width:0; }
+  .cover-path li b{ color:var(--gold); font-family:var(--math); flex:0 0 auto; }
+  .cover-path li:last-child{ border-bottom:1px dashed var(--line); }
+  .hint{ margin-top:24px; font-size:12.5px; color:#98a4bc; letter-spacing:.06em; }
+
+  /* ---------- 画布 ---------- */
+  .cv{ position:relative; border:1px solid var(--line); border-radius:16px;
+    background:linear-gradient(180deg,#fcfdff,#f3f6fd); box-shadow:0 8px 28px rgba(31,42,68,.05); overflow:hidden; }
+  .cv canvas{ display:block; width:100%; height:100%; touch-action:none; cursor:grab; }
+  .cv.static canvas{ cursor:default; }
+  .cv.h-320{ height:clamp(250px,32vh,330px); }
+  .cv.h-360{ height:clamp(280px,37vh,370px); }
+  .cv.h-380{ height:clamp(300px,40vh,395px); }
+  .cv.h-400{ height:clamp(310px,44vh,415px); }
+  .cv.h-cover{ height:clamp(270px,37vh,335px); }
+  .cap{ font-size:12.2px; color:var(--muted); margin-top:8px; text-align:center; line-height:1.7; }
+
+  /* ---------- 控件 ---------- */
+  .ctl{ display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin-top:10px; }
+  .ctl .note{ font-size:12px; color:var(--muted); }
+  .btn{ border:1px solid var(--line); background:#fff; color:var(--ink); padding:6px 14px;
+    border-radius:999px; font-size:12.6px; cursor:pointer; font-family:var(--sans);
+    transition:border-color .2s, color .2s, background .2s; }
+  .btn:hover{ border-color:var(--brand2); color:var(--brand2); }
+  .btn.on{ background:var(--brand2); border-color:var(--brand2); color:#fff; }
+  .btn.gold{ border-color:#e8d3ab; background:var(--goldsoft); color:var(--gold); }
+  .btn.gold:hover{ border-color:var(--gold); color:#8a5806; }
+  .btn.tiny{ padding:4px 11px; font-size:12px; }
+
+  .sliders{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px 14px; margin-top:10px; }
+  .sliders label{ display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--muted); }
+  .sliders label .lab{ display:block; white-space:nowrap; }
+  .sliders label b{ color:var(--brand2); font-family:var(--math); font-size:12.5px; font-weight:700; }
+  input[type="range"]{ width:100%; accent-color:var(--brand2); cursor:pointer; height:4px; }
+
+  /* ---------- 读数 ---------- */
+  .ro{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; }
+  .ro.four{ grid-template-columns:repeat(4,1fr); }
+  .ro-card{ background:#fff; border:1px solid var(--line); border-radius:13px; padding:8px 11px; }
+  .ro-k{ font-size:11.2px; color:var(--muted); letter-spacing:.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ro-v{ font-family:var(--math); font-size:15.5px; color:#22315e; font-weight:700; margin-top:2px;
+    font-variant-numeric:tabular-nums; }
+  .ro-v.pos{ color:var(--brand2); }
+  .ro-v.neg{ color:var(--seal); }
+  .ro-v.zero{ color:var(--gold); }
+
+  /* ---------- 台阶 / 卡片 ---------- */
+  .grid3{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .grid2{ display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+  .prop{ padding:14px 16px; position:relative; }
+  .prop .lb{ font-size:11.6px; letter-spacing:.16em; color:var(--gold); font-weight:700; margin-bottom:5px; }
+  .prop .fx{ font-family:var(--math); font-size:16.5px; color:#22315e; line-height:1.65; }
+  .prop .ds{ font-size:12.4px; color:var(--muted); margin-top:5px; line-height:1.65; }
+  .step{ padding:18px 18px 16px; position:relative; overflow:hidden; }
+  .step .n{ font-family:var(--serif); font-size:42px; line-height:1; color:var(--soft);
+    position:absolute; right:12px; top:6px; font-weight:700; }
+  .step h4{ margin:0 0 7px; font-size:15.5px; color:var(--brand); letter-spacing:.02em; }
+  .step p{ margin:0; font-size:13.2px; line-height:1.8; color:#41506b; }
+  .step .fm{ display:block; margin-top:9px; font-family:var(--math); font-size:15px; color:#22315e; }
+
+  /* ---------- 试题 ---------- */
+  .paper{ position:relative; background:#fffdf8; border:1px solid #ecdfc6; border-radius:14px;
+    padding:14px 20px 14px 24px; font-size:15px; line-height:2; color:#2b3550;
+    box-shadow:0 6px 20px rgba(31,42,68,.05); }
+  .paper::before{ content:""; position:absolute; left:0; top:12px; bottom:12px; width:4px;
+    border-radius:2px; background:var(--seal); opacity:.7; }
+  .paper .tag{ font-size:11.5px; letter-spacing:.22em; color:var(--seal); font-weight:700; margin-right:8px; }
+  .blank{ display:inline-block; width:126px; border-bottom:1.5px solid #9aa7bf; height:1em; vertical-align:-2px; }
+
+  /* ---------- 解析 ---------- */
+  .sol{ margin-top:2px; }
+  .sline{ display:flex; gap:11px; padding:9px 0; border-bottom:1px dashed var(--line); }
+  .sline:last-child{ border-bottom:0; padding-bottom:2px; }
+  .sline .n{ flex:0 0 24px; height:24px; border-radius:50%; background:var(--soft); color:var(--brand2);
+    font-family:var(--math); font-size:12.5px; display:flex; align-items:center; justify-content:center; font-weight:700; }
+  .sline .tx{ font-size:13.3px; line-height:1.78; color:#33415c; }
+  .sline .tx b{ color:var(--brand); }
+  .answer{ margin-top:10px; border:1px dashed #e2cfa8; background:var(--goldsoft); border-radius:12px;
+    padding:10px 14px; font-family:var(--math); font-size:18px; color:#7a4f05; display:none; }
+  .answer.show{ display:block; animation:pop .32s ease; }
+  .note{ font-size:12.2px; color:var(--muted); line-height:1.75; margin-top:10px; }
+  .note b{ color:var(--brand); }
+
+  .calc-list{ display:flex; flex-direction:column; gap:9px; }
+  .calc{ display:flex; justify-content:space-between; gap:12px; align-items:baseline;
+    background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 14px; }
+  .calc .q{ font-family:var(--math); font-size:15px; color:#22315e; white-space:nowrap; }
+  .calc .a{ font-family:var(--math); font-size:13.6px; color:var(--green); text-align:right; line-height:1.5; }
+  .calc.warn{ border-color:#f1d3cf; background:#fffafa; }
+  .calc.warn .a{ color:var(--seal); }
+  .ans{ display:none; }
+  .ans.show{ display:block; animation:pop .3s ease; }
+
+  .q-card{ padding:15px 17px; }
+  .q-card .qk{ font-size:11.6px; letter-spacing:.16em; color:var(--gold); font-weight:700; }
+  .q-card .qq{ font-size:13.8px; line-height:1.85; color:#33415c; margin:6px 0 8px; }
+  .q-card .qq b{ color:var(--brand); }
+  .footnote{ font-size:12.6px; color:var(--muted); margin-top:14px; line-height:1.8; }
+
+  /* ---------- 底部导航 ---------- */
+  .dots{ position:fixed; left:50%; transform:translateX(-50%); bottom:16px; display:flex; gap:8px; z-index:55; }
+  .dot{ width:8px; height:8px; border-radius:50%; border:none; padding:0; cursor:pointer;
+    background:#ccd4e6; transition:transform .25s, background .25s; }
+  .dot:hover{ background:#a7b4d2; }
+  .dot.on{ background:var(--brand2); transform:scale(1.45); }
+  .pager{ position:fixed; right:20px; bottom:13px; display:flex; align-items:center; gap:8px; z-index:55; }
+  .counter{ font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; margin-right:2px; }
+  .nav-btn{ width:36px; height:36px; border-radius:50%; cursor:pointer; border:1px solid var(--line);
+    background:#fff; color:var(--ink); font-size:17px; line-height:1; box-shadow:0 2px 10px rgba(31,42,68,.06);
+    transition:border-color .2s, color .2s, transform .2s; }
+  .nav-btn:hover{ border-color:var(--brand2); color:var(--brand2); transform:translateY(-1px); }
+
+  @media (max-width:980px){
+    .split, .split.canvas-l, .split.canvas-r{ grid-template-columns:1fr; }
+    .cover{ grid-template-columns:1fr; }
+    .cover .cv{ height:300px; }
+    .grid3, .grid2{ grid-template-columns:1fr; }
+    .ro.four{ grid-template-columns:repeat(2,1fr); }
+    .slide-inner{ padding:48px 16px 70px; }
+  }
+  @media print{
+    body{ background:#fff; overflow:visible; }
+    .progress,.hud,.dots,.pager{ display:none !important; }
+    .slide{ position:static; opacity:1 !important; visibility:visible !important; transform:none !important;
+      page-break-after:always; height:auto; }
+    .slide-inner{ min-height:auto; padding:24px 10px; }
+    .cv{ box-shadow:none; }
+    .anim{ opacity:1 !important; animation:none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="prog"></div>
+<div class="hud"><span>平面向量 · 数量积</span><span class="r" id="hudPage">01 / 12</span></div>
+
+<div id="deck">
+
+  <!-- ================= 1 封面 ================= -->
+  <section class="slide">
+    <div class="slide-inner"><div class="wrap">
+      <div class="cover">
+        <div>
+          <div class="kicker anim" style="--i:0">高中数学 · 平面向量 · 专题课</div>
+          <h1 class="cover-title anim" style="--i:1">向量的<span class="hl">数量积</span></h1>
+          <div class="cover-sub anim" style="--i:2">从“投影”读起：一个式子，一段距离</div>
+          <ul class="cover-path anim" style="--i:3">
+            <li><b>①</b><span>定义：两个向量“乘”出一个实数</span></li>
+            <li><b>②</b><span>几何：<span class="m"><span class="vec">a</span>·<span class="vec">b</span> = |<span class="vec">a</span>| ×（<span class="vec">b</span> 在 <span class="vec">a</span> 上的投影）</span></span></li>
+            <li><b>③</b><span>应用：把 <span class="m">|<span class="vec">AP</span>−<span class="vec">AB</span>−<span class="vec">AC</span>| = 1</span> 读成一个圆</span></li>
+          </ul>
+        </div>
+        <div class="cv static h-cover anim" style="--i:2"><canvas id="cvCover"></canvas></div>
+      </div>
+      <div class="hint anim" style="--i:4">← → 翻页 · 带小圆点的图可以拖动 · F 键全屏放映</div>
+    </div></div>
+  </section>
+
+  <!-- ================= 2 引入 ================= -->
+  <section class="slide">
+    <div class="slide-inner"><div class="wrap">
+      <div class="head">
+        <div class="kicker anim" style="--i:0">引 入</div>
+        <h2 class="h-main anim" style="--i:0">先看一个“乘法”：力做了多少功</h2>
+        <p class="lead anim" style="--i:1">物体在恒力 <span class="m"><span class="vec">F</span></span> 的作用下产生位移 <span class="m"><span class="vec">s</span></span>，功 <span class="m">W = |<span class="vec">F</span>||<span class="vec">s</span>|cosθ</span>。为什么偏偏是 <span class="m">cosθ</span>？</p>
+      </div>
+      <div class="split canvas-r">
+        <div class="anim" style="--i:2">
+          <ul class="bul">
+            <li><b>分解</b>：把 <span class="m"><span class="vec">F</span></span> 拆成沿位移方向的分力 <span class="m"><span class="vec">F</span><sub>∥</sub></span> 与垂直方向的分力 <span class="m"><span class="vec">F</span><sub>⊥</sub></span>。</li>
+            <li><b>只有“使上劲”的部分做功</b>：垂直分力与位移垂直，不做功，于是 <span class="m">W = |<span class="vec">F</span><sub>∥</sub>|·|<span class="vec">s</span>|</span>。</li>
+            <li class="gold"><b>关键一步</b>：<span class="m">|<span class="vec">F</span><sub>∥</sub>| = |<span class="vec">F</span>|cosθ</span>，也就是把 <span class="m"><span class="vec">F</span></span> “投影”到 <span class="m"><span class="vec">s</span></span> 的方向上。</li>
+            <li class="red"><b>抽掉物理外衣</b>：两个向量 → 一个实数，这个实数只由“长度”和“夹角”决定。</li>
+          </ul>
+          <div class="fbox">W = |<span class="vec">F</span>|·|<span class="vec">s</span>|·cosθ =（<span class="vec">F</span> 在 <span class="vec">s</span> 上的投影）× |<span class="vec">s</span>|</div>
+          <p class="p">一句话：数量积不是凭空规定的新运算，它就是把“<b>投影</b>”这件事，写成了乘法。</p>
+        </div>
+        <div class="anim" style="--i:3">
+          <div class="cv static h-360"><canvas id="cvWork"></canvas></div>
+          <div class="cap">沿位移方向的分力 <span class="m">|<span class="vec">F</span>|cosθ</span> 才是真正做功的部分</div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ================= 3 定义 ================= -->
+  <section class="slide">
+    <div class="slide-inner"><div class="wrap">
+      <div class="head">
+        <div class="kicker anim" style="--i:0">定 义</div>
+        <h2 class="h-main anim" style="--i:0">数量积：把夹角写进乘法</h2>
+      </div>
+      <div class="split even">
+        <div class="anim" style="--i:1">
+          <div class="fbox" style="font-size:clamp(18px,1.8vw,24px);text-align:center;padding:20px 16px">
+            <span class="vec">a</span>·<span class="vec">b</span> = |<span class="vec">a</span>| |<span class="vec">b</span>| cos⟨<span class="vec">a</span>,<span class="vec">b</span>⟩
+          </div>
+          <div class="grid2">
+            <div class="card prop"><div class="lb">同 向</div><div class="fx">θ = 0° ⇒ <span class="vec">a</span>·<span class="vec">b</span> = |<span class="vec">a</span>||<span class="vec">b</span>|</div></div>
+            <div class="card prop"><div class="lb">垂 直</div><div class="fx">θ = 90° ⇒ <span class="vec">a</span>·<span class="vec">b</span> = 0</div></div>
+            <div class="card prop"><div class="lb">反 向</div><div class="fx">θ = 180° ⇒ <span class="vec">a</span>·<span class="vec">b</span> = −|<span class="vec">a</span>||<span class="vec">b</span>|</div></div>
+            <div class="card prop"><div class="lb">自 身</div><div class="fx"><span class="vec">a</span>·<span class="vec">a</span> = |<span class="vec">a</span>|²</div></div>
+          </div>
+        </div>
+        <div class="anim" style="--i:2">
+          <h3 class="t"><i></i>五点提醒</h3>
+          <ul class="bul">
+            <li><b>前置回顾</b>：向量 = 大小 + 方向，起点可以任意平移；只有大小、方向都相同时才是同一个向量。</li>
+            <li><b>结果是一个实数</b>：可正、可负、可为零，<b>不是向量</b>。这是数量积与加减法最大的区别。</li>
+            <li><b>记号</b>：<span class="m"><span class="vec">a</span>·<span class="vec">b</span></span> 读作“a 点乘 b”，中间的“·”不能省，也不能写成“×”。</li>
+            <li class="gold"><b>夹角要共起点</b>：必须把两个向量平移到同一起点后再看，范围是 <span class="m">0° ≤ θ ≤ 180°</span>。这一条是本章最容易错的地方。</li>
+            <li><b>零向量</b>：规定 <span class="m"><span class="vec">0</span>·<span class="vec">a</span> = 0</span>。零向量方向任意，但数量积为 0。</li>
+          </ul>
+          <div class="note"><b>自检：</b>若 <span class="m"><span class="vec">a</span>·<span class="vec">b</span> = 0</span>，一定是垂直吗？不一定 —— 还要排除零向量。所以“<span class="m"><span class="vec">a</span>⊥<span class="vec">b</span> ⇔ <span class="vec">a</span>·<span class="vec">b</span>=0</span>”的前提是两个向量都非零。</div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ================= 4 几何意义 ================= -->
+  <section class="slide">
+    <div class="slide-inner"><div class="wrap">
+      <div class="head">
+        <div class="kicker anim" style="--i:0">几何意义</div>
+        <h2 class="h-main anim" style="--i:0">数量积 = 长度 × 投影</h2>
+        <p class="lead anim" style="--i:1">过 B 作直线 OA 的垂线，垂足记作 B′。有向线段 <span class="m">OB′</span> 的数量 <span class="m">|<span class="vec">b</span>|cosθ</span>，就是 <span class="m"><span class="vec">b</span></span> 在 <span class="m"><span class="vec">a</span></span> 方向上的<b>投影</b>。</p>
+      </div>
+      <div class="split canvas-l">
+        <div class="anim" style="--i:2">
+          <div class="cv h-380"><canvas id="cvProj"></canvas></div>
+          <div class="ro four">
+            <div class="ro-card"><div class="ro-k">夹角 θ</div><div class="ro-v" id="pTheta">58°</div></div>
+            <div class="ro-card"><div class="ro-k">b 在 a 上的投影</div><div class="ro-v" id="pProj">1.11</div></div>
+            <div class="ro-card"><div class="ro-k">a·b</div><div class="ro-v" id="pDot">2.89</div></div>
+            <div class="ro-card"><div class="ro-k">符号</div><div class="ro-v pos" id="pSign">正</div></div>
+          </div>
+          <div class="ctl">
+            <button class="btn" id="pRect">显示投影矩形</button>
+            <span class="note">拖动图中 B 点，让 θ 越过 90°</span>
+          </div>
+        </div>
+        <div class="anim" style="--i:3">
+          <div class="fbox"><span class="vec">a</span>·<span class="vec">b</span> = |<span class="vec">a</span>| ×（<span class="vec">b</span> 在 <span class="vec">a</span> 上的投影）</div>
+          <ul class="bul tight">
+            <li><b>符号</b>：投影是“有向”的 —— 锐角为正，直角为 0，钝角为负；所以 <span class="m"><span class="vec">a</span>·<span class="vec">b</span></span> 的符号完全由投影决定。</li>
+            <li><b>大小</b>：|<span class="m"><span class="vec">a</span></span>| 起的是“放大镜”作用，它把投影放大 |<span class="m"><span class="vec">a</span></span>| 倍。</li>
+            <li class="gold"><b>换视角</b>：<span class="m"><span class="vec">a</span>·<span class="vec">b</span> = |<span class="vec">b</span>| ×（<span class="vec">a</span> 在 <span class="vec">b</span> 上的投影）</span>，两种算法结果相同 —— 这就是交换律的几何解释。</li>
+            <li class="red"><b>特殊情况</b>：投影为 0 时 <span class="m"><span class="vec">a</span>·<span class="vec">b</span>=0</span>；此时 <span class="m"><span class="vec">a</span>⊥<span class="vec">b</span></span>。</li>
+          </ul>
+          <div class="note">把 <span class="m"><span class="vec">a</span></span> 想成一把尺子：数量积就是“<b>用这把尺子去量 <span class="m"><span class="vec">b</span></span> 的影子</b>”，再乘上尺子的长度。</div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ================= 5 性质 ================= -->
+  <section class="slide">
+    <div class="slide-inner"><div class="wrap">
+      <div class="head">
+        <div class="kicker anim" style="--i:0">性 质</div>
+        <h2 class="h-main anim" style="--i:0">六条结论，撑起所有计算</h2>
+        <p class="lead anim" style="--i:1">前三条是“工具”，后三条是“变形”。做题时先想一件事：<b>能不能平方</b>。</p>
+      </div>
+      <div class="grid3">
+        <div class="card prop anim" style="--i:2"><div class="lb">① 求 模</div><div class="fx">|<span class="vec">a</span>| = √(<span class="vec">a</span>·<span class="vec">a</span>)<br>|<span class="vec">a</span>±<span class="vec">b</span>|² = |<span class="vec">a</span>|² ± 2<span class="vec">a</span>·<span class="vec">b</span> + |<span class="vec">b</span>|²</div><div class="ds">见模就平方，展开后代数量积。</div></div>
+        <div class="card prop anim" style="--i:3"><div class="lb">② 求 角</div><div class="fx">cosθ = <span style="display:inline-block;text-align:center;vertical-align:middle"><span style="display:block;border-bottom:1px solid #9aa7bf;padding:0 6px"><span class="vec">a</span>·<span class="vec">b</span></span><span style="display:block;padding:0 6px">|<span class="vec">a</span>||<span class="vec">b</span>|</span></span></div><div class="ds">先算数量积与两个模，再查特殊角。</div></div>
+        <div class="card prop anim" style="--i:4"><div class="lb">③ 判 垂 直</div><div class="fx"><span class="vec">a</span> ⊥ <span class="vec">b</span> ⇔ <span class="vec">a</span>·<span class="vec">b</span> = 0</div><div class="ds">（<span class="m"><span class="vec">a</span></span>、<span class="m"><span class="vec">b</span></span> 为非零向量）</div></div>
+        <div class="card prop anim" style="--i:5"><div class="lb">④ 平 方 差</div><div class="fx">(<span class="vec">a</span>+<span class="vec">b</span>)·(<span class="vec">a</span>−<span class="vec">b</span>) = |<span class="vec">a</span>|² − |<span class="vec">b</span>|²</div><div class="ds">菱形对角线垂直，靠的就是它。</div></div>
+        <div class="card prop anim" style="--i:6"><div class="lb">⑤ 极 化 恒 等 式</div><div class="fx"><span class="vec">a</span>·<span class="vec">b</span> = ¼（|<span class="vec">a</span>+<span class="vec">b</span>|² − |<span class="vec">a</span>−<span class="vec">b</span>|²）</div><div class="ds">量出两条对角线，反求数量积。</div></div>
+        <div class="card prop anim" style="--i:7"><div class="lb">⑥ 平 行 四 边 形</div><div class="fx">|<span class="vec">a</span>+<span class="vec">b</span>|² + |<span class="vec">a</span>−<span class="vec">b</span>|² = 2(|<span class="vec">a</span>|²+|<span class="vec">b</span>|²)</div><div class="ds">对角线平方和 = 四条边平方和。</div></div>
+      </div>
+      <p class="footnote anim" style="--i:8">口诀：<b>见模就平方，见角就点积，见垂直就令它等于零。</b></p>
+    </div></div>
+  </section>
+
+  <!-- ================= 6 运算律 ================= -->
+  <section class="slide">
+    <div class="slide-inner"><div class="wrap">
+      <div class="head">
+        <div class="kicker anim" style="--i:0">运算律</div>
+        <h2 class="h-main anim" style="--i:0">分配律为什么成立？看投影就知道了</h2>
+      </div>
+      <div class="split canvas-r">
+        <div class="anim" style="--i:1">
+          <ul class="bul tight">
+            <li><b>交换律</b>：<span class="m"><span class="vec">a</span>·<span class="vec">b</span> = <span class="vec">b</span>·<span class="vec">a</span></span> —— 投影换着看，结果一样。</li>
+            <li><b>数乘结合</b>：<span class="m">(λ<span class="vec">a</span>)·<span class="vec">b</span> = λ(<span class="vec">a</span>·<span class="vec">b</span>) = <span class="vec">a</span>·(λ<span class="vec">b</span>)</span></li>
+            <li class="gold"><b>分配律</b>：<span class="m">(<span class="vec">a</span>+<span class="vec">b</span>)·<span class="vec">c</span> = <span class="vec">a</span>·<span class="vec">c</span> + <span class="vec">b</span>·<span class="vec">c</span></span><br>因为：<b>和的投影 = 投影的和</b>。</li>
+            <li class="red"><b>没有结合律</b>：<span class="m">(<span class="vec">a</span>·<span class="vec">b</span>)<span class="vec">c</span> ≠ <span class="vec">a</span>(<span class="vec">b</span>·<span class="vec">c</span>)</span>，左边是向量，右边也是向量，但方向一般不同。</li>
+            <li class="red"><b>没有消去律</b>：<span class="m"><span class="vec">a</span>·<span class="vec">b</span> = <span class="vec">a</span>·<span class="vec">c</span> ⇏ <span class="vec">b</span> = <span class="vec">c</span></span>。</li>
+          </ul>
+          <div class="ro">
+            <div class="ro-card"><div class="ro-k">|c|</div><div class="ro-v" id="dC">4.80</div></div>
+            <div class="ro-card"><div class="ro-k">c·a + c·b</div><div class="ro-v" id="dL">…</div></div>
+            <div class="ro-card"><div class="ro-k">c·(a+b)</div><div class="ro-v" id="dR">…</div></div>
+          </div>
+        </div>
+        <div class="anim" style="--i:2">
+          <div class="cv h-400"><canvas id="cvDist"></canvas></div>
+          <div class="cap">拖动 <span class="m"><span class="vec">a</span></span>、<span class="m"><span class="vec">b</span></span> 的端点：下面两行彩条始终等长</div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ================= 7 恒等式 ================= -->
+  <section class="slide">
+    <div class="slide-inner"><div class="wrap">
+      <div class="head">
+        <div class="kicker anim" style="--i:0">两个恒等式</div>
+        <h2 class="h-main anim" style="--i:0">平行四边形的两条对角线</h2>
+      </div>
+      <div class="split canvas-l">
+        <div class="anim" style="--i:1">
+          <div class="cv h-380"><canvas id="cvPara"></canvas></div>
+          <div class="sliders">
+            <label><span class="lab">|<span class="m"><span class="vec">a</span></span>| = <b id="paV">2.00</b></span><input type="range" id="pa" min="0.8" max="2.4" step="0.05" value="2"></label>
+            <label><span class="lab">|<span class="m"><span class="vec">b</span></span>| = <b id="pbV">1.60</b></span><input type="range" id="pb" min="0.8" max="2.4" step="0.05" value="1.6"></label>
+            <label><span class="lab">夹角 θ = <b id="ptV">60°</b></span><input type="range" id="pt" min="10" max="170" step="1" value="60"></label>
+          </div>
+        </div>
+        <div class="anim" style="--i:2">
+          <ul class="bul tight">
+            <li class="gold"><b>平行四边形恒等式</b>：<span class="m">|<span class="vec">a</span>+<span class="vec">b</span>|² + |<span class="vec">a</span>−<span class="vec">b</span>|² = 2(|<span class="vec">a</span>|²+|<span class="vec">b</span>|²)</span>，两条对角线的平方和，等于四条边的平方和。</li>
+            <li><b>极化恒等式</b>：<span class="m"><span class="vec">a</span>·<span class="vec">b</span> = ¼(|<span class="vec">a</span>+<span class="vec">b</span>|² − |<span class="vec">a</span>−<span class="vec">b</span>|²)</span>，把“数量积”和“两条对角线”连在一起。</li>
+            <li class="red"><b>菱形</b>：当 <span class="m">|<span class="vec">a</span>|=|<span class="vec">b</span>|</span> 时，<span class="m">(<span class="vec">a</span>+<span class="vec">b</span>)·(<span class="vec">a</span>−<span class="vec">b</span>) = 0</span>，即菱形的对角线互相垂直。</li>
+          </ul>
+          <div class="ro four" style="grid-template-columns:repeat(2,1fr)">
+            <div class="ro-card"><div class="ro-k">|a+b|</div><div class="ro-v" id="q1">…</div></div>
+            <div class="ro-card"><div class="ro-k">|a−b|</div><div class="ro-v" id="q2">…</div></div>
+            <div class="ro-card"><div class="ro-k">a·b</div><div class="ro-v" id="q3">…</div></div>
+            <div class="ro-card"><div class="ro-k">对角线平方和</div><div class="ro-v" id="q4">…</div></div>
+          </div>
+          <div class="note">拖动滑块，注意 <span class="m">|<span class="vec">a</span>+<span class="vec">b</span>|</span> 与 <span class="m">|<span class="vec">a</span>−<span class="vec">b</span>|</span> 一个变大、另一个就变小，但它们的平方和<b>始终不变</b>。</div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ================= 8 三板斧 ================= -->
+  <section class="slide">
+    <div class="slide-inner"><div class="wrap">
+      <div class="head">
+        <div class="kicker anim" style="--i:0">方 法</div>
+        <h2 class="h-main anim" style="--i:0">解题的三板斧</h2>
+        <p class="lead anim" style="--i:1">数量积的题目，几乎都能被这三句话拆开。先做例题，再看答案。</p>
+      </div>
+      <div class="grid3">
+        <div class="card q-card anim" style="--i:2">
+          <div class="qk">第一斧 · 求 模</div>
+          <div class="qq">已知 <span class="m">|<span class="vec">a</span>|=2，|<span class="vec">b</span>|=3，<span class="vec">a</span>·<span class="vec">b</span>=3</span>，求 <span class="m">|<span class="vec">a</span>+<span class="vec">b</span>|</span>。</div>
+          <button class="btn tiny reveal" data-target="a1">看答案</button>
+          <div class="ans" id="a1" style="margin-top:9px;font-family:var(--math);font-size:14px;color:var(--green);line-height:1.8">
+            |<span class="vec">a</span>+<span class="vec">b</span>|² = 4 + 9 + 2×3 = 19<br>所以 |<span class="vec">a</span>+<span class="vec">b</span>| = √19
+          </div>
+        </div>
+        <div class="card q-card anim" style="--i:3">
+          <div class="qk">第二斧 · 求 角</div>
+          <div class="qq">已知 <span class="m">|<span class="vec">a</span>|=1，|<span class="vec">b</span>|=2，<span class="vec">a</span>·<span class="vec">b</span>=−1</span>，求 <span class="m"><span class="vec">a</span></span> 与 <span class="m"><span class="vec">b</span></span> 的夹角。</div>
+          <button class="btn tiny reveal" data-target="a2">看答案</button>
+          <div class="ans" id="a2" style="margin-top:9px;font-family:var(--math);font-size:14px;color:var(--green);line-height:1.8">
+            cosθ = −1 / (1×2) = −1/2<br>所以 θ = 120°
+          </div>
+        </div>
+        <div class="card q-card anim" style="--i:4">
+          <div class="qk">第三斧 · 证 垂 直</div>
+          <div class="qq">在菱形 <span class="m">ABCD</span> 中，设 <span class="m"><span class="vec">AB</span>=<span class="vec">a</span>，<span class="vec">AD</span>=<span class="vec">b</span></span>，求证 <span class="m">AC ⊥ BD</span>。</div>
+          <button class="btn tiny reveal" data-target="a3">看答案</button>
+          <div class="ans" id="a3" style="margin-top:9px;font-family:var(--math);font-size:14px;color:var(--green);line-height:1.8">
+            <span class="vec">AC</span> = <span class="vec">a</span>+<span class="vec">b</span>，<span class="vec">BD</span> = <span class="vec">b</span>−<span class="vec">a</span><br>
+            (<span class="vec">a</span>+<span class="vec">b</span>)·(<span class="vec">b</span>−<span class="vec">a</span>) = |<span class="vec">b</span>|²−|<span class="vec">a</span>|² = 0
+          </div>
+        </div>
+      </div>
+      <p class="footnote anim" style="--i:5"><b>注意第三题的“移项”技巧</b>：把 <span class="m"><span class="vec">AC</span></span> 写成 <span class="m"><span class="vec">a</span>+<span class="vec">b</span></span>、<span class="m"><span class="vec">BD</span></span> 写成 <span class="m"><span class="vec">b</span>−<span class="vec">a</span></span>，平方差立刻出现 —— 这是“选基底”的意识。</p>
+    </div></div>
+  </section>
+
+  <!-- ================= 9 热身 ================= -->
+  <section class="slide">
+    <div class="slide-inner"><div class="wrap">
+      <div class="head">
+        <div class="kicker anim" style="--i:0">热 身</div>
+        <h2 class="h-main anim" style="--i:0">等边三角形里的三个数量积</h2>
+        <p class="lead anim" style="--i:1">△ABC 是边长为 2 的等边三角形。先把下面四个量算清楚，最后那道真题就是它们的组合。</p>
+      </div>
+      <div class="split canvas-l">
+        <div class="anim" style="--i:2">
+          <div class="cv static h-380"><canvas id="cvTri"></canvas></div>
+          <div class="cap"><span class="m"><span class="vec">AB</span></span> 与 <span class="m"><span class="vec">BC</span></span> 的夹角是 <b>120°</b>：两个向量必须“共起点”才能谈夹角</div>
+        </div>
+        <div class="anim" style="--i:3">
+          <div class="calc-list">
+            <div class="calc"><span class="q"><span class="vec">AB</span>·<span class="vec">AC</span></span><span class="a">= 2×2×cos60° = 2</span></div>
+            <div class="calc warn"><span class="q"><span class="vec">AB</span>·<span class="vec">BC</span></span><span class="a">= 2×2×cos120° = −2</span></div>
+            <div class="calc"><span class="q">(<span class="vec">AB</span>+<span class="vec">AC</span>)·<span class="vec">BC</span></span><span class="a">= −2 + 2 = 0 ⇒ AD ⊥ BC</span></div>
+            <div class="calc"><span class="q">|<span class="vec">AB</span>+<span class="vec">AC</span>|²</span><span class="a">= 4+4+4 = 12 ⇒ 2√3</span></div>
+          </div>
+          <div class="fbox" style="margin-top:14px">
+            |<span class="vec">AB</span>+<span class="vec">AC</span>|² = |<span class="vec">AB</span>|² + |<span class="vec">AC</span>|² + 2<span class="vec">AB</span>·<span class="vec">AC</span>
+          </div>
+          <p class="p">这一步把“和向量的长度”变成了“数量积”——<b>平方，是求模的万能钥匙</b>。</p>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ================= 10 真题 ================= -->
+  <section class="slide">
+    <div class="slide-inner"><div class="wrap">
+      <div class="head">
+        <div class="kicker anim" style="--i:0">真 题</div>
+        <h2 class="h-main anim" style="--i:0">把 |<span class="vec">AP</span>−<span class="vec">AB</span>−<span class="vec">AC</span>|=1 读成一个圆</h2>
+      </div>
+      <div class="paper anim" style="--i:1">
+        <span class="tag">试题</span>
+        已知 △ABC 为等边三角形，AB = 2，△ABC 所在平面内的点 P 满足
+        <span class="m">|<span class="vec">AP</span> − <span class="vec">AB</span> − <span class="vec">AC</span>| = 1</span>，则 <span class="m">|<span class="vec">AP</span>|</span> 的最小值为 <span class="blank"></span>
+      </div>
+      <div class="split canvas-l" style="margin-top:14px">
+        <div class="anim" style="--i:2">
+          <div class="cv h-400"><canvas id="cvMain"></canvas></div>
+          <div class="ctl">
+            <button class="btn on" id="btnPlay">❚❚ 暂停</button>
+            <button class="btn gold" id="btnMin">定位最小值</button>
+            <button class="btn" id="btnReset">重置</button>
+            <span class="note">拖动 P 点，或让它自己绕圆跑</span>
+          </div>
+          <div class="ro">
+            <div class="ro-card"><div class="ro-k">当前 |AP|</div><div class="ro-v" id="mAP">…</div></div>
+            <div class="ro-card"><div class="ro-k">|AD| = 2√3</div><div class="ro-v">3.46</div></div>
+            <div class="ro-card"><div class="ro-k">最小 |AP|</div><div class="ro-v" id="mMin">？</div></div>
+          </div>
+        </div>
+        <div class="anim" style="--i:3">
+          <h3 class="t"><i></i>四步，把它算干净</h3>
+          <div class="sol">
+            <div class="sline"><div class="n">1</div><div class="tx">设点 D 满足 <b><span class="vec">AD</span> = <span class="vec">AB</span> + <span class="vec">AC</span></b>（即菱形 ABDC 的第四个顶点），则条件变成 <b>|<span class="vec">DP</span>| = 1</b>。</div></div>
+            <div class="sline"><div class="n">2</div><div class="tx">于是 P 在以 <b>D 为圆心、1 为半径的圆</b>上 —— 一个式子被翻译成了圆。</div></div>
+            <div class="sline"><div class="n">3</div><div class="tx">|<span class="vec">AD</span>|² = |<span class="vec">AB</span>|² + |<span class="vec">AC</span>|² + 2<span class="vec">AB</span>·<span class="vec">AC</span> = 4 + 4 + 2×2 = <b>12</b>，所以 |<span class="vec">AD</span>| = 2√3 ≈ 3.46。</div></div>
+            <div class="sline"><div class="n">4</div><div class="tx">A 在圆外，|<span class="vec">AP</span>| ≥ |<span class="vec">AD</span>| − |<span class="vec">DP</span>| = <b>2√3 − 1</b>，当 P 落在线段 AD 上（图中 P₀）时取等。</div></div>
+          </div>
+          <button class="btn gold" id="btnAns" style="margin-top:10px">公布答案</button>
+          <div class="answer" id="ansMain">|<span class="vec">AP</span>|<sub>min</sub> = 2√3 − 1 ≈ 2.46</div>
+          <div class="note"><b>代数旁注：</b>令 <span class="m"><span class="vec">DP</span> = <span class="vec">u</span>，|<span class="vec">u</span>|=1</span>，则 <span class="m">|<span class="vec">AP</span>|² = |<span class="vec">AD</span>+<span class="vec">u</span>|² = 12 + 2<span class="vec">AD</span>·<span class="vec">u</span> + 1 ≥ 13 − 4√3 = (2√3−1)²</span>。几何看“共线”，代数看“<span class="m"><span class="vec">AD</span>·<span class="vec">u</span></span> 的最小值”，两条路殊途同归。</div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ================= 11 变式 ================= -->
+  <section class="slide">
+    <div class="slide-inner"><div class="wrap">
+      <div class="head">
+        <div class="kicker anim" style="--i:0">变 式</div>
+        <h2 class="h-main anim" style="--i:0">同一个圆，换三种问法</h2>
+        <p class="lead anim" style="--i:1">条件不变：△ABC 为边长 2 的等边三角形，P 在平面内。核心永远是“<b>P 到定点 D 的距离等于 1</b>”。</p>
+      </div>
+      <div class="grid3">
+        <div class="card q-card anim" style="--i:2">
+          <div class="qk">变式 1 · 换 个 最 值</div>
+          <div class="qq">若 <span class="m">|<span class="vec">AP</span>−<span class="vec">AB</span>−<span class="vec">AC</span>| = 1</span>，求 <span class="m">|<span class="vec">AP</span>|</span> 的最大值。</div>
+          <button class="btn tiny reveal" data-target="b1">看答案</button>
+          <div class="ans" id="b1" style="margin-top:9px;font-family:var(--math);font-size:14px;color:var(--green)">
+            |<span class="vec">AP</span>| ≤ |<span class="vec">AD</span>| + 1 = 2√3 + 1
+          </div>
+        </div>
+        <div class="card q-card anim" style="--i:3">
+          <div class="qk">变式 2 · 换 个 圆 心</div>
+          <div class="qq">若条件改为 <span class="m">|<span class="vec">AP</span>−<span class="vec">AB</span>| = 1</span>，求 <span class="m">|<span class="vec">AP</span>|</span> 的最小值。</div>
+          <button class="btn tiny reveal" data-target="b2">看答案</button>
+          <div class="ans" id="b2" style="margin-top:9px;font-family:var(--math);font-size:14px;color:var(--green);line-height:1.8">
+            P 在以 B 为心、1 为半径的圆上<br>|<span class="vec">AP</span>|min = |<span class="vec">AB</span>| − 1 = 1
+          </div>
+        </div>
+        <div class="card q-card anim" style="--i:4">
+          <div class="qk">变式 3 · 换 个 目 标</div>
+          <div class="qq">在真题条件下，求 <span class="m"><span class="vec">AP</span>·<span class="vec">AB</span></span> 的取值范围。</div>
+          <button class="btn tiny reveal" data-target="b3">看答案</button>
+          <div class="ans" id="b3" style="margin-top:9px;font-family:var(--math);font-size:13.4px;color:var(--green);line-height:1.8">
+            <span class="vec">AP</span>·<span class="vec">AB</span> = <span class="vec">AD</span>·<span class="vec">AB</span> + <span class="vec">u</span>·<span class="vec">AB</span> = 6 + <span class="vec">u</span>·<span class="vec">AB</span><br>
+            而 <span class="vec">u</span>·<span class="vec">AB</span> ∈ [−2, 2]，所以范围是 [4, 8]
+          </div>
+        </div>
+      </div>
+      <p class="footnote anim" style="--i:5">万变不离其宗：<b>先把条件翻译成“到定点的距离”，再在三角形里求最值。</b>圆心换了，方法不换。</p>
+    </div></div>
+  </section>
+
+  <!-- ================= 12 小结 ================= -->
+  <section class="slide">
+    <div class="slide-inner"><div class="wrap">
+      <div class="head">
+        <div class="kicker anim" style="--i:0">小 结</div>
+        <h2 class="h-main anim" style="--i:0">一页纸带走</h2>
+      </div>
+      <div class="grid3">
+        <div class="card step anim" style="--i:1">
+          <div class="n">01</div>
+          <h4>一个定义</h4>
+          <p><span class="m"><span class="vec">a</span>·<span class="vec">b</span> = |<span class="vec">a</span>||<span class="vec">b</span>|cosθ = |<span class="vec">a</span>| × 投影</span>。结果是一个数，符号由夹角决定。</p>
+        </div>
+        <div class="card step anim" style="--i:2">
+          <div class="n">02</div>
+          <h4>三个翻译</h4>
+          <p>模 ⇄ 平方（<span class="m">|<span class="vec">a</span>|²=<span class="vec">a</span>·<span class="vec">a</span></span>）；垂直 ⇄ 零（<span class="m"><span class="vec">a</span>·<span class="vec">b</span>=0</span>）；夹角 ⇄ 余弦。</p>
+        </div>
+        <div class="card step anim" style="--i:3">
+          <div class="n">03</div>
+          <h4>一个套路</h4>
+          <p><span class="m">|<span class="vec">AP</span> − <span class="vec">AD</span>| = r</span> ⇒ P 在圆上 ⇒ 连心线求最值：<span class="m">|<span class="vec">AD</span>| ± r</span>。</p>
+        </div>
+      </div>
+      <div class="fbox anim" style="--i:4;margin-top:22px;font-size:clamp(16px,1.5vw,19px)">
+        数量积把“角”变成了“数”，把“垂直”变成了“零”，把“模”变成了“平方”。
+      </div>
+      <p class="lead anim" style="--i:5">这就是它值得单独上一节课的理由 —— 它不只是公式，是一整套<b>把几何翻译成代数</b>的语言。</p>
+      <div class="hint anim" style="--i:6">完 · ← → 可以随时回顾 · F 键全屏</div>
+    </div></div>
+  </section>
+
+</div>
+
+<nav class="dots" id="dots"></nav>
+<div class="pager">
+  <span class="counter" id="counter">1 / 12</span>
+  <button class="nav-btn" id="prev">‹</button>
+  <button class="nav-btn" id="next">›</button>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================= 基础工具 ================= */
+  const COL = {
+    ink:'#1f2a44', navy:'#2f4b8f', blue:'#3455d1', teal:'#1d7a5f',
+    gold:'#b97708', red:'#b5362c', grey:'#9fb0c9', light:'#e3e7f0'
+  };
+  const F  = (sz,w=600) => w+' '+sz+'px -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif';
+  const FM = (sz,w=600) => 'italic '+w+' '+sz+'px Georgia,"Times New Roman","Songti SC",serif';
+  const DPR = () => Math.min(window.devicePixelRatio || 1, 2);
+  const R3 = Math.sqrt(3);
+  const f2 = x => (Math.abs(x) < 0.005 ? 0 : x).toFixed(2);
+
+  function arrow(ctx, x1, y1, x2, y2, o){
+    o = o || {};
+    const color = o.color || COL.blue, width = o.width || 2.4;
+    const head = o.head || 11, alpha = o.alpha == null ? 1 : o.alpha;
+    const dx = x2-x1, dy = y2-y1, len = Math.hypot(dx,dy);
+    if(len < 0.6 || alpha <= 0.01) return;
+    const h = Math.min(head, len*0.55);
+    const ux = dx/len, uy = dy/len;
+    const bx = x2 - ux*h, by = y2 - uy*h;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = color; ctx.fillStyle = color;
+    ctx.lineWidth = width; ctx.lineCap = 'round';
+    if(o.dash) ctx.setLineDash(o.dash);
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(bx,by); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(x2,y2);
+    ctx.lineTo(bx - uy*h*0.40, by + ux*h*0.40);
+    ctx.lineTo(bx + uy*h*0.40, by - ux*h*0.40);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  function seg(ctx, x1, y1, x2, y2, o){
+    o = o || {};
+    ctx.save();
+    ctx.globalAlpha = o.alpha == null ? 1 : o.alpha;
+    ctx.strokeStyle = o.color || COL.grey;
+    ctx.lineWidth = o.width || 1.4;
+    ctx.lineCap = o.cap || 'butt';
+    if(o.dash) ctx.setLineDash(o.dash);
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+    ctx.restore();
+  }
+
+  function txt(ctx, s, x, y, o){
+    o = o || {};
+    ctx.save();
+    ctx.font = o.font || F(o.size || 12.5, o.weight || 600);
+    ctx.textAlign = o.align || 'center';
+    ctx.textBaseline = o.base || 'middle';
+    ctx.globalAlpha = o.alpha == null ? 1 : o.alpha;
+    if(o.halo !== false){
+      ctx.lineWidth = o.haloWidth || 4.5;
+      ctx.strokeStyle = o.haloColor || 'rgba(255,255,255,.94)';
+      ctx.lineJoin = 'round';
+      ctx.strokeText(s, x, y);
+    }
+    ctx.fillStyle = o.color || COL.ink;
+    ctx.fillText(s, x, y);
+    ctx.restore();
+  }
+
+  function dot(ctx, x, y, r, color, fill){
+    ctx.save();
+    ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
+    ctx.fillStyle = fill || '#fff'; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = color || COL.blue; ctx.stroke();
+    ctx.restore();
+  }
+
+  function handle(ctx, x, y, r, color, pulse){
+    ctx.save();
+    if(pulse){
+      ctx.beginPath(); ctx.arc(x,y,r+6+pulse*3,0,Math.PI*2);
+      ctx.fillStyle = 'rgba(52,85,209,.08)'; ctx.fill();
+    }
+    ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
+    ctx.fillStyle = '#fff'; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = color || COL.blue; ctx.stroke();
+    ctx.restore();
+  }
+
+  function arcLine(ctx, cx, cy, r, a1, a2, o){
+    o = o || {};
+    const n = 26;
+    ctx.save();
+    ctx.beginPath();
+    for(let i=0;i<=n;i++){
+      const a = a1 + (a2-a1)*i/n;
+      const x = cx + Math.cos(a)*r, y = cy + Math.sin(a)*r;
+      if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.strokeStyle = o.color || COL.grey;
+    ctx.lineWidth = o.width || 1.3;
+    if(o.dash) ctx.setLineDash(o.dash);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function rightAngle(ctx, x, y, ux, uy, vx, vy, m, color){
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(x+ux*m, y+uy*m);
+    ctx.lineTo(x+ux*m+vx*m, y+uy*m+vy*m);
+    ctx.lineTo(x+vx*m, y+vy*m);
+    ctx.strokeStyle = color || 'rgba(47,75,143,.55)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /* ================= Demo 基类 ================= */
+  const demos = [];
+
+  class Demo{
+    constructor(el){
+      this.cv = el;
+      this.ctx = el.getContext('2d');
+      this.W = 1; this.H = 1;
+      this.active = false;
+      this.still = false;
+      this.t = 0;
+      this.resize(true);
+      if(window.ResizeObserver){
+        new ResizeObserver(() => { this.resize(); if(this.active) this.draw(); }).observe(el);
+      }
+      el.addEventListener('pointerdown', e => this.down(e));
+      el.addEventListener('pointermove', e => this.move(e));
+      el.addEventListener('pointerup',   e => this.up(e));
+      el.addEventListener('pointercancel', e => this.up(e));
+      el.addEventListener('pointerleave', e => { if(!this.drag) this.cv.style.cursor = 'grab'; });
+      demos.push(this);
+    }
+    resize(force){
+      const r = this.cv.getBoundingClientRect();
+      const w = Math.max(1, Math.round(r.width));
+      const h = Math.max(1, Math.round(r.height));
+      if(!force && w === this.W && h === this.H) return;
+      this.W = w; this.H = h;
+      this.cv.width  = Math.round(w * DPR());
+      this.cv.height = Math.round(h * DPR());
+      this.ctx.setTransform(DPR(),0,0,DPR(),0,0);
+    }
+    local(e){
+      const r = this.cv.getBoundingClientRect();
+      return {
+        x: (e.clientX - r.left) * (this.W / r.width),
+        y: (e.clientY - r.top)  * (this.H / r.height)
+      };
+    }
+    down(e){}
+    move(e){}
+    up(e){ this.drag = false; this.cv.style.cursor = 'grab'; }
+    tick(dt){ this.t += dt; this.draw(); }
+    draw(){}
+  }
+
+  /* ================= 1 封面：投影在呼吸 ================= */
+  class CoverDemo extends Demo{
+    constructor(el){ super(el); this.dir = 1; this.ang = 0.95; this.draw(); }
+    tick(dt){
+      this.t += dt;
+      this.ang += dt * 0.36 * this.dir;
+      if(this.ang > 2.40){ this.ang = 2.40; this.dir = -1; }
+      if(this.ang < 0.40){ this.ang = 0.40; this.dir = 1; }
+      this.draw();
+    }
+    draw(){
+      const {ctx,W,H} = this;
+      if(W < 10) return;
+      ctx.clearRect(0,0,W,H);
+      const s = Math.min(W/4.9, H/4.5);
+      const O = { x: W*0.38, y: H*0.60 };
+      const la = 2.4, lb = 1.95;
+      const B = { x: O.x + Math.cos(this.ang)*lb*s, y: O.y - Math.sin(this.ang)*lb*s };
+      const Ft = { x: B.x, y: O.y };
+
+      // 坐标轴
+      seg(ctx, 12, O.y, W-12, O.y, { color:'rgba(47,75,143,.20)', width:1, dash:[5,6] });
+
+      // 投影条
+      const proj = lb*Math.cos(this.ang);
+      if(Math.abs(proj) > 0.02){
+        seg(ctx, O.x, O.y+20, O.x+proj*s, O.y+20, { color:'rgba(185,119,8,.85)', width:6, cap:'round' });
+      }
+      seg(ctx, Ft.x, O.y+12, Ft.x, O.y+27, { color:'rgba(185,119,8,.55)', width:1.2 });
+      seg(ctx, O.x, O.y+12, O.x, O.y+27, { color:'rgba(185,119,8,.55)', width:1.2 });
+      txt(ctx, '投影', (O.x + O.x+proj*s)/2, O.y+40, { size:11, color:COL.gold, font:F(11,700) });
+
+      // 垂线
+      seg(ctx, B.x, B.y, Ft.x, Ft.y, { color:'rgba(47,75,143,.35)', width:1.2, dash:[5,5] });
+      rightAngle(ctx, Ft.x, Ft.y, 0, -1, proj >= 0 ? -1 : 1, 0, 9, 'rgba(47,75,143,.45)');
+
+      // 向量
+      arrow(ctx, O.x, O.y, O.x+la*s, O.y, { color:COL.blue, width:3, head:11 });
+      arrow(ctx, O.x, O.y, B.x, B.y, { color:COL.teal, width:3, head:11 });
+      txt(ctx, 'a', O.x+la*s-12, O.y-14, { font:FM(15,700), color:COL.blue });
+      txt(ctx, 'b', B.x+13, B.y-12, { font:FM(15,700), color:COL.teal });
+      arcLine(ctx, O.x, O.y, 34, 0, -this.ang, { color:'rgba(47,75,143,.45)', width:1.2 });
+      txt(ctx, 'θ', O.x+Math.cos(this.ang/2)*52, O.y-Math.sin(this.ang/2)*52, { font:FM(12.5,700), color:COL.navy });
+      dot(ctx, O.x, O.y, 3, COL.navy);
+    }
+  }
+
+  /* ================= 2 做功分解 ================= */
+  class WorkDemo extends Demo{
+    constructor(el){ super(el); this.still = true; this.draw(); }
+    draw(){
+      const {ctx,W,H} = this;
+      if(W < 10) return;
+      ctx.clearRect(0,0,W,H);
+      const s = Math.min(W*0.76/4.6, H*0.64/2.9);
+      const O = { x: W*0.13, y: H*0.82 };
+      const ang = 40*Math.PI/180;
+      const S = { x: O.x + 4.0*s, y: O.y };
+      const Fv = { x: O.x + Math.cos(ang)*3.2*s, y: O.y - Math.sin(ang)*3.2*s };
+      const Ft = { x: Fv.x, y: O.y };
+
+      seg(ctx, O.x-10, O.y, W-14, O.y, { color:'rgba(47,75,143,.18)', width:1, dash:[5,6] });
+
+      // 位移
+      arrow(ctx, O.x, O.y, S.x, S.y, { color:COL.blue, width:3, head:12 });
+      txt(ctx, 's', (O.x+S.x)/2, O.y+18, { font:FM(15,700), color:COL.blue });
+
+      // 力的分解
+      seg(ctx, Fv.x, Fv.y, Ft.x, Ft.y, { color:'rgba(181,54,44,.45)', width:1.4, dash:[5,5] });
+      rightAngle(ctx, Ft.x, Ft.y, 0, -1, 1, 0, 10, 'rgba(181,54,44,.4)');
+      arrow(ctx, O.x, O.y, Ft.x, Ft.y, { color:'rgba(185,119,8,.95)', width:3, head:11 });
+      arrow(ctx, O.x, O.y, Fv.x, Fv.y, { color:COL.red, width:3, head:12 });
+
+      // 投影条
+      seg(ctx, O.x, O.y+30, Ft.x, O.y+30, { color:'rgba(185,119,8,.9)', width:6, cap:'round' });
+      txt(ctx, '|F|cosθ', (O.x+Ft.x)/2, O.y+50, { font:FM(13,700), color:COL.gold });
+
+      arcLine(ctx, O.x, O.y, 46, 0, -ang, { color:'rgba(47,75,143,.5)', width:1.3 });
+      txt(ctx, 'θ', O.x+Math.cos(ang/2)*62, O.y-Math.sin(ang/2)*62, { font:FM(13,700), color:COL.navy });
+
+      txt(ctx, 'F', Fv.x-6, Fv.y-14, { font:FM(15,700), color:COL.red });
+      txt(ctx, 'F∥', (O.x+Ft.x)/2, O.y-14, { font:FM(13,700), color:COL.gold });
+      txt(ctx, 'F⊥', Fv.x+18, (Fv.y+O.y)/2, { font:FM(12.5,700), color:'rgba(181,54,44,.75)' });
+      dot(ctx, O.x, O.y, 3, COL.navy);
+      txt(ctx, 'W = |F||s|cosθ', W-14, 24, { align:'right', font:FM(13.5,700), color:'rgba(47,75,143,.75)' });
+    }
+  }
+
+  /* ================= 4 投影演示（可拖动） ================= */
+  class ProjDemo extends Demo{
+    constructor(el){
+      super(el);
+      this.ang = 58*Math.PI/180;
+      this.len = 2.1;
+      this.drag = false;
+      this.showRect = false;
+      this.out = {
+        th: document.getElementById('pTheta'),
+        pr: document.getElementById('pProj'),
+        dt: document.getElementById('pDot'),
+        sg: document.getElementById('pSign')
+      };
+      const btn = document.getElementById('pRect');
+      if(btn) btn.addEventListener('click', () => {
+        this.showRect = !this.showRect;
+        btn.classList.toggle('on', this.showRect);
+        btn.textContent = this.showRect ? '隐藏投影矩形' : '显示投影矩形';
+        this.draw();
+      });
+      this.draw();
+    }
+    view(){
+      const s = Math.min((this.W-40)/5.8, (this.H-86)/4.3);
+      const ox = Math.max(this.W*0.40, 2.35*s + 26);
+      return { s, O:{ x: ox, y: this.H*0.60 } };
+    }
+    setFrom(p){
+      const {O} = this.view();
+      const dx = p.x - O.x, dy = O.y - p.y;
+      let a = Math.atan2(dy, dx);
+      a = Math.max(0.21, Math.min(2.93, a));
+      const d = Math.hypot(dx, dy);
+      const s = this.view().s;
+      this.ang = a;
+      this.len = Math.max(0.8, Math.min(2.3, d/s));
+      this.draw();
+    }
+    down(e){
+      this.drag = true;
+      this.cv.style.cursor = 'grabbing';
+      try{ this.cv.setPointerCapture(e.pointerId); }catch(_){}
+      this.setFrom(this.local(e));
+    }
+    move(e){
+      if(!this.drag) return;
+      this.setFrom(this.local(e));
+    }
+    up(e){ this.drag = false; this.cv.style.cursor = 'grab'; }
+    tick(dt){ this.t += dt; this.draw(); }
+    draw(){
+      const {ctx,W,H} = this;
+      if(W < 10) return;
+      ctx.clearRect(0,0,W,H);
+      const {s,O} = this.view();
+      const la = 2.6, lb = this.len, ang = this.ang;
+      const B = { x: O.x + Math.cos(ang)*lb*s, y: O.y - Math.sin(ang)*lb*s };
+      const Ft = { x: B.x, y: O.y };
+      const proj = lb*Math.cos(ang);
+      const dotv = la * proj;
+
+      // 轴
+      seg(ctx, 14, O.y, W-14, O.y, { color:'rgba(47,75,143,.18)', width:1, dash:[5,6] });
+
+      // 投影矩形
+      if(this.showRect && Math.abs(proj) > 0.03 && la > 0){
+        const x1 = Math.min(O.x, Ft.x), x2 = Math.max(O.x, Ft.x);
+        const yTop = O.y - la*s;
+        ctx.save();
+        ctx.fillStyle = 'rgba(185,119,8,.09)';
+        ctx.fillRect(x1, yTop, x2-x1, O.y-yTop);
+        ctx.setLineDash([4,5]);
+        ctx.strokeStyle = 'rgba(185,119,8,.45)';
+        ctx.lineWidth = 1.1;
+        ctx.strokeRect(x1, yTop, x2-x1, O.y-yTop);
+        ctx.restore();
+        txt(ctx, '面积 = |a|×投影 = a·b', x1+6, yTop+14, { align:'left', size:10.5, color:'rgba(185,119,8,.9)', font:F(10.5,700) });
+      }
+
+      // 投影条
+      if(Math.abs(proj) > 0.02){
+        seg(ctx, O.x, O.y+24, Ft.x, O.y+24, { color:'rgba(185,119,8,.9)', width:7, cap:'round' });
+      }
+      seg(ctx, Ft.x, O.y+15, Ft.x, O.y+32, { color:'rgba(185,119,8,.55)', width:1.2 });
+      seg(ctx, O.x, O.y+15, O.x, O.y+32, { color:'rgba(185,119,8,.55)', width:1.2 });
+      txt(ctx, '投影 = ' + f2(proj), (O.x+Ft.x)/2, O.y+56, { font:FM(12.5,700), color:COL.gold });
+
+      // 垂线 + 直角
+      seg(ctx, B.x, B.y, Ft.x, Ft.y, { color:'rgba(47,75,143,.32)', width:1.2, dash:[5,5] });
+      rightAngle(ctx, Ft.x, Ft.y, 0, -1, proj >= 0 ? -1 : 1, 0, 10, 'rgba(47,75,143,.4)');
+
+      // 向量
+      arrow(ctx, O.x, O.y, O.x+la*s, O.y, { color:COL.blue, width:3.2, head:12 });
+      arrow(ctx, O.x, O.y, B.x, B.y, { color:COL.teal, width:3.2, head:12 });
+      txt(ctx, 'a', O.x+la*s-10, O.y-16, { font:FM(16,700), color:COL.blue });
+      txt(ctx, 'b', B.x+14, B.y-12, { font:FM(16,700), color:COL.teal });
+      txt(ctx, 'B', B.x+13, B.y+14, { font:FM(12.5,700), color:COL.teal });
+
+      // 角
+      arcLine(ctx, O.x, O.y, 40, 0, -ang, { color:'rgba(47,75,143,.45)', width:1.2 });
+      txt(ctx, 'θ', O.x+Math.cos(ang/2)*58, O.y-Math.sin(ang/2)*58, { font:FM(13,700), color:COL.navy });
+      dot(ctx, O.x, O.y, 3, COL.navy);
+      handle(ctx, B.x, B.y, 6.5, COL.teal, this.drag ? 0 : (Math.sin(this.t*3)*0.5+0.5));
+
+      // 读数
+      if(this.out.th) this.out.th.textContent = Math.round(ang*180/Math.PI) + '°';
+      if(this.out.pr) this.out.pr.textContent = f2(proj);
+      if(this.out.dt) this.out.dt.textContent = f2(dotv);
+      if(this.out.sg){
+        const el = this.out.sg;
+        el.className = 'ro-v ' + (dotv > 0.02 ? 'pos' : dotv < -0.02 ? 'neg' : 'zero');
+        el.textContent = dotv > 0.02 ? '正' : dotv < -0.02 ? '负' : '零';
+      }
+    }
+  }
+
+  /* ================= 6 分配律：投影可加 ================= */
+  class DistDemo extends Demo{
+    constructor(el){
+      super(el);
+      this.a = { x: 1.05, y: 1.15 };
+      this.b = { x: 1.85, y: 0.40 };
+      this.which = 0;
+      this.out = {
+        c: document.getElementById('dC'),
+        l: document.getElementById('dL'),
+        r: document.getElementById('dR')
+      };
+      this.draw();
+    }
+    view(){
+      const s = Math.min((this.W-60)/6.6, (this.H-46)/5.4);
+      return { s, O:{ x: this.W*0.13, y: this.H*0.34 } };
+    }
+    down(e){
+      const {O,s} = this.view();
+      const p = this.local(e);
+      const A = { x: O.x + this.a.x*s, y: O.y - this.a.y*s };
+      const B = { x: O.x + this.b.x*s, y: O.y - this.b.y*s };
+      const dA = Math.hypot(p.x-A.x, p.y-A.y);
+      const dB = Math.hypot(p.x-B.x, p.y-B.y);
+      this.which = dA <= dB ? 1 : 2;
+      this.drag = true;
+      this.cv.style.cursor = 'grabbing';
+      try{ this.cv.setPointerCapture(e.pointerId); }catch(_){}
+      this.move(e);
+    }
+    move(e){
+      if(!this.drag) return;
+      const {O,s} = this.view();
+      const p = this.local(e);
+      const w = {
+        x: Math.max(-0.6, Math.min(2.2, (p.x - O.x)/s)),
+        y: Math.max(-1.0, Math.min(1.6, (O.y - p.y)/s))
+      };
+      if(this.which === 1) this.a = w; else this.b = w;
+      this.draw();
+    }
+    up(e){ this.drag = false; this.cv.style.cursor = 'grab'; }
+    tick(dt){ this.t += dt; if(!this.drag) this.draw(); }
+    draw(){
+      const {ctx,W,H} = this;
+      if(W < 10) return;
+      ctx.clearRect(0,0,W,H);
+      const {s,O} = this.view();
+      const A = { x: O.x + this.a.x*s, y: O.y - this.a.y*s };
+      const B = { x: O.x + this.b.x*s, y: O.y - this.b.y*s };
+      const S = { x: O.x + (this.a.x + this.b.x)*s, y: O.y - (this.a.y + this.b.y)*s };
+      const cLen = 4.8;
+      const cx = O.x + cLen*s;
+
+      // 基准线（c 的延长线）
+      seg(ctx, 20, O.y, Math.min(W-14, cx), O.y, { color:'rgba(29,122,95,.18)', width:1, dash:[5,6] });
+
+      // 平行四边形（a、b）
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(O.x,O.y); ctx.lineTo(A.x,A.y); ctx.lineTo(S.x,S.y); ctx.lineTo(B.x,B.y); ctx.closePath();
+      ctx.fillStyle = 'rgba(52,85,209,.035)';
+      ctx.fill();
+      ctx.setLineDash([5,6]);
+      ctx.strokeStyle = 'rgba(47,75,143,.18)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.restore();
+
+      // 投影引导线
+      const rows = [H*0.62, H*0.71, H*0.80, H*0.89];
+      seg(ctx, A.x, A.y, A.x, rows[0]-6, { color:'rgba(52,85,209,.20)', width:1, dash:[4,5] });
+      seg(ctx, B.x, B.y, B.x, rows[1]-6, { color:'rgba(29,122,95,.20)', width:1, dash:[4,5] });
+      seg(ctx, S.x, S.y, S.x, rows[3]-6, { color:'rgba(185,119,8,.22)', width:1, dash:[4,5] });
+
+      // 三个向量
+      arrow(ctx, O.x, O.y, cx, O.y, { color:'rgba(29,122,95,.55)', width:2.2, head:10 });
+      arrow(ctx, O.x, O.y, S.x, S.y, { color:'rgba(185,119,8,.8)', width:2.2, head:10, dash:[6,5] });
+      arrow(ctx, O.x, O.y, A.x, A.y, { color:COL.blue, width:3.1, head:12 });
+      arrow(ctx, O.x, O.y, B.x, B.y, { color:COL.teal, width:3.1, head:12 });
+
+      txt(ctx, 'a', A.x+13, A.y-8, { font:FM(15,700), color:COL.blue });
+      txt(ctx, 'b', B.x+13, B.y+10, { font:FM(15,700), color:COL.teal });
+      txt(ctx, 'a+b', S.x+16, S.y-8, { font:FM(13.5,700), color:COL.gold });
+      txt(ctx, 'c', cx-12, O.y+16, { font:FM(15,700), color:'rgba(29,122,95,.9)' });
+      handle(ctx, A.x, A.y, 6, COL.blue, 0);
+      handle(ctx, B.x, B.y, 6, COL.teal, 0);
+
+      // 彩条
+      const bar = (y, x1, x2, color, label, value, opt) => {
+        opt = opt || {};
+        const xa = O.x + x1*s, xb = O.x + x2*s;
+        if(Math.abs(xb-xa) > 1.2){
+          seg(ctx, xa, y, xb, y, { color, width:10, cap:'round' });
+        } else {
+          dot(ctx, xa, y, 2.5, color, color);
+        }
+        if(value != null){
+          const right = xb >= xa;
+          txt(ctx, value, right ? xb+8 : xb-8, y, {
+            align: right ? 'left' : 'right',
+            font:FM(11.5,700), color: color
+          });
+        }
+        if(label){
+          txt(ctx, label, W-10, y, { align:'right', size:11, color:'#7f8ba3', font:F(11,600) });
+        }
+      };
+      seg(ctx, O.x, rows[0]-16, O.x, rows[3]+16, { color:'rgba(47,75,143,.14)', width:1, dash:[3,4] });
+
+      bar(rows[0], 0, this.a.x, COL.blue, 'a 在 c 上的投影', f2(this.a.x));
+      bar(rows[1], 0, this.b.x, COL.teal, 'b 在 c 上的投影', f2(this.b.x));
+      bar(rows[2], 0, this.a.x, COL.blue, null, null);
+      bar(rows[2], this.a.x, this.a.x + this.b.x, COL.teal, '两段接起来', f2(this.a.x + this.b.x));
+      bar(rows[3], 0, this.a.x + this.b.x, COL.gold, '(a+b) 的投影', f2(this.a.x + this.b.x));
+
+      // 等长提示
+      const endX = O.x + (this.a.x + this.b.x)*s;
+      seg(ctx, endX, rows[2]-8, endX, rows[3]+8, { color:'rgba(185,119,8,.35)', width:1, dash:[3,4] });
+
+      // 读数
+      const va = cLen*this.a.x, vb = cLen*this.b.x, vs = cLen*(this.a.x + this.b.x);
+      if(this.out.c) this.out.c.textContent = f2(cLen);
+      if(this.out.l) this.out.l.textContent = f2(va) + ' + ' + f2(vb);
+      if(this.out.r) this.out.r.textContent = f2(vs);
+    }
+  }
+
+  /* ================= 7 平行四边形 / 恒等式 ================= */
+  class ParaDemo extends Demo{
+    constructor(el){
+      super(el);
+      this.la = 2.0; this.lb = 1.6; this.th = 60*Math.PI/180;
+      this.out = {
+        q1: document.getElementById('q1'),
+        q2: document.getElementById('q2'),
+        q3: document.getElementById('q3'),
+        q4: document.getElementById('q4')
+      };
+      const pa = document.getElementById('pa'), pb = document.getElementById('pb'), pt = document.getElementById('pt');
+      const bind = (el, key, out, scale) => {
+        if(!el) return;
+        el.addEventListener('input', () => {
+          this[key] = parseFloat(el.value) * (scale || 1);
+          const o = document.getElementById(out);
+          if(o) o.textContent = key === 'th' ? Math.round(parseFloat(el.value)) + '°' : parseFloat(el.value).toFixed(2);
+          this.draw();
+        });
+      };
+      bind(pa, 'la', 'paV');
+      bind(pb, 'lb', 'pbV');
+      bind(pt, 'th', 'ptV', Math.PI/180);
+      this.draw();
+    }
+    tick(dt){ this.t += dt; this.draw(); }
+    draw(){
+      const {ctx,W,H} = this;
+      if(W < 10) return;
+      ctx.clearRect(0,0,W,H);
+
+      const h = this.th/2, base = 0.16;
+      const A = { x: this.la*Math.cos(base+h), y: this.la*Math.sin(base+h) };
+      const B = { x: this.lb*Math.cos(base-h), y: this.lb*Math.sin(base-h) };
+      const S = { x: A.x+B.x, y: A.y+B.y };
+
+      // 自动缩放并居中
+      const xs = [0, A.x, B.x, S.x], ys = [0, A.y, B.y, S.y];
+      const minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs);
+      const minY = Math.min.apply(null, ys), maxY = Math.max.apply(null, ys);
+      const spanX = Math.max(0.8, maxX - minX), spanY = Math.max(0.8, maxY - minY);
+      let s = Math.min((W*0.66)/spanX, (H*0.70)/spanY, 118);
+      const cw = (minX + maxX)/2, ch = (minY + maxY)/2;
+      const O = { x: W/2 - cw*s, y: H/2 + ch*s };
+      const P = (p) => ({ x: O.x + p.x*s, y: O.y - p.y*s });
+      const OA = P(A), OB = P(B), OS = P(S);
+
+      // 平行四边形
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(O.x,O.y); ctx.lineTo(OA.x,OA.y); ctx.lineTo(OS.x,OS.y); ctx.lineTo(OB.x,OB.y); ctx.closePath();
+      ctx.fillStyle = 'rgba(52,85,209,.045)';
+      ctx.fill();
+      ctx.setLineDash([6,6]);
+      ctx.strokeStyle = 'rgba(47,75,143,.22)';
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+      ctx.restore();
+
+      // a−b：从 B 指向 A
+      arrow(ctx, OB.x, OB.y, OA.x, OA.y, { color:'rgba(181,54,44,.85)', width:2.8, head:11 });
+      // a+b
+      arrow(ctx, O.x, O.y, OS.x, OS.y, { color:'rgba(185,119,8,.95)', width:3.2, head:12 });
+      // a、b
+      arrow(ctx, O.x, O.y, OA.x, OA.y, { color:COL.blue, width:3.2, head:12 });
+      arrow(ctx, O.x, O.y, OB.x, OB.y, { color:COL.teal, width:3.2, head:12 });
+
+      // 标签
+      const mid = (p,q,k) => ({ x:p.x+(q.x-p.x)*k, y:p.y+(q.y-p.y)*k });
+      const ma = mid(O, OA, 0.55), mb = mid(O, OB, 0.55), ms = mid(O, OS, 0.58), md = mid(OB, OA, 0.55);
+      const off = (p, dx, dy) => ({ x:p.x+dx, y:p.y+dy });
+      txt(ctx, 'a', ma.x+13, ma.y-6, { font:FM(15,700), color:COL.blue });
+      txt(ctx, 'b', mb.x+13, mb.y+8, { font:FM(15,700), color:COL.teal });
+      txt(ctx, 'a+b', ms.x+16, ms.y-8, { font:FM(13.5,700), color:COL.gold });
+      txt(ctx, 'a−b', md.x-16, md.y+12, { font:FM(13.5,700), color:'rgba(181,54,44,.9)' });
+
+      // 夹角
+      arcLine(ctx, O.x, O.y, 30, -base-h, -base+h, { color:'rgba(47,75,143,.45)', width:1.2 });
+      txt(ctx, 'θ', O.x+Math.cos(-base)*46, O.y+Math.sin(-base)*46, { font:FM(12.5,700), color:COL.navy });
+      dot(ctx, O.x, O.y, 3, COL.navy);
+
+      // 读数
+      const ab = this.la*this.lb*Math.cos(this.th);
+      const d1 = Math.hypot(A.x+B.x, A.y+B.y);
+      const d2 = Math.hypot(A.x-B.x, A.y-B.y);
+      if(this.out.q1) this.out.q1.textContent = f2(d1);
+      if(this.out.q2) this.out.q2.textContent = f2(d2);
+      if(this.out.q3) this.out.q3.textContent = f2(ab);
+      if(this.out.q4) this.out.q4.textContent = f2(d1*d1 + d2*d2);
+    }
+  }
+
+  /* ================= 9 等边三角形热身 ================= */
+  class TriDemo extends Demo{
+    constructor(el){ super(el); this.still = true; this.draw(); }
+    draw(){
+      const {ctx,W,H} = this;
+      if(W < 10) return;
+      ctx.clearRect(0,0,W,H);
+      const s = Math.min((W-90)/2.2, (H-110)/2.2);
+      const cx = W*0.5, top = H*0.17;
+      const A = { x: cx, y: top };
+      const B = { x: cx - s, y: top + R3*s };
+      const C = { x: cx + s, y: top + R3*s };
+
+      // 三角形
+      ctx.save();
+      ctx.beginPath(); ctx.moveTo(A.x,A.y); ctx.lineTo(B.x,B.y); ctx.lineTo(C.x,C.y); ctx.closePath();
+      ctx.fillStyle = 'rgba(52,85,209,.045)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(47,75,143,.55)'; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.restore();
+
+      // AB、BC、AC
+      arrow(ctx, A.x, A.y, B.x, B.y, { color:COL.blue, width:3, head:12 });
+      arrow(ctx, B.x, B.y, C.x, C.y, { color:'rgba(185,119,8,.95)', width:3, head:12 });
+      seg(ctx, A.x, A.y, C.x, C.y, { color:'rgba(29,122,95,.55)', width:2, dash:[6,5] });
+
+      // B 点处：AB 方向的延长（把 AB 平移到 B 点）
+      const ux = (B.x-A.x)/Math.hypot(B.x-A.x, B.y-A.y);
+      const uy = (B.y-A.y)/Math.hypot(B.x-A.x, B.y-A.y);
+      const ext = 0.46*s;
+      seg(ctx, B.x, B.y, B.x+ux*ext, B.y+uy*ext, { color:'rgba(52,85,209,.5)', width:1.6, dash:[5,5] });
+
+      // 120° 弧（AB 方向与 BC 之间，位于 BC 下方）
+      const aAB = Math.atan2(uy, ux);           // ≈ 120°
+      arcLine(ctx, B.x, B.y, s*0.42, aAB, 0, { color:'rgba(185,119,8,.65)', width:1.4, dash:[4,4] });
+      txt(ctx, '120°', B.x + Math.cos(Math.PI/3)*s*0.54, B.y + Math.sin(Math.PI/3)*s*0.54,
+        { font:FM(12.5,700), color:COL.gold });
+
+      // 内角 60°
+      arcLine(ctx, B.x, B.y, s*0.24, 0, -Math.PI/3, { color:'rgba(47,75,143,.45)', width:1.2 });
+      txt(ctx, '60°', B.x + Math.cos(-Math.PI/6)*s*0.34, B.y + Math.sin(-Math.PI/6)*s*0.34,
+        { font:FM(11.5,700), color:COL.navy });
+
+      // 顶点与边长
+      dot(ctx, A.x, A.y, 3.4, COL.navy);
+      dot(ctx, B.x, B.y, 3.4, COL.navy);
+      dot(ctx, C.x, C.y, 3.4, COL.navy);
+      txt(ctx, 'A', A.x, A.y-20, { font:FM(15,700) });
+      txt(ctx, 'B', B.x-18, B.y+12, { font:FM(15,700) });
+      txt(ctx, 'C', C.x+18, C.y+12, { font:FM(15,700) });
+      txt(ctx, '2', (A.x+B.x)/2-14, (A.y+B.y)/2, { font:FM(12,700), color:'#5d6b85' });
+      txt(ctx, '2', (B.x+C.x)/2, B.y+18, { font:FM(12,700), color:'#5d6b85' });
+      txt(ctx, '2', (A.x+C.x)/2+14, (A.y+C.y)/2, { font:FM(12,700), color:'#5d6b85' });
+    }
+  }
+
+  /* ================= 10 真题：圆上的 P ================= */
+  class ProblemDemo extends Demo{
+    constructor(el){
+      super(el);
+      this.phi = 2.25;
+      this.auto = true;
+      this.drag = false;
+      this.showMin = false;
+      this.out = {
+        ap: document.getElementById('mAP'),
+        min: document.getElementById('mMin')
+      };
+      this.btnPlay = document.getElementById('btnPlay');
+      this.btnMin = document.getElementById('btnMin');
+      this.btnReset = document.getElementById('btnReset');
+      this.btnAns = document.getElementById('btnAns');
+      this.ans = document.getElementById('ansMain');
+      if(this.btnPlay) this.btnPlay.addEventListener('click', () => {
+        this.auto = !this.auto;
+        this.label();
+      });
+      if(this.btnMin) this.btnMin.addEventListener('click', () => {
+        this.auto = false;
+        this.showMin = true;
+        this.phi = Math.atan2(-R3, -3);
+        this.revealMin();
+        this.label();
+        this.draw();
+      });
+      if(this.btnReset) this.btnReset.addEventListener('click', () => {
+        this.auto = true;
+        this.showMin = false;
+        this.phi = 2.25;
+        if(this.out.min) this.out.min.textContent = '？';
+        this.label();
+        this.draw();
+      });
+      if(this.btnAns) this.btnAns.addEventListener('click', () => {
+        const on = this.ans.classList.toggle('show');
+        this.btnAns.textContent = on ? '收起答案' : '公布答案';
+        if(on){ this.showMin = true; this.revealMin(); }
+        this.draw();
+      });
+      this.label();
+      this.draw();
+    }
+    revealMin(){
+      if(this.out.min) this.out.min.textContent = (2*R3 - 1).toFixed(2);
+    }
+    label(){
+      if(this.btnPlay){
+        this.btnPlay.textContent = this.auto ? '❚❚ 暂停' : '▶ 播放';
+        this.btnPlay.classList.toggle('on', this.auto);
+      }
+    }
+    view(){
+      const s = Math.min((this.W-96)/4.35, (this.H-84)/3.1);
+      return { s, O:{ x: Math.max(40,(this.W - 4.05*s)/2), y: this.H*0.83 } };
+    }
+    S(x,y){ const {s,O} = this.view(); return { x: O.x + x*s, y: O.y - y*s }; }
+    Ds(){ return this.S(3, R3); }
+    angleAt(px, py){
+      const D = this.Ds();
+      return Math.atan2(-(py - D.y), px - D.x);
+    }
+    down(e){
+      this.drag = true;
+      this.auto = false;
+      this.label();
+      this.cv.style.cursor = 'grabbing';
+      try{ this.cv.setPointerCapture(e.pointerId); }catch(_){}
+      const p = this.local(e);
+      this.phi = this.angleAt(p.x, p.y);
+      this.draw();
+    }
+    move(e){
+      if(!this.drag) return;
+      const p = this.local(e);
+      this.phi = this.angleAt(p.x, p.y);
+      this.draw();
+    }
+    up(e){ this.drag = false; this.cv.style.cursor = 'grab'; }
+    tick(dt){
+      if(this.auto) this.phi += dt*0.55;
+      this.draw();
+    }
+    draw(){
+      const {ctx,W,H} = this;
+      if(W < 10) return;
+      ctx.clearRect(0,0,W,H);
+      const {s} = this.view();
+      const A = this.S(0,0), B = this.S(2,0), C = this.S(1,R3), D = this.Ds();
+      const P = { x: D.x + Math.cos(this.phi)*s, y: D.y - Math.sin(this.phi)*s };
+
+      // 菱形 ABDC
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(A.x,A.y); ctx.lineTo(B.x,B.y); ctx.lineTo(D.x,D.y); ctx.lineTo(C.x,C.y); ctx.closePath();
+      ctx.fillStyle = 'rgba(52,85,209,.035)'; ctx.fill();
+      ctx.setLineDash([6,6]); ctx.strokeStyle = 'rgba(47,75,143,.20)'; ctx.lineWidth = 1.1; ctx.stroke();
+      ctx.restore();
+
+      // 圆
+      ctx.save();
+      ctx.beginPath(); ctx.arc(D.x, D.y, s, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(185,119,8,.055)'; ctx.fill();
+      ctx.setLineDash([7,7]); ctx.strokeStyle = 'rgba(185,119,8,.50)'; ctx.lineWidth = 1.7; ctx.stroke();
+      ctx.restore();
+
+      // 三角形
+      ctx.save();
+      ctx.beginPath(); ctx.moveTo(A.x,A.y); ctx.lineTo(B.x,B.y); ctx.lineTo(C.x,C.y); ctx.closePath();
+      ctx.fillStyle = 'rgba(52,85,209,.05)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(47,75,143,.6)'; ctx.lineWidth = 1.8; ctx.stroke();
+      ctx.restore();
+
+      // AD = AB + AC
+      arrow(ctx, A.x, A.y, D.x, D.y, { color:'rgba(185,119,8,.55)', width:1.6, head:10, dash:[7,6] });
+
+      // DP 半径
+      arrow(ctx, D.x, D.y, P.x, P.y, { color:COL.gold, width:2.2, head:10 });
+
+      // 最小值位置
+      const ux = (A.x - D.x)/Math.hypot(A.x-D.x, A.y-D.y);
+      const uy = (A.y - D.y)/Math.hypot(A.x-D.x, A.y-D.y);
+      const P0 = { x: D.x + ux*s, y: D.y + uy*s };
+      if(this.showMin){
+        seg(ctx, A.x, A.y, D.x, D.y, { color:'rgba(181,54,44,.45)', width:1.2, dash:[5,5] });
+        ctx.save();
+        ctx.beginPath(); ctx.arc(P0.x, P0.y, 7, 0, Math.PI*2);
+        ctx.strokeStyle = COL.red; ctx.lineWidth = 2; ctx.stroke();
+        ctx.restore();
+        txt(ctx, 'P₀', P0.x + 14, P0.y + 14, { font:FM(13,700), color:COL.red });
+      }
+
+      // AP
+      const d = Math.hypot(P.x-A.x, P.y-A.y)/s;
+      const PHI0 = Math.atan2(-R3, -3);
+      const wrapA = x => ((x % (Math.PI*2)) + Math.PI*2) % (Math.PI*2);
+      const dPhi = wrapA(this.phi - PHI0);
+      const near = Math.min(dPhi, Math.PI*2 - dPhi) < 0.14;
+      arrow(ctx, A.x, A.y, P.x, P.y, { color: near ? COL.red : COL.blue, width:3.2, head:13 });
+
+      // 标签
+      const mp = { x:(A.x+P.x)/2, y:(A.y+P.y)/2 };
+      let nx = -(P.y-A.y), ny = (P.x-A.x);
+      const nl = Math.hypot(nx,ny) || 1; nx/=nl; ny/=nl;
+      txt(ctx, '|AP| = ' + f2(d), mp.x + nx*22, mp.y + ny*22,
+        { font:FM(12.5,700), color: near ? COL.red : COL.blue });
+      const md = { x:(D.x+P.x)/2, y:(D.y+P.y)/2 };
+      txt(ctx, '1', md.x + 12, md.y - 10, { font:FM(12.5,700), color:COL.gold });
+      const ma = { x:(A.x+D.x)/2, y:(A.y+D.y)/2 };
+      txt(ctx, '|AD| = 2√3', ma.x + 18, ma.y + 18, { align:'left', font:FM(12,700), color:'rgba(185,119,8,.9)' });
+      txt(ctx, 'P', P.x + 14, P.y - 12, { font:FM(14,700), color: near ? COL.red : COL.navy });
+
+      // 顶点
+      dot(ctx, A.x, A.y, 3.6, COL.navy);
+      dot(ctx, B.x, B.y, 3.6, COL.navy);
+      dot(ctx, C.x, C.y, 3.6, COL.navy);
+      dot(ctx, D.x, D.y, 3.6, COL.gold, '#fff');
+      txt(ctx, 'A', A.x - 14, A.y + 18, { font:FM(14,700) });
+      txt(ctx, 'B', B.x + 4, B.y + 20, { font:FM(14,700) });
+      txt(ctx, 'C', C.x - 6, C.y - 18, { font:FM(14,700) });
+      txt(ctx, 'D', D.x + 16, D.y + 6, { font:FM(14,700), color:COL.gold });
+
+      handle(ctx, P.x, P.y, 6.2, near ? COL.red : COL.blue, this.drag ? 0 : (Math.sin(this.t*3)*0.5+0.5));
+
+      // 读数
+      if(this.out.ap) this.out.ap.textContent = f2(d);
+      if(near) txt(ctx, '此时 |AP| 最小', W-14, 22, { align:'right', font:F(12,700), color:COL.red });
+    }
+  }
+
+  /* ================= 启动 ================= */
+  const safe = (fn) => { try{ fn(); }catch(err){ console && console.error && console.error(err); } };
+  safe(() => new CoverDemo(document.getElementById('cvCover')));
+  safe(() => new WorkDemo(document.getElementById('cvWork')));
+  safe(() => new ProjDemo(document.getElementById('cvProj')));
+  safe(() => new DistDemo(document.getElementById('cvDist')));
+  safe(() => new ParaDemo(document.getElementById('cvPara')));
+  safe(() => new TriDemo(document.getElementById('cvTri')));
+  safe(() => new ProblemDemo(document.getElementById('cvMain')));
+
+  // 答案展开
+  document.querySelectorAll('.reveal').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const el = document.getElementById(btn.dataset.target);
+      if(!el) return;
+      const on = el.classList.toggle('show');
+      btn.textContent = on ? '收起' : '看答案';
+    });
+  });
+
+  // 翻页
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const dotsBox = document.getElementById('dots');
+  slides.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.className = 'dot';
+    b.title = '第 ' + (i+1) + ' 页';
+    b.addEventListener('click', () => go(i));
+    dotsBox.appendChild(b);
+  });
+  const dots = Array.from(dotsBox.children);
+  const prog = document.getElementById('prog');
+  const counter = document.getElementById('counter');
+  const hudPage = document.getElementById('hudPage');
+  let idx = -1;
+
+  function go(i){
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    if(i === idx) return;
+    idx = i;
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    dots.forEach((d, k) => d.classList.toggle('on', k === i));
+    const tag = String(i+1).padStart(2,'0') + ' / ' + String(slides.length).padStart(2,'0');
+    if(counter) counter.textContent = tag;
+    if(hudPage) hudPage.textContent = tag;
+    if(prog) prog.style.width = ((i+1)/slides.length*100).toFixed(2) + '%';
+    slides[i].scrollTop = 0;
+    demos.forEach(d => {
+      const on = d.cv.closest('.slide') === slides[i];
+      d.active = on;
+      if(on){ d.resize(true); d.draw(); }
+    });
+  }
+
+  document.getElementById('prev').addEventListener('click', () => go(idx-1));
+  document.getElementById('next').addEventListener('click', () => go(idx+1));
+
+  document.addEventListener('keydown', e => {
+    const tagName = ((e.target && e.target.tagName) || '').toLowerCase();
+    if(tagName === 'input' || tagName === 'textarea') return;
+    if(e.key === ' ' && tagName === 'button') return;
+    if(e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' '){ e.preventDefault(); go(idx+1); }
+    else if(e.key === 'ArrowLeft' || e.key === 'PageUp'){ e.preventDefault(); go(idx-1); }
+    else if(e.key === 'Home'){ e.preventDefault(); go(0); }
+    else if(e.key === 'End'){ e.preventDefault(); go(slides.length-1); }
+    else if(e.key === 'f' || e.key === 'F'){
+      if(!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+  });
+
+  // 动画循环
+  let last = performance.now();
+  function loop(now){
+    const dt = Math.min(0.05, (now - last)/1000);
+    last = now;
+    for(let i=0;i<demos.length;i++){
+      const d = demos[i];
+      if(d.active && !d.still) d.tick(dt);
+    }
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('resize', () => {
+    demos.forEach(d => { d.resize(true); if(d.active) d.draw(); });
+  });
+
+  const m = /^#(\d+)$/.exec(location.hash || '');
+  go(m ? (parseInt(m[1],10) - 1) : 0);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

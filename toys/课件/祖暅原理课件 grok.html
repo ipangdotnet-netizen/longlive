@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>祖暅原理</title>
+<style>
+  :root {
+    --paper: #f3ebdd;
+    --sheet: #faf6ee;
+    --deep: #e5d9c4;
+    --ink: #1c1612;
+    --mute: #5c5348;
+    --line: #d5c7b0;
+    --cinnabar: #b23a2b;
+    --azure: #2f5d6e;
+    --azure-soft: #d5e4e8;
+    --sans: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    --serif: "Songti SC", "Noto Serif SC", "STSong", "SimSun", "Source Han Serif SC", serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-font-smoothing: antialiased; background: var(--paper); color: var(--ink); }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    font-family: var(--sans);
+    background-color: var(--paper);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.045'/></svg>");
+  }
+  button, [role="button"] { cursor: pointer; font: inherit; color: inherit; background: none; }
+  button:disabled { cursor: default; opacity: 0.4; }
+  h1, h2, h3 { text-wrap: balance; font-weight: 600; margin: 0; }
+  p { text-wrap: pretty; margin: 0; }
+  ::selection { background: color-mix(in srgb, var(--cinnabar) 28%, white); color: var(--ink); }
+  .serif { font-family: var(--serif); }
+  .mute { color: var(--mute); }
+  .cin { color: var(--cinnabar); }
+  .kicker { font-size: 0.875rem; letter-spacing: 0.12em; color: var(--cinnabar); }
+  .lead { font-family: var(--serif); font-size: 1.5rem; line-height: 1.35; }
+  h1.display { font-family: var(--serif); font-size: 3rem; line-height: 1.15; margin-top: 0.75rem; }
+  h2.display { font-family: var(--serif); font-size: 2rem; line-height: 1.25; margin-top: 0.5rem; }
+  .body { line-height: 1.7; color: var(--mute); margin-top: 1rem; }
+  .max { max-width: 40rem; }
+  .remember { border-left: 2px solid var(--cinnabar); padding-left: 1rem; font-family: var(--serif); font-size: 1.125rem; line-height: 1.6; margin-top: 2rem; }
+  .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1; margin: 0 0.2rem; font-size: 0.92em; }
+  .frac span:first-child { border-bottom: 1px solid currentColor; padding: 0 0.25rem 0.1rem; }
+  .frac span:last-child { padding: 0.1rem 0.25rem 0; }
+  .nums { font-variant-numeric: tabular-nums; }
+  header.bar { position: sticky; top: 0; z-index: 30; background: var(--paper); }
+  .bar-row, .chips, main, .dock-row { width: min(64rem, 100%); margin-inline: auto; }
+  .bar-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding: 0.75rem 1rem 0; }
+  .brand { font-family: var(--serif); font-size: 1.25rem; line-height: 1; }
+  .count { font-size: 0.875rem; color: var(--mute); }
+  .hint { display: none; margin-left: 0.75rem; }
+  .rule { height: 1px; background: var(--cinnabar); margin-top: 0.75rem; }
+  .chips { display: flex; gap: 0.5rem; overflow-x: auto; padding: 0.5rem 1rem; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { height: 2.75rem; flex: none; border: 1px solid var(--line); padding: 0 0.75rem; font-size: 0.875rem; background: transparent; }
+  .chip.on { border-color: var(--cinnabar); background: var(--cinnabar); color: var(--paper); }
+  .progress { height: 2px; background: var(--line); }
+  .progress > div { height: 100%; background: var(--cinnabar); }
+  main { padding: 2rem 1rem 7rem; }
+  .chapter-in { animation: rise 280ms ease; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .chapter-in { animation: none; } }
+  .dock { position: fixed; inset-inline: 0; bottom: 0; z-index: 20; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--paper) 95%, transparent); backdrop-filter: blur(6px); padding-bottom: env(safe-area-inset-bottom); }
+  .dock-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem 1rem; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; height: 2.75rem; padding: 0 0.75rem; font-size: 0.875rem; border: 1px solid var(--line); background: var(--paper); }
+  .btn.primary { background: var(--cinnabar); color: var(--paper); border-color: var(--cinnabar); }
+  .btn.grow { flex: 1; }
+  .chev { width: 1rem; height: 1rem; }
+  .grid { display: grid; gap: 2rem; }
+  .cards3, .pair, .facts { display: grid; gap: 1rem; }
+  .facts { margin-top: 2.5rem; gap: 1.5rem; }
+  .sheet { border: 1px solid var(--line); background: var(--sheet); }
+  .pad { padding: 0.75rem; }
+  .pad-lg { padding: 1rem; }
+  svg.fig { width: 100%; height: auto; display: block; }
+  .seal { display: inline-flex; transform: rotate(-6deg); border: 2px solid var(--cinnabar); color: var(--cinnabar); padding: 0.5rem; }
+  .seal span { display: block; border: 1px solid var(--cinnabar); padding: 0.5rem 0.75rem; font-family: var(--serif); font-size: 1.875rem; line-height: 1; }
+  .timeline { list-style: none; margin: 2rem 0 0; padding: 0; border-top: 1px solid var(--line); }
+  .timeline li { display: grid; gap: 0.5rem; border-bottom: 1px solid var(--line); padding: 1.25rem 0; }
+  .year { font-family: var(--serif); font-size: 1.125rem; color: var(--cinnabar); }
+  .stat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-top: 1.5rem; border-top: 1px solid var(--line); padding-top: 1rem; font-size: 0.875rem; }
+  .stat b, .vols b { font-family: var(--serif); font-size: 1.25rem; font-weight: 600; display: block; }
+  .vols { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 1.25rem; font-size: 0.875rem; }
+  .vols b.big { font-size: 1.5rem; }
+  .steps { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: 1rem; }
+  .steps li { border: 1px solid var(--line); background: var(--sheet); padding: 1rem; }
+  .step-no { font-family: var(--serif); font-size: 0.875rem; color: var(--cinnabar); }
+  .step-title { font-family: var(--serif); font-size: 1.5rem; margin-top: 0.5rem; }
+  .split { display: grid; gap: 1.5rem; margin-top: 2.5rem; }
+  .row-btns { display: flex; gap: 0.5rem; margin-top: 1rem; }
+  .scrub { display: block; }
+  .scrub span.top { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; font-size: 0.875rem; margin-bottom: 0.25rem; }
+  .scrub .read { font-family: var(--serif); font-size: 1rem; }
+  input[type="range"] { appearance: none; width: 100%; height: 2.75rem; background: transparent; cursor: pointer; }
+  input[type="range"]:focus-visible { outline: 2px solid var(--cinnabar); outline-offset: 2px; }
+  input[type="range"]::-webkit-slider-runnable-track { height: 2px; background: var(--line); }
+  input[type="range"]::-webkit-slider-thumb { appearance: none; width: 1.25rem; height: 1.25rem; margin-top: -0.55rem; border: 2px solid var(--paper); border-radius: 999px; background: var(--cinnabar); box-shadow: 0 0 0 1px var(--cinnabar); }
+  input[type="range"]::-moz-range-track { height: 2px; background: var(--line); }
+  input[type="range"]::-moz-range-thumb { width: 1.25rem; height: 1.25rem; border: 2px solid var(--paper); border-radius: 999px; background: var(--cinnabar); }
+  .eq { margin-top: 1rem; font-family: var(--serif); font-size: 1.125rem; }
+  .cap { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0 0.75rem 0.75rem; font-size: 0.875rem; }
+  .cap .wide { grid-column: 1 / -1; }
+  .eqs { list-style: none; margin: 1.5rem 0 0; padding: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .eqs li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1rem; align-items: baseline; padding: 0.75rem 0; border-bottom: 1px solid var(--line); font-family: var(--serif); font-size: 1.125rem; }
+  .eqs li:last-child { border-bottom: 0; }
+  .two { display: grid; gap: 1rem; margin-top: 2rem; }
+  .ball-grid { display: grid; gap: 1rem; margin-top: 1rem; }
+  .ball-side { border: 1px solid var(--line); padding: 1rem; display: flex; flex-direction: column; justify-content: center; gap: 1rem; }
+  .legend { display: flex; gap: 1rem; padding: 0.5rem 0.25rem 0; font-size: 0.875rem; color: var(--mute); }
+  .legend i { display: inline-block; width: 0.75rem; height: 0.75rem; margin-right: 0.4rem; vertical-align: -1px; }
+  .quiz { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: 0.75rem; }
+  .quiz button { display: flex; width: 100%; min-height: 2.75rem; align-items: flex-start; gap: 0.75rem; text-align: left; border: 1px solid var(--line); background: var(--sheet); padding: 0.75rem 1rem; font-size: 1rem; }
+  .quiz button.yes { border-color: var(--cinnabar); background: color-mix(in srgb, var(--cinnabar) 10%, var(--sheet)); }
+  .quiz button.no { border-color: var(--ink); background: var(--deep); }
+  .mark { font-family: var(--serif); color: var(--mute); }
+  .grow-text { flex: 1; }
+  .formula-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 1rem; }
+  .formula-cards div { border: 1px solid var(--line); padding: 1rem; }
+  .formula-cards p:last-child { font-family: var(--serif); font-size: 1.25rem; margin-top: 0.25rem; }
+  @media (min-width: 768px) {
+    h1.display { font-size: 4.5rem; }
+    h2.display { font-size: 2.25rem; }
+    .lead { font-size: 1.875rem; }
+    .hint { display: inline; }
+    .bar-row, .chips, main, .dock-row { padding-left: 2rem; padding-right: 2rem; }
+    main { padding-top: 3rem; }
+    .cover, .who-row, .cards, .split, .lid, .proof-figs, .ball-grid { grid-template-columns: repeat(12, 1fr); }
+    .cover > :first-child, .lid > :first-child { grid-column: span 8; }
+    .cover > :last-child { grid-column: span 4; justify-self: end; }
+    .lid > :last-child { grid-column: span 4; }
+    .cards > :first-child { grid-column: span 5; }
+    .cards > figure { grid-column: span 7; }
+    .cards .remember, .lid .remember { grid-column: 1 / -1; }
+    .facts, .steps { grid-template-columns: repeat(3, 1fr); }
+    .timeline li { grid-template-columns: repeat(12, 1fr); }
+    .timeline .year { grid-column: span 3; }
+    .timeline div { grid-column: span 9; }
+    .split > :first-child { grid-column: span 4; }
+    .split > figure { grid-column: span 8; }
+    .proof-top { display: grid; grid-template-columns: repeat(12, 1fr); gap: 1rem; align-items: end; }
+    .proof-top .scrub { grid-column: span 8; }
+    .proof-top .btn { grid-column: span 4; }
+    .proof-figs { display: grid; grid-template-columns: 1fr 1fr; }
+    .ball-grid > figure { grid-column: span 7; }
+    .ball-grid > .ball-side { grid-column: span 5; }
+    .two { grid-template-columns: 1fr 1fr; }
+    .lid { grid-template-columns: 1fr 1fr; }
+    .lid > :first-child, .lid > :nth-child(2) { grid-column: auto; }
+    .lid .remember { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="bar-row">
+    <p class="brand">祖暅原理</p>
+    <p class="count nums"><span id="count">1 / 8</span><span class="hint">← → 翻页</span></p>
+  </div>
+  <div class="rule"></div>
+  <div class="chips" id="chips"></div>
+  <div class="progress"><div id="bar"></div></div>
+</header>
+<main><article id="article"></article></main>
+<nav class="dock">
+  <div class="dock-row">
+    <button type="button" class="btn" id="prev" data-act="prev"><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6 L9 12 L15 18" fill="none" stroke="currentColor" stroke-width="2"/></svg>上一节</button>
+    <p class="serif mute" id="here" style="font-size:0.875rem">开卷</p>
+    <button type="button" class="btn primary" id="next" data-act="next">下一节<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6 L15 12 L9 18" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+  </div>
+</nav>
+<script>
+const CHAPTERS = ["开卷","其人","书简","原理","方盖","外棋","球积","小测"];
+const QUIZ = [
+  { q: "「幂势既同，则积不容异」里的「幂」，指的是什么？", options: ["每一个高度上的截面积","立体的表面积","底面的周长","侧棱的长度"], answer: 0, why: "幂是截面的面积，势是高。面积与高都对上了，体积就不能不同。" },
+  { q: "用这条原理比较两个立体，截面积必须怎样？", options: ["在每一个高度上都相等","只要底面积相等","只要中间某一刀相等","只要表面积相等"], answer: 0, why: "偶有一两处相同不够。原理要求平行于底的每一刀，两边面积都一样。" },
+  { q: "边长为 r 的八分之一正方体里，距球心 h 处，外三棋的截面积合计是？", options: ["h²，与阳马在同高度的截面相同","πh²","r² − h","4（r² − h²）"], answer: 0, why: "内棋是边长 √(r²−h²) 的正方形，面积 r²−h²。大正方形减去它，剩下 h²。阳马从锥顶量起 h 处，也是边长 h 的正方形。" },
+  { q: "在任一高度，球的截面和牟合方盖的截面，面积之比是？", options: ["π : 4","1 : 2","2 : 3","4 : 3"], answer: 0, why: "方盖的截面是正方形，球的截面是它的内切圆。正方形面积 4(r²−h²)，圆面积 π(r²−h²)，比恒为 π:4。" },
+  { q: "由此得到的球体积是？", options: ["(4/3) π r³","(1/3) π r³","2 π r³","(2/3) r³"], answer: 0, why: "牟合方盖是外切正方体的 2/3，即 16r³/3。球是方盖的 π/4，所以体积是 (π/4)×16r³/3 = 4πr³/3。" }
+];
+const TIMELINE = [
+  ["公元 263","刘徽停下","注《九章算术》时造出牟合方盖：两个等半径圆柱直交的公共部分。他看出球与方盖的截面之比恒为 π:4，却求不出方盖的体积，写下「敢不阙疑，以俟能言者」。"],
+  ["429–500","祖冲之","把圆周率夹在 3.1415926 与 3.1415927 之间。与儿子合著《缀术》，书已失传。"],
+  ["南朝齐梁","祖暅之","祖冲之的儿子。沿刘徽的方盖往下做，不直接量方盖，而拿正方体里剩下的外三棋去比一只阳马。原理就是在这一步说出来的。"],
+  ["唐初","李淳风记下","原话保存在李淳风等对《九章算术》的注里：「夫迭棊成立积，缘幂势既同，则积不容异。」后世取后八字，称作祖暅原理。"],
+  ["1635","卡瓦列里","意大利数学家在《不可分几何学》里提出等价的命题。西方称为卡瓦列里原理，比祖暅之晚约一千一百年。"]
+];
+const INK = "var(--ink)", MUTE = "var(--mute)", LINE = "var(--line)", SHEET = "var(--sheet)", CINN = "var(--cinnabar)", AZURE = "var(--azure)", AZURE_SOFT = "var(--azure-soft)";
+const S = { index: 0, shear: 0.62, mode: "all", height: 0.55, unit: 0.35, radius: 2, step: 0, picked: null, correct: 0, finished: false };
+let frame = 0, painted = -1;
+
+function clamp(n, a, b) { return Math.min(b, Math.max(a, n)); }
+function fmt(n, d) {
+  if (!Number.isFinite(n)) return "—";
+  const s = 10 ** d;
+  return (Math.round(n * s) / s).toFixed(d);
+}
+function sliceArea(mode, which, t) {
+  const x = clamp(t, 0, 1);
+  const jia = 0.18 + 0.82 * Math.sin(Math.PI * x);
+  if (mode === "all" || which === "jia") return jia;
+  return 0.18 + 0.34 * Math.sin(Math.PI * x);
+}
+function integrate(fn) {
+  let sum = 0; const steps = 96, dt = 1 / steps;
+  for (let i = 0; i < steps; i++) sum += ((fn(i * dt) + fn((i + 1) * dt)) / 2) * dt;
+  return sum;
+}
+function octantAt(h) {
+  const height = clamp(h, 0, 1);
+  const innerSide = Math.sqrt(Math.max(0, 1 - height * height));
+  return { h: height, innerSide, innerArea: innerSide * innerSide, outerArea: height * height };
+}
+function sphereAt(unit, radius) {
+  const r = clamp(radius, 0.5, 6);
+  const h = clamp(unit, -1, 1) * r;
+  const rho2 = Math.max(0, r * r - h * h);
+  return { r, h, circle: Math.PI * rho2, square: 4 * rho2, ratio: Math.PI / 4 };
+}
+function volumes(radius) {
+  const r = clamp(radius, 0.5, 6), r3 = r ** 3;
+  return { eighthCube: r3, yangma: r3 / 3, eighthLid: (2 * r3) / 3, lid: (16 * r3) / 3, cube: 8 * r3, ball: (4 * Math.PI * r3) / 3 };
+}
+function frac(n, d) { return `<span class="frac"><span>${n}</span><span>${d}</span></span>`; }
+function svg(vb, label, inner) {
+  return `<svg class="fig" viewBox="${vb}" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+}
+function cardSVG(shear) {
+  const n = 16, cardW = 168, cardH = 8, gap = 2;
+  const stackH = n * cardH + (n - 1) * gap, bottom = 248, cx = 250, shift = shear * 76, topY = bottom - stackH;
+  let cards = "";
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1);
+    const x = cx - cardW / 2 + (t - 0.5) * 2 * shift;
+    const y = bottom - cardH - i * (cardH + gap);
+    cards += `<g><rect x="${x}" y="${y}" width="${cardW}" height="${cardH}" fill="${SHEET}" stroke="${INK}" stroke-width="1"/><rect x="${x}" y="${y}" width="5" height="${cardH}" fill="${CINN}"/></g>`;
+  }
+  return svg("0 0 480 290", "一叠书简被水平推移",
+    `<line x1="48" x2="48" y1="${topY}" y2="${bottom}" stroke="${CINN}" stroke-width="1.5"/>
+     <path d="M42 ${topY} H54 M42 ${bottom} H54" stroke="${CINN}" stroke-width="1.5"/>
+     <text x="28" y="${(topY + bottom) / 2}" fill="${CINN}" font-size="13" text-anchor="middle">高</text>
+     <line x1="${cx}" x2="${cx}" y1="${topY - 12}" y2="${bottom + 8}" stroke="${LINE}" stroke-dasharray="3 4"/>
+     ${cards}
+     <text x="${cx}" y="276" fill="${MUTE}" font-size="12" text-anchor="middle">每一层的面积不变，只是错开</text>`);
+}
+function areaSVG(mode) {
+  const W = 640, H = 250, padL = 40, padR = 16, padT = 16, padB = 32, yMax = 1.2, N = 72;
+  const iw = W - padL - padR, ih = H - padT - padB;
+  const toX = (t) => padL + t * iw;
+  const toY = (a) => padT + (1 - a / yMax) * ih;
+  const line = (which) => {
+    let d = "";
+    for (let i = 0; i <= N; i++) {
+      const t = i / N;
+      d += `${i === 0 ? "M" : "L"}${toX(t).toFixed(1)},${toY(sliceArea(mode, which, t)).toFixed(1)}`;
+    }
+    return d;
+  };
+  const fill = (which) => {
+    let d = `M${toX(0).toFixed(1)},${toY(0).toFixed(1)}`;
+    for (let i = 0; i <= N; i++) {
+      const t = i / N;
+      d += `L${toX(t).toFixed(1)},${toY(sliceArea(mode, which, t)).toFixed(1)}`;
+    }
+    return d + `L${toX(1).toFixed(1)},${toY(0).toFixed(1)}Z`;
+  };
+  return svg(`0 0 ${W} ${H}`, "截面积沿高度变化的曲线",
+    `<line x1="${padL}" y1="${toY(0)}" x2="${W - padR}" y2="${toY(0)}" stroke="${INK}" stroke-width="1"/>
+     <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${toY(0)}" stroke="${INK}" stroke-width="1"/>
+     <text x="${padL - 8}" y="${padT + 4}" fill="${MUTE}" font-size="12" text-anchor="end">面积</text>
+     <text x="${W - padR}" y="${H - 8}" fill="${MUTE}" font-size="12" text-anchor="end">高 h</text>
+     <path d="${fill("jia")}" fill="${INK}" opacity="0.08"/>
+     <path d="${fill("yi")}" fill="${CINN}" opacity="${mode === "all" ? 0 : 0.12}"/>
+     <path d="${line("jia")}" fill="none" stroke="${INK}" stroke-width="2"/>
+     <path d="${line("yi")}" fill="none" stroke="${CINN}" stroke-width="2" ${mode === "all" ? "" : 'stroke-dasharray="7 5"'}/>`);
+}
+function octantSVG(h) {
+  const L = 46, T = 28, Size = 210;
+  const side = Math.sqrt(Math.max(0, 1 - h * h));
+  const s = Size * side;
+  const pieces = [
+    { x: L, y: T, w: s, h: Size - s },
+    { x: L + s, y: T + Size - s, w: Size - s, h: s },
+    { x: L + s, y: T, w: Size - s, h: Size - s }
+  ];
+  let boxes = "";
+  pieces.forEach((p, i) => {
+    if (p.w > 0.6 && p.h > 0.6) {
+      boxes += `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" fill="${CINN}" opacity="${0.16 + i * 0.08}" stroke="${CINN}" stroke-width="1"/>`;
+    }
+  });
+  const inner = s > 0.6 ? `<rect x="${L}" y="${T + Size - s}" width="${s}" height="${s}" fill="${AZURE_SOFT}" stroke="${AZURE}" stroke-width="1.75"/>` : "";
+  const label = s > 78
+    ? `<text x="${L + s / 2}" y="${T + Size - s / 2}" fill="${AZURE}" font-size="13" text-anchor="middle">内棋</text>`
+    : `<text x="${L + 8}" y="${T + Size - 8}" fill="${AZURE}" font-size="13">内棋</text>`;
+  const outer = h < 0.97 ? `<text x="${L + Size - 8}" y="${T + 18}" fill="${CINN}" font-size="13" text-anchor="end">外三棋</text>` : "";
+  return svg("0 0 300 290", "八分之一正方体的水平截面，分出内棋与外三棋",
+    `<rect x="${L}" y="${T}" width="${Size}" height="${Size}" fill="${SHEET}" stroke="${INK}" stroke-width="1.5"/>${boxes}${inner}${label}${outer}
+     <text x="${L + Size / 2}" y="278" fill="${MUTE}" font-size="12" text-anchor="middle">俯视。边长为 1 的正方形，挖去内棋</text>`);
+}
+function yangmaSVG(h) {
+  const apex = { x: 40, y: 196 }, top = 28, span = 132;
+  const y = apex.y - h * (apex.y - top);
+  const cut = h * span, square = Math.max(cut, 0), center = 292;
+  const shape = square > 1
+    ? `<rect x="${center - square / 2}" y="${112 - square / 2}" width="${square}" height="${square}" fill="${CINN}" opacity="0.2" stroke="${CINN}" stroke-width="1.75"/>`
+    : `<circle cx="${center}" cy="112" r="2" fill="${CINN}"/>`;
+  return svg("0 0 400 250", "阳马的侧视与在该高度的正方形截面",
+    `<path d="M${apex.x} ${apex.y} L${apex.x} ${top} L${apex.x + span} ${top} Z" fill="${SHEET}" stroke="${INK}" stroke-width="1.5"/>
+     <line x1="${apex.x}" y1="${y}" x2="${apex.x + cut}" y2="${y}" stroke="${CINN}" stroke-width="2.5"/>
+     <text x="${apex.x}" y="${apex.y + 18}" fill="${MUTE}" font-size="12">锥顶 · 球心一侧</text>
+     <text x="${apex.x + span - 16}" y="${top - 8}" fill="${MUTE}" font-size="12">底</text>
+     ${shape}
+     <text x="${center}" y="228" fill="${MUTE}" font-size="12" text-anchor="middle">截面边长 = h</text>`);
+}
+function sphereSVG(unit) {
+  const cx = 92, cy = 132, R = 92;
+  const u = clamp(unit, -1, 1);
+  const y = cy - u * R;
+  const rho = Math.sqrt(Math.max(0, 1 - u * u));
+  const rad = rho * 78, side = rad * 2, sx = 250, sy = 132;
+  const half = Math.sqrt(Math.max(0, R * R - (y - cy) * (y - cy)));
+  return svg("0 0 360 280", "球的子午线与方盖截面，圆内接于正方形",
+    `<circle cx="${cx}" cy="${cy}" r="${R}" fill="${SHEET}" stroke="${INK}" stroke-width="1.5"/>
+     <line x1="${cx - R - 8}" y1="${y}" x2="${cx + R + 8}" y2="${y}" stroke="${CINN}" stroke-width="1.5"/>
+     <line x1="${cx - half}" y1="${y}" x2="${cx + half}" y2="${y}" stroke="${AZURE}" stroke-width="3"/>
+     <text x="${cx}" y="268" fill="${MUTE}" font-size="12" text-anchor="middle">球的侧视 · 红线是这一刀</text>
+     <rect x="${sx - side / 2}" y="${sy - side / 2}" width="${Math.max(side, 0.5)}" height="${Math.max(side, 0.5)}" fill="${CINN}" opacity="${side < 1 ? 0 : 0.12}" stroke="${CINN}" stroke-width="1.75"/>
+     <circle cx="${sx}" cy="${sy}" r="${Math.max(rad, 0)}" fill="${AZURE_SOFT}" stroke="${AZURE}" stroke-width="1.75"/>
+     <text x="${sx}" y="268" fill="${MUTE}" font-size="12" text-anchor="middle">同一刀：圆内接于方</text>`);
+}
+function scrub(id, label, min, max, step, value) {
+  return `<label class="scrub"><span class="top"><span>${label}</span><span class="read nums" id="${id}-read"></span></span><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${value}"></label>`;
+}
+function remember(text) { return `<p class="remember">${text}</p>`; }
+
+function chapterHTML() {
+  const i = S.index;
+  if (i === 0) return `
+    <div class="grid cover">
+      <div>
+        <p class="kicker">南北朝 · 一课</p>
+        <h1 class="display">祖暅原理</h1>
+        <p class="lead" style="margin-top:1.5rem">幂势既同，则积不容异。</p>
+        <p class="body max">两个立体如果一样高，而且每一高度上的截面积都相等，体积就不得不同。祖暅之用这句话算完了刘徽留下的球。</p>
+        <dl class="facts">
+          <div><dt class="mute" style="font-size:0.875rem">早</dt><dd class="serif" style="font-size:1.25rem;margin-top:0.25rem">约一千一百年</dd><dd class="mute" style="font-size:0.875rem">先于卡瓦列里</dd></div>
+          <div><dt class="mute" style="font-size:0.875rem">用</dt><dd class="serif" style="font-size:1.25rem;margin-top:0.25rem">球的体积</dd><dd class="mute" style="font-size:0.875rem">${frac("4","3")}π r³</dd></div>
+          <div><dt class="mute" style="font-size:0.875rem">语</dt><dd class="serif" style="font-size:1.25rem;margin-top:0.25rem">八个字</dd><dd class="mute" style="font-size:0.875rem">把截面叠成体积</dd></div>
+        </dl>
+      </div>
+      <div>
+        <div class="seal"><span>暅</span></div>
+        <p class="body" style="max-width:20rem">原句更完整：「夫迭棊成立积，缘幂势既同，则积不容异。」棋是一层层的块。叠起来，就是积。</p>
+      </div>
+    </div>`;
+  if (i === 1) return `
+    <p class="kicker">其人</p>
+    <h2 class="display">问题先放下，两百年后有人接住</h2>
+    <p class="body max">祖暅之不是凭空说出一条公理。球体积在《九章算术》里就算错了：书上把球当成外切圆柱的四分之三。刘徽指出，和球保持 π:4 的，不是圆柱，是牟合方盖。</p>
+    <ol class="timeline">${TIMELINE.map(([year, title, body]) => `<li><p class="year">${year}</p><div><h3 class="serif" style="font-size:1.25rem">${title}</h3><p class="body" style="margin-top:0.25rem">${body}</p></div></li>`).join("")}</ol>
+    ${remember("原理出自祖暅之，记在李淳风的注里；那道题是刘徽留下的。")}`;
+  if (i === 2) return `
+    <div class="grid cards">
+      <div>
+        <p class="kicker">直觉</p>
+        <h2 class="display">一叠书简，推斜了还是那么厚</h2>
+        <p class="body">把一叠一样的书简水平推开。每一层的面积没有变，层数没有变，总高度也没有变。形状斜了，叠出来的体积不动。</p>
+        <p class="body">祖暅之说的「迭棋成立积」，就是这件事：体积是截面一层层累起来的。层都没变，积就不会变。</p>
+        <div style="margin-top:2rem">${scrub("shear", "推移", 0, 1, 0.001, S.shear)}</div>
+        <dl class="stat"><div><dt class="mute">层数</dt><dd><b class="nums">16</b></dd></div><div><dt class="mute">每层面积</dt><dd><b>定值</b></dd></div><div><dt class="mute">体积</dt><dd><b class="cin">不变</b></dd></div></dl>
+      </div>
+      <figure class="sheet pad-lg" id="cards-fig"></figure>
+      ${remember("每一层没变，叠起来的体积就没变。")}
+    </div>`;
+  if (i === 3) return `
+    <p class="kicker">表述</p>
+    <h2 class="display">三条都要满足，少一条就不成立</h2>
+    <ol class="steps">
+      <li><p class="step-no">01</p><h3 class="step-title">同高</h3><p class="body">两个立体夹在两张平行平面之间，高度一样。</p></li>
+      <li><p class="step-no">02</p><h3 class="step-title">每一刀</h3><p class="body">平行于这两张平面的任一平面去截，都要截到。</p></li>
+      <li><p class="step-no">03</p><h3 class="step-title">等幂</h3><p class="body">每一刀上，两边的截面积相等。这时体积相等。</p></li>
+    </ol>
+    <div class="split">
+      <div>
+        <h3 class="serif" style="font-size:1.5rem">只对齐几处，体积可以不同</h3>
+        <p class="body">横轴是高，纵轴是那一刀的面积。曲线下面的区域，就是叠起来的体积。实线是甲，虚线是乙。</p>
+        <div class="row-btns">
+          <button type="button" class="btn grow" data-act="mode" data-mode="all" id="mode-all">处处相等</button>
+          <button type="button" class="btn grow" data-act="mode" data-mode="some" id="mode-some">只偶尔相等</button>
+        </div>
+        <dl class="vols">
+          <div><dt class="mute">甲的体积</dt><dd><b class="big nums" id="vol-jia"></b></dd></div>
+          <div><dt class="mute">乙的体积</dt><dd><b class="big nums" id="vol-yi"></b></dd></div>
+        </dl>
+        <p class="body" id="law-note"></p>
+      </div>
+      <figure class="sheet pad">
+        <div id="law-fig"></div>
+        <figcaption class="legend"><span><i style="background:var(--ink)"></i>甲</span><span><i style="background:var(--cinnabar)"></i>乙</span></figcaption>
+      </figure>
+    </div>
+    ${remember("必须每一层都相等。碰上一两层，不算数。")}`;
+  if (i === 4) return `
+    <div class="grid lid">
+      <div>
+        <p class="kicker">难题</p>
+        <h2 class="display">牟合方盖：两把方伞扣在一起</h2>
+        <p class="body">牟，是相等、相合。盖，是伞。两个半径同为 r 的圆柱，轴互相垂直，交在球心。它们共同占有的那一块，叫牟合方盖。</p>
+        <p class="body">用垂直于某一根轴的平面去截：方盖得到正方形，球得到圆，而且这个圆正好内接于那个正方形。所以在每一高度，</p>
+        <p class="serif" style="font-size:1.25rem;line-height:1.6;margin-top:1rem">球的截面 : 方盖的截面 = π : 4</p>
+        <p class="body">比是常数，体积之比也是 π:4。只要知道方盖有多大，球就有了。刘徽算到这里，方盖本身不是柱，不是锥，也不是台，没有现成的体积公式。</p>
+      </div>
+      <div>
+        <figure class="sheet pad">${sphereSVG(0.2)}<figcaption class="body" style="padding:0 0.5rem 0.5rem">右图把同一刀的两个截面叠在一起：朱方是方盖，青圆是球。圆的直径等于正方形的边，这个关系不随高度改变。</figcaption></figure>
+        <div class="formula-cards"><div><p class="mute" style="font-size:0.875rem">方盖截面</p><p>4(r² − h²)</p></div><div><p class="mute" style="font-size:0.875rem">球截面</p><p>π(r² − h²)</p></div></div>
+      </div>
+      ${remember("球比方盖，恒为 π:4。难的是方盖有多大。")}
+    </div>`;
+  if (i === 5) return `
+    <p class="kicker">证明</p>
+    <h2 class="display">不量方盖，去量它没占满的地方</h2>
+    <p class="body max">看外切正方体的八分之一：边长为 r 的正方体，球心在一个角上。这里把 r 取成 1，一般情形只是按比例放大。方盖占住的一块叫内棋，剩下的三块叫外三棋。截面从球心向外量，高度为 h。</p>
+    <div class="proof-top" style="margin-top:1.5rem">
+      ${scrub("height", "截面高度 h", 0, 1, 0.001, S.height)}
+      <button type="button" class="btn" data-act="sweep-proof">让这一刀从球心走到顶</button>
+    </div>
+    <p class="eq nums">1 − <span id="eq-inner"></span> = <span id="eq-outer"></span><span class="cin"> = h²</span></p>
+    <div class="proof-figs" style="margin-top:1rem;display:grid;gap:1rem">
+      <figure class="sheet" style="padding:0.5rem">
+        <div id="octant"></div>
+        <figcaption class="cap"><p><span class="mute">内棋边长 </span><span class="nums" id="inner-side"></span></p><p><span class="mute">内棋面积 </span><span class="nums" id="inner-area"></span></p><p class="wide mute">内棋是左下角的正方形。朱红色的三块是外三棋，形状是 L 形，不是正方形，面积却是 h²。</p></figcaption>
+      </figure>
+      <figure class="sheet" style="padding:0.5rem">
+        <div id="yangma"></div>
+        <figcaption class="body" style="padding:0 0.75rem 0.75rem">阳马是四棱锥：底为正方形，一条侧棱垂直于底面的一个角。从锥顶量到 h，截面才是边长为 h 的正方形，面积 h²。体积是同底等高柱体的三分之一，这是《九章》里已有的阳马术。</figcaption>
+      </figure>
+    </div>
+    ${remember("外三棋和阳马，每一刀的面积都是 h²。形状不必相同。")}`;
+  if (i === 6) return `
+    <p class="kicker">收束</p>
+    <h2 class="display">比是常数，体积就按这个比</h2>
+    <p class="body max">外三棋的体积等于阳马，都是 r³/3。从边长为 r 的正方体里挖去外三棋，剩下八分之一方盖，体积 2r³/3。八块拼起来，方盖是外切正方体的三分之二。球的每一刀都是方盖那一刀的 π/4，体积也按这个比。</p>
+    <ol class="eqs">
+      <li><span class="mute">八分之一正方体</span><span class="nums">r³ = <span id="v1"></span></span></li>
+      <li><span class="mute">减去阳马</span><span class="nums">${frac("1","3")} r³ = <span id="v2"></span></span></li>
+      <li><span class="mute">八分之一方盖</span><span class="nums">${frac("2","3")} r³ = <span id="v3"></span></span></li>
+      <li><span class="mute">牟合方盖</span><span class="nums">${frac("16","3")} r³ = <span id="v4"></span></span></li>
+      <li><span class="mute">球</span><span class="nums cin">${frac("π","4")}×${frac("16","3")} r³ = ${frac("4","3")}π r³ = <span id="v5"></span></span></li>
+    </ol>
+    <div class="two">${scrub("radius","半径 r",1,5,0.1,S.radius)}${scrub("unit","这一刀距球心的高度",-1,1,0.001,S.unit)}</div>
+    <button type="button" class="btn" data-act="sweep-ball" style="margin-top:0.5rem">让刀从南极走到北极</button>
+    <div class="ball-grid">
+      <figure class="sheet" id="ball-fig"></figure>
+      <div class="ball-side">
+        <p class="mute" style="font-size:0.875rem">图按半径归一。改 r，只改下面的数；比不动。</p>
+        <p class="serif nums" style="font-size:1.125rem">圆 <span id="circle"></span></p>
+        <p class="serif nums" style="font-size:1.125rem">方 <span id="square"></span></p>
+        <p class="serif cin nums" style="font-size:1.5rem">比 = π/4 ≈ <span id="ratio"></span></p>
+        <p class="mute" style="font-size:0.875rem;line-height:1.6">方盖 / 外切正方体 = 2/3。外切正方体体积 <span id="cube" class="nums"></span>，方盖 <span id="lid" class="nums"></span>。</p>
+      </div>
+    </div>
+    ${remember("方盖是外切正方体的 2/3，球是方盖的 π/4。")}`;
+  const q = QUIZ[S.step];
+  if (S.finished) {
+    const note = S.correct === 5 ? "五题都对。截面、外三棋、π:4，这条链是连着的。" : S.correct >= 3 ? "大意已经在。把错的那一节再拖一次截面。" : "先回到「外棋」和「球积」，看面积为什么总是对得上。";
+    return `<p class="kicker">小测</p><h2 class="display">${S.correct} / ${QUIZ.length}</h2><p class="body max">${note}</p><button type="button" class="btn" data-act="quiz-reset" style="margin-top:2rem">再测一次</button>`;
+  }
+  const shown = S.picked !== null;
+  return `<p class="kicker">小测 · ${S.step + 1} / ${QUIZ.length}</p><h2 class="display" style="max-width:48rem">${q.q}</h2>
+    <ul class="quiz">${q.options.map((option, n) => {
+      const yes = shown && n === q.answer, no = shown && n === S.picked && n !== q.answer;
+      return `<li><button type="button" data-act="quiz" data-n="${n}" ${shown ? "disabled" : ""} class="${yes ? "yes" : ""} ${no ? "no" : ""}"><span class="mark">${"甲乙丙丁"[n]}</span><span class="grow-text">${option}</span>${yes ? '<span class="cin" style="font-size:0.875rem">对</span>' : ""}${no ? '<span class="mute" style="font-size:0.875rem">不是</span>' : ""}</button></li>`;
+    }).join("")}</ul>
+    ${shown ? `<p class="body max" style="margin-top:1.5rem">${q.why}</p><button type="button" class="btn primary" data-act="quiz-next" style="margin-top:1rem">${S.step === QUIZ.length - 1 ? "看结果" : "下一题"}</button>` : ""}`;
+}
+
+function setText(id, value) { const el = document.getElementById(id); if (el) el.textContent = value; }
+function setHTML(id, value) { const el = document.getElementById(id); if (el) el.innerHTML = value; }
+function patchCards() {
+  setText("shear-read", S.shear < 0.02 ? "未推" : `错开 ${fmt(S.shear * 100, 0)}%`);
+  setHTML("cards-fig", cardSVG(S.shear));
+  const input = document.getElementById("shear");
+  if (input && document.activeElement !== input) input.value = String(S.shear);
+}
+function patchLaw() {
+  const volJia = integrate((t) => sliceArea(S.mode, "jia", t));
+  const volYi = integrate((t) => sliceArea(S.mode, "yi", t));
+  const same = Math.abs(volJia - volYi) < 0.005;
+  setText("vol-jia", fmt(volJia, 2));
+  setText("vol-yi", fmt(volYi, 2));
+  const yi = document.getElementById("vol-yi");
+  if (yi) yi.style.color = same ? "var(--cinnabar)" : "var(--ink)";
+  setText("law-note", same ? "两条曲线重合，体积相同。" : "两端碰上了，中间却矮了一截，体积就不同。");
+  setHTML("law-fig", areaSVG(S.mode));
+  const all = document.getElementById("mode-all"), some = document.getElementById("mode-some");
+  if (all && some) {
+    all.className = "btn grow" + (S.mode === "all" ? " primary" : "");
+    some.className = "btn grow" + (S.mode === "some" ? " primary" : "");
+  }
+}
+function patchProof() {
+  const cut = octantAt(S.height);
+  setText("height-read", `h = ${fmt(cut.h, 2)}`);
+  setText("eq-inner", fmt(cut.innerArea, 3));
+  setText("eq-outer", fmt(cut.outerArea, 3));
+  setText("inner-side", fmt(cut.innerSide, 3));
+  setText("inner-area", fmt(cut.innerArea, 3));
+  setHTML("octant", octantSVG(cut.h));
+  setHTML("yangma", yangmaSVG(cut.h));
+  const input = document.getElementById("height");
+  if (input && document.activeElement !== input) input.value = String(S.height);
+}
+function patchBall() {
+  const ball = sphereAt(S.unit, S.radius);
+  const vols = volumes(S.radius);
+  setText("radius-read", `r = ${fmt(S.radius, 1)}`);
+  setText("unit-read", `h = ${fmt(ball.h, 2)}`);
+  setText("v1", fmt(vols.eighthCube, 3));
+  setText("v2", fmt(vols.yangma, 3));
+  setText("v3", fmt(vols.eighthLid, 3));
+  setText("v4", fmt(vols.lid, 3));
+  setText("v5", fmt(vols.ball, 3));
+  setHTML("ball-fig", sphereSVG(S.unit));
+  setText("circle", fmt(ball.circle, 3));
+  setText("square", fmt(ball.square, 3));
+  setText("ratio", fmt(ball.ratio, 3));
+  setText("cube", fmt(vols.cube, 3));
+  setText("lid", fmt(vols.lid, 3));
+  const radius = document.getElementById("radius"), unit = document.getElementById("unit");
+  if (radius && document.activeElement !== radius) radius.value = String(S.radius);
+  if (unit && document.activeElement !== unit) unit.value = String(S.unit);
+}
+function paintChrome() {
+  document.getElementById("count").textContent = `${S.index + 1} / ${CHAPTERS.length}`;
+  document.getElementById("here").textContent = CHAPTERS[S.index];
+  document.getElementById("bar").style.width = `${((S.index + 1) / CHAPTERS.length) * 100}%`;
+  document.getElementById("prev").disabled = S.index === 0;
+  document.getElementById("next").disabled = S.index === CHAPTERS.length - 1;
+  document.getElementById("chips").innerHTML = CHAPTERS.map((label, i) =>
+    `<button type="button" class="chip${i === S.index ? " on" : ""}" data-act="go" data-i="${i}" ${i === S.index ? 'aria-current="page"' : ""}>${label}</button>`
+  ).join("");
+}
+function render(force) {
+  paintChrome();
+  if (force || painted !== S.index) {
+    const article = document.getElementById("article");
+    article.innerHTML = chapterHTML();
+    article.classList.remove("chapter-in");
+    void article.offsetWidth;
+    article.classList.add("chapter-in");
+    painted = S.index;
+  }
+  if (S.index === 2) patchCards();
+  if (S.index === 3) patchLaw();
+  if (S.index === 5) patchProof();
+  if (S.index === 6) patchBall();
+}
+function go(i) {
+  i = clamp(i, 0, CHAPTERS.length - 1);
+  if (i === S.index) return;
+  cancelAnimationFrame(frame);
+  S.index = i;
+  try { localStorage.setItem("zugeng-chapter", String(i)); } catch (e) {}
+  window.scrollTo(0, 0);
+  render(true);
+}
+function sweep(from, to, apply) {
+  cancelAnimationFrame(frame);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { apply(to); return; }
+  const t0 = performance.now(), ms = 2800;
+  const tick = (now) => {
+    const p = Math.min(1, (now - t0) / ms);
+    const eased = 1 - (1 - p) * (1 - p);
+    apply(from + (to - from) * eased);
+    if (p < 1) frame = requestAnimationFrame(tick);
+  };
+  frame = requestAnimationFrame(tick);
+}
+document.body.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-act]");
+  if (!t) return;
+  const act = t.dataset.act;
+  if (act === "go") go(Number(t.dataset.i));
+  if (act === "prev") go(S.index - 1);
+  if (act === "next") go(S.index + 1);
+  if (act === "mode") { S.mode = t.dataset.mode; patchLaw(); }
+  if (act === "sweep-proof") sweep(0, 1, (n) => { S.height = n; patchProof(); });
+  if (act === "sweep-ball") sweep(-1, 1, (n) => { S.unit = n; patchBall(); });
+  if (act === "quiz") {
+    if (S.picked !== null) return;
+    const n = Number(t.dataset.n);
+    S.picked = n;
+    if (n === QUIZ[S.step].answer) S.correct += 1;
+    render(true);
+  }
+  if (act === "quiz-next") {
+    if (S.step >= QUIZ.length - 1) S.finished = true;
+    else { S.step += 1; S.picked = null; }
+    render(true);
+  }
+  if (act === "quiz-reset") {
+    S.step = 0; S.picked = null; S.correct = 0; S.finished = false;
+    render(true);
+  }
+});
+document.body.addEventListener("input", (e) => {
+  cancelAnimationFrame(frame);
+  if (e.target.id === "shear") { S.shear = Number(e.target.value); patchCards(); }
+  if (e.target.id === "height") { S.height = Number(e.target.value); patchProof(); }
+  if (e.target.id === "radius") { S.radius = Number(e.target.value); patchBall(); }
+  if (e.target.id === "unit") { S.unit = Number(e.target.value); patchBall(); }
+});
+window.addEventListener("keydown", (e) => {
+  const tag = e.target && e.target.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+  if (e.key === "ArrowRight") go(S.index + 1);
+  if (e.key === "ArrowLeft") go(S.index - 1);
+});
+try {
+  const saved = Number(localStorage.getItem("zugeng-chapter"));
+  if (Number.isInteger(saved) && saved >= 0 && saved < CHAPTERS.length) S.index = saved;
+} catch (e) {}
+render(true);
+</script>
+</body>
+</html>
