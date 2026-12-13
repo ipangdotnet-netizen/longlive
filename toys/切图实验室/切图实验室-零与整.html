@@ -1,0 +1,3450 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="author" content="石门中学伍岭教练 wuling.name" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>切图实验室-零与整</title>
+
+<style>
+:root{
+ --ink:#1c334c;--soft:#536981;--line:#dce4eb;--blue:#2658c9;--aqua:#097269;--cream:#fff9ec;
+ color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+ -webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body,p,h1,h2,h3{margin:0}
+body{
+ min-height:100vh;
+ background-color:#f6f1e4;
+ background-image:linear-gradient(#9f8c6120 1px,transparent 1px),linear-gradient(90deg,#9f8c6120 1px,transparent 1px);
+ background-size:26px 26px;
+}
+button,select,input{font:inherit;color:inherit}
+button,select,label{cursor:pointer;touch-action:manipulation}
+button{background:none;border:0;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:14px;line-height:1.25;font-weight:650;transition:transform .15s,background-color .15s,color .15s,border-color .15s;-webkit-appearance:none;appearance:none}
+button:disabled{cursor:default;opacity:.43}
+button:not(:disabled):active{transform:translateY(1.5px)}
+:focus-visible{outline:3px solid #1a6fea;outline-offset:3px}
+.icon{width:1.34em;height:1.34em;fill:none;stroke:currentColor;stroke-width:1.95;stroke-linejoin:round;stroke-linecap:round;flex:none}
+.app{width:min(96%,1260px);margin:0 auto;padding:0 10px;min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+.credit{order:2;padding:0 2px max(12px,env(safe-area-inset-bottom));font-size:11px;line-height:16px;color:#757d83;text-align:center}
+.top,.brand,.row,.tools,.edits,.stage-foot,.toggles,nav,.switch,.stage-head,.stage-head span,.coach,.ngon-row,#mbTools,.mb-info{display:flex;align-items:center}
+.top,.between,.tools,.stage-head,.stage-foot{justify-content:space-between}
+.top{min-height:clamp(80px,11vh,105px);padding:8px 2px;gap:15px}
+.brand{gap:12px}
+.logo{width:60px;filter:drop-shadow(0 3px 0 #182b411a)}
+h1{font-size:clamp(26px,2.4vw,34px);font-weight:900;letter-spacing:.015em;line-height:1.12}
+.sub{font-size:16px;letter-spacing:.15em;font-weight:750;transform:rotate(-4deg);position:relative;padding:1px 4px}
+.sub:before{content:'';position:absolute;inset:42% 0 0 -2px;background:#ffd364;z-index:-1;clip-path:polygon(3% 15%,100% 0,97% 96%,0 87%)}
+nav{gap:21px}
+.switch{border-radius:13px;gap:3px;padding:4px;background:#edf1f7}
+.switch button{min-height:38px;padding:0 17px;border-radius:10px;color:var(--soft);white-space:nowrap}
+nav .switch{background:#fffdf4;border:1.6px solid var(--ink);box-shadow:0 2px 0 #1c334c26}
+nav .switch button[aria-pressed=true]{background:var(--ink);color:white}
+#helpBtn{min-height:40px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,29vw,385px);gap:20px;align-items:start}
+.card{min-width:0;border:1.8px solid #23394e;border-radius:21px;background:#fffefa;box-shadow:0 4px 0 #22364b24,0 12px 20px -16px #4e482e45}
+.stage-card{grid-column:1;grid-row:1;padding:16px 17px 0;overflow:hidden}
+.tools{gap:8px;margin-bottom:13px}
+#modeSwitch button[aria-pressed=true]{background:#245ace;color:white;box-shadow:0 2px 3px #173c7729}
+.edits{gap:3px}
+.edits button{padding:0 10px;min-height:38px;border-radius:8px;gap:5px;font-weight:550}
+#resetBtn{margin-left:3px}
+.stage-wrap{position:relative;border:1.5px solid #bdccdb;border-radius:13px;overflow:hidden;background:#f8fcff;isolation:isolate}
+#stage{display:block;width:100%;height:clamp(355px,min(61vh,45vw),585px);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair}
+#stage:focus-visible{outline-offset:-4px}
+.move #stage,.resize #stage{cursor:default}
+.move .piece,.resize .anchor{cursor:grab}
+#faceLayer,#selLayer,#previewLayer,#measureLayer,#labelLayer{pointer-events:none}
+.stage-head{position:absolute;left:15px;top:14px;right:15px;pointer-events:none;z-index:1;gap:4px}
+.stage-head strong,.stage-head span,#scaleHint{line-height:1.4;background:#ffffffed;font-size:13px;font-weight:600;padding:5px 11px;border-radius:8px;border:1px solid #cedeec}
+.stage-head strong{font-size:14px;font-weight:750}
+.stage-head span{gap:5px;color:var(--soft)}
+.stage-head span b{color:var(--ink);font-size:15px}
+.stage-head i{height:12px;width:1px;background:#c9d7e7;margin:0 5px}
+#scaleHint{position:absolute;bottom:10px;left:12px;color:var(--soft);font-size:12px;display:flex;gap:6px;align-items:center;pointer-events:none;background:#f8fcffd9;border:0;padding:4px}
+#scaleHint i{width:13px;height:13px;border:1.5px solid #7699b5;background:#e6f1ff}
+#cancelPoint{position:absolute;right:10px;bottom:8px;color:#9b4333;font-size:13px;border-radius:8px;background:#fff3ed;border:1px solid #edbea9;padding:7px}
+#previewHint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:13px;line-height:1.5;text-align:center;padding:6px 12px;background:#fff1e4;color:#993c23;border:1px solid #e6aa87;border-radius:10px;max-width:70%;width:max-content;font-weight:650;pointer-events:none}
+#previewHint.valid{background:#203f63;color:white;border:0}
+.stage-foot{min-height:72px;gap:8px;padding:12px 2px}
+.toggles{gap:23px}
+.toggles label{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:550;min-height:36px}
+.toggles input{margin:0;width:17px;height:17px;accent-color:var(--blue)}
+.blue{min-height:41px;border-radius:10px;padding:0 18px;background:#275acd;color:white;box-shadow:0 2px 0 #133c99;font-size:15px}
+#confirmBtn{min-width:130px}
+.coach{gap:12px;margin:0 -17px;padding:2px 19px;background:#fff4d4;border-top:1px solid #eadcb5;font-size:14px;min-height:60px;line-height:1.6;font-weight:550;color:#584326}
+.mascot{width:57px;height:57px;flex:none;margin:-2px 0}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 5s linear infinite}
+@keyframes blink{0%,91%,96%,100%{transform:scaleY(1)}94%{transform:scaleY(.09)}}
+.piece.pop{animation:light .42s ease-out}
+@keyframes light{from{fill-opacity:.46}to{fill-opacity:1}}
+.seam-flash .seamline{animation:showcut .7s ease-out}
+@keyframes showcut{from{stroke-width:.13;stroke-dashoffset:1}to{stroke-dashoffset:0}}
+#moveBar{margin-top:11px;background:#f1f6fc;border:1px solid #dce7f3;padding:10px 11px;border-radius:12px}
+.mb-info{gap:10px;font-size:13px;color:var(--soft);line-height:1.5;flex-wrap:wrap}
+#selTag{font-weight:720;color:var(--ink)}
+#mbTools{margin-top:8px;gap:7px;flex-wrap:wrap}
+.tbtn,#missions button,.ngon-row button{background:white;border-radius:8px;border:1px solid #c8d6e6;font-weight:600;min-height:35px;flex:1;white-space:nowrap;gap:4px;font-size:13px;padding:0 6px}
+.panel{grid-column:2;grid-row:1;display:grid;gap:16px}
+.panel>.card{padding:18px 20px}
+h2{display:flex;align-items:center;gap:8px;font-size:18px;letter-spacing:.02em;font-weight:780}
+h2 .icon{color:#245ac8;width:21px;height:21px}
+.text-btn{font-size:13px;font-weight:600;min-height:28px;color:#2054bd;gap:5px}
+.palette{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:13px 0 12px}
+.palette button{background:#fffefa;flex-direction:column;border:1.4px solid #cfd7df;gap:6px;border-radius:11px;min-height:clamp(68px,9.6vh,84px);font-size:13px;position:relative}
+.palette button[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);background:#edf4ff;color:#1e4eb7}
+.palette button[aria-pressed=true]:after{content:'';position:absolute;top:8px;right:8px;width:8px;height:4px;transform:rotate(-45deg);border-left:2px solid var(--blue);border-bottom:2px solid var(--blue)}
+.palette svg{width:38px;height:31px;stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round}
+.select-wrap{display:flex;position:relative;align-items:center;border:1px solid #c8d3dc;border-radius:9px;background:#f7f9fc}
+.select-wrap>span{position:absolute;left:12px;padding-right:10px;border-right:1px solid #c8d3dc;line-height:1.2;color:var(--soft);font-size:13px;pointer-events:none}
+select{appearance:none;-webkit-appearance:none;width:100%;height:40px;border:none;background:none;text-align:left;text-align-last:left;padding:0 33px 0 86px;font-weight:650;font-size:14px;border-radius:9px;white-space:nowrap;text-overflow:ellipsis}
+#shapeSelect optgroup,#shapeSelect option{text-align:left;text-align-last:left}
+.select-wrap .icon{pointer-events:none;position:absolute;right:9px;width:17px}
+.ngon-row{margin-top:10px;font-size:13px;gap:7px}
+.ngon-row label{margin-right:auto}
+.ngon-row button{max-width:34px;min-height:30px}
+#shapeN{width:44px;background:white;border-radius:7px;border:1px solid #cad6df;height:32px;text-align:center;font-size:16px;appearance:textfield}
+#shapeN::-webkit-inner-spin-button{appearance:none}
+#shapeCountRange{color:var(--soft);margin-left:4px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:13px 0 11px}
+.metrics>div{display:flex;flex-direction:column;gap:5px;padding:13px 12px;background:#e4f6ef;color:#08675b;border-radius:12px;font-size:13px;font-weight:600}
+.metrics>div+div{background:#ecf2ff;color:#2450a9}
+.metrics strong{font-size:clamp(21px,1.9vw,27px);letter-spacing:-.025em;white-space:nowrap}
+.metrics small{font-size:13px;font-weight:600;margin-left:4px}
+.metrics em{font-style:normal;font-size:12px}
+.properties{font-size:13px;color:var(--soft);text-align:center;line-height:1.55;padding:2px 0 12px}
+.think,.explain,.sum{display:flex;background:#fff5d9;color:#694b1d;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.6;gap:9px;align-items:flex-start}
+.think .icon{margin-top:2px;fill:#ffdb6d;stroke:#8c5812}
+.think p{margin-top:3px}
+.think b{font-size:14px}
+.share{display:flex;height:10px;border-radius:20px;overflow:hidden;margin:14px 0 10px}
+.share i+i{border-left:1px solid white}
+.piece-row{width:100%;display:grid;grid-template-columns:minmax(60px,1.2fr) 1fr 1fr .83fr;gap:4px;align-items:center;text-align:right;font-size:13px;min-height:40px;color:var(--ink);border-bottom:1px solid #e0e7eb;line-height:1.45;padding:4px 2px}
+.piece-row>span:first-child{display:flex;align-items:center;gap:5px;text-align:left;font-size:12px}
+.piece-row i{font-style:normal;display:grid;place-items:center;flex:none;width:21px;height:21px;font-weight:750;font-size:13px;border-radius:6px}
+.labels{font-size:12px;color:var(--soft);min-height:27px}
+.piece-row[aria-pressed=true]{background:#edf4ff;box-shadow:inset 0 0 0 1px #89afe8;border-radius:7px}
+.piece-list{max-height:250px;overflow:auto}
+.explain{width:100%;align-items:center;justify-content:space-between;text-align:left;margin-top:12px;padding:9px 12px}
+#progress{font-size:13px;font-weight:650;color:var(--blue)}
+#missions{display:flex;gap:9px;margin:13px 0}
+#missions button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:white}
+#taskName{font-size:19px}
+#taskText,#taskStatus{margin:8px 0;font-size:14px;line-height:1.65}
+#taskStatus{padding:8px 11px;background:#fff4d4;color:#725220;border-radius:9px}
+#taskStatus.success{color:#05675a;background:#dcf5e8;font-weight:650}
+#nextBtn{min-height:33px;font-size:13px}
+#toast{position:fixed;bottom:max(22px,env(safe-area-inset-bottom));left:50%;transform:translate(-50%,14px);opacity:0;transition:.18s ease-out;width:max-content;max-width:92%;background:#192f49;color:white;font-size:14px;line-height:1.5;padding:10px 20px;border-radius:12px;box-shadow:0 4px 16px #23384a29;pointer-events:none;z-index:9}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+dialog{position:fixed;inset:0;color:var(--ink);padding:22px 24px;width:min(450px,94vw);max-height:92vh;max-height:92dvh;border-radius:20px;border:2px solid var(--ink);background:#fffefa;box-shadow:0 25px 65px #142d423d}
+dialog::backdrop{background:#172a4066;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+dialog p,dialog li{line-height:1.7;font-size:15px;margin:12px 0}
+dialog small{font-size:13px;color:var(--soft);line-height:1.6}
+#closeSheet{min-width:34px;height:34px;border-radius:50%;background:#edf2f6}
+#okBtn{width:100%;margin-top:18px}
+.sum{display:block;text-align:center}
+.sum strong{font-size:21px}
+@media(hover:hover){
+ button:not(:disabled,[aria-pressed=true],.blue):hover{color:var(--blue);background-color:#eaf1fe}
+ .palette button:hover{border-color:var(--blue);transform:translateY(-2px)}
+ .blue:hover{background:#1749b4}
+}
+@media(min-width:901px){
+  .stage-card{position:sticky;top:10px}
+  #stage{height:clamp(310px,min(59vh,45vw,100vh - 311px),580px)}
+  .move #stage{height:clamp(260px,min(55vh,44vw,100vh - 392px),535px)}
+}
+@media(min-width:901px) and (max-height:780px){
+  .top{min-height:73px}
+  .tools{margin-bottom:10px}
+  .panel>.card{padding:15px 17px}
+  .palette{gap:7px;margin:10px 0}
+  .palette button{min-height:66px;gap:4px}
+  .panel{gap:13px}
+  .stage-card{padding-top:13px}
+  .stage-foot{min-height:66px}
+  .coach{min-height:54px}
+  .metrics{margin:10px 0}
+  .metrics>div{padding:11px}
+  .mascot{width:53px;height:53px}
+}
+@media(max-width:1130px){
+  .app{padding:0}
+  .layout{gap:15px;grid-template-columns:minmax(0,1fr) 330px}
+  .stage-card{padding:12px 12px 0}
+  .panel>.card{padding:15px}
+  .edits button{padding:0 7px}
+  #modeSwitch button{padding:0 12px}
+  .coach{padding:2px 16px;margin:0 -12px}
+  .mb-hint{font-size:12px}
+  #mbTools{gap:4px}
+  .tbtn{font-size:12px;gap:2px}
+}
+@media(max-width:1000px){
+  .edits button span{display:none}
+  .edits button{width:38px}
+  .edits .icon{width:21px;height:21px}
+}
+@media(max-width:900px){
+  .app{width:min(96%,790px)}
+  .top{min-height:75px}
+  .brand{gap:7px}
+  .logo{width:48px}
+  .sub{font-size:14px}
+  nav{gap:11px}
+  nav .switch button{padding:0 10px}
+  .layout{display:flex;flex-direction:column;align-items:stretch;gap:13px}
+  .panel{display:contents}
+  #shapeCard,#missionCard{order:-1}
+  .results{order:1}
+  #shapeCard{display:grid;grid-template-columns:1fr auto;gap:9px 12px;padding:11px 14px}
+  .palette{display:grid;grid-template-columns:repeat(6,1fr);margin:0;grid-column:1/-1;grid-row:1}
+  .palette button{flex-direction:row;min-height:45px;gap:5px}
+  .palette svg{width:27px;height:22px}
+  .palette button[aria-pressed=true]:after{display:none}
+  #shapeCard h2{display:none}
+  #shapeCard>.row{grid-column:2;grid-row:2}
+  #shapeCard .text-btn{min-height:37px;padding:0 3px}
+  .select-wrap{grid-column:1;grid-row:2}
+  select{height:36px;font-size:14px}
+  .ngon-row{grid-column:1/-1;margin-top:0}
+  .ngon-row label{margin-right:7px}
+  .stage-head strong,.stage-head span{font-size:12px;line-height:1.2}
+  #stage{height:clamp(220px,63vw,450px)}
+  .stage-foot{min-height:60px;padding:9px 0}
+  .coach{min-height:48px}
+  .mascot{width:48px;height:48px}
+  .metrics>div{gap:3px}
+  .metrics strong{font-size:23px}
+  #missionCard{padding:14px 17px;display:grid;grid-template-columns:1fr auto;gap:5px 12px;align-items:center}
+  #missionCard>.row:first-child{grid-column:1;grid-row:1;justify-content:flex-start;gap:9px}
+  #missions{grid-column:2;grid-row:1;margin:0;gap:6px}
+  #missions button{min-width:41px}
+  #taskName,#taskText{grid-column:1/-1}
+  #taskText,#taskStatus{margin:0;font-size:14px;padding:0}
+  #taskStatus{background:none}
+  #missionCard>.row:last-child{justify-content:flex-end;gap:10px}
+  #taskName{font-size:16px}
+}
+@media(max-width:680px){
+  .app{width:calc(100% - 22px)}
+  .top{display:grid;grid-template-columns:1fr auto;gap:7px;padding:10px 3px 12px}
+  .logo{width:43px}
+  .brand{gap:6px}
+  h1{font-size:24px}
+  .sub{font-size:14px}
+  nav{display:contents}
+  nav .switch{grid-column:1/-1;grid-row:2;padding:3px;border-radius:12px}
+  nav .switch button{flex:1;min-height:33px;font-size:14px}
+  #helpBtn{gap:4px;min-height:34px;font-size:13px}
+  .layout{gap:11px}
+  .card{border-radius:16px;box-shadow:0 3px 0 #25384b22}
+  #shapeCard{padding:9px;gap:7px}
+  .palette{gap:4px}
+  .palette button{flex-direction:column;border-radius:8px;font-size:11px;min-height:54px;gap:4px;font-weight:600}
+  .palette svg{width:28px;height:23px}
+  select{padding-left:70px;font-size:13px;height:34px;padding-right:24px}
+  .select-wrap>span{left:8px;padding-right:6px;font-size:12px}
+  #shapeCard .text-btn{min-height:34px}
+  .select-wrap .icon{right:5px}
+  .stage-card{padding:9px 9px 0}
+  .tools{margin-bottom:8px;gap:2px}
+  #modeSwitch{padding:3px;gap:0}
+  #modeSwitch button{padding:0 9px;gap:4px;font-size:13px;min-height:36px}
+  .edits{gap:0}
+  .edits button{width:36px;padding:0}
+  #resetBtn{margin:0}
+  .edits .icon{width:19px;height:19px}
+  #stage{height:clamp(228px,69vw,340px)}
+  .stage-head{left:7px;right:7px;top:7px}
+  .stage-head strong,.stage-head span{padding:4px 7px;font-size:11px}
+  .stage-head span b{font-size:13px}
+  #scaleHint{left:4px;bottom:4px;font-size:10px}
+  #scaleHint i{width:10px;height:10px}
+  #previewHint{width:max-content;font-size:11px;max-width:calc(100% - 106px);left:6px;transform:none;bottom:5px;padding:5px 7px}
+  #stageWrap:has(#cancelPoint:not([hidden])) #scaleHint{display:none}
+  #cancelPoint{font-size:11px;bottom:4px;right:5px;gap:3px}
+  .toggles{gap:13px}
+  .toggles label{font-size:13px;gap:4px}
+  .toggles input{width:16px;height:16px}
+  .stage-foot{min-height:57px;padding:7px 0 9px}
+  #confirmBtn{min-width:101px;min-height:38px;font-size:14px;gap:4px;padding:0 10px}
+  .coach{padding:2px 10px;margin:0 -9px;gap:6px;font-size:12px;min-height:49px}
+  .mascot{width:42px;height:42px}
+  .results h2,#missionCard h2{font-size:16px}
+  .metrics{margin:9px 0 10px}
+  .metrics>div{padding:10px;font-size:12px}
+  .metrics strong{font-size:22px}
+  #moveBar{margin-top:7px;padding:7px}
+  #mbTools{display:grid;grid-template-columns:repeat(3,1fr);margin-top:5px}
+  .mb-info{font-size:12px;gap:4px 8px}
+  #missionCard{padding:10px 12px;grid-template-columns:1fr auto;gap:3px 6px}
+  #missions button{min-width:32px;font-size:12px;padding:0 3px}
+  #missionCard>.row:first-child{gap:6px}
+  #missionCard h2{font-size:14px}
+  #progress{font-size:11px}
+  #taskText,#taskStatus{font-size:12px}
+  #taskStatus{grid-column:1}
+  #taskName{margin-top:3px}
+  #missionCard .text-btn{font-size:12px;white-space:nowrap}
+  .piece-row{font-size:12px}
+}
+@media(max-width:374px){
+  .app{width:calc(100% - 14px)}
+  .select-wrap>span{left:6px;font-size:11px;padding-right:5px}
+  select{padding-left:62px}
+  .sub{display:none}
+  #modeSwitch button{padding:0 6px;gap:3px;font-size:12px}
+  .edits button{width:31px}
+  .edits .icon{width:17px}
+  .palette button{font-size:10px}
+  .toggles{gap:8px}
+  .toggles label{font-size:12px}
+  #confirmBtn{min-width:87px;font-size:13px}
+  .panel>.card{padding:12px}
+  .piece-row{gap:2px}
+  .metrics strong{font-size:20px}
+  #missions button{min-width:28px}
+}
+@media(max-height:510px) and (min-width:600px){
+  .app{width:98%}
+  .top{display:flex;min-height:44px;padding:4px}
+  .logo{width:37px}
+  .brand h1{font-size:21px}
+  .sub,#helpBtn span,.coach{display:none}
+  nav{display:flex}
+  nav .switch{padding:2px}
+  nav .switch button{font-size:12px;padding:0 8px;min-height:30px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) min(36vw,305px);gap:9px}
+  .stage-card{position:sticky;top:3px;padding:7px 7px 0}
+  .tools{gap:2px;margin-bottom:5px}
+  #modeSwitch button{font-size:12px;padding:0 8px;min-height:30px;gap:3px}
+  .edits button{width:31px;min-height:31px}
+  .edits .icon{width:17px}
+  .panel{display:grid;gap:9px}
+  #shapeCard{padding:8px;gap:6px}
+  .palette{grid-template-columns:repeat(3,1fr);gap:4px}
+  .palette button{min-height:40px;font-size:10px;gap:2px;flex-direction:column}
+  .palette svg{width:24px;height:18px}
+  .select-wrap span,#shapeCard h2,.tbtn .icon,#missionCard>.row:first-child{display:none}
+  .select-wrap select{padding:0 21px 0 5px;text-align-last:left;font-size:12px}
+  #shapeCard .text-btn{font-size:11px}
+  #stage{height:clamp(177px,100dvh - 157px,340px)}
+  .move #stage{height:clamp(158px,100dvh - 210px,300px)}
+  .stage-head{top:5px;left:7px;right:7px}
+  .stage-head strong,.stage-head span{padding:2px 6px;font-size:11px}
+  .stage-foot{min-height:46px;padding:3px 0 5px}
+  .toggles{gap:10px}
+  .toggles label{font-size:12px;gap:3px}
+  #confirmBtn{min-width:91px;padding:0 7px;min-height:34px;gap:4px;font-size:13px}
+  #moveBar{padding:4px;margin-top:4px}
+  #mbTools{display:flex;gap:2px;margin:0}
+  .tbtn{font-size:11px;min-height:29px;padding:0 2px}
+  .mb-info,.mb-hint{font-size:11px}
+  #missions{grid-column:1/-1}
+  #missionCard,.panel>.card{padding:10px}
+  #taskName,h2{font-size:15px}
+  #taskText,#taskStatus,.text-btn,.properties{font-size:12px}
+  .metrics{gap:3px;margin:6px 0}
+  .metrics>div{padding:8px 4px;font-size:11px}
+  .metrics strong{font-size:16px}
+  .metrics small{font-size:11px}
+  .piece-row{font-size:10px;grid-template-columns:1.15fr 1fr 1fr .84fr;gap:2px}
+  .piece-row>span:first-child{font-size:10px;gap:2px}
+  .piece-row i{font-size:11px;width:16px;height:16px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{animation:none!important;transition:none!important}
+}
+.stage-card{align-self:start}
+.sum+.sum{margin-top:9px}
+#sheetContent .sum{overflow-wrap:anywhere}
+#stageWrap:has(#cancelPoint:not([hidden])) #scaleHint{display:none}
+@media(max-width:900px) and (min-height:511px),(max-width:599px){
+ .stage-card{align-self:stretch}
+}
+@media(max-height:510px) and (min-width:600px){
+ #previewHint{bottom:5px;left:6px;transform:none;font-size:11px;padding:5px 7px;max-width:calc(100% - 119px)}
+ #cancelPoint{bottom:5px;right:6px;padding:5px;font-size:11px}
+}
+@media(max-width:374px) and (max-height:610px){
+ .top{padding:5px 2px 7px}
+ .layout{gap:8px}
+ .palette button{min-height:48px}
+ #stage{height:217px}
+}
+
+/* 图形组和关卡共用一块紧凑的操作区。 */
+#missionCard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px 10px;align-items:center;padding:16px}
+#missionCard>.row:first-child{display:flex;grid-column:1/-1;grid-row:auto;justify-content:space-between}
+#groups{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;grid-column:1/-1}
+#groups button{position:relative;flex-direction:column;gap:3px;white-space:nowrap;background:#f7f9fc;border:1px solid #d6dfe7;color:#425673;font-size:12px;border-radius:9px;min-height:58px}
+#groups svg{width:29px;height:25px}
+#groups button[aria-pressed=true]{background:#edf4ff;border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);color:#1e4eb7}
+#groups button.all-done:after{content:'✓';position:absolute;top:-4px;right:-2px;width:14px;line-height:14px;font-size:10px;font-weight:800;background:#137863;color:white;border-radius:50%}
+#missions{grid-column:1/-1;grid-row:auto;margin:0 0 4px;gap:7px}
+#missions button{position:relative;font-size:14px;min-width:0;min-height:35px}
+#missions button.passed:after{content:'✓';font-size:13px;position:absolute;right:12%;font-weight:800}
+#missions .passed[aria-pressed=false]{background:#e3f8ee;color:#09634d;border-color:#b2dfce}
+#taskName,#taskText{grid-column:1/-1;margin:0}
+#taskName{font-size:18px;line-height:1.25}
+#taskText,#taskStatus{margin:0;font-size:14px;line-height:1.55}
+#taskStatus{grid-column:1/-1;background:#fff4d4;padding:8px 10px}
+#taskStatus.retry{background:#ffede8;color:#8e3a27}
+#missionCard .task-actions{grid-column:1/-1;justify-content:flex-end;gap:8px}
+#missionCard .task-actions button{min-height:34px;white-space:nowrap;font-size:13px;padding:0 13px}
+#missionCard .task-actions #hintBtn{background:#ecf3ff;border-radius:9px}
+#missionCard #hintBtn:before{content:'?';width:16px;line-height:16px;box-shadow:inset 0 0 0 1.55px;border-radius:50%;font-size:11px}
+@media(hover:hover){
+ #groups button:hover,#missions button:hover{border-color:#3265d7;box-shadow:inset 0 0 0 1px #3265d7}
+}
+@media(max-width:900px),(max-height:510px){
+ #missionCard{padding:10px 13px;gap:6px 9px}
+ #missionCard>.row:first-child{grid-column:1;grid-row:1}
+ #missionCard h2{font-size:15px;gap:4px}
+ #missionCard h2 svg{width:16px;height:16px}
+ #progress{font-size:12px}
+ #groups{grid-row:2}
+ #groups button{min-height:47px;gap:2px;font-size:11px}
+ #groups svg{width:25px;height:21px}
+ #missions{grid-row:1;grid-column:2;gap:5px;margin:0}
+ #missions button{min-width:calc(33px + 1vw);min-height:32px;font-size:13px;padding:0}
+ #missions button.passed:after{right:3px;top:1px;font-size:9px}
+ #taskName{font-size:16px;margin-top:2px}
+ #taskText,#taskStatus{font-size:13px}
+ #taskStatus{grid-column:1/-1;grid-row:5;margin-right:103px;padding:5px 7px}
+ #missionCard .task-actions{grid-row:5;grid-column:1/-1;justify-self:end;gap:4px}
+ #missionCard .task-actions button{padding:0 10px;font-size:12px;min-height:32px}
+ #missionCard:has(#retryBtn:not([hidden])) #hintBtn{display:none}
+}
+@media(min-width:601px) and (max-width:900px) and (min-height:511px){
+ #missionCard>.row:first-child{justify-content:flex-start;gap:16px}
+ #groups button{flex-direction:row;gap:6px;font-size:13px}
+ #missions button{min-width:62px}
+}
+@media(max-width:374px),(min-width:600px) and (max-height:510px){
+ #missionCard{padding:8px;gap:4px 6px}
+ #missionCard h2{font-size:13px}
+ #missionCard h2 .icon{display:none}
+ #progress{font-size:11px}
+ #missions button{min-width:31px;min-height:29px;font-size:12px}
+ #groups{gap:3px}
+ #groups button{min-height:42px;font-size:10.5px;border-radius:7px}
+ #groups svg{height:19px;width:23px}
+ #taskText,#taskStatus{font-size:12px}
+ #taskName{font-size:15px}
+ #taskStatus{margin-right:93px}
+ #missionCard .task-actions button{padding:0 7px}
+}
+@media(max-height:510px) and (min-width:600px) and (max-width:755px){
+ #missionCard>.row:first-child h2{display:none}
+ #missionCard>.row:first-child{white-space:nowrap}
+ #progress{font-size:10px}
+ #groups button{font-size:9px}
+ #missions{gap:3px}
+ #missions button{min-width:27px}
+ #taskStatus{margin:0;grid-row:5}
+ #missionCard .task-actions{grid-row:6}
+}
+
+</style></head><body>
+<div class="app">
+<header class="top">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 66 54" aria-hidden="true">
+      <g stroke="#1c3148" stroke-width="2.5" stroke-linejoin="round">
+      <rect x="6" y="9" width="32" height="37" rx="5" transform="rotate(-12 22 27)" fill="#ffbd45"/>
+      <path d="m16 8-2-6M8 12 2 9" stroke-linecap="round"/>
+      <path d="M20 46 40 6 61 46Z" fill="#65d2b8"/>
+      <circle cx="45" cy="35" r="15" fill="#ff8667"/>
+      <path d="M39 32v2m10-2v2m-8 5q3 3 6 0" fill="none" stroke-linecap="round"/>
+      </g>
+    </svg>
+    <h1>切图实验室</h1><span class="sub">零与整</span>
+  </div>
+  <nav aria-label="实验玩法">
+    <div class="switch"><button id="freeBtn" aria-pressed="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3h6m-5 0v7l-6.5 9Q2 22 6 22h12q4 0 2.5-3L14 10V3M7 14q2 2 5 0t5 0"/></svg> 自由实验</button><button id="challengeBtn" aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 21V3q4-3 8 0t7 0v11q-3 3-7 0t-8 0"/></svg> 闯关挑战</button></div>
+    <button id="helpBtn" aria-label="操作说明"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0M9 9a3 3 0 1 1 4.5 2.6Q12 12 12 14m0 3v.1"/></svg> <span>怎么玩</span></button>
+  </nav>
+</header>
+<main class="layout">
+  <aside class="panel" id="dataPanel">
+    <section class="card" id="shapeCard">
+      <div class="row between"><h2><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 17 10H7ZM3 14h7v7H3Zm18 3.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0"/></svg> 选图形</h2><button id="rerollBtn" class="text-btn" title="换一组尺寸"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 3h8q5 0 5 5v8q0 5-5 5H8q-5 0-5-5V8Q3 3 8 3ZM8 8h.2m7.8 8h.2M12 12h.2M8 16h.2M16 8h.2"/></svg> 换一个</button></div>
+      <div class="palette">
+        <button data-kind="rect"><svg viewBox="0 0 42 34"><rect x="3" y="5" width="36" height="24" rx="1.8" fill="#ffca55"/></svg>长方形</button>
+        <button data-kind="isosceles"><svg viewBox="0 0 42 34"><path d="M21 2 40 31H2Z" fill="#ff8c74"/></svg>三角形</button>
+        <button data-kind="circle"><svg viewBox="0 0 42 34"><circle cx="21" cy="17" r="15" fill="#69cdb9"/></svg>圆形</button>
+        <button data-kind="trapezoid"><svg viewBox="0 0 42 34"><path d="M11 5H31L40 29H2Z" fill="#94b7ff"/></svg>梯形</button>
+        <button data-kind="regular"><svg viewBox="0 0 42 34"><path d="M4 17 12 3H30L38 17 30 31H12Z" fill="#bda1f2"/></svg>正多边形</button>
+        <button data-kind="star"><svg viewBox="0 0 42 34"><path d="M21 1 26 11 38 13 29 21 31 32 21 26 11 32 13 21 4 13 16 11Z" fill="#ffae72"/></svg>星形</button>
+      </div>
+      <div class="select-wrap"><span>全部图形</span><select id="shapeSelect" aria-label="选择图形">
+            <optgroup label="基本">
+              <option value="random">随机</option>
+              <option value="circle">圆形</option>
+              <option value="concave">凹形</option>
+            </optgroup>
+            <optgroup label="三角形">
+              <option value="isosceles">等腰三角形</option>
+              <option value="right">直角三角形</option>
+            </optgroup>
+            <optgroup label="四边形">
+              <option value="rect">长方形（矩形）</option>
+              <option value="parallelogram">平行四边形</option>
+              <option value="rhombus">菱形</option>
+              <option value="trapezoid">梯形</option>
+              <option value="isoTrapezoid">等腰梯形</option>
+              <option value="rightTrapezoid">直角梯形</option>
+            </optgroup>
+            <optgroup label="多边形 / 星形">
+              <option value="polygon">多边形（随机形状）</option>
+              <option value="regular">正多边形</option>
+              <option value="star">正多角星</option>
+            </optgroup>
+          </select><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
+      <div class="ngon-row" id="shapeCountRow" hidden>
+        <label for="shapeN" id="shapeCountLabel">边数</label>
+        <button id="nLess" aria-label="减少"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><input id="shapeN" type="number" min="3" max="12" step="1" value="6" aria-describedby="shapeCountRange" /><button id="nMore" aria-label="增加"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><span id="shapeCountRange">3–12 边</span>
+      </div>
+    </section>
+    <section class="card" id="missionCard" hidden>
+      <div class="row between"><h2><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 21V3q4-3 8 0t7 0v11q-3 3-7 0t-8 0"/></svg> 小挑战</h2><span id="progress"></span></div>
+      <div id="groups" role="group" aria-label="选择挑战图形"></div>
+      <div id="missions" role="group" aria-label="选择关卡"></div>
+      <h3 id="taskName"></h3><p id="taskText"></p>
+      <p id="taskStatus" aria-live="polite"></p>
+      <div class="row between task-actions">
+        <button class="text-btn" id="hintBtn">给我提示</button>
+        <button class="blue" id="retryBtn" hidden>重试本关</button>
+        <button class="blue" id="nextBtn" hidden>下一关 →</button>
+      </div>
+    </section>
+    <section class="card results">
+      <div class="row between"><h2><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM8 16v-3m4 3V7m4 9v-6"/></svg> 实验记录</h2><button class="text-btn" id="detailsBtn"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0M12 11v5m0-9v.2"/></svg> 图形知识</button></div>
+      <div id="origBody"></div>
+      <div id="resultBody"></div>
+    </section>
+    <footer class="credit">石门中学伍岭教练 wuling.name</footer>
+  </aside>
+  <section class="card stage-card">
+    <div class="tools">
+      <div class="switch" id="modeSwitch" role="group" aria-label="操作方式">
+        <button data-mode="cut" class="mode-btn" title="切割（C）"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6a3.2 3.2 0 1 1-6.4 0 3.2 3.2 0 1 1 6.4 0ZM9 18a3.2 3.2 0 1 1-6.4 0 3.2 3.2 0 1 1 6.4 0ZM8 8l13 12M8 16 21 4"/></svg> 切割</button>
+        <button data-mode="move" class="mode-btn" title="拼摆（M）"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v20M2 12H22M9 5l3-3 3 3m-6 14 3 3 3-3M5 9l-3 3 3 3m14-6 3 3-3 3"/></svg> 拼摆</button>
+        <button data-mode="resize" class="mode-btn" title="调整尺寸（R）"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10V4h6M4 4l6 6m10 4v6h-6m6 0-6-6m0-10h6v6m0-6-6 6M4 14v6h6m-6 0 6-6"/></svg> 调整</button>
+      </div>
+      <div class="edits">
+        <button id="undoBtn" aria-label="撤销" title="撤销 Ctrl / ⌘ + Z"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M3 10h11q7 0 7 9"/></svg> <span>撤销</span></button>
+        <button id="redoBtn" aria-label="重做" title="重做 Ctrl / ⌘ + Shift + Z"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M15 4l6 6-6 6m6-6H10q-7 0-7 9"/></svg> <span>重做</span></button>
+        <button id="resetBtn" aria-label="重来" title="清除切割，回到原图"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg> <span>重来</span></button>
+      </div>
+    </div>
+    <div class="stage-wrap" id="stageWrap">
+      <div class="stage-head"><strong id="shapeName"></strong><span><b id="cutBadge">0</b> 刀<i></i><b id="pieceBadge">1</b> 块</span></div>
+      <svg id="stage" viewBox="0 0 12 8" preserveAspectRatio="xMidYMid meet" aria-label="图形操作区，可拖划或点选两处边界切割" tabindex="0">
+        <defs>
+          <pattern id="gridPat" width="1" height="1" patternUnits="userSpaceOnUse" viewBox="0 0 1 1">
+            <path d="M0 1V0H1" fill="none" stroke="#a8c7dd" stroke-width=".019"/>
+            <path d="M0 .027V0H.027M.973 0H1V.027M0 .973V1H.027M1 .973V1H.973" stroke="#789bb4" stroke-width=".027" fill="none"/>
+          </pattern>
+          <linearGradient id="shine" x1="0" y1="0" x2="0.35" y2="1"><stop stop-color="#fff" stop-opacity=".17"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+          <filter id="pieceShadow" x="-40%" y="-40%" width="180%" height="180%">
+            <feDropShadow dx="0" dy=".07" stdDeviation="0.052" flood-color="#203a5b" flood-opacity=".18"/>
+          </filter>
+        </defs>
+        <rect id="gridRect" x="-100" y="-50" width="200" height="100" fill="url(#gridPat)"/>
+        <g id="piecesLayer"></g>
+        <g id="faceLayer"></g>
+        <g id="measureLayer"></g>
+        <g id="labelLayer"></g>
+        <g id="selLayer"></g>
+        <g id="previewLayer"></g>
+      </svg>
+      <div id="previewHint" role="status" hidden></div>
+      <button id="cancelPoint" hidden><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg> 取消起点</button>
+      <span id="scaleHint"><i></i>1 格 = 1 cm</span>
+    </div>
+    <div id="moveBar" hidden>
+      <div class="mb-info"><span id="selTag"></span><span class="mb-hint"></span></div>
+      <div id="mbTools">
+        <button class="tbtn" data-act="rotl" title="逆时针旋转 15°"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg> 15°</button>
+        <button class="tbtn" data-act="rotr" title="顺时针旋转 15°"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 4v6h-6m6 0a9 9 0 1 0-2 8"/></svg> 15°</button>
+        <button class="tbtn" data-act="flipx" title="左右翻转"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v20M3 5l6 14H3ZM21 5l-6 14h6Z"/></svg> 左右翻</button>
+        <button class="tbtn" data-act="flipy" title="上下翻转"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h20M5 3l14 6V3ZM5 21l14-6v6Z"/></svg> 上下翻</button>
+        <button class="tbtn" data-act="resett" title="选中块复位"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg> 复位</button>
+        <button class="tbtn" data-act="resetall">全部复位</button>
+      </div>
+    </div>
+    <div class="stage-foot">
+      <div class="toggles">
+        <label><input type="checkbox" id="gridToggle" checked/>网格</label>
+        <label><input type="checkbox" id="dimToggle" checked/><span id="dimLabel">尺寸</span></label>
+        <label><input type="checkbox" id="angleToggle"/>角标</label>
+      </div>
+      <button id="confirmBtn" class="blue"></button>
+    </div>
+    <div class="coach"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true">
+        <g class="float">
+          <path class="spark" d="M16 30 l2.6 6.4 6.4 2.6 -6.4 2.6 -2.6 6.4 -2.6 -6.4 -6.4 -2.6 6.4 -2.6z" fill="#F0C455"/>
+          <path class="spark" d="M104 62 l2.2 5.4 5.4 2.2 -5.4 2.2 -2.2 5.4 -2.2 -5.4 -5.4 -2.2 5.4 -2.2z" fill="#EFB84A"/>
+          <ellipse cx="60" cy="74" rx="27" ry="25" fill="#FBD6D4" stroke="#22324F" stroke-width="3"/>
+          <path d="M33 52 Q60 34 87 52 L60 66 Z" fill="#22324F"/>
+          <path d="M33 52 L60 38 L87 52 L60 66 Z" fill="#2C3E60"/>
+          <rect x="56" y="24" width="8" height="14" rx="2" fill="#22324F"/>
+          <circle cx="60" cy="24" r="5" fill="#E8B23F" stroke="#22324F" stroke-width="2.5"/>
+          <path d="M87 52 q7 12 1 22" fill="none" stroke="#E8B23F" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="87" cy="78" r="3.6" fill="#E8B23F" stroke="#22324F" stroke-width="2"/>
+          <ellipse class="eye" cx="50" cy="73" rx="3.6" ry="4.8" fill="#22324F"/>
+          <ellipse class="eye" cx="70" cy="73" rx="3.6" ry="4.8" fill="#22324F"/>
+          <ellipse cx="43" cy="83" rx="5" ry="3" fill="#F2A0A0" opacity=".75"/>
+          <ellipse cx="77" cy="83" rx="5" ry="3" fill="#F2A0A0" opacity=".75"/>
+          <path d="M53 84 q7 7 14 0" fill="none" stroke="#22324F" stroke-width="3" stroke-linecap="round"/>
+        </g>
+      </svg><span id="stageHint" role="status"></span></div>
+  </section>
+</main>
+</div>
+<dialog id="sheet" aria-labelledby="sheetTitle">
+  <div class="row between"><h2 id="sheetTitle"></h2><button aria-label="关闭" id="closeSheet"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div id="sheetContent"></div>
+  <button class="blue" id="okBtn">知道了</button>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script>/* ===================== 几何内核 =====================
+ * 全部为纯函数，坐标单位 = 厘米，屏幕坐标系（y 向下）。
+ * 约定：所有多边形按 shoelace 面积为正的方向存储（makeCCW）。
+ * ================================================== */
+(function (global) {
+  'use strict';
+
+  const EPS = 1e-7;
+  const TAU = Math.PI * 2;
+
+  const sub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y });
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const unit = (v) => { const l = Math.hypot(v.x, v.y) || 1; return { x: v.x / l, y: v.y / l }; };
+
+  /* ---------- 基本量 ---------- */
+  function polyArea(pts) {
+    let s = 0;
+    for (let i = 0, n = pts.length; i < n; i++) {
+      const a = pts[i], b = pts[(i + 1) % n];
+      s += a.x * b.y - b.x * a.y;
+    }
+    return s / 2;
+  }
+
+  function polyPerim(pts) {
+    let s = 0;
+    for (let i = 0, n = pts.length; i < n; i++) s += dist(pts[i], pts[(i + 1) % n]);
+    return s;
+  }
+
+  function polyCentroid(pts) {
+    let a = 0, cx = 0, cy = 0;
+    const n = pts.length;
+    for (let i = 0; i < n; i++) {
+      const p = pts[i], q = pts[(i + 1) % n];
+      const f = p.x * q.y - q.x * p.y;
+      a += f; cx += (p.x + q.x) * f; cy += (p.y + q.y) * f;
+    }
+    a *= 0.5;
+    if (Math.abs(a) < 1e-12) {
+      let sx = 0, sy = 0;
+      for (const p of pts) { sx += p.x; sy += p.y; }
+      return { x: sx / n, y: sy / n };
+    }
+    return { x: cx / (6 * a), y: cy / (6 * a) };
+  }
+
+  function pointInPoly(pts, p) {
+    let inside = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const xi = pts[i].x, yi = pts[i].y, xj = pts[j].x, yj = pts[j].y;
+      if ((yi > p.y) !== (yj > p.y) && p.x < ((xj - xi) * (p.y - yi)) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+  }
+
+  function distToSeg(p, a, b) {
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const l2 = dx * dx + dy * dy;
+    let t = l2 ? ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2 : 0;
+    t = Math.max(0, Math.min(1, t));
+    return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
+  }
+
+  function distToBoundary(pts, p) {
+    let best = Infinity;
+    for (let i = 0, n = pts.length; i < n; i++) best = Math.min(best, distToSeg(p, pts[i], pts[(i + 1) % n]));
+    return best;
+  }
+
+  function bbox(pts) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const p of pts) {
+      if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x;
+      if (p.y < y0) y0 = p.y; if (p.y > y1) y1 = p.y;
+    }
+    return { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0 };
+  }
+
+  function makeCCW(pts) {
+    return polyArea(pts) < 0 ? pts.slice().reverse() : pts.slice();
+  }
+
+  function cornerCount(pts) {
+    const n = pts.length;
+    let c = 0;
+    for (let i = 0; i < n; i++) {
+      const a = pts[(i - 1 + n) % n], b = pts[i], d = pts[(i + 1) % n];
+      const u = sub(a, b), v = sub(d, b);
+      const lu = Math.hypot(u.x, u.y) || 1, lv = Math.hypot(v.x, v.y) || 1;
+      const ang = Math.acos(Math.max(-1, Math.min(1, (u.x * v.x + u.y * v.y) / (lu * lv))));
+      if (ang > 0.12) c++; /* 约 7° 以下视为共线 */
+    }
+    return c;
+  }
+
+  /* ---------- 一刀：用一条直线把简单多边形切开 ----------
+   * A: 直线上一点；d: 单位方向向量。
+   * 返回 { pieces:[环...], chordLen, chords:[[p1,p2]...] } 或 null（没切开）。
+   * 算法：把交点作为节点，边界弧 + 直线上的“弦”构成平面图，
+   *       按角度规则走面（interior 在左），正面积的面就是切出来的块。
+   */
+  function splitPolygon(poly, A, d) {
+    let n = poly.length;
+    if (n < 3) return null;
+    /* 统一成“正面积”方向，镜像/翻转过的图形也能正确切开 */
+    if (polyArea(poly) < 0) poly = poly.slice().reverse();
+    const nx = -d.y, ny = d.x;
+    const s = new Array(n);
+    let hasPos = false, hasNeg = false;
+    for (let i = 0; i < n; i++) {
+      const v = (poly[i].x - A.x) * nx + (poly[i].y - A.y) * ny;
+      s[i] = v;
+      if (v > EPS) hasPos = true; else if (v < -EPS) hasNeg = true;
+    }
+    if (!hasPos || !hasNeg) return null;
+
+    const cuts = [];
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      if ((s[i] > 0) === (s[j] > 0)) continue;
+      const t = s[i] / (s[i] - s[j]);
+      cuts.push({
+        edge: i,
+        x: poly[i].x + t * (poly[j].x - poly[i].x),
+        y: poly[i].y + t * (poly[j].y - poly[i].y),
+        onCircle: !!(poly[i].onCircle && poly[j].onCircle)
+      });
+    }
+    const m = cuts.length;
+    if (m < 2 || m % 2 !== 0) return null;
+
+    const node = cuts.map((c) => ({ x: c.x, y: c.y, onCircle: !!c.onCircle }));
+    const u = cuts.map((c) => (c.x - A.x) * d.x + (c.y - A.y) * d.y);
+    const out = node.map(() => []);
+    const dirs = [];
+    const chords = [];
+    let chordLen = 0;
+
+    function addEdge(a, b, fwdPts, dirAtA, dirAtB) {
+      const revPts = fwdPts.slice(0, -1).reverse().concat([node[a]]);
+      const idF = dirs.length;
+      dirs.push({ from: a, to: b, pts: fwdPts, back: Math.atan2(-dirAtB.y, -dirAtB.x) });
+      out[a].push({ id: idF, ang: Math.atan2(dirAtA.y, dirAtA.x) });
+      const idR = dirs.length;
+      dirs.push({ from: b, to: a, pts: revPts, back: Math.atan2(dirAtA.y, dirAtA.x) });
+      out[b].push({ id: idR, ang: Math.atan2(-dirAtB.y, -dirAtB.x) });
+    }
+
+    /* 边界弧：节点 k -> k+1（沿多边形走向，包含中间顶点） */
+    for (let k = 0; k < m; k++) {
+      const k2 = (k + 1) % m;
+      const e1 = cuts[k].edge, e2 = cuts[k2].edge;
+      const pts = [];
+      let idx = (e1 + 1) % n, guard = 0;
+      while (true) {
+        pts.push(poly[idx]);
+        if (idx === e2) break;
+        idx = (idx + 1) % n;
+        if (++guard > n + 1) break;
+      }
+      pts.push(node[k2]);
+      if (pts.length < 2) continue;
+      const dirA = unit(sub(pts[0], node[k]));
+      const dirB = unit(sub(node[k2], pts[pts.length - 2]));
+      addEdge(k, k2, pts, dirA, dirB);
+    }
+
+    /* 直线上的弦：按沿直线排序后两两配对 */
+    const order = u.map((_, i) => i).sort((a, b) => u[a] - u[b]);
+    for (let i = 0; i + 1 < m; i += 2) {
+      const a = order[i], b = order[i + 1];
+      const dd = unit(sub(node[b], node[a]));
+      if (!dd.x && !dd.y) continue;
+      addEdge(a, b, [node[b]], dd, dd);
+      chords.push([{ x: node[a].x, y: node[a].y }, { x: node[b].x, y: node[b].y }]);
+      chordLen += dist(node[a], node[b]);
+    }
+
+    for (const list of out) list.sort((p, q) => p.ang - q.ang);
+
+    const next = new Array(dirs.length).fill(-1);
+    for (let i = 0; i < dirs.length; i++) {
+      const list = out[dirs[i].to];
+      const back = dirs[i].back;
+      let best = -1, bestD = Infinity;
+      for (const it of list) {
+        let diff = back - it.ang;
+        diff = ((diff % TAU) + TAU) % TAU;
+        if (diff < 1e-9) diff += TAU;
+        if (diff < bestD) { bestD = diff; best = it.id; }
+      }
+      next[i] = best;
+    }
+
+    const seen = new Array(dirs.length).fill(false);
+    const pieces = [];
+    for (let i = 0; i < dirs.length; i++) {
+      if (seen[i]) continue;
+      const ring = [];
+      let cur = i, closed = false, steps = 0;
+      while (steps++ < dirs.length + 6) {
+        if (seen[cur]) break;
+        seen[cur] = true;
+        const e = dirs[cur];
+        for (const p of e.pts) {
+          const last = ring[ring.length - 1];
+          if (!last || Math.hypot(last.x - p.x, last.y - p.y) > 1e-9) ring.push(p);
+        }
+        cur = next[cur];
+        if (cur === i) { closed = true; break; }
+        if (cur < 0) break;
+      }
+      if (!closed || ring.length < 3) continue;
+      if (Math.hypot(ring[0].x - ring[ring.length - 1].x, ring[0].y - ring[ring.length - 1].y) < 1e-9) ring.pop();
+      const ar = polyArea(ring);
+      if (ar > 1e-6) pieces.push({ pts: ring, area: ar });
+    }
+    if (!pieces.length) return null;
+    return { pieces: pieces.map((p) => p.pts), areas: pieces.map((p) => p.area), chordLen, chords };
+  }
+
+  /* ---------- 常见平面图形（以原点为中心，y 向下） ---------- */
+  function equilateralTriangle(s) {
+    const h = (s * Math.sqrt(3)) / 2;
+    return makeCCW([{ x: 0, y: (-2 * h) / 3 }, { x: s / 2, y: h / 3 }, { x: -s / 2, y: h / 3 }]);
+  }
+
+  function isoscelesTriangle(b, h) {
+    return makeCCW([{ x: 0, y: (-2 * h) / 3 }, { x: b / 2, y: h / 3 }, { x: -b / 2, y: h / 3 }]);
+  }
+
+  function rightTriangle(a, b) {
+    /* 直角在左下角，两条直角边长为 a、b */
+    const g = { x: a / 3, y: -b / 3 };
+    return makeCCW([{ x: -g.x, y: -g.y }, { x: a - g.x, y: -g.y }, { x: -g.x, y: -b - g.y }]);
+  }
+
+  function rectangle(w, h) {
+    return makeCCW([{ x: -w / 2, y: -h / 2 }, { x: w / 2, y: -h / 2 }, { x: w / 2, y: h / 2 }, { x: -w / 2, y: h / 2 }]);
+  }
+
+  function parallelogram(b, h, s) {
+    return makeCCW([
+      { x: -b / 2, y: h / 2 }, { x: b / 2, y: h / 2 },
+      { x: b / 2 + s, y: -h / 2 }, { x: -b / 2 + s, y: -h / 2 }
+    ]);
+  }
+
+  function rhombus(p, q) {
+    return makeCCW([{ x: 0, y: -q / 2 }, { x: p / 2, y: 0 }, { x: 0, y: q / 2 }, { x: -p / 2, y: 0 }]);
+  }
+
+  /* 下底 a（y=+h/2），上底 b（y=-h/2），上底左端相对下底左端偏移 off */
+  function trapezoid(a, b, h, off) {
+    const x0 = -a / 2;
+    return makeCCW([
+      { x: x0, y: h / 2 }, { x: x0 + a, y: h / 2 },
+      { x: x0 + off + b, y: -h / 2 }, { x: x0 + off, y: -h / 2 }
+    ]);
+  }
+
+  function isoTrapezoid(a, b, h) { return trapezoid(a, b, h, (a - b) / 2); }
+
+  function rightTrapezoid(a, b, h) { return trapezoid(a, b, h, 0); }
+
+  /* ---------- 形状识别：给切开的小块起名字 ---------- */
+  const _CN = { 3: '三', 4: '四', 5: '五', 6: '六', 7: '七', 8: '八', 9: '九', 10: '十', 11: '十一', 12: '十二' };
+
+  function simplifyRing(pts, tolDeg) {
+    const n = pts.length;
+    if (n <= 3) return pts.slice();
+    const tol = ((tolDeg === undefined ? 2.6 : tolDeg) * Math.PI) / 180;
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const a = pts[(i - 1 + n) % n], b = pts[i], c = pts[(i + 1) % n];
+      const ux = b.x - a.x, uy = b.y - a.y, vx = c.x - b.x, vy = c.y - b.y;
+      const lu = Math.hypot(ux, uy) || 1e-9, lv = Math.hypot(vx, vy) || 1e-9;
+      const ca = (ux * vx + uy * vy) / (lu * lv);
+      const ang = Math.acos(Math.max(-1, Math.min(1, ca)));
+      if (ang < tol) continue; /* 几乎共线 → 不算角 */
+      const prev = out[out.length - 1];
+      if (prev && Math.hypot(b.x - prev.x, b.y - prev.y) < 0.02) continue; /* 近重合点 */
+      out.push(b);
+    }
+    if (out.length > 3 && Math.hypot(out[0].x - out[out.length - 1].x, out[0].y - out[out.length - 1].y) < 0.02) out.pop();
+    return out.length >= 3 ? out : pts.slice();
+  }
+
+  function interiorAngle(a, b, c) {
+    const ux = a.x - b.x, uy = a.y - b.y, vx = c.x - b.x, vy = c.y - b.y;
+    const lu = Math.hypot(ux, uy) || 1e-9, lv = Math.hypot(vx, vy) || 1e-9;
+    return (Math.acos(Math.max(-1, Math.min(1, (ux * vx + uy * vy) / (lu * lv)))) * 180) / Math.PI;
+  }
+
+  function classifyShape(ptsIn) {
+    const pts = simplifyRing(ptsIn, 0.000001);
+    const n = pts.length;
+    if (n < 3) return '图形';
+    const L = [], A = [];
+    for (let i = 0; i < n; i++) L.push(dist(pts[i], pts[(i + 1) % n]));
+    for (let i = 0; i < n; i++) A.push(interiorAngle(pts[(i - 1 + n) % n], pts[i], pts[(i + 1) % n]));
+
+    const eqLen = (a, b) => Math.abs(a - b) <= 1e-6;
+    const isRight = (d) => Math.abs(d - 90) <= 1e-5;
+    const allRight = A.every(isRight);
+    const allEq = L.every((l) => eqLen(l, L[0]));
+    const allAngEq = A.every((a) => Math.abs(a - A[0]) <= 1e-5);
+
+    if (n === 3) {
+      if (allEq) return '等边三角形';
+      const right = A.some(isRight);
+      const eqs = eqLen(L[0], L[1]) || eqLen(L[1], L[2]) || eqLen(L[0], L[2]);
+      if (right && eqs) return '等腰直角三角形';
+      if (right) return '直角三角形';
+      if (eqs) return '等腰三角形';
+      if (A.some((a) => a > 90)) return '钝角三角形';
+      return '锐角三角形';
+    }
+
+    if (n === 4) {
+      const dir = (i) => ({ x: pts[(i + 1) % n].x - pts[i].x, y: pts[(i + 1) % n].y - pts[i].y });
+      const par = (i, j) => {
+        const a = dir(i), b = dir(j);
+        return Math.abs(a.x * b.y - a.y * b.x) <= 1e-6 * (Math.hypot(a.x, a.y) || 1e-9) * (Math.hypot(b.x, b.y) || 1e-9);
+      };
+      const p02 = par(0, 2), p13 = par(1, 3);
+      const eq4 = eqLen(L[0], L[1]) && eqLen(L[1], L[2]) && eqLen(L[2], L[3]);
+      if (p02 && p13) {
+        if (allRight && eq4) return '正方形';
+        if (allRight) return '矩形';
+        if (eq4) return '菱形';
+        return '平行四边形';
+      }
+      if (p02 || p13) {
+        const legs = p02 ? [L[1], L[3]] : [L[0], L[2]];
+        if (eqLen(legs[0], legs[1])) return '等腰梯形';
+        if (A.filter(isRight).length >= 2) return '直角梯形';
+        return '梯形';
+      }
+      if (eq4) return '菱形';
+      return '四边形';
+    }
+
+    if (isConvex(pts) && allEq && allAngEq) return '正' + (_CN[n] || n) + '边形';
+    return (_CN[n] || n) + '边形';
+  }
+
+  /* ---------- 仿射变换 ---------- */
+  function transformPts(pts, m) {
+    if (!m) return pts.slice();
+    return pts.map((p) => {
+      const q = { x: m.a * p.x + m.c * p.y + m.e, y: m.b * p.x + m.d * p.y + m.f };
+      if (p.onCircle) q.onCircle = true;
+      if (p.arcEdges) q.arcEdges = p.arcEdges;
+      if (p.corner) q.corner = true;
+      return q;
+    });
+  }
+
+  function applyM(m, p) {
+    return { x: m.a * p.x + m.c * p.y + m.e, y: m.b * p.x + m.d * p.y + m.f };
+  }
+
+  /* ---------- 微调直线，避开“刀正好过顶点”的退化情形 ----------
+   * pieces 里每项可以是点数组，也可以是 {pts}。偏移量极小（< 0.01cm），肉眼不可见。
+   */
+  function nudgeLine(pieces, A, d, eps) {
+    eps = eps || 4e-4;
+    const nx = -d.y, ny = d.x;
+    let minAbs = Infinity, minS = 0;
+    for (const pc of pieces) {
+      const pts = pc.pts || pc;
+      for (const p of pts) {
+        const s = (p.x - A.x) * nx + (p.y - A.y) * ny;
+        const a = Math.abs(s);
+        if (a < minAbs) { minAbs = a; minS = s; }
+      }
+    }
+    if (minAbs > eps) return { A: A, offset: 0 };
+    let off = (minS >= 0 ? 1 : -1) * (eps + 1e-5);
+    /* 万一刚好挪到另一个顶点上，再错开一点 */
+    for (let k = 0; k < 8; k++) {
+      let bad = false;
+      for (const pc of pieces) {
+        const pts = pc.pts || pc;
+        for (const p of pts) {
+          const s = (p.x - A.x) * nx + (p.y - A.y) * ny;
+          if (Math.abs(s - off) < 1e-6) { bad = true; break; }
+        }
+        if (bad) break;
+      }
+      if (!bad) break;
+      off += (off >= 0 ? 1 : -1) * 1e-4;
+    }
+    return { A: { x: A.x - d.y * off, y: A.y + d.x * off }, offset: Math.abs(off) };
+  }
+
+  /* ---------- 图形生成 ---------- */
+  function isConvex(pts) {
+    let sign = 0;
+    const n = pts.length;
+    for (let i = 0; i < n; i++) {
+      const a = pts[i], b = pts[(i + 1) % n], c = pts[(i + 2) % n];
+      const cr = (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x);
+      if (Math.abs(cr) < 1e-9) continue;
+      const sg = cr > 0 ? 1 : -1;
+      if (!sign) sign = sg; else if (sg !== sign) return false;
+    }
+    return true;
+  }
+
+  function regularPolygon(n, cx, cy, r, rot, jitter) {
+    const mk = (j) => {
+      const pts = [];
+      for (let i = 0; i < n; i++) {
+        const a = rot + (i * TAU) / n + (j > 0 ? (Math.random() - 0.5) * (0.10 * TAU) / n : 0);
+        const rr = r * (1 + (Math.random() - 0.5) * 2 * j);
+        pts.push({ x: cx + rr * Math.cos(a), y: cy + rr * Math.sin(a) });
+      }
+      return pts;
+    };
+    for (let k = 0; k < 24; k++) {
+      const pts = mk(jitter);
+      if (isConvex(pts)) return makeCCW(pts);
+    }
+    return makeCCW(mk(0));
+  }
+
+  function starPolygon(n, cx, cy, rOut, rIn, rot) {
+    const pts = [];
+    for (let i = 0; i < n * 2; i++) {
+      const r = i % 2 === 0 ? rOut : rIn;
+      const a = rot + (i * Math.PI) / n;
+      pts.push({ x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) });
+    }
+    return makeCCW(pts);
+  }
+
+  function lShape(cx, cy, w, h, a, b, flip) {
+    const x0 = cx - w / 2, y0 = cy - h / 2, x1 = cx + w / 2, y1 = cy + h / 2;
+    let pts = [
+      { x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 - b },
+      { x: x1 - a, y: y1 - b }, { x: x1 - a, y: y1 }, { x: x0, y: y1 }
+    ];
+    if (flip) pts = pts.map((p) => ({ x: 2 * cx - p.x, y: p.y }));
+    return makeCCW(pts);
+  }
+
+  function circlePoints(cx, cy, r, seg) {
+    const pts = [];
+    for (let i = 0; i < seg; i++) {
+      const a = (i / seg) * TAU;
+      pts.push({
+        x: cx + r * Math.cos(a), y: cy + r * Math.sin(a), onCircle: true,
+        arcEdges: [(i + seg - 1) % seg, i]
+      });
+    }
+    return pts;
+  }
+
+  /** 找一个尽量“靠内”的点，用于摆标签 */
+  function innerPoint(pts) {
+    const c = polyCentroid(pts);
+    if (pointInPoly(pts, c) && distToBoundary(pts, c) > 0.02) return c;
+    const bb = bbox(pts);
+    let best = c, bestD = -1;
+    for (let i = 1; i < 14; i++) {
+      for (let j = 1; j < 14; j++) {
+        const p = { x: bb.x0 + (bb.w * i) / 14, y: bb.y0 + (bb.h * j) / 14 };
+        if (!pointInPoly(pts, p)) continue;
+        const d = distToBoundary(pts, p);
+        if (d > bestD) { bestD = d; best = p; }
+      }
+    }
+    return best;
+  }
+
+  global.Geom = {
+    TAU, EPS,
+    sub, dist, unit,
+    polyArea, polyPerim, polyCentroid, pointInPoly, distToSeg, distToBoundary, bbox,
+    makeCCW, cornerCount, splitPolygon, nudgeLine, innerPoint,
+    isConvex, regularPolygon, starPolygon, lShape, circlePoints,
+    equilateralTriangle, isoscelesTriangle, rightTriangle, rectangle,
+    parallelogram, rhombus, trapezoid, isoTrapezoid, rightTrapezoid,
+    transformPts, applyM, simplifyRing, classifyShape
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+
+<script>(function () {
+  'use strict';
+  const G = window.Geom;
+  const NS = 'http://www.w3.org/2000/svg';
+  const W = 12, H = 8;
+  const MAX_CUTS = 6;
+  const MAX_PIECES = 12;
+
+  const COLORS = ['#FFCA51', '#69CFBB', '#FF917C', '#98B9FF', '#C9A8EE', '#F3A860', '#EFA6C4', '#A9D89F', '#E6CB7C', '#9FD3E0', '#DCA9A9', '#C0CDA6'];
+
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+
+  /* ---------------- 图形库 ---------------- */
+  const CN = { 3: '三', 4: '四', 5: '五', 6: '六', 7: '七', 8: '八', 9: '九', 10: '十', 11: '十一', 12: '十二' };
+  const SHAPE_KINDS = ['isosceles', 'right', 'rect', 'parallelogram', 'rhombus', 'trapezoid', 'isoTrapezoid', 'rightTrapezoid', 'regular', 'star', 'polygon', 'circle', 'concave'];
+  const SHAPE_NAME = {
+    isosceles: '等腰三角形', right: '直角三角形',
+    rect: '长方形', parallelogram: '平行四边形', rhombus: '菱形',
+    trapezoid: '梯形', isoTrapezoid: '等腰梯形', rightTrapezoid: '直角梯形',
+    regular: '正多边形', star: '正多角星', polygon: '多边形', circle: '圆形', concave: '凹形'
+  };
+  const SHAPE_NOTE = {
+    isosceles: '两条腰一样长，两个底角相等。',
+    right: '有一个角是 90°，另外两个锐角加起来也是 90°。',
+    rect: '四个角都是直角，对边平行且相等。',
+    parallelogram: '两组对边分别平行且相等，对角相等。',
+    rhombus: '四条边都一样长，对边平行，对角线互相垂直。',
+    trapezoid: '只有一组对边平行，平行的两条边叫上底和下底。',
+    isoTrapezoid: '只有一组对边平行，两条腰一样长，两个底角相等。',
+    rightTrapezoid: '只有一组对边平行，有两个角是 90°。',
+    regular: '每条边都一样长，每个角都一样大。',
+    star: '每个尖角都一样大，每条边都一样长。',
+    polygon: '边数固定，但各条边、各个角不一定相等。',
+    circle: '',
+    concave: '凹多边形：至少有一个内角大于 180°。'
+  };
+
+  /* 全部用整数尺寸生成，保证默认图形顶点落在网格交点上 */
+  const I = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+
+  const BUILDERS = {
+    isosceles: () => {
+      const m = I(2, 3), h = I(3, 5);
+      return G.makeCCW([{ x: 0, y: 0 }, { x: 2 * m, y: 0 }, { x: m, y: -h }]);
+    },
+    right: () => {
+      const a = I(3, 5), b = I(3, 4);
+      return G.makeCCW([{ x: 0, y: 0 }, { x: a, y: 0 }, { x: 0, y: -b }]);
+    },
+    rect: () => {
+      const w = I(4, 6), h = I(3, 4);
+      return G.makeCCW([{ x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: h }, { x: 0, y: h }]);
+    },
+    parallelogram: () => {
+      const b = I(4, 6), h = I(3, 4), sk = I(1, 2);
+      return G.makeCCW([{ x: 0, y: 0 }, { x: b, y: 0 }, { x: b + sk, y: h }, { x: sk, y: h }]);
+    },
+    rhombus: () => {
+      const p = I(2, 3), q = I(2, 3);
+      return G.makeCCW([{ x: -p, y: 0 }, { x: 0, y: -q }, { x: p, y: 0 }, { x: 0, y: q }]);
+    },
+    trapezoid: () => {
+      const a = W / 2, b = I(3, 4), h = I(3, 4), o = I(0, a - b);
+      return G.makeCCW([{ x: 0, y: 0 }, { x: a, y: 0 }, { x: o + b, y: h }, { x: o, y: h }]);
+    },
+    isoTrapezoid: () => {
+      const bt = I(3, 4), a = bt + 2 * I(1, 2), h = I(3, 4), o = (a - bt) / 2;
+      return G.makeCCW([{ x: 0, y: 0 }, { x: a, y: 0 }, { x: o + bt, y: h }, { x: o, y: h }]);
+    },
+    rightTrapezoid: () => {
+      const a = I(5, 7), b = I(3, 4), h = I(3, 4);
+      return G.makeCCW([{ x: 0, y: 0 }, { x: a, y: 0 }, { x: b, y: h }, { x: 0, y: h }]);
+    }
+  };
+
+  /* 整数平移，使图形尽量居中（平移量取整数 → 顶点仍是格点） */
+  function placeOnGrid(pts) {
+    const b = G.bbox(pts);
+    const dx = Math.round(W / 2 - (b.x0 + b.x1) / 2);
+    const dy = Math.round(H / 2 - (b.y0 + b.y1) / 2);
+    if (!dx && !dy) return pts;
+    return pts.map((p) => Object.assign({}, p, { x: p.x + dx, y: p.y + dy }));
+  }
+
+  /* 简单多边形检测（用于把顶点取整后校验） */
+  function segInt(a, b, c, d) {
+    const rx = b.x - a.x, ry = b.y - a.y;
+    const sx = d.x - c.x, sy = d.y - c.y;
+    const den = rx * sy - ry * sx;
+    if (Math.abs(den) < 1e-12) return false;
+    const t = ((c.x - a.x) * sy - (c.y - a.y) * sx) / den;
+    const u = ((c.x - a.x) * ry - (c.y - a.y) * rx) / den;
+    return t > 1e-9 && t < 1 - 1e-9 && u > 1e-9 && u < 1 - 1e-9;
+  }
+  function isSimplePoly(pts) {
+    const n = pts.length;
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j < n; j++) {
+        if ((i + 1) % n === j || (j + 1) % n === i) continue;
+        if (segInt(pts[i], pts[(i + 1) % n], pts[j], pts[(j + 1) % n])) return false;
+      }
+    }
+    return true;
+  }
+
+  /* 随机多边形：先随机生成，再取整到格点，校验凸性与边长 */
+  function intPolygon(n) {
+    for (let t = 0; t < 60; t++) {
+      const pts = G.regularPolygon(n, 0, 0, rnd(2.7, 3.2), Math.random() * Math.PI * 2, 0.1);
+      const rp = pts.map((p) => ({ x: Math.round(p.x), y: Math.round(p.y) }));
+      if (!G.isConvex(rp) || !validEdit(rp,"polygon")) continue;
+      if (Math.abs(G.polyArea(rp)) < 7) continue;
+      let ok = true;
+      for (let k = 0; k < n; k++) if (G.dist(rp[k], rp[(k + 1) % n]) < 1.2) { ok = false; break; }
+      if (!ok) continue;
+      return rp;
+    }
+    return null;
+  }
+
+  /* 随机星形：顶点取整到格点 */
+  function intStarPoly(n) {
+    for (let t = 0; t < 60; t++) {
+      const R = 3 + (t % 3) * 0.2;
+      const rin = (R * Math.cos((2 * Math.PI) / n)) / Math.cos(Math.PI / n);
+      const pts = G.starPolygon(n, 0, 0, R, rin, -Math.PI / 2 + t * 0.11);
+      const rp = pts.map((p) => ({ x: Math.round(p.x), y: Math.round(p.y) }));
+      let ok = true;
+      for (let k = 0; k < rp.length; k++) if (G.dist(rp[k], rp[(k + 1) % rp.length]) < 1) { ok = false; break; }
+      if (!ok) continue;
+      if (!validEdit(rp,"concave")) continue;
+      if (Math.abs(G.polyArea(rp)) < 8) continue;
+      return rp;
+    }
+    return null;
+  }
+
+  /* ---------------- 变换矩阵 ---------------- */
+  const idM = () => ({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 });
+  const isIdM = (m) => m.a === 1 && m.b === 0 && m.c === 0 && m.d === 1 && m.e === 0 && m.f === 0;
+  function mulM(m1, m2) {
+    return {
+      a: m1.a * m2.a + m1.c * m2.b,
+      b: m1.b * m2.a + m1.d * m2.b,
+      c: m1.a * m2.c + m1.c * m2.d,
+      d: m1.b * m2.c + m1.d * m2.d,
+      e: m1.a * m2.e + m1.c * m2.f + m1.e,
+      f: m1.b * m2.e + m1.d * m2.f + m1.f
+    };
+  }
+  const transM = (x, y) => ({ a: 1, b: 0, c: 0, d: 1, e: x, f: y });
+  function rotAbout(cx, cy, t) {
+    const c = Math.cos(t), s = Math.sin(t);
+    return { a: c, b: s, c: -s, d: c, e: cx - c * cx + s * cy, f: cy - s * cx - c * cy };
+  }
+  function scaleAbout(cx, cy, sx, sy) {
+    return { a: sx, b: 0, c: 0, d: sy, e: cx - sx * cx, f: cy - sy * cy };
+  }
+  function matStr(m) {
+    if (!m) return '';
+    return `matrix(${m.a.toFixed(5)} ${m.b.toFixed(5)} ${m.c.toFixed(5)} ${m.d.toFixed(5)} ${m.e.toFixed(4)} ${m.f.toFixed(4)})`;
+  }
+  const worldPts = (pc) => G.transformPts(pc.pts, pc.m);
+
+  /* ---------------- 状态 ---------------- */
+  const state = {
+    kind: 'random',
+    realKind: 'equilateral',
+    name: '',
+    note: '',
+    ngon: 6,
+    poly0: null,
+    meta: {},
+    pieces: [],
+    cuts: [],
+    history: [], future: [], showDims: true, hint: false, fitted: true,
+    confirmed: false,
+    mode: 'cut',
+    sel: -1,
+    cutStart: null,
+    hoverBoundary: null,
+    cursorWorld: null,
+    tdrag: null,
+    snapSegs: null,
+    corners: [],
+    showGrid: true,
+    showAngles: false,
+    hoverV: null,
+    hoverKey: ''
+  };
+
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const fmt = (x, d) => (Math.round(x * 100) / 100).toFixed(d === undefined ? 2 : d);
+  function measured(value, approximate = false) {
+    const shown = String(Number(fmt(value)));
+    return (approximate || Math.abs(value - Number(shown)) > 1e-8 ? '≈' : '') + shown;
+  }
+  const numChar = (i) => String.fromCharCode(65 + i);
+  const pct = (a, t) => (t > 0 ? ((a / t) * 100).toFixed(1).replace(/\.0$/, '') + '%' : '—');
+
+  /* ---------------- SVG 工具 ---------------- */
+  function mk(tag, attrs, parent) {
+    const n = document.createElementNS(NS, tag);
+    if (attrs) for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  function pathD(pts) {
+    let d = 'M' + pts[0].x.toFixed(3) + ' ' + pts[0].y.toFixed(3);
+    for (let i = 1; i < pts.length; i++) d += 'L' + pts[i].x.toFixed(3) + ' ' + pts[i].y.toFixed(3);
+    return d + 'Z';
+  }
+  function centerAt(pts, cx, cy) {
+    const b = G.bbox(pts);
+    const dx = cx - (b.x0 + b.x1) / 2, dy = cy - (b.y0 + b.y1) / 2;
+    return pts.map((p) => Object.assign({}, p, { x: p.x + dx, y: p.y + dy }));
+  }
+
+  /* ---------------- 建图形 ---------------- */
+  function buildShape(kind, preset = false) {
+    clearGesture(); stopToast();
+    state.kind = kind;
+    const real = kind === 'random' ? SHAPE_KINDS[Math.floor(Math.random() * SHAPE_KINDS.length)] : kind;
+    state.realKind = real;
+    let poly, name = '', meta = {}, note = SHAPE_NOTE[real] || '';
+    let needPlace = true;
+
+    if (preset && typeof preset==='object') {
+      poly=preset.points.map(p=>({...p})); name=preset.name; needPlace=false;
+      if(preset.circle)meta.circle={...preset.circle};
+    } else if (preset) { poly = G.rectangle(6, 4); name = '长方形'; } else if (real === 'circle') {
+      /* 圆心取格点，半径取整数 → 左右上下四个点也在格点上 */
+      const r = Math.random() < 0.5 ? 2 : 3;
+      const ccx = W / 2, ccy = H / 2;
+      poly = G.circlePoints(ccx, ccy, r, 360);
+      meta = { circle: { cx: ccx, cy: ccy, r } };
+      name = '圆形';
+      needPlace = false;
+    } else if (real === 'concave') {
+      if (Math.random() < 0.55) {
+        const n = Math.random() < 0.55 ? 5 : 6;
+        poly = intStarPoly(n) || G.starPolygon(n, 0, 0, 3, 1.15, -Math.PI / 2);
+        name = (CN[n] || n) + '角星';
+      } else {
+        const w = I(5, 6), h = I(4, 5), a = I(2, 3), b = I(2, 3);
+        poly = G.lShape(0, 0, w, h, a, b, Math.random() < 0.5);
+        name = 'L 形';
+      }
+    } else if (real === 'regular') {
+      const n = clamp(state.ngon, 3, 12);
+      state.ngon = n;
+      const ccx = W / 2, ccy = H / 2;
+      /* 正四边形取整数半径，四个顶点正好在格点上；其它正多边形只能保证中心在格点 */
+      const R = n === 4 ? I(2, 3) : rnd(2.75, 3.15);
+      poly = G.regularPolygon(n, ccx, ccy, R, -Math.PI / 2, 0);
+      name = n === 3 ? '正三角形' : n === 4 ? '正方形' : '正' + (CN[n] || n) + '边形';
+      needPlace = false;
+    } else if (real === 'star') {
+      const n = clamp(state.ngon, 5, 12);
+      state.ngon = n;
+      const R = rnd(2.9, 3.2);
+      const rin = (R * Math.cos((2 * Math.PI) / n)) / Math.cos(Math.PI / n);
+      poly = G.starPolygon(n, W / 2, H / 2, R, rin, -Math.PI / 2);
+      name = '正' + (CN[n] || n) + '角星';
+      needPlace = false;
+    } else if (real === 'polygon') {
+      const n = clamp(state.ngon, 3, 12);
+      state.ngon = n;
+      poly = intPolygon(n) || G.regularPolygon(n, 0, 0, rnd(2.6, 3.1), Math.random() * Math.PI * 2, 0.09);
+      name = n === 3 ? '三角形' : (CN[n] || n) + '边形';
+    } else {
+      poly = BUILDERS[real]();
+      name = SHAPE_NAME[real];
+    }
+    if (needPlace) poly = placeOnGrid(poly);
+    if (real !== 'circle') poly = poly.map((q) => Object.assign({}, q, { corner: true }));
+
+    state.name = name;
+    state.note = note;
+    state.meta = meta;
+    state.poly0 = poly;
+    state.pieces = [{
+      pts: poly, m: idM(), fromCircle: real === 'circle', circle: meta.circle || null,
+      lp: null, seams: [], fresh: false,
+      desc: real === 'circle' ? '圆形' : G.classifyShape(poly)
+    }];
+    state.cuts = [];
+    state.history = []; state.future = []; state.hint = false; state.fitted = true;
+    state.confirmed = false;
+    state.mode = 'cut';
+    state.sel = -1;
+    state.cutStart = null;
+    state.hoverBoundary = null;
+    state.cursorWorld = null;
+    state.tdrag = null;
+    state.corners = cornersOf(state.pieces);
+    const nInput = $('#shapeN');
+    const isStar = real === 'star';
+    nInput.value = state.ngon;
+    nInput.min = isStar ? 5 : 3;
+    $('#shapeCountRow').hidden = !['regular', 'star', 'polygon'].includes(real);
+    $('#shapeCountLabel').textContent = isStar ? '角数' : '边数';
+    $('#shapeCountRange').textContent = isStar ? '5–12 角' : '3–12 边';
+    const sel = document.getElementById('shapeSelect');
+    if (sel) sel.value = kind;
+    renderAll();
+  }
+
+  /* ---------------- 数据 ---------------- */
+  function origStats() {
+    const p = state.poly0;
+    if (state.meta.circle) {
+      const r = state.meta.circle.r;
+      return { isCircle: true, r, d: r * 2, area: Math.PI * r * r, perim: 2 * Math.PI * r, n: 0, angles: 0 };
+    }
+    return {
+      isCircle: false,
+      n: p.length,
+      area: Math.abs(G.polyArea(p)),
+      perim: G.polyPerim(p),
+      angles: (p.length - 2) * 180
+    };
+  }
+
+
+  // 编辑时只允许简单、有面积且每个顶点确实转向的轮廓。所有坐标均为局部厘米。
+  function validEdit(pts, kind, pc) {
+    if (!Array.isArray(pts) || pts.length < 3 ||
+        !pts.every(p => p && Number.isFinite(p.x) && Number.isFinite(p.y))) return false;
+    const n = pts.length;
+    const area = G.polyArea(pts);
+    if (!Number.isFinite(area) || Math.abs(area) < 0.01) return false;
+    // 编辑圆时输入来自 circlePoints，等角采样。圆的半径可变，因此从新轮廓求圆心。
+    if (kind === 'circle') {
+      const c = G.polyCentroid(pts), r = G.dist(c, pts[0]);
+      const step = Math.sign(area) * 2 * Math.PI / n;
+      const cos = Math.cos(step), sin = Math.sin(step);
+      return r > 0 && pts.every((p, i) => {
+        const x = p.x - c.x, y = p.y - c.y, q = pts[(i + 1) % n];
+        return Math.abs(c.x + x * cos - y * sin - q.x) < 1e-7 &&
+               Math.abs(c.y + x * sin + y * cos - q.y) < 1e-7;
+      });
+    }
+
+    const eps = 1e-8;
+    const eq = (a, b) => Math.abs(a - b) <= eps * Math.max(1, Math.abs(a), Math.abs(b));
+    const cross = (a, b) => a.x * b.y - a.y * b.x;
+    const dot = (a, b) => a.x * b.x + a.y * b.y;
+    const edges = pts.map((p, i) => G.sub(pts[(i + 1) % n], p));
+    const lengths = edges.map(e => Math.hypot(e.x, e.y));
+    if (lengths.some(d => d < 1e-5)) return false;
+    const u = edges.map(G.unit);
+    const turns = u.map((v, i) => cross(v, u[(i + 1) % n]) * Math.sign(area));
+    if (turns.some(t => Math.abs(t) <= eps)) return false;
+
+    // 非相邻边不得交叉、重叠或相切，含顶点正好落在另一条边上的情况。
+    function side(i, p) {
+      const d = cross(u[i], G.sub(p, pts[i]));
+      return Math.abs(d) <= eps ? 0 : Math.sign(d);
+    }
+    for (let i = 0; i < n; i++) {
+      const a = pts[i], b = pts[(i + 1) % n];
+      for (let j = i + 2; j < n; j++) {
+        if (i === 0 && j === n - 1) continue;
+        const c = pts[j], d = pts[(j + 1) % n];
+        if (Math.max(a.x, b.x) + eps < Math.min(c.x, d.x) ||
+            Math.max(c.x, d.x) + eps < Math.min(a.x, b.x) ||
+            Math.max(a.y, b.y) + eps < Math.min(c.y, d.y) ||
+            Math.max(c.y, d.y) + eps < Math.min(a.y, b.y)) continue;
+        if (side(i, c) * side(i, d) <= 0 && side(j, a) * side(j, b) <= 0) return false;
+      }
+    }
+
+    const rightAt = i => Math.abs(dot(u[i], u[(i + 1) % n])) <= eps;
+    const equalSides = lengths.every(d => eq(d, lengths[0]));
+    if (kind === 'right') return n === 3 && u.some((v, i) => rightAt(i));
+    if (kind === 'isosceles') return n === 3 && lengths.some((d, i) => eq(d, lengths[(i + 1) % n]));
+    if (kind === 'concave') return turns.some(t => t < 0);
+    if (kind === 'regular' || kind === 'star') {
+      if (!equalSides) return false;
+      const regular = kind === 'regular';
+      if (!regular && (n < 10 || n % 2 !== 0)) return false;
+      return turns.every((t, i) => {
+        const k = regular ? 0 : i % 2;
+        return (regular ? t > 0 : t * turns[(i + 1) % n] < 0) &&
+          eq(dot(u[i], u[(i + 1) % n]), dot(u[k], u[k + 1]));
+      });
+    }
+    if (kind === 'polygon') return !pc?.pts || n === pc.pts.length;
+    if (n !== 4) return false;
+    const p02 = Math.abs(cross(u[0], u[2])) <= eps;
+    const p13 = Math.abs(cross(u[1], u[3])) <= eps;
+    if (kind === 'rect') return p02 && p13 && rightAt(0);
+    if (kind === 'parallelogram') return p02 && p13;
+    if (kind === 'rhombus') return p02 && p13 && equalSides;
+    if (p02 === p13) return false; // 梯形恰有一组对边平行
+    if (kind === 'isoTrapezoid') return p02 ? eq(lengths[1], lengths[3]) : eq(lengths[0], lengths[2]);
+    if (kind === 'rightTrapezoid') return u.some((v, i) => rightAt(i));
+    return kind === 'trapezoid';
+  }
+
+  // 以圆心为原点累加有向面积。弧边计扇形和弧长，刀口计三角形和线段长。
+  // 同一刀口在两块中的方向相反，故面积相消而周长计算两遍，翻面也适用。
+  // 任意切点仍由采样边确定，分块数值存在微小定位误差。整圆与过采样点的直径切分无此误差。
+  function arcStats(pc) {
+    const pts = pc.pts;
+    if (!pc.fromCircle || !pc.circle) {
+      return { area: Math.abs(G.polyArea(pts)), perim: G.polyPerim(pts) };
+    }
+    const { cx, cy, r } = pc.circle;
+    let doubleArea = 0, perim = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length];
+      const ax = a.x - cx, ay = a.y - cy, bx = b.x - cx, by = b.y - cy;
+      const cross = ax * by - ay * bx;
+      if (arcEdge(a, b) !== undefined) {
+        const theta = Math.atan2(cross, ax * bx + ay * by);
+        doubleArea += r * r * theta;
+        perim += r * Math.abs(theta);
+      } else {
+        doubleArea += cross;
+        perim += G.dist(a, b);
+      }
+    }
+    return { area: Math.abs(doubleArea) / 2, perim };
+  }
+
+  function pieceArea(pc) { return arcStats(pc).area; }
+  function pieceInfos() {
+    return state.pieces.map((pc, i) => ({
+      i, ...arcStats(pc),
+      color: COLORS[i % COLORS.length], desc: pc.desc
+    }));
+  }
+
+  function arcEdge(a, b) {
+    if (!a.arcEdges || !b.arcEdges) return undefined;
+    return a.arcEdges.find((edge) => b.arcEdges.includes(edge));
+  }
+
+  function worldCircle(pc) {
+    if (!pc.circle) return null;
+    const { cx, cy, r } = pc.circle;
+    const center = G.applyM(pc.m, { x: cx, y: cy });
+    return { cx: center.x, cy: center.y, r };
+  }
+
+  function describeRing(pts, circle) {
+    if (!circle) return G.classifyShape(pts);
+    const n = pts.length;
+    const isArc = pts.map((p, i) => arcEdge(p, pts[(i + 1) % n]) !== undefined);
+    if (isArc.every(Boolean)) return '圆形';
+    if (!isArc.some(Boolean)) return G.classifyShape(pts);
+    const arcs = isArc.filter((arc, i) => arc && !isArc[(i + n - 1) % n]).length;
+    const straights = isArc.filter((arc) => !arc).length;
+    if (arcs === 1 && straights === 1) {
+      const i = isArc.indexOf(false);
+      const a = pts[i], b = pts[(i + 1) % n];
+      const midpoint = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      const center = { x: circle.cx, y: circle.cy };
+      const isDiameter = G.dist(midpoint, center) < circle.r * 0.001
+        && Math.abs(G.dist(a, b) - 2 * circle.r) < circle.r * 0.002;
+      return isDiameter ? '半圆' : '弓形';
+    }
+    if (arcs===1 && straights===2 && pts.some((p,i)=>!isArc[i] && !isArc[(i+n-1)%n]
+      && Math.hypot(p.x-circle.cx,p.y-circle.cy)<1e-6)) return '扇形';
+    if (arcs === 1) return '弧 + ' + straights + ' 条直边';
+    return arcs + ' 段弧 + ' + straights + ' 条直边';
+  }
+
+  function seamTotal() { return state.cuts.reduce((s, c) => s + c.seamLen, 0); }
+
+  function cornersOf(pieces) {
+    const out = [];
+    for (const pc of pieces) {
+      const pts = worldPts(pc), n = pts.length;
+      for (let i = 0; i < n; i++) {
+        const a = pts[(i - 1 + n) % n], b = pts[i], c = pts[(i + 1) % n];
+        const ux = a.x - b.x, uy = a.y - b.y, vx = c.x - b.x, vy = c.y - b.y;
+        const lu = Math.hypot(ux, uy) || 1, lv = Math.hypot(vx, vy) || 1;
+        const ang = Math.acos(Math.max(-1, Math.min(1, (ux * vx + uy * vy) / (lu * lv))));
+        if (ang > 0.35) out.push({ x: b.x, y: b.y });
+      }
+    }
+    return out;
+  }
+
+  /* ---------------- 渲染 ---------------- */
+  function renderAll() {
+    renderPieces();
+    renderFace();
+    renderMeasures();
+    renderMarks();
+    renderSelection();
+    renderPreview();
+    updateHead();
+    renderPanel();
+    state.pieces.forEach((p) => { p.fresh = false; });
+  }
+
+  function renderPieces() {
+    const layer = $('#piecesLayer');
+    layer.innerHTML = '';
+    const order = state.pieces.map((_, i) => i);
+    if (state.sel >= 0 && state.mode === 'move') {
+      const k = order.indexOf(state.sel);
+      if (k >= 0) { order.splice(k, 1); order.push(state.sel); }
+    }
+    for (const i of order) {
+      const pc = state.pieces[i];
+      const g = mk('g', { 'data-i': i, transform: matStr(pc.m) }, layer);
+      const p = mk('path', {
+        d: pathD(pc.pts),
+        fill: COLORS[i % COLORS.length],
+        stroke: '#22324F',
+        'stroke-width': '0.055',
+        'stroke-linejoin': 'round',
+        filter: 'url(#pieceShadow)'
+      }, g);
+      p.setAttribute('class', 'piece' + (pc.fresh ? ' pop' : ''));
+      if (pc.fresh) p.style.animationDelay = (i * 0.035) + 's';
+      for (const seg of pc.seams || []) {
+        mk('line', {
+          x1: seg[0].x.toFixed(3), y1: seg[0].y.toFixed(3),
+          x2: seg[1].x.toFixed(3), y2: seg[1].y.toFixed(3),
+          stroke: '#c13733', 'stroke-width': '0.076', 'stroke-dasharray': '0.17 0.13',
+          'stroke-linecap': 'round', opacity: '0.95', class: 'seamline'
+        }, g);
+      }
+      if (state.showAngles) drawAngleMarks(g, pc);
+    }
+  }
+
+  /* 原图的角还完整保留时，画一个角符号（直角用直角符号） */
+  function drawAngleMarks(g, pc) {
+    if (pieceArea(pc) < 0.5) return;
+    const pts = pc.pts;
+    const n = pts.length;
+    for (let i = 0; i < n; i++) {
+      const p = pts[i];
+      if (!p.corner) continue;
+      const prev = pts[(i - 1 + n) % n], next = pts[(i + 1) % n];
+      const l1 = G.dist(prev, p), l2 = G.dist(next, p);
+      if (l1 < 0.12 || l2 < 0.12) continue;
+      const a1 = Math.atan2(prev.y - p.y, prev.x - p.x);
+      const a2 = Math.atan2(next.y - p.y, next.x - p.x);
+      let d = a2 - a1;
+      while (d > Math.PI) d -= 2 * Math.PI;
+      while (d < -Math.PI) d += 2 * Math.PI;
+      const r = Math.max(0.1, Math.min(0.3, 0.22 * Math.min(l1, l2)));
+      const deg = (Math.abs(d) * 180) / Math.PI;
+      let path;
+      if (Math.abs(deg - 90) < 1e-5 && ((p.x - prev.x) * (next.y - p.y) - (p.y - prev.y) * (next.x - p.x)) * G.polyArea(pts) > 0) {
+        const x1 = p.x + Math.cos(a1) * r, y1 = p.y + Math.sin(a1) * r;
+        const x2 = p.x + Math.cos(a2) * r, y2 = p.y + Math.sin(a2) * r;
+        path = 'M' + x1.toFixed(3) + ' ' + y1.toFixed(3) + 'L' + (x1 + x2 - p.x).toFixed(3) + ' ' + (y1 + y2 - p.y).toFixed(3) + 'L' + x2.toFixed(3) + ' ' + y2.toFixed(3);
+      } else {
+        const inside = (dd) => {
+          const mid = a1 + dd / 2;
+          return G.pointInPoly(pts, { x: p.x + Math.cos(mid) * r * 0.55, y: p.y + Math.sin(mid) * r * 0.55 });
+        };
+        let dd = d;
+        if (!inside(dd)) dd = d > 0 ? d - 2 * Math.PI : d + 2 * Math.PI;
+        const x1 = p.x + Math.cos(a1) * r, y1 = p.y + Math.sin(a1) * r;
+        const x2 = p.x + Math.cos(a1 + dd) * r, y2 = p.y + Math.sin(a1 + dd) * r;
+        const large = Math.abs(dd) > Math.PI ? 1 : 0;
+        const sweep = dd > 0 ? 1 : 0;
+        path = 'M' + x1.toFixed(3) + ' ' + y1.toFixed(3) + 'A' + r.toFixed(3) + ' ' + r.toFixed(3) + ' 0 ' + large + ' ' + sweep + ' ' + x2.toFixed(3) + ' ' + y2.toFixed(3);
+      }
+      mk('path', {
+        d: path, fill: 'none', stroke: '#22324F', 'stroke-width': '0.03',
+        'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: '0.72', class: 'amark'
+      }, g);
+    }
+  }
+
+  function renderFace() {
+    const layer = $('#faceLayer');
+    layer.innerHTML = '';
+    if (state.cuts.length > 0 || state.pieces.length !== 1) return;
+    const pc = state.pieces[0];
+    const pts = pc.pts;
+    const c = pc.fromCircle ? G.polyCentroid(pts) : G.innerPoint(pts);
+    const bb = G.bbox(pts);
+    const s = Math.max(0.6, Math.min(1.2, Math.min(bb.w, bb.h) / 5));
+    const g = mk('g', { id: 'faceG', class: 'face', transform: matStr(pc.m) }, layer);
+    for (const dx of [-0.56, 0.56]) {
+      mk('ellipse',{cx:c.x+dx*s*1.29,cy:c.y+.18*s,rx:.19*s,ry:.105*s,fill:'#f48754', opacity:'.83'},g);
+      mk('ellipse', {
+        cx: (c.x + dx * s).toFixed(3), cy: (c.y - 0.06 * s).toFixed(3),
+        rx: (0.13 * s).toFixed(3), ry: (0.17 * s).toFixed(3),
+        fill: '#203449', class: 'eye'
+      }, g);
+    }
+    mk('path', {
+      d: `M${(c.x - 0.42 * s).toFixed(3)} ${(c.y + 0.2 * s).toFixed(3)} q${(0.42 * s).toFixed(3)} ${(0.38 * s).toFixed(3)} ${(0.84 * s).toFixed(3)} 0`,
+      fill: 'none', stroke: '#22324F', 'stroke-width': (0.075 * s).toFixed(3), 'stroke-linecap': 'round'
+    }, g);
+  }
+
+  function renderMarks() {
+    const layer = $('#labelLayer');
+    layer.innerHTML = '';
+    const many = state.pieces.length > 6;
+    const showNum = state.pieces.length > 1;
+    const line=state.hint && nextGuide();
+    const guide=line && [{x:line[0],y:line[1]},{x:line[2],y:line[3]}];
+    state.pieces.forEach((pc, i) => {
+      if (!showNum) return;
+      const area = pieceArea(pc);
+      if (area < 0.7) return;
+      if (!pc.lp) pc.lp = G.innerPoint(pc.pts);
+      const p = G.applyM(pc.m, pc.lp);
+      if(guide && G.distToSeg(p,...guide)<Math.max(.34,px(13)))return;
+      const tiny = area < 2.2;
+      const showArea = state.showDims && !guide && !tiny && G.distToBoundary(pc.pts, pc.lp) >= Math.max(.56,px(18)) && px(10) <= .44;
+      const ny = showArea ? -Math.max(.19,px(7)) : 0;
+      const t = mk('text', {
+        id: 'num-' + i,
+        x: p.x.toFixed(3), y: (p.y + ny).toFixed(3),
+        'text-anchor': 'middle', 'dominant-baseline': 'central',
+        'font-size': Math.max(tiny?.30:many?.36:.44,px(tiny?10:13)),
+        'font-weight': '800', fill: '#22324F', stroke: '#FFFCF3',
+        'stroke-width': '0.085', 'paint-order': 'stroke', class: 'mark'
+      }, layer);
+      t.textContent = numChar(i);
+      pc._off = { ny, ay: Math.max(.26,px(8)), af: Math.max(.245,px(10)) };
+      if (showArea) {
+        const s = mk('text', {
+          id: 'area-' + i,
+          x: p.x.toFixed(3), y: (p.y + pc._off.ay).toFixed(3),
+          'text-anchor': 'middle', 'dominant-baseline': 'central',
+          'font-size': pc._off.af, 'font-weight': '700', fill: '#3B4A66',
+          stroke: '#FFFCF3', 'stroke-width': '0.06', 'paint-order': 'stroke', class: 'mark'
+        }, layer);
+        s.textContent = measured(area, pc.fromCircle) + ' cm²';
+        // 量取实际排版后的宽度，连同描边一起检查，避免数字压住刀口。
+        const ring=worldPts(pc);
+        const half=s.getComputedTextLength()/2+px(3),dy=pc._off.af*.61+px(2);
+        const fits=[-half,0,half].every(dx=>[-dy,dy].every(offset=>
+          G.pointInPoly(ring,{x:p.x+dx,y:p.y+pc._off.ay+offset})));
+        if(!fits){
+          s.remove();pc._off.ny=0;t.setAttribute('y',p.y.toFixed(3));
+        }
+      }
+    });
+    // 在小屏上，等分题里的同组图形统一标注，避免只有少数格子挤得下数字。
+    if(mission>=0 && showNum && state.showDims){
+      const labels=layer.querySelectorAll('[id^="area-"]');
+      if(labels.length && labels.length<state.pieces.length && equal(pieceInfos(),state.pieces.length)){
+        labels.forEach(el=>el.remove());
+        state.pieces.forEach((pc,i)=>{
+          const tag=layer.querySelector('#num-'+i);
+          if(!tag)return;
+          pc._off.ny=0;
+          tag.setAttribute('y',G.applyM(pc.m,pc.lp).y.toFixed(3));
+        });
+      }
+    }
+  }
+
+  function handlePos(pc) {
+    const b = G.bbox(worldPts(pc));
+    const hx = (b.x0 + b.x1) / 2;
+    const hy = b.y0 - 0.46 < 0.3 ? b.y1 + 0.46 : b.y0 - 0.46;
+    return { x: hx, y: hy };
+  }
+
+  function renderSelection() {
+    const layer = $('#selLayer');
+    layer.innerHTML = '';
+    if (state.mode === 'resize') {
+      const pc0 = state.pieces[0];
+      if (!pc0) return;
+      const verts = worldPts(pc0);
+      for (const [k, v] of verts.entries()) { if (!pc0.fromCircle || k % 90 === 0) dot(layer, v, true); }
+      mk('path', {
+        d: pathD(worldPts(pc0)), fill: 'none', stroke: '#D9A537', 'stroke-width': '0.045',
+        'stroke-dasharray': '0.13 0.12', 'stroke-linejoin': 'round'
+      }, layer);
+      if (state.hoverV) {
+        mk('circle', {
+          cx: state.hoverV.x.toFixed(3), cy: state.hoverV.y.toFixed(3), r: '0.2',
+          fill: '#FFFCF3', stroke: '#22324F', 'stroke-width': '0.05', class: 'vhandle'
+        }, layer);
+        mk('circle', {
+          cx: state.hoverV.x.toFixed(3), cy: state.hoverV.y.toFixed(3), r: '0.075',
+          fill: '#D9A537'
+        }, layer);
+      }
+      return;
+    }
+    const i = state.sel;
+    if (i < 0 || state.mode !== 'move' || !state.pieces[i]) return;
+    const pc = state.pieces[i];
+    const wp = worldPts(pc);
+    mk('path', {
+      d: pathD(wp), fill: 'none', stroke: '#1a59db', 'stroke-width': '0.089',
+      'stroke-dasharray': '0.16 0.12', 'stroke-linejoin': 'round'
+    }, layer);
+    if (state.snapSegs) {
+      for (const sg of state.snapSegs) {
+        mk('line', {
+          x1: sg[0].x.toFixed(3), y1: sg[0].y.toFixed(3),
+          x2: sg[1].x.toFixed(3), y2: sg[1].y.toFixed(3),
+          stroke: '#E8B23F', 'stroke-width': '0.11', 'stroke-linecap': 'round', opacity: '0.95'
+        }, layer);
+      }
+    }
+    const h = handlePos(pc);
+    const c = G.polyCentroid(wp);
+    mk('line', {
+      x1: c.x.toFixed(3), y1: c.y.toFixed(3), x2: h.x.toFixed(3), y2: h.y.toFixed(3),
+      stroke: '#D9A537', 'stroke-width': '0.03', 'stroke-dasharray': '0.07 0.09', opacity: '0.85'
+    }, layer);
+    mk('circle', { cx: h.x.toFixed(3), cy: h.y.toFixed(3), r: Math.max(.2, px(10)), fill: '#FFFCF3', stroke: '#22324F', 'stroke-width': '0.05' }, layer);
+    const t = mk('text', {
+      x: h.x.toFixed(3), y: h.y.toFixed(3), 'text-anchor': 'middle', 'dominant-baseline': 'central',
+      'font-size': Math.max(.27,px(12)), fill: '#22324F', 'font-weight': '700'
+    }, layer);
+    t.textContent = '↻';
+  }
+
+  function renderPreview() {
+    const layer = $('#previewLayer');
+    layer.innerHTML = '';
+    $('#stageWrap').classList.toggle('cutting', state.mode === 'cut');
+    const a = state.cutStart;
+    const hb = state.hoverBoundary;
+    const previewHint = $('#previewHint');
+    const preview = a && hb && G.dist(a, hb) >= 0.3 ? cutPlan(a, hb) : null;
+    const message = preview?.message || (preview?.next ? '切口 ' + measured(preview.seamLen, !!state.meta.circle) + ' cm　·　切后 ' + preview.next.length + ' 块' : '');
+    previewHint.classList.toggle('valid', !!preview?.next);
+    if (previewHint.textContent !== message) previewHint.textContent = message;
+    previewHint.hidden = !message;
+    if (state.mode !== 'cut') return;
+    if (!a) {
+      /* 还没选起点：在边界上给候选空心点，不在边界上给实心红点跟随鼠标 */
+      if (hb) {
+        mk('circle', {
+          cx: hb.x.toFixed(3), cy: hb.y.toFixed(3), r: '0.11',
+          fill: 'none', stroke: '#B07A17', 'stroke-width': '0.035', 'stroke-dasharray': '0.05 0.05'
+        }, layer);
+      } else if (state.cursorWorld) {
+        mk('circle', {
+          cx: state.cursorWorld.x.toFixed(3), cy: state.cursorWorld.y.toFixed(3), r: '0.075',
+          fill: '#C25B4E', opacity: '0.9'
+        }, layer);
+      }
+      return;
+    }
+    const b = hb || state.cursorWorld || a;
+    const hasGap = Boolean(preview?.gaps?.length);
+    const ok = Boolean(preview?.next);
+    if (G.dist(a, b) > 1e-6) {
+      mk('line', {
+        x1: a.x.toFixed(3), y1: a.y.toFixed(3),
+        x2: b.x.toFixed(3), y2: b.y.toFixed(3),
+        stroke: ok || hasGap ? '#2053c8' : '#C25B4E',
+        'stroke-width': '0.055', 'stroke-dasharray': '0.18 0.14', 'stroke-linecap': 'round', opacity: '0.95'
+      }, layer);
+    }
+    if (hasGap) {
+      for (const { start, end } of preview.gaps) {
+        mk('line', {
+          x1: start.x, y1: start.y, x2: end.x, y2: end.y,
+          stroke: '#B64038', 'stroke-width': '0.08', 'stroke-linecap': 'round',
+          class: 'preview-outside'
+        }, layer);
+      }
+    }
+    /* 起点、终点都用点表示 */
+    mk('circle', { cx: a.x.toFixed(3), cy: a.y.toFixed(3), r: '0.09', fill: '#E8B23F', stroke: '#22324F', 'stroke-width': '0.035' }, layer);
+    if (G.dist(a, b) > 1e-6) {
+      mk('circle', {
+        cx: b.x.toFixed(3), cy: b.y.toFixed(3), r: '0.09',
+        fill: ok ? '#E8B23F' : '#C25B4E', stroke: ok ? '#22324F' : '#C25B4E', 'stroke-width': '0.03'
+      }, layer);
+    }
+  }
+
+
+  /* 画板读数。交互热点使用屏幕像素，几何量使用厘米。 */
+  function px(n) { return n / Math.max(1,svg.getScreenCTM()?.a || 50); }
+  function dot(layer,p,large=false){
+    mk('circle',{cx:p.x,cy:p.y,r:Math.max(large?.112:.081,px(large?6:4.2)),fill:large?'#2761db':'white',stroke:large?'white':'#223850','stroke-width':px(large?2.2:1.7),class:'anchor'},layer);
+  }
+  const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+  function keypoints(pc){
+    const pts=worldPts(pc), out=[];
+    const marks=mission>=0?tasks[mission].marks:'';
+    pts.forEach((p,i)=>{
+      const next=pts[(i+1)%pts.length], prev=pts[(i+pts.length-1)%pts.length];
+      if(arcEdge(p,next)===undefined || arcEdge(p,prev)===undefined ||
+          pc.fromCircle && ((marks==='clock' && Math.abs(Math.sin(6*Math.atan2(pc.pts[i].y-pc.circle.cy,pc.pts[i].x-pc.circle.cx)))<1e-7)
+          || Math.abs(pc.pts[i].x-pc.circle.cx)<1e-7 || Math.abs(pc.pts[i].y-pc.circle.cy)<1e-7)){
+        out.push(p);
+      }
+      if(marks==='grid' && isIdM(pc.m) && Math.abs(p.y-next.y)<1e-7){
+        for(let x=Math.floor(Math.min(p.x,next.x))+1;x<Math.max(p.x,next.x)-1e-7;x++)out.push({x,y:p.y});
+      }
+      const extraMids=mission<0 || (state.realKind!=='star' && marks!=='clock' && state.realKind!=='regular');
+      if(extraMids && (pts.length<10 || pc.fromCircle) && G.dist(p,next)>.68 && arcEdge(p,next)===undefined)out.push(mid(p,next));
+    });
+    return out;
+  }
+  function renderMeasures(){
+    const layer=$('#measureLayer');layer.replaceChildren();
+    const pc=state.pieces[0], pts=worldPts(pc), bb=G.bbox(pts);
+    $('#faceLayer').style.visibility=state.hint||state.cutStart?'hidden':'';
+    const one=state.pieces.length===1;
+    if(state.showDims && one){
+      const text=(x,y,label)=>{
+        const node=mk('text',{x,y,'text-anchor':'middle','dominant-baseline':'central','font-size':Math.max(.26,px(12)),'font-weight':700,fill:'#3e597d',stroke:'#fffdf6','stroke-width':.107,'paint-order':'stroke'},layer);
+        node.textContent=label;
+      };
+      const line=(a,b,dash)=>mk('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:'#506989','stroke-width':px(1.35),'stroke-dasharray':dash||'none'},layer);
+      if(pc.fromCircle){
+        const c=worldCircle(pc),p={x:c.cx,y:c.cy},q={x:c.cx+c.r*.6,y:c.cy-c.r*.8};
+        line(p,q,'.09 .085');
+        if(mission<0)dot(layer,p);
+        else mk('circle',{cx:p.x,cy:p.y,r:px(3.1),fill:'#223850'},layer);
+        text(clamp(q.x+Math.max(.8,px(32)),px(33),W-px(33)),clamp(q.y-.22,.28,H-.28),'r = '+measured(c.r)+' cm');
+      }else if(Math.abs(pc.m.b)<.00001 && state.realKind==='rect'){
+        const off=Math.max(.44,px(17));
+        const y=bb.y1+off < H-.2?bb.y1+off:bb.y1-off;
+        const gap=Math.max(.58,px(26));
+        const x=bb.x0-gap>px(19)?bb.x0-gap:bb.x0+gap;
+        line({x:bb.x0,y},{x:bb.x1,y});line({x,y:bb.y0},{x,y:bb.y1});
+        for(const xx of [bb.x0,bb.x1])line({x:xx,y:y-.105},{x:xx,y:y+.105});
+        for(const yy of [bb.y0,bb.y1])line({x:x-.105,y:yy},{x:x+.105,y:yy});
+        text((bb.x0+bb.x1)/2,y,measured(bb.w)+' cm');
+        text(x,(bb.y0+bb.y1)/2,measured(bb.h)+' cm');
+      }else{
+        if (['star','regular','rhombus'].includes(state.realKind)) {
+          const span=Math.max(.45,px(16));
+          const y=bb.y1+span<H-.18?bb.y1+span:Math.max(.3,bb.y0-span);
+          text(clamp((bb.x0+bb.x1)/2,1.9,W-1.9),y,'边长 '+measured(G.dist(pts[0],pts[1]))+' cm');
+        } else {
+          const placed=[],orient=Math.sign(G.polyArea(pts));
+          pts.forEach((p,i)=>{
+            const q=pts[(i+1)%pts.length], m=mid(p,q),len=G.dist(p,q);
+            if(len<.7)return;
+            const u={x:(q.y-p.y)*orient/len,y:(p.x-q.x)*orient/len};
+            const str=measured(len)+' cm', half=Math.max(.135,px(6)),wide=half*str.length*.65;
+            for(const shift of [1,1.5,2]){
+              const offset=(half*2.6+Math.abs(u.x)*wide)*shift;
+              const x=m.x+u.x*offset, y=m.y+u.y*offset;
+              if(x<wide || x>W-wide || y<.28 || y>H-.28)continue;
+              if(placed.some(pos=>Math.abs(pos.x-x)<wide+pos.wide && Math.abs(pos.y-y)<half*2.6))continue;
+              if(pts.some(z=>Math.abs(z.x-x)<wide+px(6) && Math.abs(z.y-y)<half+px(7)))continue;
+              if(G.pointInPoly(pts,{x,y})||G.distToBoundary(pts,{x,y})<half*1.35)continue;
+              text(x,y,str);placed.push({x,y,wide});break;
+            }
+          });
+        }
+      }
+    }
+    if(state.mode==='cut' && (one || state.cutStart || (mission>=0 && !noCutsLeft()))){
+      const seen=[];
+      for(const piece of state.pieces)for(const p of keypoints(piece)){
+        if(seen.some(q=>G.dist(p,q)<.3))continue;
+        seen.push(p); dot(layer,p);
+      }
+    }
+    const guide=state.hint && nextGuide();
+    if(guide){
+      const [x,y,x2,y2]=guide;
+      const line={x1:x,y1:y,x2,y2,'stroke-linecap':'round'};
+      mk('line',{...line,stroke:'white','stroke-width':px(5),'opacity':.8},layer);
+      mk('line',{...line,class:'guide',stroke:'#1c56cc','stroke-width':px(2.6),'stroke-dasharray':px(6)+' '+px(6)},layer);
+      dot(layer,{x,y},true);dot(layer,{x:x2,y:y2},true);
+    }
+  }
+  function updateHead(){
+    const n=state.pieces.length, k=state.cuts.length;
+    state.fitted=state.pieces.every(p=>isIdM(p.m));
+    $('#shapeName').textContent=state.name;
+    $('#pieceBadge').textContent=n;
+    $('#dimLabel').textContent=k?'面积':'尺寸';
+    $('#dimToggle').title=k?'在空间足够的小块上显示面积':'在画布上标注原图尺寸';$('#cutBadge').textContent=k;
+    $('#cancelPoint').hidden=!state.cutStart;
+    $('#undoBtn').disabled=!state.cutStart&&!state.history.length;
+    $('#redoBtn').disabled=!state.future.length;
+    $('#scaleHint').hidden=!state.showGrid;
+    $('#gridRect').style.display=state.showGrid?'':'none';
+    $('#faceLayer').style.visibility=state.hint||state.cutStart?'hidden':'';
+    $('#stageWrap').classList.toggle('move',state.mode==='move');
+    $('#stageWrap').classList.toggle('resize',state.mode==='resize');
+    $$('.mode-btn').forEach(b=>{
+      b.setAttribute('aria-pressed',b.dataset.mode===state.mode);
+      b.disabled=b.dataset.mode==='resize' && (k>0 || mission>=0);
+    });
+    const cb=$('#confirmBtn');
+    cb.hidden=mission>=0 && !k && state.mode==='cut';
+    cb.disabled=false;
+    if (!k) {
+      cb.innerHTML=state.mode==='cut'?'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12Q12-4 22 12 12 28 2 12Zm13 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg> 示范一刀':'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6a3.2 3.2 0 1 1-6.4 0 3.2 3.2 0 1 1 6.4 0ZM9 18a3.2 3.2 0 1 1-6.4 0 3.2 3.2 0 1 1 6.4 0ZM8 8l13 12M8 16 21 4"/></svg> 开始切割';
+    } else cb.innerHTML=state.fitted?'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v20M2 12h7M6 8l-4 4 4 4M22 12h-7m3-4 4 4-4 4"/></svg> 分开看':'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v20M2 12h7M5 8l4 4-4 4M22 12h-7m4-4-4 4 4 4"/></svg> 拼回原图';
+    const tip=$('#stageHint');
+    if(state.mode==='move' && noCutsLeft() && state.fitted)tip.textContent='选中一块，试试旋转、翻面，比较各块的形状。';
+    else if(state.mode==='resize')tip.textContent=state.meta.circle?'拖圆周上的蓝点改变半径。':'拖动蓝点调整图形，面积和周长会跟着变。';
+    else if(state.mode==='move' && noCutsLeft())tip.textContent='拖动小块试着拼一拼，也可以点「拼回原图」。';
+    else if(state.mode==='move')tip.textContent=n===1?'拖动图形，或选中后旋转、翻面。':'拖动小块试着拼一拼，点「切割」还能接着切。';
+    else if(state.cutStart)tip.textContent='把线拖到另一条边后松手，或再点一下边界。';
+    else if(noCutsLeft())tip.textContent=solved()?'挑战成功！点「分开看」观察每一块。':'刀数用完了。点「撤销」可以换一种切法。';
+    else if(state.hint && nextGuide())tip.textContent='沿蓝色虚线切第 '+(k+1)+' 刀，试试点两端的蓝点。';
+    else if(k===0)tip.textContent='从一条边拖到另一条边，或点两个白点切一刀。';
+    else if(k===6||n===12)tip.textContent='已到切割上限。分开看看，或撤销一步再试试。';
+    else tip.textContent='可以继续切，也可以点「分开看」，找找每条切口的两条新边。';
+    updateMoveBar();
+  }
+  function updateMoveBar(){
+    const i=state.sel, pc=state.pieces[i];
+    $('#moveBar').hidden=state.mode!=='move';
+    if(state.mode!=='move')return;
+    $('#selTag').textContent=pc?numChar(i)+' · '+pc.desc:'点选小块';
+    $('.mb-hint').textContent=pc?'面积 '+measured(pieceArea(pc),pc.fromCircle)+' cm²　周长 '+measured(arcStats(pc).perim,pc.fromCircle)+' cm':'可拖动、旋转或翻面';
+    $$('.tbtn').forEach(b=>b.disabled=b.dataset.act!=='resetall'&&!pc);
+  }
+  function renderPanel(){
+    const st=origStats(), infos=pieceInfos(), n=infos.length, seam=seamTotal();
+    const area=infos.reduce((s,v)=>s+v.area,0),perim=infos.reduce((s,v)=>s+v.perim,0);
+    const m=x=>measured(x,st.isCircle);
+    const stat=(title,num,unit,remark)=>`<div><span>${title}</span><strong>${num}<small>${unit}</small></strong>${remark}</div>`;
+    $('#origBody').innerHTML='<div class="metrics">'+
+      stat(n>1?'各块面积之和':'原图面积',m(area),'cm²',n>1?'<em>与原图相等</em>':'')+
+      stat(n>1?'各块周长之和':'原图周长',m(perim),'cm',n>1?'<em>原来 '+m(st.perim)+' cm</em>':'')+'</div>';
+    const body=$('#resultBody');
+    if(n===1){
+      body.innerHTML='<div class="properties">'+(st.isCircle?'半径 '+measured(st.r)+' cm　·　直径 '+measured(st.d)+' cm':st.n+' 条边　·　'+st.n+' 个顶点　·　内角和 '+st.angles+'°')+'</div>'+
+        '<div class="think"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 17c0-4-4-3-4-8a7 7 0 0 1 14 0c0 5-4 5-4 8ZM10 21h4M10 9l2 2 2-2m-2 2v5"/></svg> <div><b>猜一猜</b><p>切成两块后，面积加起来会变吗？周长呢？</p></div></div>';
+    }else{
+      const rows=infos.map(v=>`<button class="piece-row" data-part="${v.i}" aria-pressed="${state.sel===v.i}" title="选中 ${numChar(v.i)} · ${v.desc}"><span><i style="background:${v.color}">${numChar(v.i)}</i><span>${v.desc}</span></span><span>${m(v.area)}</span><span>${m(v.perim)}</span><span>${pct(v.area,area)}</span></button>`).join('');
+      const bars=infos.map(v=>`<i style="width:${100*v.area/area}%;background:${v.color}"></i>`).join('');
+      body.innerHTML=`<div class="share">${bars}</div><div class="piece-row labels"><span>小块</span><span>面积 cm²</span><span>周长 cm</span><span>占比</span></div><div class="piece-list">${rows}</div>
+        <button class="explain" id="whyBtn"><span>切口共 ${m(seam)} cm，周长多了 ${m(2*seam)} cm</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0M12 11v5m0-9v.2"/></svg></button>`;
+    }
+    $$('.palette button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.kind===state.realKind)));
+    $('#shapeCard').hidden=mission>=0;
+    $('#missionCard').hidden=mission<0;
+    $('#freeBtn').setAttribute('aria-pressed',mission<0);
+    $('#challengeBtn').setAttribute('aria-pressed',mission>=0);
+    if(mission>=0){
+      renderMission();
+      if(n===1)$('#resultBody .think p').textContent=tasks[mission].question;
+    }
+  }
+  function showSheet(title,html){
+    $('#sheetTitle').textContent=title;
+    $('#sheetContent').innerHTML=html;
+    $('#sheet').showModal();
+    $('#sheet').scrollTop=0;
+  }
+  function showDetails(){
+    const st=origStats();
+    const lines=st.isCircle?
+      ['半径 '+measured(st.r)+' cm，直径 '+measured(st.d)+' cm。','面积 = π × 半径²，周长 = 2 × π × 半径。','圆弧按扇形和弧长公式计算，圆周上的切点位置有微小近似。']:
+      [state.note,st.n+' 条边，'+st.n+' 个顶点。内角和为 ('+st.n+' − 2) × 180° = '+st.angles+'°。'];
+    showSheet('原图 · '+state.name,'<p>面积 '+measured(st.area)+' cm²　周长 '+measured(st.perim)+' cm</p>'+lines.filter(Boolean).map(v=>'<p>'+v+'</p>').join('')+'<p>“≈”表示近似值，合计使用未舍入的数值。</p>');
+  }
+  function showWhy(){
+    const st=origStats(), d=seamTotal();
+    const sumArea=pieceInfos().map(v=>Number(fmt(v.area))).join(' + ');
+    const rows=state.cuts.map((c,i)=>'<li>第 '+(i+1)+' 刀　切口长 '+measured(c.seamLen,st.isCircle)+' cm</li>').join('');
+    const val=x=>String(Number(fmt(x)));
+    const relation=[st.perim,d,st.perim+2*d].some(v=>Math.abs(v-Number(val(v)))>1e-8)||st.isCircle?'≈':'=';
+    showSheet('为什么周长会增加？',`<p>同一条切口分给两块，每块都多了一条边。把各块的周长相加，这段长度就要算两次。</p>
+      <ul>${rows}</ul><div class="sum">原周长 ＋ 2 × 切口总长<br><strong>${val(st.perim)} + 2 × ${val(d)} ${relation} ${val(st.perim+2*d)} cm</strong></div>
+      <div class="sum">各块面积之和<br><strong>${sumArea} ${st.isCircle||pieceInfos().some(v=>Math.abs(v.area-Number(fmt(v.area)))>1e-8)?'≈':'='} ${Number(fmt(st.area))} cm²</strong></div><p>各块面积之和仍是 ${measured(st.area)} cm²。拼回原图后，外圈的周长仍是 ${measured(st.perim)} cm，内部的切口不用算。</p><small>这里比较各块周长之和，移动或重叠小块都不会改变该数值。合计按未舍入的数值计算。</small>`);
+  }
+
+  function cutPlan(A, B) {
+    if (state.cuts.length >= MAX_CUTS) {
+      return { message: '已经切了 6 刀，可以先看看结果。' };
+    }
+    if (G.dist(A, B) < 0.3) return { message: '起点和终点要分开一点。' };
+
+    const next = [];
+    const gaps = [];
+    let splits = 0, seamLen = 0;
+    for (const pc of state.pieces) {
+      const ring = worldPts(pc);
+      const hits = segHits(ring, A, B);
+      if (hits.length > 2) {
+        const intervals = hits.slice(1).map((end, i) => ({
+          start: hits[i], end, inside: insideInterval(ring, hits[i], end)
+        }));
+        const inside = intervals.filter((interval) => interval.inside);
+        if (inside.length >= 2) {
+          const first = inside[0].start.t, last = inside[inside.length - 1].end.t;
+          gaps.push(...intervals.filter(({ start, end, inside }) => !inside && start.t >= first && end.t <= last));
+        }
+      }
+      if (hits.length !== 2) { next.push(pc); continue; }
+
+      const [P0, P1] = hits;
+      const length = G.dist(P0, P1);
+      const rings = length >= 0.25 && insideInterval(ring, P0, P1) ? splitRingAt(ring, P0, P1) : null;
+      if (!rings) { next.push(pc); continue; }
+
+      const circle = pc.circle;
+      splits++;
+      seamLen += length;
+      for (const ringPts of rings) {
+        const pts = ringPts.map(p => ({...p, ...worldToLocal(pc,p)}));
+        const edge = [worldToLocal(pc,P0), worldToLocal(pc,P1)];
+        const seams = inheritedSeams(pc,pts).concat([edge]);
+        next.push({
+          pts, m: {...pc.m}, fromCircle: pc.fromCircle, circle, lp: null,
+          seams, fresh: true, desc: describeRing(pts, circle)
+        });
+      }
+    }
+
+    if (gaps.length) return { gaps, message: '红色段经过图形外部。请在凹口两侧分别划刀。' };
+    if (!splits) return { message: '这一刀切不开。请选择同一块边界上的两点，让刀线穿过图形内部。' };
+    if (next.length > MAX_PIECES) return { message: '最多保留 12 块，可以先看看分割数据。' };
+    return { next, seamLen };
+  }
+
+  function doCut(A, B) {
+    if (state.confirmed) { toast('展示模式下先点「继续划刀」哦'); return; }
+    const plan = cutPlan(A, B);
+    if (!plan.next) { toast(plan.message); return; }
+
+    state.cutStart = null;
+    state.hoverBoundary = null;
+    state.cursorWorld = null;
+    remember();
+    state.pieces = plan.next;
+    state.cuts.push({ seams: [], seamLen: plan.seamLen, A, B });
+    if(noCutsLeft())state.hint=false; state.confirmed = false; state.fitted = state.pieces.every(pc => isIdM(pc.m));
+    state.sel = -1;
+    state.corners = cornersOf(state.pieces);
+    renderAll();
+    flashSeams();
+    return true;
+  }
+
+
+  function flashSeams() {
+    const layer = $('#piecesLayer');
+    layer.classList.add('seam-flash');
+    setTimeout(() => layer.classList.remove('seam-flash'), 820);
+  }
+
+  /* ---------------- 变换 ---------------- */
+  function setMode(mode) {
+    if (mode === 'resize' && mission >= 0) {toast('挑战使用固定尺寸，切换到自由实验可调整');return;}
+    if (mode === 'resize' && (state.cuts.length > 0 || state.pieces.length > 1)) {
+      toast('已经切开啦，想调整原图大小请先点「重来」');
+      return;
+    }
+    clearGesture();
+    if(mode!=='cut')state.hint=false;
+    state.confirmed = mode === 'move' && state.pieces.length > 1;
+    state.mode = mode;
+    state.cutStart = null;
+    state.hoverBoundary = null;
+    state.cursorWorld = null;
+    state.tdrag = null;
+    state.snapSegs = null;
+    state.hoverV = null;
+    state.hoverKey = '';
+    svg.style.cursor = '';
+    if (mode !== 'move') state.sel = -1;
+    renderAll();
+  }
+
+  function selectPiece(i) {
+    state.sel = i;
+    renderAll();
+  }
+
+  /* ---------- 顶点编辑：只改边长，不改图形类型 ---------- */
+  function worldToLocal(pc, p) {
+    const m = pc.m || idM();
+    const det = m.a * m.d - m.b * m.c || 1;
+    const dx = p.x - m.e, dy = p.y - m.f;
+    return { x: (m.d * dx - m.c * dy) / det, y: (-m.b * dx + m.a * dy) / det };
+  }
+
+  function angleAt(a, b, c) {
+    const ux = a.x - b.x, uy = a.y - b.y, vx = c.x - b.x, vy = c.y - b.y;
+    const lu = Math.hypot(ux, uy) || 1, lv = Math.hypot(vx, vy) || 1;
+    return (Math.acos(Math.max(-1, Math.min(1, (ux * vx + uy * vy) / (lu * lv)))) * 180) / Math.PI;
+  }
+
+  /* ---------- 网格吸附（1cm 一格） ---------- */
+  const GRID = 1;
+  function snapGridVal(v) {
+    const r = Math.round(v / GRID) * GRID;
+    return Math.abs(v - r) < 0.24 ? r : v;
+  }
+  function snapGridPoint(p) {
+    return { x: snapGridVal(p.x), y: snapGridVal(p.y) };
+  }
+  /* 把接近水平 / 竖直的边拉到网格线上 */
+  function snapAxisEdges(pts) {
+    const out = pts.map((q) => ({ x: q.x, y: q.y }));
+    const n = out.length;
+    for (let i = 0; i < n; i++) {
+      const a = out[i], b = out[(i + 1) % n];
+      if (Math.abs(b.y - a.y) < 0.2) {
+        const ny = snapGridVal((a.y + b.y) / 2);
+        a.y = ny; b.y = ny;
+      } else if (Math.abs(b.x - a.x) < 0.2) {
+        const nx = snapGridVal((a.x + b.x) / 2);
+        a.x = nx; b.x = nx;
+      }
+    }
+    return out.map((q) => ({ x: q.x, y: q.y, corner: true }));
+  }
+
+  /* 鼠标附近的顶点 / 圆周点 */
+  function nearestVertex(pc, worldP) {
+    const wp = worldPts(pc);
+    if (pc.fromCircle) {
+      const b = G.bbox(wp);
+      const c = { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 };
+      const r = Math.min(b.w, b.h) / 2;
+      const d = G.dist(worldP, c);
+      if (Math.abs(d - r) < 0.5) {
+        const ux = (worldP.x - c.x) / (d || 1), uy = (worldP.y - c.y) / (d || 1);
+        return { i: -1, p: { x: c.x + ux * r, y: c.y + uy * r }, circle: true };
+      }
+      return null;
+    }
+    let best = null, bd = Math.max(.4,px(18));
+    for (let i = 0; i < wp.length; i++) {
+      const d = G.dist(wp[i], worldP);
+      if (d < bd) { bd = d; best = { i, p: { x: wp[i].x, y: wp[i].y } }; }
+    }
+    return best;
+  }
+
+  /* 按类型改形：目标点 t（局部坐标） */
+  function editVertex(kind, pts, i, t, isCircle) {
+    const n = pts.length;
+    const c = G.polyCentroid(pts);
+    const out = (arr) => arr.map((q) => ({ x: q.x, y: q.y, corner: true }));
+
+    if (isCircle || kind === 'circle') {
+      const r = Math.max(0.6, Math.min(5.2, G.dist(t, c)));
+      return G.circlePoints(c.x, c.y, r, 360);
+    }
+
+    const uniform = () => {
+      const v = pts[i] || c;
+      const d0 = Math.max(0.08, G.dist(v, c));
+      const k = Math.max(0.3, Math.min(2.6, G.dist(t, c) / d0));
+      return out(pts.map((q) => ({ x: c.x + (q.x - c.x) * k, y: c.y + (q.y - c.y) * k })));
+    };
+
+    if (kind === 'rect') {
+      const b = G.bbox(pts);
+      const opp = { x: b.x0 + b.x1 - pts[i].x, y: b.y0 + b.y1 - pts[i].y };
+      const x0 = Math.min(opp.x, t.x), x1 = Math.max(opp.x, t.x);
+      const y0 = Math.min(opp.y, t.y), y1 = Math.max(opp.y, t.y);
+      if (x1 - x0 < 0.5 || y1 - y0 < 0.5) return null;
+      return out([{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }]);
+    }
+
+    if (kind === 'isosceles') {
+      let apex = 0;
+      for (let k = 1; k < n; k++) if (pts[k].y < pts[apex].y) apex = k;
+      const others = [0, 1, 2].filter((k) => k !== apex);
+      const axisX = pts[apex].x;
+      const baseY = (pts[others[0]].y + pts[others[1]].y) / 2;
+      let half = Math.abs(pts[others[0]].x - axisX);
+      let apexY = pts[apex].y;
+      if (i === apex) apexY = Math.min(t.y, baseY - 0.5);
+      else half = Math.max(0.35, Math.abs(t.x - axisX));
+      return out([{ x: axisX, y: apexY }, { x: axisX + half, y: baseY }, { x: axisX - half, y: baseY }]);
+    }
+
+    if (kind === 'right') {
+      let ri = 0;
+      for (let k = 1; k < n; k++) {
+        if (Math.abs(angleAt(pts[(k - 1 + n) % n], pts[k], pts[(k + 1) % n]) - 90) <
+            Math.abs(angleAt(pts[(ri - 1 + n) % n], pts[ri], pts[(ri + 1) % n]) - 90)) ri = k;
+      }
+      if (i === ri) {
+        const dx = t.x - pts[i].x, dy = t.y - pts[i].y;
+        return out(pts.map((q) => ({ x: q.x + dx, y: q.y + dy })));
+      }
+      const p0 = pts[ri], v = pts[i];
+      const ux = v.x - p0.x, uy = v.y - p0.y;
+      const L = Math.hypot(ux, uy) || 1;
+      const proj = Math.max(0.4, ((t.x - p0.x) * ux + (t.y - p0.y) * uy) / L);
+      const np = { x: p0.x + (ux / L) * proj, y: p0.y + (uy / L) * proj };
+      return out(pts.map((q, k) => (k === i ? np : { x: q.x, y: q.y })));
+    }
+
+    if (kind === 'parallelogram') {
+      const opp = (i + 2) % n;
+      const dx = t.x - pts[i].x, dy = t.y - pts[i].y;
+      return out(pts.map((q, k) => {
+        if (k === i) return { x: q.x + dx, y: q.y + dy };
+        if (k === opp) return { x: q.x - dx, y: q.y - dy };
+        return { x: q.x, y: q.y };
+      }));
+    }
+
+    if (kind === 'rhombus') {
+      const v = pts[i];
+      const ux = v.x - c.x, uy = v.y - c.y;
+      const L = Math.hypot(ux, uy) || 1;
+      const proj = Math.max(0.35, ((t.x - c.x) * ux + (t.y - c.y) * uy) / L);
+      const np = { x: c.x + (ux / L) * proj, y: c.y + (uy / L) * proj };
+      const opp = (i + 2) % n;
+      return out(pts.map((q, k) => {
+        if (k === i) return np;
+        if (k === opp) return { x: 2 * c.x - np.x, y: 2 * c.y - np.y };
+        return { x: q.x, y: q.y };
+      }));
+    }
+
+    if (kind === 'trapezoid') {
+      /* 同一条底上的另一个点（用来保持两底水平、限制底长） */
+      let partner = -1;
+      for (let k = 0; k < n; k++) {
+        if (k === i) continue;
+        if (Math.abs(pts[k].y - pts[i].y) < 0.3) { partner = k; break; }
+      }
+      /* 另一条底边的 y */
+      let otherY = null;
+      for (let k = 0; k < n; k++) {
+        if (Math.abs(pts[k].y - pts[i].y) > 0.3) { otherY = pts[k].y; break; }
+      }
+      /* 竖直：整条底边一起上下移动 → 改变高 */
+      let dy = t.y - pts[i].y;
+      if (otherY !== null) {
+        if (otherY > pts[i].y) dy = Math.min(dy, otherY - pts[i].y - 0.6); /* 当前是上底 */
+        else dy = Math.max(dy, otherY - pts[i].y + 0.6); /* 当前是下底 */
+      }
+      /* 水平：只动这个点 → 改变底长，且不越过同一个底上的另一个点 */
+      let nx = t.x;
+      if (partner >= 0) {
+        if (pts[partner].x < pts[i].x) nx = Math.max(nx, pts[partner].x + 0.3);
+        else nx = Math.min(nx, pts[partner].x - 0.3);
+      }
+      return out(pts.map((q, k) => {
+        if (k === i) return { x: nx, y: q.y + dy };
+        if (k === partner) return { x: q.x, y: q.y + dy };
+        return { x: q.x, y: q.y };
+      }));
+    }
+
+    if (kind === 'isoTrapezoid') {
+      const b = G.bbox(pts);
+      const axisX = c.x;
+      let halfTop = 0, halfBot = 0;
+      for (const q of pts) {
+        if (Math.abs(q.y - b.y0) < 0.2) halfTop = Math.max(halfTop, Math.abs(q.x - axisX));
+        if (Math.abs(q.y - b.y1) < 0.2) halfBot = Math.max(halfBot, Math.abs(q.x - axisX));
+      }
+      const isTop = Math.abs(pts[i].y - b.y0) < 0.3;
+      const half = Math.max(0.4, Math.abs(t.x - axisX));
+      let topY = b.y0, botY = b.y1;
+      if (isTop) { topY = Math.min(t.y, botY - 0.6); halfTop = half; }
+      else { botY = Math.max(t.y, topY + 0.6); halfBot = half; }
+      return out([
+        { x: axisX - halfTop, y: topY }, { x: axisX + halfTop, y: topY },
+        { x: axisX + halfBot, y: botY }, { x: axisX - halfBot, y: botY }
+      ]);
+    }
+
+    if (kind === 'rightTrapezoid') {
+      const b = G.bbox(pts);
+      const leftX = b.x0, topY = b.y0, botY = b.y1;
+      const isTop = Math.abs(pts[i].y - topY) < 0.25;
+      /* 竖直：整条横边一起移动 → 改高 */
+      let dy = t.y - pts[i].y;
+      if (isTop) dy = Math.min(dy, botY - topY - 0.6);
+      else dy = Math.max(dy, topY - botY + 0.6);
+      /* 水平：右边两个点可以改底长，左边的点保持竖直不动 */
+      let nx = pts[i].x;
+      if (Math.abs(pts[i].x - leftX) > 0.25) nx = Math.max(leftX + 0.4, t.x);
+      const moved = pts.map((q) => (Math.abs(q.y - (isTop ? topY : botY)) < 0.25 ? { x: q.x, y: q.y + dy } : { x: q.x, y: q.y }));
+      return out(moved.map((q, k) => (k === i ? { x: nx, y: q.y } : q)));
+    }
+
+    if (kind === 'polygon') {
+      return out(pts.map((q, k) => (k === i ? { x: t.x, y: t.y } : { x: q.x, y: q.y })));
+    }
+
+    if (kind === 'concave') {
+      /* 凹形（L 形 / 星形）：横竖分别缩放 → 可以改长宽，形状特征不变 */
+      const v = pts[i] || c;
+      const b = G.bbox(pts);
+      const halfW = Math.max(0.3, (b.x1 - b.x0) / 2);
+      const halfH = Math.max(0.3, (b.y1 - b.y0) / 2);
+      let kx = Math.abs(v.x - c.x) > 0.25 ? (t.x - c.x) / (v.x - c.x) : 1 + (t.x - v.x) / halfW;
+      let ky = Math.abs(v.y - c.y) > 0.25 ? (t.y - c.y) / (v.y - c.y) : 1 + (t.y - v.y) / halfH;
+      kx = Math.max(0.25, Math.min(3, kx));
+      ky = Math.max(0.25, Math.min(3, ky));
+      return out(pts.map((q) => ({ x: c.x + (q.x - c.x) * kx, y: c.y + (q.y - c.y) * ky })));
+    }
+
+    return uniform();
+  }
+
+  function onDownVertex(evt) {
+    const pc = state.pieces[0];
+    if (!pc) return;
+    const p = toWorld(evt);
+    const h = nearestVertex(pc, p);
+    if (!h) { toast('请按住顶点或圆周拖动'); return; }
+    state.tdrag = { type: 'vertex', i: h.i, circle: !!h.circle, base: pc.pts };
+    state.hoverV = h.p;
+    svg.style.cursor = 'grabbing';
+    evt.preventDefault();
+  }
+
+  /* ---------- 边吸附 / 角吸附 ---------- */
+  function edgesOf(pts, minLen) {
+    const out = [];
+    const n = pts.length;
+    const lim = minLen === undefined ? 0.35 : minLen;
+    for (let i = 0; i < n; i++) {
+      const a = pts[i], b = pts[(i + 1) % n];
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const d = Math.hypot(dx, dy);
+      if (d < lim) continue;
+      out.push({ i, a, b, d, ux: dx / d, uy: dy / d });
+    }
+    return out;
+  }
+
+  /* 真正的“角点”：内角明显不是 180° */
+  function cornersOfPts(pts) {
+    const n = pts.length;
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const a = pts[(i - 1 + n) % n], b = pts[i], c = pts[(i + 1) % n];
+      const ux = a.x - b.x, uy = a.y - b.y, vx = c.x - b.x, vy = c.y - b.y;
+      const lu = Math.hypot(ux, uy), lv = Math.hypot(vx, vy);
+      if (lu < 0.08 || lv < 0.08) continue;
+      const ang = Math.acos(Math.max(-1, Math.min(1, (ux * vx + uy * vy) / (lu * lv))));
+      if (Math.abs(ang - Math.PI) < 0.21) continue;
+      out.push({ i, x: b.x, y: b.y, ang, ux: ux / lu, uy: uy / lu, vx: vx / lv, vy: vy / lv });
+    }
+    return out;
+  }
+
+  /* 试探性检查：这个位置会不会和某块重叠（贴边不算） */
+  function overlapsPts(wp, targetPts) {
+    for (let i = 0; i < wp.length; i += 1) {
+      const p = wp[i];
+      if (G.distToBoundary(targetPts, p) < 0.02) continue;
+      if (G.pointInPoly(targetPts, p)) return true;
+    }
+    return false;
+  }
+
+  /* 单边磁吸：只纠正“垂直距离 + 角度”，沿着边走的位置保留 → 可以贴着边滑 */
+  function findEdgeSnap(pc, idx, m) {
+    const wp = G.transformPts(pc.pts, m);
+    const cw = G.polyCentroid(wp);
+    const E0 = edgesOf(wp);
+    if (!E0.length) return null;
+    const b0 = G.bbox(wp);
+    let best = null;
+    for (let j = 0; j < state.pieces.length; j++) {
+      if (j === idx) continue;
+      const op = state.pieces[j];
+      const ow = G.transformPts(op.pts, op.m);
+      const b1 = G.bbox(ow);
+      if (b0.x1 < b1.x0 - 0.8 || b0.x0 > b1.x1 + 0.8 || b0.y1 < b1.y0 - 0.8 || b0.y0 > b1.y1 + 0.8) continue;
+      const E1 = edgesOf(ow);
+      for (const ea of E0) {
+        const mx0 = (ea.a.x + ea.b.x) / 2, my0 = (ea.a.y + ea.b.y) / 2;
+        for (const eb of E1) {
+          const cross = ea.ux * eb.uy - ea.uy * eb.ux;
+          const dot = ea.ux * eb.ux + ea.uy * eb.uy;
+          let ang = Math.atan2(cross, dot);
+          if (ang > Math.PI / 2) ang -= Math.PI;
+          if (ang < -Math.PI / 2) ang += Math.PI;
+          if (Math.abs(ang) > 0.2) continue;
+          const cos = Math.cos(ang), sin = Math.sin(ang);
+          const dx = mx0 - cw.x, dy = my0 - cw.y;
+          const mx = cw.x + dx * cos - dy * sin;
+          const my = cw.y + dx * sin + dy * cos;
+          const nx = -eb.uy, ny = eb.ux;
+          const s = (mx - eb.a.x) * nx + (my - eb.a.y) * ny;
+          if (Math.abs(s) > 0.42) continue;
+          const p0 = (ea.a.x - eb.a.x) * eb.ux + (ea.a.y - eb.a.y) * eb.uy;
+          const p1 = (ea.b.x - eb.a.x) * eb.ux + (ea.b.y - eb.a.y) * eb.uy;
+          const lo = Math.min(p0, p1), hi = Math.max(p0, p1);
+          const ov = Math.min(hi, eb.d) - Math.max(lo, 0);
+          if (ov < Math.min(0.45, 0.35 * Math.min(ea.d, eb.d))) continue;
+          const oc = G.polyCentroid(ow);
+          const sTarget = (oc.x - eb.a.x) * nx + (oc.y - eb.a.y) * ny;
+          const sDrag = (cw.x - eb.a.x) * nx + (cw.y - eb.a.y) * ny;
+          if (sTarget * sDrag > 0) continue; /* 两块重心同侧 → 贴上去会重叠 */
+          const score = Math.abs(s) + Math.abs(ang) * 0.5;
+          if (!best || score < best.score) {
+            best = {
+              score,
+              m: mulM(transM(-s * nx, -s * ny), mulM(rotAbout(cw.x, cw.y, ang), m)),
+              segs: [[eb.a, eb.b]],
+              other: ow
+            };
+          }
+        }
+      }
+    }
+    if (!best) return null;
+    if (overlapsPts(G.transformPts(pc.pts, best.m), best.other)) return null;
+    return best;
+  }
+
+  /* 角吸附：两条邻边同时对齐，直接坐进那个角 */
+  function findCornerSnap(pc, idx, m) {
+    const wp = G.transformPts(pc.pts, m);
+    const cw = G.polyCentroid(wp);
+    const CA = cornersOfPts(wp);
+    if (!CA.length) return null;
+    const b0 = G.bbox(wp);
+    let best = null;
+    for (let j = 0; j < state.pieces.length; j++) {
+      if (j === idx) continue;
+      const op = state.pieces[j];
+      const ow = G.transformPts(op.pts, op.m);
+      const b1 = G.bbox(ow);
+      if (b0.x1 < b1.x0 - 0.8 || b0.x0 > b1.x1 + 0.8 || b0.y1 < b1.y0 - 0.8 || b0.y0 > b1.y1 + 0.8) continue;
+      const CB = cornersOfPts(ow);
+      if (!CB.length) continue;
+      const n = wp.length;
+      for (const ca of CA) {
+        for (const cb of CB) {
+          /* 两角相等（同一扇形）或互补（两扇形合成平角）都可能拼合 */
+          const dEq = Math.abs(ca.ang - cb.ang);
+          const dSup = Math.abs(ca.ang + cb.ang - Math.PI);
+          if (Math.min(dEq, dSup) > 0.16) continue;
+          for (const swap of [false, true]) {
+            const bx = swap ? cb.vx : cb.ux, by = swap ? cb.vy : cb.uy;
+            const ang = Math.atan2(ca.ux * by - ca.uy * bx, ca.ux * bx + ca.uy * by);
+            if (Math.abs(ang) > 0.26) continue;
+            const cos = Math.cos(ang), sin = Math.sin(ang);
+            const dx = ca.x - cw.x, dy = ca.y - cw.y;
+            const vx = cw.x + dx * cos - dy * sin;
+            const vy = cw.y + dx * sin + dy * cos;
+            const tx = cb.x - vx, ty = cb.y - vy;
+            const dist = Math.hypot(tx, ty);
+            if (dist > 0.5) continue;
+            const m2 = mulM(transM(tx, ty), mulM(rotAbout(cw.x, cw.y, ang), m));
+            const wp2 = G.transformPts(pc.pts, m2);
+            const e1x = wp2[(ca.i + 1) % n].x - wp2[ca.i].x, e1y = wp2[(ca.i + 1) % n].y - wp2[ca.i].y;
+            const e2x = wp2[(ca.i - 1 + n) % n].x - wp2[ca.i].x, e2y = wp2[(ca.i - 1 + n) % n].y - wp2[ca.i].y;
+            const l1 = Math.hypot(e1x, e1y), l2 = Math.hypot(e2x, e2y);
+            if (l1 < 0.08 || l2 < 0.08) continue;
+            const par = (ex, ey, fx, fy, len) => Math.abs(ex * fy - ey * fx) / ((len * Math.hypot(fx, fy)) || 1);
+            const p1 = Math.min(par(e1x, e1y, cb.ux, cb.uy, l1), par(e1x, e1y, cb.vx, cb.vy, l1));
+            const p2 = Math.min(par(e2x, e2y, cb.ux, cb.uy, l2), par(e2x, e2y, cb.vx, cb.vy, l2));
+            if (p1 > 0.16 || p2 > 0.16) continue;
+            if (overlapsPts(wp2, ow)) continue;
+            const score = dist + Math.abs(ang) * 0.6;
+            if (!best || score < best.score) {
+              best = {
+                score, m: m2,
+                segs: [
+                  [ow[cb.i], ow[(cb.i + 1) % ow.length]],
+                  [ow[cb.i], ow[(cb.i - 1 + ow.length) % ow.length]]
+                ]
+              };
+            }
+          }
+        }
+      }
+    }
+    return best;
+  }
+
+  function findSnap(pc, idx, m) {
+    const corner = findCornerSnap(pc, idx, m);
+    if (corner) return corner;
+    return findEdgeSnap(pc, idx, m);
+  }
+
+  function transformSel(act) {
+    if (act === 'resetall') { remember();state.fitted = true;
+      state.pieces.forEach((p) => { p.m = idM(); });
+      state.corners = cornersOf(state.pieces);
+      renderAll();
+      toast('所有小块都回到了原来的位置');
+      return;
+    }
+    const i = state.sel;
+    if (i < 0) { toast('先点一下要变换的小块'); return; }
+    const pc = state.pieces[i];
+    remember();state.fitted = false;
+    if (act === 'resett') {
+      pc.m = idM();
+      renderAll();
+      toast('这一块回到了原位');
+      return;
+    }
+    const c = G.polyCentroid(worldPts(pc));
+    if (act === 'rotl') pc.m = mulM(rotAbout(c.x, c.y, -15 * Math.PI / 180), pc.m);
+    else if (act === 'rotr') pc.m = mulM(rotAbout(c.x, c.y, 15 * Math.PI / 180), pc.m);
+    else if (act === 'flipx') pc.m = mulM(scaleAbout(c.x, c.y, -1, 1), pc.m);
+    else if (act === 'flipy') pc.m = mulM(scaleAbout(c.x, c.y, 1, -1), pc.m);
+    pc.m = fitTransform(pc,pc.m);
+    state.corners = cornersOf(state.pieces);
+    renderAll();
+  }
+
+
+  const svg = $('#stage');
+  function toWorld(evt) {
+    const rect = svg.getBoundingClientRect();
+    const vb = svg.viewBox.baseVal;
+    const scale = Math.min(rect.width / vb.width, rect.height / vb.height);
+    const ox = (rect.width - vb.width * scale) / 2;
+    const oy = (rect.height - vb.height * scale) / 2;
+    return { x: (evt.clientX - rect.left - ox) / scale, y: (evt.clientY - rect.top - oy) / scale };
+  }
+
+  function pieceAt(p) {
+    if (state.sel >= 0) {
+      const pc = state.pieces[state.sel];
+      if (pc && G.pointInPoly(worldPts(pc), p)) return state.sel;
+    }
+    for (let i = state.pieces.length - 1; i >= 0; i--) {
+      if (G.pointInPoly(worldPts(state.pieces[i]), p)) return i;
+    }
+    return -1;
+  }
+
+  /* ---------- 边界吸附 & 线段切割 ---------- */
+  function nearestBoundary(p, maxD) {
+    let best = null, bd = maxD;
+    for (const pc of state.pieces) {
+      const pts = worldPts(pc);
+      const n = pts.length;
+      for (let i = 0; i < n; i++) {
+        const a = pts[i], b = pts[(i + 1) % n];
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const l2 = dx * dx + dy * dy;
+        if (l2 < 1e-12) continue;
+        let t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2;
+        t = Math.max(0, Math.min(1, t));
+        const qx = a.x + t * dx, qy = a.y + t * dy;
+        const d = Math.hypot(p.x - qx, p.y - qy);
+        if (d < bd) { bd = d; best = { x: qx, y: qy }; }
+      }
+    }
+    return best;
+  }
+
+  /* 线段与多边形边界的交点，按沿线段位置排序去重 */
+  function segHits(pts, A, B) {
+    const n = pts.length;
+    const rx = B.x - A.x, ry = B.y - A.y;
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const p0 = pts[i], p1 = pts[(i + 1) % n];
+      const sx = p1.x - p0.x, sy = p1.y - p0.y;
+      const den = rx * sy - ry * sx;
+      if (Math.abs(den) < 1e-12) continue;
+      const t = ((p0.x - A.x) * sy - (p0.y - A.y) * sx) / den;
+      const u = ((p0.x - A.x) * ry - (p0.y - A.y) * rx) / den;
+      if (t < -1e-9 || t > 1 + 1e-9) continue;
+      if (u < -1e-9 || u > 1 + 1e-9) continue;
+      const endpoint = u <= 1e-8 ? p0 : u >= 1 - 1e-8 ? p1 : null;
+      const arc = arcEdge(p0, p1);
+      const arcEdges = endpoint ? endpoint.arcEdges : arc === undefined ? null : [arc];
+      const metadata = arcEdges ? { onCircle: true, arcEdges } : {};
+      out.push({
+        ...metadata,
+        t: Math.max(0, Math.min(1, t)),
+        x: A.x + t * rx, y: A.y + t * ry
+      });
+    }
+    out.sort((a, b) => a.t - b.t);
+    const ded = [];
+    for (const h of out) {
+      if (!ded.length || Math.abs(h.t - ded[ded.length - 1].t) > 1e-6) ded.push(h);
+    }
+    return ded;
+  }
+
+  // 相邻交点之间没有新的交点，取中点即可区分内部与外部。
+  function insideInterval(pts, A, B) {
+    const midpoint = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
+    return G.distToBoundary(pts, midpoint) > 1e-7 && G.pointInPoly(pts, midpoint);
+  }
+
+  function locateOnRing(pts, p) {
+    const n = pts.length;
+    let best = null, bd = 1e-5;
+    for (let i = 0; i < n; i++) {
+      const a = pts[i], b = pts[(i + 1) % n];
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const l2 = dx * dx + dy * dy;
+      if (l2 < 1e-12) continue;
+      let t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2;
+      t = Math.max(0, Math.min(1, t));
+      const qx = a.x + t * dx, qy = a.y + t * dy;
+      const d = Math.hypot(p.x - qx, p.y - qy);
+      if (d < bd) { bd = d; best = { e: i, t }; }
+    }
+    return best;
+  }
+
+  function walkRing(pts, fromE, toE, toT) {
+    const n = pts.length;
+    const out = [];
+    let k = (fromE + 1) % n;
+    let guard = 0;
+    while (k !== toE && guard++ <= n + 1) {
+      out.push(pts[k]);
+      k = (k + 1) % n;
+    }
+    if (k !== toE) return null;
+    if (toT > 1e-9) out.push(pts[toE]);
+    return out;
+  }
+
+  function dedupeRing(arr) {
+    const out = [];
+    for (const q of arr) {
+      const p = out[out.length - 1];
+      if (!p || Math.hypot(q.x - p.x, q.y - p.y) > 1e-9) out.push(q);
+    }
+    if (out.length > 2) {
+      const a = out[0], b = out[out.length - 1];
+      if (Math.hypot(a.x - b.x, a.y - b.y) < 1e-9) out.pop();
+    }
+    return out;
+  }
+
+  /* 用弦 A—B 把多边形切成两块 */
+  function splitRingAt(pts, A, B) {
+    const la = locateOnRing(pts, A), lb = locateOnRing(pts, B);
+    if (!la || !lb) return null;
+    if (la.e === lb.e) return null;
+    const chainAB = walkRing(pts, la.e, lb.e, lb.t);
+    const chainBA = walkRing(pts, lb.e, la.e, la.t);
+    if (!chainAB || !chainBA) return null;
+    const r1 = dedupeRing([A].concat(chainAB, [B]));
+    const r2 = dedupeRing([B].concat(chainBA, [A]));
+    if (r1.length < 3 || r2.length < 3) return null;
+    if (Math.abs(G.polyArea(r1)) < 0.01 || Math.abs(G.polyArea(r2)) < 0.01) return null;
+    return [r1, r2];
+  }
+
+
+  function onDownMove(evt) {
+    const p = toWorld(evt);
+    const i0 = state.sel;
+    if (i0 >= 0 && state.pieces[i0]) {
+      const h = handlePos(state.pieces[i0]);
+      if (G.dist(h, p) < Math.max(.34, px(17))) {
+        const pc = state.pieces[i0];
+        const c = G.polyCentroid(worldPts(pc));
+        state.tdrag = {
+          type: 'rotate', i: i0, center: c, m0: Object.assign({}, pc.m),
+          a0: Math.atan2(p.y - c.y, p.x - c.x)
+        };
+        return;
+      }
+    }
+    const i = pieceAt(p);
+    if (i < 0) {
+      state.sel = -1;
+      updateHead();
+      renderPieces();
+      renderSelection();
+      return;
+    }
+    state.sel = i;
+    state.tdrag = { type: 'move', i, start: p, m0: Object.assign({}, state.pieces[i].m) };
+    renderAll();
+    evt.preventDefault();
+  }
+
+  function syncPieceDOM(i) {
+    const pc = state.pieces[i];
+    if (!pc) return;
+    const g = $('#piecesLayer g[data-i="' + i + '"]');
+    if (g) g.setAttribute('transform', matStr(pc.m));
+    const fg = document.getElementById('faceG');
+    if (fg && state.pieces.length === 1) fg.setAttribute('transform', matStr(pc.m));
+    if (!pc.lp || !pc._off) return;
+    const p = G.applyM(pc.m, pc.lp);
+    const num = document.getElementById('num-' + i);
+    if (num) {
+      num.setAttribute('x', p.x.toFixed(3));
+      num.setAttribute('y', (p.y + pc._off.ny).toFixed(3));
+    }
+    const ar = document.getElementById('area-' + i);
+    if (ar) {
+      ar.setAttribute('x', p.x.toFixed(3));
+      ar.setAttribute('y', (p.y + pc._off.ay).toFixed(3));
+    }
+  }
+
+  function onMove(evt) {
+    if (evId !== null && evt.pointerId !== evId) return;
+    if (state.mode === 'cut') { moveCut(evt); return; }
+    if (state.tdrag) {
+      const td = state.tdrag;
+      const pi = td.type === 'vertex' ? 0 : td.i;
+      const pc = state.pieces[pi];
+      const p = toWorld(evt);
+      if (td.type === 'move') {
+        let dx = p.x - td.start.x, dy = p.y - td.start.y;
+        let m = mulM(transM(dx, dy), td.m0);
+        const b = G.bbox(G.transformPts(pc.pts, m));
+        const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
+        if (cx < 0.4) dx += 0.4 - cx; else if (cx > W - 0.4) dx -= cx - (W - 0.4);
+        if (cy < 0.4) dy += 0.4 - cy; else if (cy > H - 0.4) dy -= cy - (H - 0.4);
+        m = mulM(transM(dx, dy), td.m0);
+        const sn = findSnap(pc, td.i, m);
+        state.snapSegs = sn ? sn.segs : null;
+        pc.m = fitTransform(pc,sn ? sn.m : m);
+      } else if (td.type === 'vertex') {
+        let lp = worldToLocal(pc, p);
+        if (state.showGrid) lp = snapGridPoint(lp);
+        let next = editVertex(state.realKind, td.base, td.i, lp, td.circle);
+        if (next && validEdit(next,state.realKind,pc) && fits(next,pc.m)) {
+          pc.pts = next;
+          pc.lp = null;
+          state.poly0 = next;
+          if (pc.fromCircle) {
+            const b = G.bbox(next);
+            pc.circle = { cx: (b.x0 + b.x1) / 2, cy: (b.y0 + b.y1) / 2, r: b.w / 2 };
+            state.meta.circle = pc.circle;
+          }
+          state.corners = cornersOf(state.pieces);
+          state.hoverV = null;
+          state.hoverKey = '';
+          renderAll();
+          svg.style.cursor = 'grabbing';
+          evt.preventDefault();
+          return;
+        }
+      } else {
+        const ang = Math.atan2(p.y - td.center.y, p.x - td.center.x);
+        let delta = ang - td.a0;
+        const step = Math.PI / 12;
+        const snapped = Math.round(delta / step) * step;
+        if (Math.abs(delta - snapped) < 0.04) delta = snapped;
+        pc.m = fitTransform(pc, mulM(rotAbout(td.center.x, td.center.y, delta), td.m0));
+      }
+      if (td.type === 'vertex') return;
+      syncPieceDOM(td.i);
+      if(state.pieces.length===1)renderMeasures();
+      renderSelection();
+      evt.preventDefault();
+      return;
+    }
+    if (state.mode === 'resize') {
+      const pc0 = state.pieces[0];
+      if (pc0) {
+        const h = nearestVertex(pc0, toWorld(evt));
+        const key = h ? h.i + '@' + h.p.x.toFixed(2) + ',' + h.p.y.toFixed(2) : '';
+        if (key !== state.hoverKey) {
+          state.hoverKey = key;
+          state.hoverV = h ? h.p : null;
+          svg.style.cursor = h ? 'grab' : '';
+          renderSelection();
+        }
+      }
+      return;
+    }
+  }
+
+  function endDrag() {
+    if (state.tdrag) {
+      const td = state.tdrag;
+      state.tdrag = null;
+      state.snapSegs = null;
+      if (td.type === 'vertex') {
+        const pc0 = state.pieces[0];
+        if (pc0) {
+          pc0.lp = null;
+          state.poly0 = pc0.pts;
+          pc0.desc = pc0.fromCircle ? '圆形' : G.classifyShape(pc0.pts);
+        }
+      }
+      state.corners = cornersOf(state.pieces);
+      state.hoverV = null;
+      state.hoverKey = '';
+      renderAll();
+      svg.style.cursor = '';
+      return;
+    }
+  }
+
+
+  /* 切口以原图的局部坐标保存。再次下刀时保留旧切口在子块上的部分。 */
+  function inheritedSeams(pc,pts){
+    const result=[];
+    for(const [a,b] of pc.seams||[]){
+      for(let i=0;i<pts.length;i++){
+        const v=pts[i],w=pts[(i+1)%pts.length];
+        if(G.distToSeg(v,a,b)<1e-6 && G.distToSeg(w,a,b)<1e-6) result.push([v,w]);
+      }
+    }
+    return result;
+  }
+  function fits(pts,m){
+    const b=G.bbox(G.transformPts(pts,m));
+    return b.x0>=.08 && b.x1<=W-.08 && b.y0>=.08 && b.y1<=H-.08;
+  }
+  function fitTransform(pc,m){
+    const b=G.bbox(G.transformPts(pc.pts,m));
+    if(b.w>W-.08 || b.h>H-.08)return pc.m;
+    const x=clamp(0,.04-b.x0,W-.04-b.x1),y=clamp(0,.04-b.y0,H-.04-b.y1);
+    return mulM(transM(x,y),m);
+  }
+  /* 每次手势只记一条历史。顶点数组由编辑器替换，不在历史记录中就地修改。 */
+  function snapshot(){
+    return {pieces:state.pieces.map(p=>({...p,m:{...p.m},fresh:false})),poly0:state.poly0,meta:{...state.meta},
+      cuts:state.cuts.slice(),confirmed:state.confirmed,mode:state.mode,sel:state.sel,fitted:state.fitted};
+  }
+  function remember(prev=snapshot()){
+    state.history.push(prev);
+    if(state.history.length>70)state.history.shift();
+    state.future=[];
+  }
+  function restore(s){
+    clearGesture();
+    Object.assign(state,s,{pieces:s.pieces.map(p=>({...p,m:{...p.m}})),meta:{...s.meta},cuts:s.cuts.slice()});
+    state.corners=cornersOf(state.pieces);
+    state.hint=false;renderAll();
+  }
+  function historyStep(redo){
+    if(evId!==null)return;
+    if(state.cutStart){cancelPoint();return;}
+    const from=redo?state.future:state.history;
+    if(!from.length)return;
+    stopToast();
+    (redo?state.history:state.future).push(snapshot());
+    restore(from.pop());
+  }
+  function resetAll(){
+    clearGesture();stopToast();
+    if(state.cuts.length || !isIdM(state.pieces[0].m))remember();
+    state.pieces=[{pts:state.poly0,m:idM(),fromCircle:!!state.meta.circle,circle:state.meta.circle||null,
+      lp:null,seams:[],desc:state.meta.circle?'圆形':G.classifyShape(state.poly0)}];
+    state.cuts=[];state.fitted=true;state.hint=false;state.sel=-1;
+    state.corners=cornersOf(state.pieces);setMode('cut');
+  }
+  let evId=null, stroke=null, beforeDrag=null, toastTimer=0;
+  function stopToast(){clearTimeout(toastTimer);$('#toast').classList.remove('show');}
+  function toast(msg){
+    stopToast();$('#toast').textContent=msg;$('#toast').classList.add('show');
+    toastTimer=setTimeout(stopToast,2350);
+  }
+  function clearGesture(){
+    evId=stroke=beforeDrag=null;
+    state.cutStart=state.hoverBoundary=state.cursorWorld=state.tdrag=state.snapSegs=state.hoverV=null;
+    state.hoverKey='';svg.style.cursor='';
+  }
+  function cancelPoint(){clearGesture();updateHead();renderPreview();renderMeasures();}
+  function pointOnEdge(p,touch){
+    const radius=Math.min(.68,Math.max(.15,px(touch?18:11)));
+    const guide=state.hint && nextGuide();
+    if(guide){
+      for(const i of [0,2]){
+        const q={x:guide[i],y:guide[i+1]};
+        if(G.dist(q,p)<radius)return q;
+      }
+    }
+    let d=radius, pick=null;
+    for(const pc of state.pieces){
+      for(const q of keypoints(pc)){
+        const dist=G.dist(q,p);
+        if(dist<d){d=dist;pick=q;}
+      }
+    }
+    if(pick)return {x:pick.x,y:pick.y};
+    const edge=nearestBoundary(p,Math.min(.76,Math.max(.22,px(touch?22:14))));
+    if(!edge)return null;
+    if(state.showGrid){
+      const g={x:Math.round(edge.x),y:Math.round(edge.y)};
+      if(G.dist(edge,g)<Math.min(.21,radius) && nearestBoundary(g,1e-7))return g;
+    }
+    return edge;
+  }
+  function onDown(evt){
+    if(evt.isPrimary===false || evt.button!==0 || evId!==null)return;
+    if(state.mode==='cut' && noCutsLeft()){
+      evt.preventDefault();
+      toast(solved()?'这关成功啦！点「重来」还能试别的切法。':'已经用完刀数，点「撤销」再试试。');return;
+    }
+    evt.preventDefault();stopToast();evId=evt.pointerId;
+    try{svg.setPointerCapture(evId);}catch(_){}
+    if(state.mode!=='cut'){
+      beforeDrag=snapshot();
+      if(state.mode==='move')onDownMove(evt);else onDownVertex(evt);
+      return;
+    }
+    const p=toWorld(evt),q=pointOnEdge(p,evt.pointerType==='touch');
+    stroke={p,had:!!state.cutStart,origin:q,moved:false};
+    if(!state.cutStart)state.cutStart=q||p;
+    state.hoverBoundary=q;state.cursorWorld=p;
+    updateHead();renderMeasures();renderPreview();
+  }
+  function moveCut(evt){
+    const p=toWorld(evt),q=pointOnEdge(p,evt.pointerType==='touch');
+    if(stroke && G.dist(p,stroke.p)>px(evt.pointerType==='touch'?9:5))stroke.moved=true;
+    state.cursorWorld=p;
+    state.hoverBoundary=q || (stroke?.moved?p:null);
+    renderPreview();
+  }
+  function release(evt){
+    if(evt.pointerId!==evId)return;
+    evId=null;
+    if(stroke){
+      const s=stroke, p=toWorld(evt),q=pointOnEdge(p,evt.pointerType==='touch');
+      stroke=null;
+      const dragged=s.moved||G.dist(p,s.p)>px(evt.pointerType==='touch'?9:5);
+      const start=state.cutStart, end=q||(dragged?p:null);
+      if(!dragged&&!s.had){
+        if(!s.origin){cancelPoint();toast('点在图形的边上，或拖一条线穿过图形');return;}
+        state.hoverBoundary=null;state.cursorWorld=s.origin;
+      }else if(!end){
+        toast('终点也要选在边上');state.hoverBoundary=null;state.cursorWorld=null;
+      }else if(G.dist(start,end)<.3){
+        cancelPoint();return;
+      }else{
+        if(doCut(start,end))return;
+        if(dragged){cancelPoint();return;}
+        state.hoverBoundary=null;state.cursorWorld=null;
+      }
+      updateHead();renderPreview();renderMeasures();return;
+    }
+    if(state.tdrag && beforeDrag){
+      const td=state.tdrag, idx=td.type==='vertex'?0:td.i,pc=state.pieces[idx];
+      const prev=beforeDrag.pieces[idx];
+      if(pc.pts!==prev.pts || !Object.keys(pc.m).every(k=>Math.abs(pc.m[k]-prev.m[k])<1e-8)){
+        remember(beforeDrag);state.fitted=state.pieces.every(p=>isIdM(p.m));
+        state.hint=false;
+      }
+    }
+    endDrag();beforeDrag=null;
+  }
+  function abortGesture(){
+    if(evId===null)return;
+    if(beforeDrag)restore(beforeDrag);
+    else cancelPoint();
+  }
+  svg.addEventListener('pointerdown',onDown);
+  svg.addEventListener('pointermove',onMove);
+  svg.addEventListener('pointerleave',()=>{if(evId===null){state.hoverBoundary=state.cursorWorld=state.hoverV=null;state.hoverKey='';renderSelection();renderPreview();}});
+  window.addEventListener('pointerup',release);
+  svg.addEventListener('lostpointercapture',e=>{if(evId===e.pointerId)abortGesture();});
+  window.addEventListener('pointercancel',e=>{if(evId===e.pointerId)abortGesture();});
+  window.addEventListener('blur',abortGesture);
+
+  function spread(){
+    remember();
+    const c=G.polyCentroid(state.poly0);
+    for(const pc of state.pieces){
+      const delta=G.sub(G.polyCentroid(pc.pts),c);
+      // 正多边形等中心块留在原地，避免把浮点舍入误差放大成位移。
+      let u=Math.hypot(delta.x,delta.y)<1e-6?{x:0,y:0}:G.unit(delta);
+      if(state.pieces.length===2){
+        const [a,b]=pc.seams[0],n=G.unit({x:b.y-a.y,y:a.x-b.x});
+        u=(u.x*n.x+u.y*n.y<0)?{x:-n.x,y:-n.y}:n;
+      }
+      pc.m=fitTransform(pc,transM(.66*u.x,.66*u.y));
+    }
+    state.fitted=false;state.sel=-1;
+    state.corners=cornersOf(state.pieces);
+    setMode('move');flashSeams();
+  }
+  function demonstrate(){
+    cancelPoint();
+    const pts=worldPts(state.pieces[0]),bb=G.bbox(pts),x=(bb.x0+bb.x1)/2,y=(bb.y0+bb.y1)/2;
+    for(const [a,b] of [[{x,y:-1},{x,y:H+1}],[{x:-1,y},{x:W+1,y}],...[.3,.55,.73].map(f=>[{x:bb.x0+bb.w*f,y:-1},{x:bb.x0+bb.w*f,y:H+1}])]){
+      const hits=segHits(pts,a,b);
+      for(let i=1;i<hits.length;i++){
+        const p=hits[i-1],q=hits[i];
+        if(cutPlan(p,q).next){doCut(p,q);toast('这就是一刀，点「撤销」可以自己试试');return;}
+      }
+    }
+    toast('在边界上选两点，让切线穿过图形内部');
+  }
+  function mainAction(){
+    if(state.cutStart){cancelPoint();return;}
+    if(!state.cuts.length){
+      if(state.mode!=='cut')setMode('cut');
+      else if(mission>=0)toggleHint();
+      else demonstrate();
+    }else if(state.fitted)spread();
+    else{
+      remember();state.pieces.forEach(pc=>{pc.m=idM();});state.fitted=true;
+      state.corners=cornersOf(state.pieces);setMode('cut');
+    }
+  }
+
+  /* 关卡的坐标单位是厘米。参考刀线只用于提示，判定使用实际小块和未舍入的量。 */
+  const shape = (kind,vertices,name=SHAPE_NAME[kind])=>({
+    kind,name,points:G.makeCCW(vertices.map(([x,y])=>({x,y})))
+  });
+  const box = shape('rect',[[3,2],[9,2],[9,6],[3,6]]);
+  const tent = shape('isosceles',[[6,1],[10,7],[2,7]]);
+  const sail = shape('right',[[3,1],[9,7],[3,7]],'等腰直角三角形');
+  const peak = shape('isosceles',[[6,1],[9,7],[3,7]]);
+  const disk = {kind:'circle',name:'圆形',points:G.circlePoints(6,4,3,360),circle:{cx:6,cy:4,r:3}};
+  const skew = shape('parallelogram',[[4,2],[10,2],[8,6],[2,6]]);
+  const roof = shape('isoTrapezoid',[[4,2],[8,2],[10,6],[2,6]]);
+  const gem = shape('rhombus',[[6,1],[10,4],[6,7],[2,4]]);
+  const ramp = shape('rightTrapezoid',[[3,2],[7,2],[9,6],[3,6]]);
+  const honey = {kind:'regular',name:'正六边形',points:G.regularPolygon(6,6,4,3,0,0)};
+  const elbow = shape('concave',[[3,1],[6,1],[6,4],[9,4],[9,7],[3,7]],'L 形');
+  const starRadius = 3.1;
+  const badge = {kind:'star',name:'正五角星',points:G.starPolygon(5,6,4,starRadius,
+    starRadius*Math.cos(2*Math.PI/5)/Math.cos(Math.PI/5),-Math.PI/2)};
+  const chord = ({points},a,b)=>[points[a].x,points[a].y,points[b].x,points[b].y];
+  const hexLine = (a,b)=>chord(honey,a,b);
+  const h60 = 1.5*Math.sqrt(3);
+  const diameter = [3,4,9,4];
+  const equal = (xs,n)=>xs.length===n && xs.every(x=>Math.abs(x.area/origStats().area-1/n)<1e-4);
+  const countShape = (xs,ending)=>xs.filter(x=>x.desc.endsWith(ending)).length;
+  const triangles = xs=>countShape(xs,'三角形');
+  const hasShape = (xs,desc)=>xs.some(x=>x.desc===desc);
+  const areaParts = (xs,...parts)=>{
+    const total=parts.reduce((s,a)=>s+a,0), area=origStats().area;
+    return xs.length===parts.length && xs.map(x=>x.area/area).sort((a,b)=>a-b)
+      .every((f,i)=>Math.abs(f-parts[i]/total)<1e-4);
+  };
+  const twins = (xs,ending)=>{
+    const pair=xs.filter(x=>x.desc.endsWith(ending));
+    return pair.length===2 && Math.abs(pair[0].area-pair[1].area)<origStats().area*1e-4;
+  };
+  const challenge=(shape,title,question,text,lines,tip,win,ok,marks='')=>
+    ({shape,title,question,text,lines,tip,win,ok,marks,cuts:lines.length});
+  const tasks=[
+    challenge(box,'一刀平分','切口经过长方形的中心，面积会怎样变化？','只切一刀，把长方形分成面积相等的两块。',
+      [[6,2,6,6]],'试着连接上下两条边的中点。','每块都是 12 cm²。还有别的平分方法吗？',
+      xs=>equal(xs,2)),
+    challenge(box,'两块三角形','从一个角出发，切到哪里能让两块都只有三条边？','只切一刀，得到两个三角形。',
+      [[3,2,9,6]],'连接两个不相邻的顶点。','沿对角线切开，两个三角形刚好能重合。',
+      xs=>xs.length===2 && triangles(xs)===2),
+    challenge(box,'四等分','第二刀怎样才能同时切开两块？','恰好切两刀，得到面积相等的四块。',
+      [[6,2,6,6],[3,4,9,4]],'两刀都经过中心，让第二刀平分前两块。','每块都是 6 cm²，正好是原图的四分之一。',
+      xs=>equal(xs,4)),
+    challenge(box,'周长多了 10 厘米','一条切口会给两块图形一共添几条边？','只切一刀，让两块的周长之和比原来多 10 cm。',
+      [[3,2,6,6]],'切口要算两次，找一条长 5 cm 的线段。','切口长 5 cm，周长之和从 20 cm 变成了 30 cm。',
+      xs=>xs.length===2 && Math.abs(seamTotal()-5)<1e-5),
+
+    challenge(tent,'平分帐篷','想一想，两个三角形的高相等时，面积由什么决定？','切一刀，分成两个面积相等的三角形。',
+      [[6,1,6,7]],'从一个顶点切到对边的中点。','两个三角形的底一样长，高也相同，所以面积相等。',
+      xs=>equal(xs,2) && triangles(xs)===2),
+    challenge(tent,'山顶的小帽子','如果一个三角形的底和高都减半，面积会变成原来的几分之几？','一刀切出一个梯形和一个三角形，让三角形占原图面积的四分之一。',
+      [[4,4,8,4]],'找找两条斜边的中点，把它们连起来。','小三角形的底和高都减半，面积就剩下四分之一。',
+      xs=>xs.length===2 && countShape(xs,'梯形')===1 && xs.some(x=>x.desc.endsWith('三角形') && Math.abs(x.area/origStats().area-.25)<1e-4)),
+    challenge(sail,'藏在角落的方块','原图的哪一个角可以直接当作正方形的角？','切两刀，得到一个正方形和两个三角形。',
+      [[6,4,3,4],[6,4,6,7]],'从斜边的中点出发，分别垂直切向两条直角边。','正方形有四个直角，四条边也一样长。',
+      xs=>xs.length===3 && hasShape(xs,'正方形') && triangles(xs)===2),
+    challenge(peak,'三顶小帐篷','三角形的底边长 6 cm，分成三段，每段应该多长？','切两刀，分成三个面积相等的三角形。',
+      [[6,1,5,7],[6,1,7,7]],'把底边每两格分一段，分别连到顶点。','每块都是 6 cm²。面积相等，形状也一定相同吗？',
+      xs=>equal(xs,3) && triangles(xs)===3,'grid'),
+
+    challenge(disk,'一对半圆','两个半圆拼起来时，它们共用的那条直边有多长？','切一刀，得到两个半圆。',
+      [diameter],'找圆周上相对的两个点，让刀线经过圆心。','直径把圆分成两个半圆。换个方向也可以！',
+      xs=>equal(xs,2) && countShape(xs,'半圆')===2),
+    challenge(disk,'大份和小份','第一刀切开后，圆心会落在什么地方？','切两刀，留一个半圆，把另一个半圆分成两个一样大的扇形。',
+      [diameter,[6,4,6,1]],['先沿一条直径切开。','从切口的中点出发，只切其中一个半圆。'],'一半加上两个四分之一，刚好拼回一个圆。',
+      xs=>areaParts(xs,1,1,2) && countShape(xs,'半圆')===1 && countShape(xs,'扇形')===2),
+    challenge(disk,'两弯月牙','一条直线截下的小块，有几条直边、几段弧？','切两刀，得到三块，其中两块是面积相等的弓形。',
+      [[6-h60,2.5,6+h60,2.5],[6-h60,5.5,6+h60,5.5]],'在圆心两侧，各切下一块同样大小的弓形。','一条弦和一段圆弧围出弓形。比较一下两条弦的长度吧。',
+      xs=>xs.length===3 && twins(xs,'弓形'),'clock'),
+    challenge(disk,'六人分披萨','一整圈有 360°，平分成六份，每份是多少度？','只切三刀，分成六个面积相等的扇形。',
+      [diameter,[4.5,4-h60,7.5,4+h60],[4.5,4+h60,7.5,4-h60]],
+      '把圆周当作钟面，相邻两刀的方向相差两小时。','一圈 360° 分成六份，每个扇形的圆心角都是 60°。',
+      xs=>equal(xs,6) && countShape(xs,'扇形')===6,'clock'),
+
+    challenge(skew,'切出直角','方格纸上，哪两个方向的格线互相垂直？','切一刀，得到一个直角三角形和一个直角梯形。',
+      [[4,2,4,6]],'从上边的左端点竖直切到底边。','垂直切向底边，切口两侧各多了一个直角。',
+      xs=>xs.length===2 && countShape(xs,'直角三角形')===1 && hasShape(xs,'直角梯形'),'grid'),
+    challenge(roof,'梯形里的正方形','比一比，梯形的上底和高分别有多长？','切两刀，得到一个正方形和两个面积相等的三角形。',
+      [[4,2,4,6],[8,2,8,6]],'从上底的两个端点分别向下作垂线。','中间的正方形占 16 cm²，两边的三角形各占 4 cm²。',
+      xs=>xs.length===3 && hasShape(xs,'正方形') && twins(xs,'三角形'),'grid'),
+    challenge(gem,'钻石十字切','菱形的两条对角线相交时，夹角有多大？','切两刀，得到四个面积相等的直角三角形。',
+      [[6,1,6,7],[2,4,10,4]],'连接菱形的两对相对顶点。','菱形的两条对角线互相垂直，还会把对方平分。',
+      xs=>equal(xs,4) && countShape(xs,'直角三角形')===4),
+    challenge(ramp,'按比例分地','总面积是 20 cm²，分成五份，每份有多大？','切一刀，分成两块，让小块和大块的面积比为 2∶3。',
+      [[3,2,9,6]],'连接左上角和右下角，比较两个三角形的底。','20 cm² 分成五份，每份是 4 cm²。两块各占两份和三份。',
+      xs=>areaParts(xs,2,3),'grid'),
+
+    challenge(honey,'摘下一个角','把相邻的顶点直接连起来，能切下一个角吗？','切一刀，得到一个三角形和一个五边形。',
+      [hexLine(5,1)],'选一个顶点，把它两旁的顶点连起来。','切掉一个角后，数一数剩下那块的五条边。',
+      xs=>xs.length===2 && triangles(xs)===1 && countShape(xs,'五边形')===1),
+    challenge(honey,'蜂巢对半开','两个相对的顶点之间隔了几个顶点？','切一刀，得到两个面积相等的梯形。',
+      [hexLine(0,3)],'连接正六边形里相距最远的两个顶点。','每个梯形都有一组平行的边，两个梯形各占一半。',
+      xs=>equal(xs,2) && countShape(xs,'梯形')===2),
+    challenge(honey,'取出长方形','哪些顶点连起来，刚好能围成一个长方形？','切两刀，得到一个长方形和两个面积相等的三角形。',
+      [hexLine(5,1),hexLine(2,4)],'切掉正六边形左右两端的尖角。','长方形占了三分之二。两端的三角形各占几分之几？',
+      xs=>xs.length===3 && (hasShape(xs,'矩形')||hasShape(xs,'正方形')) && twins(xs,'三角形')),
+    challenge(honey,'六片风车','从中心到顶点的距离和边长有什么关系？','切三刀，得到六个大小一样的等边三角形。',
+      [hexLine(0,3),hexLine(1,4),hexLine(2,5)],'每一刀都连接一对相对的顶点。','从中心到顶点的距离，正好等于正六边形的边长。',
+      xs=>equal(xs,6) && countShape(xs,'等边三角形')===6),
+
+    challenge(elbow,'拐弯的地毯','如果把这块地毯沿一条线对折，哪里能正好重合？','切一刀，把 L 形分成面积相等的两块。',
+      [[6,4,3,7]],'从凹进去的角切向左下角。','每块都是 13.5 cm²。试试翻面，看它们能不能重合。',
+      xs=>equal(xs,2)),
+    challenge(elbow,'三块方砖','面积是 27 cm² 的地毯能分成三块边长几厘米的方砖？','切两刀，把 L 形分成三个一样大的正方形。',
+      [[6,4,3,4],[6,4,6,7]],'从凹角出发，一刀向左，一刀向下。','三块方砖的边长都是 3 cm，每块面积都是 9 cm²。',
+      xs=>equal(xs,3) && countShape(xs,'正方形')===3),
+    challenge(badge,'星星的对称轴','找找看，每个星尖的正对面都是什么？','切一刀，把五角星分成面积相等的两块。',
+      [chord(badge,0,5)],'从一个星尖切到正对面的凹角。','五角星有五条对称轴。你能找到另外的平分方法吗？',
+      xs=>equal(xs,2)),
+    challenge(badge,'星星的秘密','五个星尖之间有几个凹角？试试把它们依次连起来。','切五刀，留下一个正五边形和五个面积相等的三角形。',
+      [9,1,3,5,7].map(i=>chord(badge,i,(i+2)%10)),'每次连接一个星尖两侧的凹角，沿着星星走一圈。','五个凹角连起来，星星里就藏着一个正五边形！',
+      xs=>xs.length===6 && hasShape(xs,'正五边形') && equalTriangles(xs,5))
+  ];
+  function equalTriangles(xs,n){
+    const tris=xs.filter(x=>x.desc.endsWith('三角形'));
+    return tris.length===n && tris.every(x=>Math.abs(x.area-tris[0].area)<origStats().area*1e-4);
+  }
+
+  const groups=[
+    ['长方形',box,'#ffca55'],['三角形',tent,'#ff8c74'],['圆形',disk,'#69cdb9'],
+    ['四边形',roof,'#94b7ff'],['六边形',honey,'#bda1f2'],['趣味篇',badge,'#ffad64']
+  ];
+  const groupSize=4;
+  const progressKey='cutlab.challenges.v2';
+  const completed=new Set();
+  let mission=-1, lastMission=0, freeSession=null, trainingSession=null;
+  try{
+    const ids=JSON.parse(localStorage.getItem(progressKey));
+    if(Array.isArray(ids))for(const i of ids)if(Number.isInteger(i)&&tasks[i])completed.add(i);
+  }catch(_){ /* 禁用存储时，通关记录仅在本次打开期间保留。 */ }
+  // 再次打开时从第一道未完成的题开始，仍可自由选择全部关卡。
+  lastMission=Math.max(0,tasks.findIndex((_,i)=>!completed.has(i)));
+  function solved(){
+    return mission>=0 && state.cuts.length===tasks[mission].cuts && tasks[mission].ok(pieceInfos());
+  }
+  function noCutsLeft(){return mission>=0 && state.cuts.length>=tasks[mission].cuts;}
+  function nextGuide(){
+    if(mission<0 || noCutsLeft())return null;
+    const t=tasks[mission],remaining=t.lines.slice();
+    // 已经切好的参考线允许反向、交换顺序、从外侧起刀。圆上也允许整套切法旋转。
+    let angle=0;
+    if(t.shape===disk && state.cuts.length){
+      const {A,B}=state.cuts[0];
+      angle=Math.atan2(B.y-A.y,B.x-A.x);
+    }
+    const turn=([x,y,u,v])=>{
+      const pt=(a,b)=>[6+(a-6)*Math.cos(angle)-(b-4)*Math.sin(angle),4+(a-6)*Math.sin(angle)+(b-4)*Math.cos(angle)];
+      return [...pt(x,y),...pt(u,v)];
+    };
+    if(angle)for(let i=0;i<remaining.length;i++)remaining[i]=turn(remaining[i]);
+    for(const {A,B,seamLen} of state.cuts){
+      const dist=(x,y)=>Math.abs((B.x-A.x)*(y-A.y)-(B.y-A.y)*(x-A.x))/G.dist(A,B);
+      const j=remaining.findIndex(([x,y,u,v])=>dist(x,y)<1e-5 && dist(u,v)<1e-5 && Math.abs(Math.hypot(u-x,v-y)-seamLen)<1e-5);
+      if(j<0)return null;
+      remaining.splice(j,1);
+    }
+    return remaining[0]||null;
+  }
+  function groupIcon(s,color){
+    const pts=s.points.map(p=>p.x+','+p.y).join(' ');
+    const fig=s.circle?'<circle cx="6" cy="4" r="3.15"/>':'<polygon points="'+pts+'"/>';
+    return '<svg aria-hidden="true" viewBox="1.5 0 9 8" fill="'+color+'" stroke="#223850" stroke-width=".46" stroke-linejoin="round">'+fig+'</svg>';
+  }
+  function chooseGroup(g){
+    const first=g*groupSize;
+    const next=tasks.findIndex((_,i)=>i>=first && i<first+groupSize && !completed.has(i));
+    startLevel(next<0?first:next);
+  }
+  function feedback(xs){
+    const area=origStats().area, small=Math.min(...xs.map(v=>v.area));
+    if(mission===3)return '周长之和增加了 '+measured(2*seamTotal())+' cm，目标是 10 cm。';
+    if(mission===15)return '小块占 '+pct(small,area)+'，目标是 40%。';
+    if(mission===5 && triangles(xs)===1)return '三角形占 '+pct(xs.find(x=>x.desc.endsWith('三角形')).area,area)+'，目标是 25%。';
+    const expected=[2,2,4,2, 2,2,3,3, 2,3,3,6, 2,3,4,2, 2,2,3,6, 2,3,2,6][mission];
+    if(xs.length!==expected)return '切出了 '+xs.length+' 块，目标是 '+expected+' 块。试试撤销上一刀。';
+    if([0,2,4,7,8,11,14,17,19,20,21,22].includes(mission) && !equal(xs,expected)){
+      return '最小的一块占 '+pct(small,area)+'，还没分均匀。';
+    }
+    if([6,13,21].includes(mission))return '切出了 '+countShape(xs,'正方形')+' 个正方形。再数一数格子吧。';
+    if(mission===23)return '切出了 '+triangles(xs)+' 个三角形。检查一下中间的五边形。';
+    if(xs.length===2)return '切出了'+xs[0].desc+'和'+xs[1].desc+'。再试一次吧。';
+    return '块数对了！再检查每块的形状和面积。';
+  }
+  function renderMission(){
+    const t=tasks[mission],done=solved(),n=state.cuts.length,group=Math.floor(mission/groupSize);
+    if(done && !completed.has(mission)){
+      completed.add(mission);
+      try{localStorage.setItem(progressKey,JSON.stringify([...completed]));}catch(_){}
+    }
+    $('#progress').textContent='已完成 '+completed.size+' / '+tasks.length;
+    const groupBar=$('#groups'),missionBar=$('#missions');
+    if(!groupBar.children.length){
+      groupBar.innerHTML=groups.map(([label,s,color],i)=>'<button data-group="'+i+'">'+groupIcon(s,color)+label+'</button>').join('');
+    }
+    [...groupBar.children].forEach((b,i)=>{
+      const count=tasks.filter((_,j)=>Math.floor(j/groupSize)===i && completed.has(j)).length;
+      b.setAttribute('aria-pressed',i===group);
+      b.setAttribute('aria-label',groups[i][0]+'，已完成 '+count+' 关，共 '+groupSize+' 关');
+      b.classList.toggle('all-done',count===groupSize);
+    });
+    const start=group*groupSize;
+    if(missionBar.dataset.chapter!==String(group)){
+      missionBar.dataset.chapter=group;
+      missionBar.innerHTML=tasks.slice(start,start+groupSize).map((task,i)=>'<button data-level="'+(start+i)+'" title="'+task.title+'"></button>').join('');
+    }
+    [...missionBar.children].forEach((b,j)=>{
+      const i=start+j,check=completed.has(i);
+      b.setAttribute('aria-pressed',mission===i);
+      b.setAttribute('aria-label','第 '+(i+1)+' 关 '+tasks[i].title+(check?'，已完成':''));
+      b.classList.toggle('passed',check);
+      b.textContent=String(i+1);
+    });
+    $('#taskName').textContent=t.title;
+    $('#taskText').textContent=t.text;
+    const hint=state.hint && nextGuide();
+    const clue=Array.isArray(t.tip)?t.tip[n]:t.tip;
+    const retry=!done && noCutsLeft();
+    const status=$('#taskStatus');
+    status.textContent=done?'过关！'+t.win:
+      retry?feedback(pieceInfos()):
+      state.hint?(hint?clue:'这和示范的切法不同，可以继续尝试，或重试看提示。'):
+      n?'已切 '+n+' 刀，还能切 '+(t.cuts-n)+' 刀。':'点两个白点，或直接划一刀。';
+    status.classList.toggle('success',done);
+    status.classList.toggle('retry',retry);
+    $('#retryBtn').hidden=!retry && !(state.hint && !hint && !done);
+    $('#hintBtn').hidden=done || retry;
+    $('#hintBtn').textContent=state.hint?'收起提示':'给我提示';
+    $('#nextBtn').hidden=!done;
+    $('#nextBtn').textContent=completed.size===tasks.length?'完成挑战 ✓':mission===tasks.length-1?'继续挑战 →':'下一关 →';
+  }
+  function toggleHint(){
+    if(state.hint){state.hint=false;renderAll();return;}
+    if(noCutsLeft())return;
+    state.hint=true;
+    if(!state.fitted){
+      remember();state.pieces.forEach(pc=>pc.m=idM());state.fitted=true;
+      state.corners=cornersOf(state.pieces);
+    }
+    setMode('cut');
+  }
+  function startLevel(i){
+    mission=i;lastMission=i;
+    const s=tasks[i].shape;
+    buildShape(s.kind,s);
+  }
+  function switchPlay(training){
+    if(training===(mission>=0))return;
+    abortGesture();cancelPoint();stopToast();
+    if(training){freeSession={...state};mission=lastMission;}
+    else {trainingSession={...state};mission=-1;}
+    const s=training?trainingSession:freeSession;
+    if(s){
+      const {showGrid,showDims,showAngles}=state;
+      Object.assign(state,s,{showGrid,showDims,showAngles});
+      $('#shapeSelect').value=state.kind;
+      const star=state.realKind==='star';
+      $('#shapeN').value=state.ngon;$('#shapeN').min=star?5:3;
+      $('#shapeCountLabel').textContent=star?'角数':'边数';
+      $('#shapeCountRange').textContent=star?'5–12 角':'3–12 边';
+      $('#shapeCountRow').hidden=!['star','regular','polygon'].includes(state.realKind);
+      renderAll();
+    }else startLevel(lastMission);
+  }
+  function pickShape(k){
+    if(k==='star' && state.realKind!=='star')state.ngon=5;
+    if(k==='regular' && state.realKind!=='regular')state.ngon=6;
+    buildShape(k);
+  }
+  $('#shapeSelect').onchange=e=>pickShape(e.target.value);
+  $('#shapeN').onchange=e=>{
+    const el=e.target;state.ngon=clamp(Math.round(Number(el.value)||6),Number(el.min),12);
+    buildShape(state.realKind);
+  };
+  for(const [id,d] of [['nMore',1],['nLess',-1]])$('#'+id).onclick=()=>{
+    const input=$('#shapeN');input.value=Number(input.value)+d;input.dispatchEvent(new Event('change'));
+  };
+  $('.palette').onclick=e=>{const b=e.target.closest('[data-kind]');if(b)pickShape(b.dataset.kind);};
+  $('#rerollBtn').onclick=()=>buildShape(state.kind);
+  $('#undoBtn').onclick=()=>historyStep(false);
+  $('#redoBtn').onclick=()=>historyStep(true);
+  $('#resetBtn').onclick=resetAll;
+  $('#confirmBtn').onclick=mainAction;
+  $('#cancelPoint').onclick=cancelPoint;
+  $('#freeBtn').onclick=()=>switchPlay(false);
+  $('#challengeBtn').onclick=()=>switchPlay(true);
+  $('#groups').onclick=e=>{
+    const b=e.target.closest('[data-group]');
+    if(b && +b.dataset.group!==Math.floor(mission/groupSize))chooseGroup(+b.dataset.group);
+  };
+  $('#retryBtn').onclick=()=>{const hint=state.hint;resetAll();if(hint)toggleHint();};
+  $('#missions').onclick=e=>{const b=e.target.closest('[data-level]');if(b && +b.dataset.level!==mission)startLevel(+b.dataset.level);};
+  $('#nextBtn').onclick=()=>{
+    if(completed.size===tasks.length){switchPlay(false);toast('全部 '+tasks.length+' 关完成！自由实验已恢复。');return;}
+    for(let offset=1;offset<=tasks.length;offset++){
+      const i=(mission+offset)%tasks.length;
+      if(!completed.has(i)){startLevel(i);return;}
+    }
+  };
+  $('#hintBtn').onclick=toggleHint;
+  $('#modeSwitch').onclick=e=>{const b=e.target.closest('[data-mode]');if(b && !b.disabled)setMode(b.dataset.mode);};
+  $('#mbTools').onclick=e=>{const b=e.target.closest('[data-act]');if(b && !b.disabled)transformSel(b.dataset.act);};
+  for(const [id,prop] of [['angleToggle','showAngles'],['gridToggle','showGrid'],['dimToggle','showDims']]){
+    $('#'+id).onchange=e=>{state[prop]=e.target.checked;renderAll();};
+  }
+  $('#detailsBtn').onclick=showDetails;
+  $('#resultBody').onclick=e=>{
+    const b=e.target.closest('[data-part]');
+    if(b){const i=+b.dataset.part;setMode('move');selectPiece(i);
+      if(svg.getBoundingClientRect().top<0)$('#stageWrap').scrollIntoView({block:'center'});
+    }
+    if(e.target.closest('#whyBtn'))showWhy();
+  };
+  $('#helpBtn').onclick=()=>showSheet('怎么玩？',`
+    <p><b>切割</b>　手指或鼠标从一条边拖到另一条边，也可以依次点两处边界。白点是方便定位的切点，闯关时还会标出部分等分点。再点起点或按 Esc 取消。</p>
+    <p><b>分开看</b>　红色虚线表示切口。点记录中的一行选中对应的小块，点「拼回原图」回到切开前的位置。面积标签只显示在放得下文字的小块上，每块的读数请看实验记录。</p>
+    <p><b>拼摆</b>　拖动小块，拉动圆形手柄旋转，或用按钮每次转 15°、左右翻和上下翻。你可以移动后再切。</p>
+    <p><b>调整</b>　自由实验中，切割前可拖蓝点调整尺寸。网格每格 1 cm，开启网格时会吸附附近的格点。</p>
+    <p><b>闯关挑战</b>　先选图形，再选关卡。提示会逐刀标出一种切法，其他符合要求的切法同样过关。每关都能重试，自由实验的进度会暂时保留。</p>
+    <p>一次最多切 6 刀、保留 12 块。穿过凹口时请分段切。切换图形会开始一次新实验。</p>
+    <small>快捷键 C 切割、M 拼摆、R 调整。Ctrl 或 ⌘ 加 Z 撤销，再加 Shift 重做。</small>`);
+  $('#okBtn').onclick=$('#closeSheet').onclick=()=>$('#sheet').close();
+  window.addEventListener('keydown',e=>{
+    if($('#sheet').open || e.target.matches('input,select,textarea') || e.isComposing)return;
+    const k=e.key.toLowerCase();
+    if(k==='escape'){abortGesture();cancelPoint();return;}
+    if(evId!==null)return;
+    if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();historyStep(e.shiftKey);return;}
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    if(['c','m','r'].includes(k))setMode(({c:'cut',m:'move',r:'resize'})[k]);
+  });
+  window.addEventListener('resize',()=>{abortGesture();renderMeasures();renderMarks();renderSelection();});
+  buildShape('rect',true);
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2227 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f5fd">
+<title>分割实验室 · 分与合</title>
+<style>:root{
+ --ink:#29264d;--muted:#706f91;--violet:#694eda;--line:#e3e1f6;--wash:#f0edff;--gap:14px;
+ font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+ color:var(--ink);background:#f5f5fd;font-variant-numeric:tabular-nums
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,h3,p{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;background:transparent;padding:0 11px;min-height:34px;border-radius:10px;font-weight:600;font-size:13px;white-space:nowrap;touch-action:manipulation;transition:background .14s,color .14s,box-shadow .14s}
+button:disabled{cursor:default;opacity:.38}
+button:focus-visible,canvas:focus-visible,input:focus-visible{outline:3px solid #b8a6ff;outline-offset:1px}
+button:enabled:active{transform:translateY(1px)}
+button.primary{background:var(--violet);color:white;border-color:var(--violet)}
+button.outline{border-color:var(--line);background:white}
+button.soft,.tools button[aria-pressed=true]{color:var(--violet);background:var(--wash)}
+button.link{color:var(--violet);font-size:12px;gap:2px;padding:0 4px;min-height:28px}
+button.icon{width:34px;min-width:34px;padding:0;color:#605d83}
+@media(hover:hover){
+ button:enabled:hover{color:#5e42c7;background:#eae6ff}
+ button.primary:enabled:hover{color:#fff;background:#543ac4}
+ button.soft:enabled:hover,.tools button[aria-pressed=true]:hover{background:#e2daff}
+}
+.labicon{width:17px;height:17px;flex-shrink:0}
+header,.brand,nav,.actions,.row,.toolbar,.tools,.tabs,h2,h3,.foot,.exercise,.smallActions,.stepper,.exercise>div,#examples span,#hint,#legend{display:flex;align-items:center}
+header{height:68px;padding:0 clamp(16px,2.3vw,46px);border-bottom:1px solid var(--line);background:white;display:grid;grid-template-columns:1fr auto 1fr}
+.brand{gap:11px;white-space:nowrap}
+.mascot-svg{width:44px;height:49px;overflow:visible}
+h1{font-size:21px;letter-spacing:.04em}
+.brand span{padding-left:14px;border-left:1px solid var(--line);color:#8b85aa;font-size:15px;font-weight:600}
+.actions{justify-content:flex-end;gap:10px}
+.actions button{min-height:37px}
+#mission{gap:0}
+#mission svg{margin-right:6px}
+.tabs{padding:3px;background:#f3f2fc;color:#67648a;border-radius:11px;gap:2px}
+.tabs button{min-height:31px;border-radius:8px}
+.tabs [aria-pressed=true]{background:#fff;color:var(--violet);box-shadow:0 2px 6px #442f9015}
+nav.tabs button{padding:0 22px;min-height:35px;font-size:14px;gap:0}
+nav.tabs svg{margin-right:7px;width:19px;height:19px}
+nav.tabs [aria-pressed=true]{color:var(--violet)}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(328px,26.8vw,386px);gap:16px;width:min(100%,max(1240px,min(1580px,calc(145dvh + 132px))));height:max(760px,calc(100vh - 68px));height:max(760px,calc(100dvh - 68px));max-height:1080px;padding:16px 22px 0;margin:auto}
+.panel{border-radius:19px;background:white;border:1px solid var(--line);box-shadow:0 2px 4px #422c7f05}
+#display,aside,.board,#controls{display:flex;flex-direction:column;min-width:0;gap:var(--gap)}
+#display{padding-bottom:20px}
+aside{gap:12px;position:relative;padding-bottom:20px}
+.row,.foot,.exercise{justify-content:space-between;gap:8px}
+h2{font-size:16px;gap:8px}
+h2 svg.labicon{width:19px;height:19px;color:var(--violet)}
+h3{font-size:14px;gap:6px}
+.board{padding:13px 16px 10px;gap:10px;flex:1;min-height:0;background:linear-gradient(180deg,#fff 0%,#fefeff 100%);overflow:hidden}
+.tools{gap:4px}
+.tools button{padding:0 8px;min-height:32px;color:#646185;gap:4px}
+.tools i{display:block;height:19px;width:1px;background:var(--line);margin:0 5px}
+#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
+#cv{display:block;position:absolute;touch-action:none;user-select:none;cursor:grab;max-width:100%;border-radius:10px;box-shadow:0 0 0 1.3px #cfcee7;outline-offset:3px;-webkit-touch-callout:none}
+#cv.drag{cursor:grabbing}
+.foot,.detail,#compareNote{font-size:12px;color:var(--muted)}
+.foot{min-height:22px;line-height:1.4;padding:0 3px}
+#hint,#legend{gap:6px}
+#hint .labicon{color:#7560cf;width:15px}
+#legend:before{content:'';width:7px;height:7px;background:#ffc048;border:1.5px solid #8e541a;border-radius:50%}
+#mini{display:none}
+.timeline{padding:13px 18px 14px}
+.timeline .row{gap:12px}
+#why{flex:1;font-size:13px}
+#why b{color:var(--violet)}
+#play{min-height:31px;padding:0 12px}
+#play svg{width:14px}
+#sequence{margin-top:11px;display:flex;gap:7px;align-items:center;overflow:auto;padding:1px 0 3px}
+#sequence button{flex:1;min-width:55px;min-height:42px;gap:10px;border:1px solid #e8e6f7;border-radius:11px;background:#f8f8fd;color:#717092;font-size:13px}
+#sequence strong{font:700 20px/1.2 -apple-system,BlinkMacSystemFont,sans-serif;color:var(--ink)}
+#sequence .labicon{color:#aaa5cd}
+#sequence button[aria-pressed=true]{color:var(--violet);border-color:#ac9bf7;background:#f0ecff}
+#sequence [aria-pressed=true] strong{color:var(--violet)}
+#sequence button:hover{border-color:#b6a3ff}
+#sequence.long{gap:5px}
+#sequence.long button{padding:3px 4px;gap:5px;font-size:12px}
+#sequence.long strong{font-size:17px}
+#sequence.long .labicon{display:none}
+#facts,#controls{padding:15px 18px}
+#facts{background:linear-gradient(125deg,#fff 25%,#f9f8ff)}
+#totals{display:grid;grid-template-columns:1.25fr 1fr 1fr;align-items:center;text-align:center;margin:9px 0 15px}
+#totals>div+div{border-left:1px solid var(--line)}
+#totals strong{font-size:27px;display:block;line-height:42px}
+#totals>div:first-child strong{font-size:40px;color:var(--violet)}
+#totals span{font-size:13px;color:var(--muted)}
+#compare{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#compare button{min-height:38px;gap:11px;color:#57517b;border-color:#dcd7fa}
+#compare b{font-size:17px;color:var(--violet)}
+#compareNote{text-align:center;margin:8px 0 -2px}
+#controls{flex:1;justify-content:space-between;gap:12px}
+.smallActions{gap:5px;margin-right:-4px}
+.smallActions button{padding:0 5px;font-size:12px;min-height:28px;color:#68648b}
+.smallActions svg{width:15px}
+.amount{font-size:13px;font-weight:500;gap:14px}
+.stepper{flex:1;gap:8px;min-width:0}
+.stepper button{padding:0;flex-shrink:0;width:27px;height:27px;min-height:0;background:#f2f1fd;color:var(--violet);border-radius:8px}
+.stepper button svg{width:15px}
+.stepper output{font-size:16px;font-weight:700;width:17px;text-align:center}
+input[type=range]{--color:#8f78ef;--p:0%;appearance:none;-webkit-appearance:none;height:30px;cursor:pointer;margin:0;min-width:0;width:100%;background:linear-gradient(to right,var(--color) var(--p),#eae8f6 var(--p)) center/100% 5px no-repeat;touch-action:pan-y}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border:3px solid var(--color);background:#fff;border-radius:50%;box-shadow:0 2px 5px #30276e2c}
+input[type=range]::-moz-range-thumb{width:11px;height:11px;border:3px solid var(--color);background:#fff;border-radius:50%;box-shadow:0 2px 5px #30276e2c}
+#chips{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:6px}
+#chips button{border:1px solid var(--line);padding:0 4px;min-height:39px;color:var(--tag);font-size:14px}
+#chips svg{width:18px;height:18px;stroke-width:2.3px}
+#chips button[aria-pressed=true]{background:var(--wash);border-color:#a28af4;box-shadow:inset 0 0 0 .5px #aa98f5}
+.selected{border-top:1px solid var(--line);padding-top:14px}
+.selected button{font-size:13px;min-height:29px}
+.selected .labicon{width:15px}
+#selection b{display:inline-flex;align-items:center;justify-content:center;color:white;border-radius:50%;width:23px;height:23px}
+#sliders{display:grid;gap:11px;padding-bottom:4px}
+.setting{display:grid;grid-template-columns:56px minmax(0,1fr) 64px;align-items:center;gap:10px;font-weight:500;font-size:13px;color:#514e74}
+.setting:nth-child(2) input{--color:#fa81a8}
+.setting:nth-child(3) input{--color:#55b4e4}
+.setting:nth-child(4) input{--color:#36b896}
+input[type=number],#level{width:100%;height:30px;background:#f3f2fb;font-weight:600;font-size:13px;line-height:30px;color:#554c84;text-align:center;border:none;border-radius:7px;padding:0 2px;appearance:textfield}
+input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{appearance:none;margin:0}
+#examples{padding:0 16px;color:#805324;background:#fff9ef;border-color:#f9e2b7;font-size:14px;min-height:54px;gap:10px;border-radius:16px}
+#examples:hover{background:#fff4d9}
+#examples span{gap:7px}
+#examples span svg{color:#d68b16}
+#examples #sample{font-size:12px;font-weight:500;margin-left:auto;color:#9a6d37}
+small{font-size:10px;color:#8884a6;position:absolute;right:5px;bottom:2px}
+.exercise,#goal{padding:7px 12px;border-radius:11px;background:#f4f2ff;gap:14px;font-size:13px;font-weight:600}
+.exercise button,#goal button{min-height:30px;font-size:12px}
+#checkMsg{flex:1}
+.exercise label{white-space:nowrap}
+#level{width:62px;background:white;flex-shrink:0;line-height:30px}
+#goal{display:flex;align-items:center;gap:8px;background:#fff7e5;color:#895114}
+#goal.success{color:#0f7562;background:#e7fbf4}
+#goal span{flex:1}
+#goal button{padding:0 8px;background:#fffc}
+body.zoom{overflow:hidden}
+.zoom .board{position:fixed;inset:0;border:none;z-index:8;border-radius:0;padding:14px}
+dialog{color:var(--ink);width:min(475px,94vw);max-width:94vw;max-height:88vh;max-height:88dvh;padding:0 22px 22px;border:0;border-radius:22px;box-shadow:0 16px 90px #16123930}
+dialog::backdrop{background:#231e4859;backdrop-filter:blur(3px)}
+dialog>.row{position:sticky;top:0;background:white;padding:17px 0 10px;z-index:1}
+dialog h2{font-size:18px}
+dialog p{color:#56516f;line-height:1.75;font-size:14px;margin:6px 0 14px}
+dialog h3{margin-top:11px}
+dialog .note{padding:12px 14px;border-radius:12px;background:#f1efff;font-size:13px;color:#5946a4}
+dialog .primary{width:100%;margin-top:10px;min-height:40px}
+.list{display:grid;gap:8px}
+.list button{justify-content:space-between;padding:10px 12px;gap:12px;min-height:56px;white-space:normal;text-align:left}
+.list button>div{flex:1}
+.list button span{font-size:12px;font-weight:400;color:var(--muted);display:block;margin-top:2px}
+.list .pic{width:65px;height:46px}
+.list b{font-size:16px;color:var(--violet)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:12px;text-align:center}
+th,td{padding:7px 0;border-bottom:1px solid var(--line)}
+td:nth-child(2){color:var(--violet);font-weight:700}
+
+@media(min-width:901px){
+ #stage{min-height:300px}
+}
+@media(min-width:901px) and (max-height:845px){
+ :root{--gap:11px}
+ main{height:max(656px,calc(100vh - 68px));padding:13px 18px 0}
+ #controls,#facts{padding:12px 16px}
+ #controls{gap:9px}
+ #sliders{gap:8px;padding-bottom:0}
+ aside{gap:10px}
+ #totals{margin:4px 0 9px}
+ .selected{padding-top:10px}
+ .timeline{padding:10px 15px 9px}
+ #sequence{margin-top:8px}
+ #examples{min-height:48px}
+}
+@media(min-width:901px) and (max-height:780px){
+ header{height:58px}main{height:max(624px,calc(100vh - 58px));padding-top:10px}
+ #controls,#facts{padding:10px 14px}
+ .board{padding:10px 12px 7px;gap:7px}
+ #controls,#sliders{gap:6px}
+ #chips button{min-height:33px}
+ .selected{padding-top:7px}
+ #compareNote{margin-top:4px}
+ #totals strong{line-height:37px}
+ #totals>div:first-child strong{font-size:34px}
+ #examples{min-height:44px}
+}
+@media(max-width:1100px){
+ .brand span,.actions span{display:none}
+ nav.tabs button{padding:0 14px}
+ .toolbar button{padding:0 7px}
+ .tools button span{display:none}
+ .tools button{width:31px;min-width:31px;padding:0}
+ main{gap:12px;padding-left:12px;padding-right:12px}
+ #display .board{padding-left:10px;padding-right:10px}
+}
+@media(max-width:900px){
+ header{padding:0 14px;height:59px}
+ .brand{gap:6px}h1{font-size:18px}.mascot-svg{width:36px;height:40px}
+ .actions{gap:6px}
+ main{display:block;height:auto;max-height:none;max-width:710px;padding:10px 10px 22px}
+ #display{display:contents}
+ .board{gap:9px;padding:10px;z-index:2}
+ #stage{flex:none;width:100%;aspect-ratio:900/620}
+ .zoom #stage{flex:1;aspect-ratio:auto}
+ .foot{font-size:12px;padding:0}
+ .foot #legend{display:none}
+ #mini{display:flex;white-space:nowrap;font-size:12px;padding:0 8px;min-height:28px}
+ .timeline,aside{margin-top:10px}
+ .timeline{padding:10px 13px}
+ #sequence{margin-top:7px;gap:4px}
+ #sequence button{min-height:38px;gap:7px;padding:0 6px}
+ #sequence strong{font-size:17px}
+ #controls{gap:13px}
+ #sliders{gap:10px}
+ input[type=range]{height:33px}
+ input[type=range]::-webkit-slider-thumb{height:19px;width:19px}
+ #chips button{min-height:41px}
+ #facts{padding:10px 16px}
+ #totals{margin:0 0 8px}#totals strong{line-height:35px;font-size:23px}#totals>div:first-child strong{font-size:32px}
+ #examples{order:-1;min-height:44px}
+ aside{gap:10px;padding-bottom:24px}
+ .setting{grid-template-columns:58px 1fr 72px}
+ .setting input[type=number]{font-size:16px;height:34px}
+ .exercise{gap:6px;padding:5px 8px;font-size:12px}
+ .exercise button{padding:0 8px}
+}
+@media(max-width:900px) and (min-aspect-ratio:3/5) and (max-aspect-ratio:1/1){
+ aside{display:grid;grid-template-columns:1fr 1.2fr;align-items:start}
+ #controls{grid-area:1/2/4/3}
+ #examples{grid-area:2/1}
+ #sample{display:none!important}
+ #controls,#facts{padding:11px}
+}
+@media(max-width:900px) and (max-aspect-ratio:3/5) and (min-height:612px){
+ body:not(.zoom) .board{position:sticky;top:0;box-shadow:0 4px 9px #4034730b}
+}
+@media(max-width:640px){
+ header{height:auto;min-height:55px;grid-template-columns:1fr auto;padding:4px 11px 7px;gap:3px}
+ nav.tabs{grid-area:2/1/3/3}
+ nav.tabs button{flex:1;min-height:32px;font-size:13px}
+ .actions button{min-height:32px;padding:0 8px}
+ .actions .icon{width:28px;min-width:28px}
+ .actions .labicon{width:16px}
+ main{padding:8px 8px 20px}
+ #display .board{border-radius:15px;padding:8px;gap:8px}
+ .panel{border-radius:15px}
+ .toolbar{gap:2px}
+ .toolbar button{padding:0 6px;gap:4px;min-height:30px;font-size:12px}
+ .toolbar .tabs{padding:2px;gap:0}
+ .toolbar .tabs svg{width:14px;height:14px}
+ .tools i{margin:0 1px}
+ .tools{gap:2px}
+ .tools button{width:29px;min-width:29px}
+ .tools .labicon{width:16px}
+ #hint{font-size:11.5px;gap:3px}
+ #hint .labicon{display:none}
+ .timeline{padding:9px 11px 7px}
+ .timeline .row{gap:6px}
+ #why{font-size:12px;text-align:center}
+ h2{font-size:15px;gap:6px}
+ h2 svg.labicon{width:17px}
+ #sequence{gap:5px}
+ #sequence .labicon{display:none}
+ #sequence button{padding:0 4px;gap:5px;font-size:12px;min-width:46px}
+ #sequence.long button{min-width:46px;flex-direction:column;gap:1px;font-size:11px}
+ #play{padding:0 7px;gap:4px;font-size:12px}
+ #goal{font-size:12px;line-height:1.4;padding:5px;gap:4px}
+ #goal button{font-size:11px;padding:0 5px}
+ dialog{padding:0 15px 15px}
+ #controls{padding:14px}
+}
+@media(max-width:370px){
+ .toolbar .tabs svg,.tools i,.timeline h2 svg{display:none}
+ .tools{gap:1px}.tools button{width:26px;min-width:26px}
+ .toolbar .tabs button{padding:0 4px}
+ .actions{gap:3px}
+ #display .board{padding:6px}
+ #why{font-size:11px}
+ .selected button{padding:0 7px}
+}
+@media(max-width:900px) and (orientation:landscape) and (max-height:520px){
+ main{max-width:680px}#stage{max-height:calc(100svh - 105px)}.zoom #stage{max-height:none}
+}
+
+#stage.magnified{overflow:hidden;border-radius:10px;box-shadow:0 0 0 1px var(--line)}
+.lens button{min-width:30px;padding:0 4px;min-height:30px}
+#fit{color:var(--violet)}
+#manual{flex-wrap:wrap;gap:8px}
+#manual #checkMsg{justify-content:center}
+#tally{padding:18px}
+#tally p{color:#605e80;font-size:13px;line-height:1.8;margin:12px 0}
+#tiles{display:flex;flex-wrap:wrap;gap:6px;min-height:72px;align-content:center;justify-content:center;margin:18px 0;border-radius:12px;padding:14px;color:var(--muted);background:#f7f6fd}
+#tiles b{color:#6146cb;padding:4px;text-align:center;background:#ece6ff;border-radius:50%;width:29px}
+#batch{display:flex;gap:5px;margin-top:9px}
+#batch button{background:#f7f6fc;font-size:12px;min-height:29px;border-radius:8px;color:#625c87;flex:1}
+#batch button:hover{background:#f0ecff}
+#batch svg{width:15px}
+#legend.space:before{width:14px;height:0;border:0;border-top:2px dashed #655290;border-radius:0}
+#controls:has(#chips button:nth-child(5)){gap:7px}
+#manual+div{min-width:0}
+@media(max-width:640px){
+ .lens{gap:0}
+ #manual{gap:5px}
+ #manual button{padding:0 5px}
+ #manual #checkMsg{font-size:11.5px}
+ #tally{display:none}
+}
+@media(min-width:901px) and (max-height:780px){
+ #batch{margin-top:6px}
+ #batch button{min-height:25px}
+ #controls:has(#chips button:nth-child(5)){gap:5px}
+}
+@media(max-width:900px) and (max-aspect-ratio:3/5) and (min-height:612px){
+ html{scroll-padding-top:calc(69vw + 92px)}
+}
+
+#legend.level:before{height:3px;width:14px;border:0;background:#ec447e}
+#tiles{max-height:180px;overflow:auto;align-content:flex-start}
+@media(max-width:640px){#manual #checkMsg{text-align:center}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">            <svg class="mascot-svg" viewBox="0 0 120 132" aria-hidden="true">
+              <defs>
+                <clipPath id="cutTop"><path d="M12 58 A48 48 0 0 1 108 58 Z"/></clipPath>
+                <clipPath id="cutBot"><path d="M12 58 A48 48 0 0 0 108 58 Z"/></clipPath>
+              </defs>
+              <ellipse cx="60" cy="120" rx="27" ry="6" fill="#7c5896" opacity=".14"/>
+              <g class="mascot-float">
+                <circle cx="60" cy="58" r="48" fill="#FFC7DF" stroke="#241C3A" stroke-width="4.6"/>
+                <g clip-path="url(#cutBot)">
+                  <circle cx="60" cy="58" r="48" fill="#B0E8F8"/>
+                </g>
+                <path d="M12 58 L108 58" stroke="#241C3A" stroke-width="4.4" stroke-linecap="round"/>
+                <g clip-path="url(#cutTop)">
+                  <ellipse cx="44" cy="40" rx="5.4" ry="7" fill="#241C3A"/>
+                  <ellipse cx="72" cy="40" rx="5.4" ry="7" fill="#241C3A"/>
+                  <circle cx="45.8" cy="37" r="2" fill="#fff"/>
+                  <circle cx="73.8" cy="37" r="2" fill="#fff"/>
+                  <ellipse cx="30" cy="50" rx="6" ry="3.4" fill="#FF8FB6" opacity=".75"/>
+                  <ellipse cx="88" cy="50" rx="6" ry="3.4" fill="#FF8FB6" opacity=".75"/>
+                </g>
+                <path d="M52 68 q8 8 16 0" fill="none" stroke="#241C3A" stroke-width="3.2" stroke-linecap="round"/>
+                <g transform="translate(96,96)">
+                  <circle r="15" fill="#FFD23F" stroke="#241C3A" stroke-width="3.2"/>
+                  <path d="M-6 -7 L4 3 M6 -7 L-4 3" stroke="#241C3A" stroke-width="2.8" stroke-linecap="round"/>
+                  <circle cx="-4" cy="6" r="3.4" fill="none" stroke="#241C3A" stroke-width="2.4"/>
+                  <circle cx="4" cy="6" r="3.4" fill="none" stroke="#241C3A" stroke-width="2.4"/>
+                </g>
+              </g>
+            </svg><h1>分割实验室</h1><span>分与合</span></div>
+ <nav class="tabs" aria-label="实验模式"><button data-mode="2d"><svg class="labicon i-plane" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0M2 16l20-8"/></svg>平面<span>分割</span></button><button data-mode="3d"><svg class="labicon i-space" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0M3 12c0-5 18-5 18 0s-18 5-18 0Z"/></svg>空间<span>分割</span></button></nav>
+ <div class="actions">
+  <button id="mission" class="primary"><svg class="labicon i-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v4c0 9-10 9-10 0zM7 6H3c0 5 2 6 5 6m9-6h4c0 5-2 6-5 6m-4 3v5m-4 1h8"/></svg><span>分割</span>挑战</button>
+  <button id="download" class="outline" aria-label="导出图片" title="导出图片"><svg class="labicon i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>导出图片</span></button>
+  <button id="help" class="icon" aria-label="操作说明" title="操作说明"><svg class="labicon i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0zM9 9a3 3 0 1 1 5 2.2q-2 1.3-2 2.8M12 17h.01"/></svg></button>
+ </div>
+</header>
+<main>
+ <section id="display">
+  <div class="panel board">
+   <div class="toolbar row">
+    <div id="flat" class="tabs"><button data-view="edit"><svg class="labicon i-pointer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3l16 8-7 2-2 7ZM14 14l6 6"/></svg>调整图形</button><button data-view="count"><svg class="labicon i-touch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 12V5a2 2 0 0 1 4 0v7-3c0-2 4-2 4 1v2-1c0-2 4-2 4 1v3c0 3-2 6-5 6h-3c-2 0-3-1-4-2l-4-5c-1-2 1-4 4-2l2 2"/></svg>数一数</button></div>
+    <div id="solid" class="tabs" hidden><button data-view="solid">实心</button><button data-view="ghost">透视</button><button data-view="slice"><svg class="labicon i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>切片</button></div>
+    <div class="tools">
+     <button id="marks" title="区域编号"><svg class="labicon i-hash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 6 21M18 3l-4 18M4 9h17M3 15h17"/></svg><span>编号</span></button>
+     <button id="points" title="交点"><svg class="labicon i-point" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 4 6 6m4 4 6 6M4 20l6-6m4-4 6-6m-5 2a3 3 0 1 1 6 0 3 3 0 1 1-6 0"/></svg><span>交点</span></button>
+     <i></i>
+     <button id="undo" class="icon" aria-label="撤销" title="撤销"><svg class="labicon i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5 3 11l6 6M4 11h10a6 6 0 0 1 6 6v2"/></svg></button>
+     <button id="redo" class="icon" aria-label="重做" title="重做"><svg class="labicon i-redo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 6 6-6 6m5-6H10a6 6 0 0 0-6 6v2"/></svg></button>
+     <button id="expand" class="icon" aria-label="放大画布" title="放大画布"><svg class="labicon i-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+    </div>
+   </div>
+   <div id="goal" aria-live="polite" hidden></div>
+   <div id="stage"><canvas id="cv" width="1800" height="1240" tabindex="0" aria-label="分割画布"></canvas></div>
+   <div class="foot">
+    <span id="hint"></span>
+    <span class="detail" id="legend"></span>
+    <button id="mini" class="soft"></button>
+   </div>
+   <div class="exercise" id="manual" hidden><div class="lens"><button id="shrink" class="outline" aria-label="缩小"><svg class="labicon i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="fit" title="还原大小">1×</button><button id="enlarge" class="outline" aria-label="放大"><svg class="labicon i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button></div><div id="checkMsg" role="status"></div><div><button id="clearMarks"><svg class="labicon i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v6h6M4.5 10a8.5 8.5 0 1 1 1 7"/></svg>清空</button><button class="primary" id="verify"><svg class="labicon i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>检查</button></div></div>
+   <div class="exercise" id="section" hidden><label for="depth">切片 Z</label><input id="depth" type="range" min="-6" max="6" value="0" step=".02"><output id="level" for="depth"></output><button id="zero">归零</button></div>
+  </div>
+  <div class="panel timeline" id="timeline">
+   <div class="row"><h2><svg class="labicon i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>逐个加入</h2><span class="detail" id="why"></span><button id="play" class="soft"><svg class="labicon i-play" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4 19 12 6 20Z"/></svg>播放</button></div>
+   <div id="sequence" aria-label="选择要显示到哪一步"></div>
+  </div>
+ </section>
+ <aside>
+  <div id="facts" class="panel">
+   <div class="row"><h2><svg class="labicon i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v16h18M6 15C10 15 9 6 14 6s3 6 7 6"/></svg><span id="current">当前读数</span></h2><button class="link" id="explain">怎么算的<svg class="labicon i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
+   <div id="totals">
+    <div><strong id="regions"></strong><span id="rLabel">区域数</span></div>
+    <div><strong id="size"></strong><span id="sLabel">图形数</span></div>
+    <div><strong id="cross"></strong><span id="xLabel">交点数</span></div>
+   </div>
+   <div id="compare"><button id="minimum" class="outline">最少 <b></b></button><button id="maximum" class="outline">最多 <b></b></button></div>
+   <div id="compareNote"></div>
+  </div>
+  <div class="panel" id="tally" hidden><h2><svg class="labicon i-touch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 12V5a2 2 0 0 1 4 0v7-3c0-2 4-2 4 1v2-1c0-2 4-2 4 1v3c0 3-2 6-5 6h-3c-2 0-3-1-4-2l-4-5c-1-2 1-4 4-2l2 2"/></svg>我的标记</h2><div id="tiles"></div><p>每点到一块，就会得到一个编号。可以从上到下找，也可以先找圆里面的，再找外面的。</p><p>小块不容易点中时，点「＋」放大，再拖动画面找一找。</p></div>
+  <div id="controls" class="panel">
+   <div class="row">
+    <h2><svg class="labicon i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3m6 0h9M3 17h9m6 0h3M12 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>调整图形</h2>
+    <div class="smallActions"><button id="shuffle"><svg class="labicon i-random" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h3c6 0 6 12 12 12h3m-3-3 3 3-3 3M3 18h3c2 0 3-1 4-3m4-6c1-2 2-3 4-3h3m-3-3 3 3-3 3"/></svg>随机</button><button id="reset"><svg class="labicon i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v6h6M4.5 10a8.5 8.5 0 1 1 1 7"/></svg>重置</button></div>
+   </div>
+   <div class="amount row"><label for="amount" id="aLabel">图形数量</label><div class="stepper"><button id="less" aria-label="减少图形"><svg class="labicon i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><input type="range" id="amount" min="1" max="8" step="1"><button id="more" aria-label="增加图形"><svg class="labicon i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button><output for="amount" id="n"></output></div></div>
+   <div class="pickgroup"><div id="chips" aria-label="选中图形"></div>
+   <div id="batch"><button data-batch="seg"><svg class="labicon i-seg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19 20 5"/></svg>全部直线</button><button data-batch="circle"><svg class="labicon i-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0Z"/></svg>全部圆</button></div></div>
+   <div class="row selected"><h3 id="selection"></h3><div class="tabs" id="switch"><button data-kind="seg"><svg class="labicon i-seg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19 20 5"/></svg>直线</button><button data-kind="circle"><svg class="labicon i-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0Z"/></svg>圆</button></div><button class="soft" id="centerView"><svg class="labicon i-orbit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12c0-12 14-12 14 0s-14 12-14 0ZM5 9c-5 1-5 5 3 6 12 2 19-4 11-6m-9 3-2 3 2 3"/></svg>视角复位</button></div>
+   <div id="sliders"></div>
+  </div>
+  <button id="examples" class="panel"><span><svg class="labicon i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z"/></svg>经典排布</span><span id="sample"></span><svg class="labicon i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+  <small>© 石门中学伍岭教练 · wuling.name</small>
+ </aside>
+</main>
+<dialog aria-labelledby="title">
+ <div class="row"><h2 id="title"></h2><button class="icon" id="close" aria-label="关闭"><svg class="labicon i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
+ <div id="content"></div>
+</dialog>
+
+<script>(()=>{
+'use strict';
+
+const W2=900, H2=620, BACK=2;      // 平面世界尺寸 / 画布倍率
+const B3=6;                        // 空间半边长
+
+const $=s=>document.querySelector(s);
+const frac=x=>x-Math.floor(x);
+
+/* ══════════ 状态 ══════════ */
+const state={mode:'2d', n:3, sel:0, yaw:0.62, pitch:0.30, trans:false, marks:true};
+const els2=[], els3=[];
+
+const cv=$('#cv'), ctx=cv.getContext('2d');
+/* 离屏画布：作者信息贴图（只在内存里，页面上看不到） */
+const SIG_TEX=document.createElement('canvas');
+SIG_TEX.width=1024; SIG_TEX.height=128;
+(()=>{
+  const g=SIG_TEX.getContext('2d');
+  g.fillStyle='#5B4A8A';
+  g.font="900 54px 'PingFang SC','Hiragino Sans GB',sans-serif";
+  g.textBaseline='middle';
+  g.fillText('石门中学伍岭教练 · wuling.name',6,66);
+// 石门中学伍岭教练 · wuling.name
+})();
+function drawSignature(k){
+  ctx.save();
+  ctx.globalAlpha=0.05; ctx.fillStyle='#6B5A9A';
+  ctx.font='700 '+(11*k)+"px 'PingFang SC','Hiragino Sans GB',sans-serif";
+  ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+  ctx.fillText('石门中学伍岭教练 · wuling.name',40*k,(H2-24)*k);
+  ctx.restore();
+  ctx.save();
+  ctx.globalAlpha=0.009;
+  ctx.drawImage(SIG_TEX,16*k,14*k,380*k,48*k);
+  ctx.restore();
+}
+cv.width=W2*BACK; cv.height=H2*BACK;
+
+function activeEls(){ return (state.mode==='2d'?els2:els3).slice(0,state.n); }
+function typeName(e){ return e.type==='seg'?'直线':e.type==='circle'?'圆':'球'; }
+function segEnds(e){
+  const ux=Math.cos(e.ang), uy=Math.sin(e.ang);
+  const [from,to]=clipLineBox(e.x,e.y,ux,uy);
+  const point=t=>[
+    Math.max(0,Math.min(W2,e.x+t*ux)),
+    Math.max(0,Math.min(H2,e.y+t*uy))
+  ];
+  return [...point(from),...point(to)];
+}
+/* ══════════ 边界与默认值 ══════════ */
+function clampEl(e){
+  if(e.type==='seg'){
+    // 直线：只需把中心留在画面内，长度由画框自动裁出
+    e.x=Math.min(Math.max(e.x,8),W2-8);
+    e.y=Math.min(Math.max(e.y,8),H2-8);
+  }else if(e.type==='circle'){
+    e.r=Math.min(Math.max(e.r,18),Math.min(W2,H2)/2-10);
+    e.x=Math.min(Math.max(e.x,e.r+4),W2-e.r-4);
+    e.y=Math.min(Math.max(e.y,e.r+4),H2-e.r-4);
+  }else{
+    e.r=Math.min(Math.max(e.r,0.4),B3-0.6);
+    const lim=B3-e.r-0.08;
+    e.x=Math.min(Math.max(e.x,-lim),lim);
+    e.y=Math.min(Math.max(e.y,-lim),lim);
+    e.z=Math.min(Math.max(e.z,-lim),lim);
+  // © 石门中学伍岭教练 · wuling.name
+  }
+}
+function defaults(){
+  els2[0]={type:'circle', x:300, y:248, r:112};
+  els2[1]={type:'seg', x:460, y:312, ang:0};
+  els2[2]={type:'circle', x:622, y:372, r:104};
+  for(let i=3;i<8;i++){
+    if(i%2===1){
+      els2[i]={type:'circle', x:W2*(0.28+0.40*frac(i*0.37)), y:H2*(0.32+0.36*frac(i*0.61)), r:90+16*(i-3)};
+    }else{
+      els2[i]={type:'seg', x:W2*(0.30+0.38*frac(i*0.53)), y:H2*(0.32+0.36*frac(i*0.79)),
+        ang:((i*61)%180)*Math.PI/180};
+    }
+  }
+  for(let i=0;i<8;i++) clampEl(els2[i]);
+
+  for(let i=0;i<8;i++){
+    const a=-2.2+i*0.62, rr=3.3;
+    els3[i]={type:'sphere',
+      x:rr*Math.cos(a), y:rr*Math.sin(a), z:0.75*Math.sin(i*0.9),
+      r:1.45+0.09*i};
+    clampEl(els3[i]);
+  }
+// 作者：石门中学伍岭教练（wuling.name）
+}
+
+function clipLineBox(px,py,ux,uy){
+  let tmin=-Infinity, tmax=Infinity;
+  if(Math.abs(ux)>1e-12){
+    const t1=(0-px)/ux, t2=(W2-px)/ux;
+    tmin=Math.max(tmin,Math.min(t1,t2)); tmax=Math.min(tmax,Math.max(t1,t2));
+  }else if(px<0||px>W2) return null;
+  if(Math.abs(uy)>1e-12){
+    const t1=(0-py)/uy, t2=(H2-py)/uy;
+    tmin=Math.max(tmin,Math.min(t1,t2)); tmax=Math.min(tmax,Math.max(t1,t2));
+  }else if(py<0||py>H2) return null;
+  return tmax>tmin ? [tmin,tmax] : null;
+}
+
+/* ══════════ 区域计数：几何边界与交点 ══════════ */
+const GEOM2_EPS=1e-6, GEOM3_EPS=1e-8;
+
+function radialIntersection(r1,r2,d,eps){
+  const outer=r1+r2, inner=Math.abs(r1-r2);
+  if(d<=eps||d>outer+eps||d<inner-eps) return null;
+  const along=(r1*r1-r2*r2+d*d)/(2*d);
+  const tangent=Math.abs(d-outer)<=eps||Math.abs(d-inner)<=eps;
+  return {along,r:tangent?0:Math.sqrt(Math.max(0,(r1-along)*(r1+along)))};
+}
+
+function curveInt2(A,B){
+  const eps=GEOM2_EPS;
+  if(A.t==='c'&&B.t==='c'){
+    const dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy);
+    const hit=radialIntersection(A.r,B.r,d,eps);
+    if(!hit) return [];
+    const ux=dx/d,uy=dy/d,mx=A.x+hit.along*ux,my=A.y+hit.along*uy;
+    return hit.r===0 ? [[mx,my]] : [[mx-uy*hit.r,my+ux*hit.r],[mx+uy*hit.r,my-ux*hit.r]];
+  }
+  if(A.t==='c'||B.t==='c'){
+    const C=A.t==='c'?A:B,S=A.t==='s'?A:B;
+    const [ax,ay]=S.a,[bx,by]=S.b,L=Math.hypot(bx-ax,by-ay);
+    if(L<=eps) return [];
+    const ux=(bx-ax)/L,uy=(by-ay)/L,dx=C.x-ax,dy=C.y-ay;
+    const foot=dx*ux+dy*uy,gap=Math.abs(dx*uy-dy*ux);
+    if(gap>C.r+eps) return [];
+    const half=Math.sqrt(Math.max(0,(C.r-gap)*(C.r+gap)));
+    const hits=Math.abs(gap-C.r)<=eps?[foot]:[foot-half,foot+half];
+    return hits.filter(t=>t>=-eps&&t<=L+eps).map(t=>{
+      const s=Math.min(L,Math.max(0,t));
+      return [ax+s*ux,ay+s*uy];
+    });
+  }
+  const [ax,ay]=A.a,[bx,by]=A.b,[cx,cy]=B.a,[dx,dy]=B.b;
+  const L=Math.hypot(bx-ax,by-ay), M=Math.hypot(dx-cx,dy-cy);
+  if(L<=eps||M<=eps) return [];
+  const ux=(bx-ax)/L,uy=(by-ay)/L,vx=(dx-cx)/M,vy=(dy-cy)/M;
+  const den=ux*vy-uy*vx;
+  if(Math.abs(den)<1e-12) return [];
+  const px=cx-ax,py=cy-ay;
+  const t=(px*vy-py*vx)/den, s=(px*uy-py*ux)/den;
+  if(t<-eps||t>L+eps||s<-eps||s>M+eps) return [];
+  const at=Math.min(L,Math.max(0,t));
+  return [[ax+at*ux,ay+at*uy]];
+}
+
+function exact2(els){
+  const eps=GEOM2_EPS, close=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1])<=eps;
+  const curves=[];
+  let inf=false;
+  for(const e of els){
+    let curve;
+    if(e.type==='circle') curve={t:'c',x:e.x,y:e.y,r:e.r};
+    else{
+      const [ax,ay,bx,by]=segEnds(e);
+      curve={t:'s',a:[ax,ay],b:[bx,by]};
+    }
+    const same=curves.some(c=>c.t===curve.t&&(c.t==='c'
+      ? close([c.x,c.y],[curve.x,curve.y])&&Math.abs(c.r-curve.r)<=eps
+      : (close(c.a,curve.a)&&close(c.b,curve.b))||(close(c.a,curve.b)&&close(c.b,curve.a))));
+    if(same) inf=true;
+    else curves.push(curve);
+  }
+
+  // The frame is the outer boundary of the planar graph.
+  const elementCount=curves.length, frame=[[0,0],[W2,0],[W2,H2],[0,H2]];
+  for(let i=0;i<frame.length;i++) curves.push({t:'s',a:frame[i],b:frame[(i+1)%frame.length]});
+  const pts=[], crossings=new Set(), on=curves.map(()=>new Set());
+  const vertex=p=>{
+    const i=pts.findIndex(q=>close(p,q));
+    if(i>=0) return i;
+    pts.push(p); return pts.length-1;
+  };
+  for(let i=0;i<curves.length;i++) for(let j=i+1;j<curves.length;j++){
+    for(const p of curveInt2(curves[i],curves[j])){
+      const id=vertex(p);
+      on[i].add(id); on[j].add(id);
+      if(j<elementCount) crossings.add(id);
+    }
+  }
+  curves.forEach((c,i)=>{
+    if(c.t==='s'){ on[i].add(vertex(c.a)); on[i].add(vertex(c.b)); }
+  });
+
+  const parents=pts.map((_,i)=>i);
+  const root=i=>{
+    while(parents[i]!==i){ parents[i]=parents[parents[i]]; i=parents[i]; }
+    return i;
+  };
+  let E=0;
+  curves.forEach((curve,i)=>{
+    const vs=[...on[i]];
+    if(curve.t==='c'&&!vs.length){ parents.push(parents.length); E++; return; }
+    E+=curve.t==='c'?vs.length:vs.length-1;
+    for(let j=1;j<vs.length;j++) parents[root(vs[j])]=root(vs[0]);
+  });
+  const components=new Set(parents.map((_,i)=>root(i))).size;
+  return {count:E-parents.length+components,pts:crossings.size,inf};
+}
+
+const sub3=(a,b)=>a.map((x,i)=>x-b[i]);
+const add3=(a,b)=>a.map((x,i)=>x+b[i]);
+const scale3=(a,k)=>a.map(x=>x*k);
+const dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const len3=p=>Math.hypot(...p);
+const unit3=p=>scale3(p,1/len3(p));
+
+function tripleSpherePoints(a,b,c){
+  const u=sub3(b.center,a.center),v=sub3(c.center,a.center);
+  const lu=len3(u),lv=len3(v);
+  if(lu<=GEOM3_EPS||lv<=GEOM3_EPS) return [];
+  const p=scale3(u,1/lu),q=scale3(v,1/lv),axis=cross3(p,q),det=dot3(axis,axis);
+  // Coaxial spheres either have no common circle or share the circle already found by a pair.
+  if(det<1e-16) return [];
+  const s=(a.r*a.r-b.r*b.r+lu*lu)/(2*lu),t=(a.r*a.r-c.r*c.r+lv*lv)/(2*lv);
+  const origin=scale3(add3(scale3(cross3(q,axis),s),scale3(cross3(axis,p),t)),1/det);
+  const heightSq=a.r*a.r-dot3(origin,origin), limit=GEOM3_EPS*Math.max(1,a.r);
+  if(heightSq<-limit) return [];
+  const center=add3(a.center,origin);
+  if(heightSq<=limit) return [center];
+  const delta=scale3(axis,Math.sqrt(heightSq/det));
+  return [sub3(center,delta),add3(center,delta)];
+}
+
+function sphereCycles(edges){
+  const adj=new Map();
+  for(const e of edges){
+    if(!adj.has(e.a)) adj.set(e.a,[]);
+    if(!adj.has(e.b)) adj.set(e.b,[]);
+    adj.get(e.a).push([e.b,e.bit]);
+    adj.get(e.b).push([e.a,e.bit]);
+  }
+  const paths=new Map();
+  for(const start of adj.keys()){
+    if(paths.has(start)) continue;
+    paths.set(start,0n);
+    const stack=[start];
+    while(stack.length){
+      const from=stack.pop(), mask=paths.get(from);
+      for(const [to,bit] of adj.get(from)){
+        if(paths.has(to)) continue;
+        paths.set(to,mask^bit);
+        stack.push(to);
+      }
+    }
+  }
+  return edges.map(e=>paths.get(e.a)^paths.get(e.b)^e.bit).filter(mask=>mask!==0n);
+}
+
+function sphereArrangement(els){
+  const eps=GEOM3_EPS, near=(p,q)=>len3(sub3(p,q))<=eps*8;
+  const spheres=[];
+  for(const {x,y,z,r} of els){
+    const center=[x,y,z];
+    if(!spheres.some(s=>near(center,s.center)&&Math.abs(r-s.r)<=eps)) spheres.push({center,r});
+  }
+  const circles=[],points=[],touches=new Set();
+  const vertex=p=>{
+    const i=points.findIndex(q=>near(p,q));
+    if(i>=0) return i;
+    points.push(p); return points.length-1;
+  };
+  for(let i=0;i<spheres.length;i++) for(let j=i+1;j<spheres.length;j++){
+    const a=spheres[i],b=spheres[j],delta=sub3(b.center,a.center),d=len3(delta);
+    const hit=radialIntersection(a.r,b.r,d,eps);
+    if(!hit) continue;
+    const normal=scale3(delta,1/d),center=add3(a.center,scale3(normal,hit.along));
+    if(hit.r===0){ touches.add(vertex(center)); continue; }
+    let circle=circles.find(c=>near(c.center,center)&&Math.abs(c.r-hit.r)<=eps*8&&len3(cross3(c.normal,normal))<=eps*8);
+    if(!circle){
+      circle={normal,center,r:hit.r,members:new Set()};
+      circles.push(circle);
+    }
+    circle.members.add(i); circle.members.add(j);
+  }
+  if(circles.length){
+    for(let i=0;i<spheres.length;i++) for(let j=i+1;j<spheres.length;j++) for(let k=j+1;k<spheres.length;k++){
+      tripleSpherePoints(spheres[i],spheres[j],spheres[k]).forEach(vertex);
+    }
+  }
+  const bySphere=spheres.map(()=>[]);
+  let edgeCount=0, dummy=points.length;
+  for(const c of circles){
+    const ref=Math.abs(c.normal[0])<.8?[1,0,0]:[0,1,0];
+    const u=unit3(cross3(ref,c.normal)),v=cross3(c.normal,u);
+    const hits=[];
+    points.forEach((p,i)=>{
+      const q=sub3(p,c.center);
+      if(Math.abs(dot3(q,c.normal))<=eps*8&&Math.abs(len3(q)-c.r)<=eps*8){
+        hits.push({id:i,angle:Math.atan2(dot3(q,v),dot3(q,u))});
+      }
+    });
+    hits.sort((a,b)=>a.angle-b.angle);
+    const ids=hits.length?hits.map(p=>p.id):[dummy++];
+    ids.forEach((a,i)=>{
+      const edge={a,b:ids[(i+1)%ids.length],bit:1n<<BigInt(edgeCount++)};
+      for(const member of c.members) bySphere[member].push(edge);
+    });
+  }
+
+  // Each sphere contributes one face plus its circle graph's cycle rank.
+  // Shared edges identify boundary cycles across spheres. Subtract their independent rank
+  // from the face count to obtain the number of bounded complementary regions.
+  let faces=spheres.length, rank=0;
+  const pivots=new Array(edgeCount);
+  bySphere.forEach(edges=>{
+    const cycles=sphereCycles(edges);
+    faces+=cycles.length;
+    for(let mask of cycles){
+      while(mask!==0n){
+        const bit=mask.toString(2).length-1;
+        if(pivots[bit]) mask^=pivots[bit];
+        else{ pivots[bit]=mask; rank++; break; }
+      }
+    }
+  });
+  return {count:1+faces-rank,cross:circles.length,touches:touches.size,coincident:spheres.length<els.length};
+}
+
+
+function distSeg(px,py,e){
+  const [x1,y1,x2,y2]=segEnds(e);
+  const dx=x2-x1, dy=y2-y1, L2=dx*dx+dy*dy||1e-9;
+  let t=((px-x1)*dx+(py-y1)*dy)/L2; t=t<0?0:t>1?1:t;
+  return Math.hypot(px-(x1+t*dx),py-(y1+t*dy));
+// 石门中学伍岭教练 · wuling.name · 保留所有权利
+}
+
+// 在交点处拆分直线、圆弧，再沿有向半边追踪各面的边界。
+// 分区与画布分辨率无关。外框参与追踪，但不计入用户元素的交点。
+const Regions=(()=>{
+  const TAU=2*Math.PI;
+  const close=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])<=GEOM2_EPS;
+
+  function arrangement(els){
+    const curves=[], nodes=[], crossings=new Set(), halves=[];
+    let inf=false;
+    for(const e of els){
+      let c;
+      if(e.type==='circle') c={t:'c',x:e.x,y:e.y,r:e.r};
+      else {
+        const [ax,ay,bx,by]=segEnds(e), dx=bx-ax, dy=by-ay, len=Math.hypot(dx,dy);
+        c={t:'s',a:[ax,ay],b:[bx,by],nx:-dy/len,ny:dx/len};
+      }
+      const same=curves.some(q=>q.t===c.t && (q.t==='c'
+        ? close([q.x,q.y],[c.x,c.y]) && Math.abs(q.r-c.r)<=GEOM2_EPS
+        : (close(q.a,c.a)&&close(q.b,c.b)) || (close(q.a,c.b)&&close(q.b,c.a))));
+      if(same) inf=true;
+      else curves.push(c);
+    }
+    const elements=curves.slice(), frame=[[0,0],[W2,0],[W2,H2],[0,H2]];
+    frame.forEach((a,i)=>curves.push({t:'s',a,b:frame[(i+1)%4],frame:true}));
+    const create=p=>{
+      const v={p,x:p[0],y:p[1],out:[],component:null};
+      nodes.push(v);
+      return v;
+    };
+    const vertex=p=>nodes.find(v=>close(p,v.p)) || create(p);
+    const on=curves.map(()=>new Set()), tangencies=[];
+    for(let i=0;i<curves.length;i++) for(let j=i+1;j<curves.length;j++){
+      const hits=curveInt2(curves[i],curves[j]);
+      for(const p of hits){
+        const v=vertex(p);
+        on[i].add(v); on[j].add(v);
+        if(!curves[j].frame) crossings.add(v.p);
+        if(hits.length===1 && (curves[i].t==='c' || curves[j].t==='c')){
+          tangencies.push({v,i,j});
+        }
+      }
+    }
+    curves.forEach((c,i)=>{
+      if(c.t==='s'){ on[i].add(vertex(c.a)); on[i].add(vertex(c.b)); }
+    });
+    // 极近相切时，容差可能让求交函数只给出弦中点。如果两曲线已通过
+    // 其他元素确定了另一个共同交点，按中点对称性还原弦的另一端。
+    const gap=(c,x,y)=>c.t==='c' ? Math.abs(Math.hypot(x-c.x,y-c.y)-c.r)
+      : Math.abs((x-c.a[0])*c.nx+(y-c.a[1])*c.ny);
+    for(const {v,i,j} of tangencies){
+      if(curves[j].frame || on.some((row,k)=>k!==i && k!==j && row.has(v))) continue;
+      for(const p of on[i]){
+        if(p===v || !on[j].has(p)) continue;
+        const x=2*v.x-p.x, y=2*v.y-p.y;
+        if([curves[i],curves[j]].every(c=>gap(c,p.x,p.y)<1e-9 && gap(c,x,y)<1e-9)){
+          v.x=v.p[0]=x; v.y=v.p[1]=y; break;
+        }
+      }
+    }
+
+    function add(a,b,c,t0,t1){
+      const arc=c.t==='c';
+      const angle=arc ? t0+Math.sign(t1-t0)*Math.PI/2 : Math.atan2(b.y-a.y,b.x-a.x);
+      let direction=(angle+TAU)%TAU;
+      if(direction>TAU-1e-11) direction=0;
+      const curvature=arc ? Math.sign(t1-t0)/c.r : 0;
+      const branch=arc ? Math.sign(Math.cos((t0+t1)/2)) : 0;
+      const edge={a,b,c,t0,t1,direction,curvature,branch};
+      a.out.push(edge);
+      halves.push(edge);
+      return edge;
+    }
+    function connect(a,b,c,t0,t1){
+      const f=add(a,b,c,t0,t1), r=add(b,a,c,t1,t0);
+      f.twin=r; r.twin=f;
+    }
+    curves.forEach((c,i)=>{
+      const vs=[...on[i]];
+      if(c.t==='s'){
+        const dx=c.b[0]-c.a[0], dy=c.b[1]-c.a[1];
+        vs.sort((a,b)=>(a.x-b.x)*dx+(a.y-b.y)*dy);
+        for(let j=1;j<vs.length;j++) connect(vs[j-1],vs[j],c);
+      } else {
+        // 上下极点确保每段圆弧都关于 y 单调，孤立圆也有一条完整边界。
+        for(const p of [[c.x,c.y-c.r],[c.x,c.y+c.r]]){
+          if(!vs.some(v=>close(v.p,p))) vs.push(create(p));
+        }
+        const polar=vs.map(v=>({v,t:Math.atan2(v.y-c.y,v.x-c.x)})).sort((a,b)=>a.t-b.t);
+        for(let j=0;j<polar.length;j++){
+          const a=polar[j], b=polar[(j+1)%polar.length];
+          connect(a.v,b.v,c,a.t,b.t+(j+1===polar.length ? TAU : 0));
+        }
+      }
+    });
+
+    for(const v of nodes){
+      // 相切时方向相同，沿曲线走极短距离后的角度顺序由有符号曲率决定。
+      const fan=v.out;
+      fan.sort((a,b)=>Math.abs(a.direction-b.direction)<1e-11
+        ? a.curvature-b.curvature : a.direction-b.direction);
+      fan.forEach((e,i)=>e.twin.next=fan[(i+fan.length-1)%fan.length]);
+      if(v.component) continue;
+      const queue=[v]; v.component=v;
+      for(let i=0;i<queue.length;i++){
+        for(const {b} of queue[i].out) if(!b.component){
+          b.component=v; queue.push(b);
+        }
+      }
+    }
+    return {halves,elements,points:[...crossings],inf};
+  }
+
+  // 有向面积等于弦多边形的面积加每段弓形的面积。
+  function loopArea(loop){
+    const origin=loop[0].a;
+    let sum=0;
+    for(const {a,b,c,t0,t1} of loop){
+      sum+=(a.x-origin.x)*(b.y-origin.y)-(b.x-origin.x)*(a.y-origin.y);
+      if(c.t==='c'){
+        const t=t1-t0;
+        const segment=Math.abs(t)<1e-3 ? t*t*t*(1-t*t/20)/6 : t-Math.sin(t);
+        sum+=c.r*c.r*segment;
+      }
+    }
+    return sum/2;
+  }
+  function rayX(e,y){
+    const {a,b,c}=e;
+    if((a.y>y)===(b.y>y)) return null;
+    if(c.t==='s') return a.x+(b.x-a.x)*(y-a.y)/(b.y-a.y);
+    const d=y-c.y;
+    return c.x+e.branch*Math.sqrt(Math.max(0,(c.r-d)*(c.r+d)));
+  }
+  function contains(loop,{x,y}){
+    let inside=false;
+    for(const edge of loop){
+      const xx=rayX(edge,y);
+      if(xx!==null && xx>x) inside=!inside;
+    }
+    return inside;
+  }
+  function facesOf(halves){
+    const faces=[], holes=[];
+    for(const start of halves){
+      if(start.seen) continue;
+      const loop=[];
+      let edge=start;
+      do {
+        edge.seen=true;
+        loop.push(edge);
+        edge=edge.next;
+      } while(edge!==start);
+      const area=loopArea(loop);
+      if(area>0) faces.push({loop,area,holes:[],adj:new Set()});
+      else if(!loop.some(e=>e.c.frame)) holes.push(loop);
+    }
+    // 每个不连到外框的连通分量都有一个反向外圈，属于包住它的最小正向面。
+    for(const hole of holes){
+      const v=hole[0].a;
+      let host=null;
+      for(const f of faces){
+        if(f.loop[0].a.component===v.component || (host && f.area>=host.area)) continue;
+        if(contains(f.loop,v)) host=f;
+      }
+      if(host) host.holes.push(hole);
+    }
+    for(const f of faces){
+      f.edges=[];
+      f.path=new Path2D();
+      for(const loop of [f.loop,...f.holes]){
+        if(loop!==f.loop) f.area+=loopArea(loop);
+        f.path.moveTo(loop[0].a.x,loop[0].a.y);
+        for(const e of loop){
+          e.face=f; f.edges.push(e);
+          if(e.c.t==='s') f.path.lineTo(e.b.x,e.b.y);
+          else f.path.arc(e.c.x,e.c.y,e.c.r,e.t0,e.t1,e.t1<e.t0);
+        }
+        f.path.closePath();
+      }
+    }
+    for(const e of halves){
+      if(e.face && e.twin.face && e.face!==e.twin.face) e.face.adj.add(e.twin.face);
+    }
+    return faces;
+  }
+
+  // 对每对相邻顶点高度之间的开区间至少取一条扫描线。
+  // 即使面比一个显示像素还窄，奇偶规则仍给出面内可用的位置。
+  function label(f,elements,avoid){
+    let x=0,y=0,clearance=0,best=-Infinity;
+    function test(px,py){
+      let d=Math.min(px,W2-px,py,H2-py);
+      for(const c of elements){
+        const gap=c.t==='s' ? Math.abs((px-c.a[0])*c.nx+(py-c.a[1])*c.ny)
+          : Math.abs(Math.hypot(px-c.x,py-c.y)-c.r);
+        if(gap<d) d=gap;
+      }
+      let score=d;
+      for(const a of avoid){
+        const available=Math.hypot(px-a.x,py-a.y)-a.r;
+        if(available<score) score=Math.min(score,Math.max(d*.1,available));
+      }
+      if(score>best+1e-12){
+        x=px; y=py; clearance=Math.max(d,0); best=score;
+      }
+    }
+    const levels=[...new Set(f.edges.map(e=>e.a.y))].sort((a,b)=>a-b);
+    for(let i=1;i<levels.length;i++){
+      const y0=levels[i-1], dy=levels[i]-y0;
+      if(dy<1e-12) continue;
+      const samples=Math.ceil(dy/80) | 1; // 总是包含区间正中间
+      for(let j=0;j<samples;j++){
+        const yy=y0+dy*(j+.5)/samples, xs=[];
+        for(const edge of f.edges){
+          const xx=rayX(edge,yy);
+          if(xx!==null) xs.push(xx);
+        }
+        xs.sort((a,b)=>a-b);
+        for(let k=1;k<xs.length;k+=2){
+          const left=xs[k-1], width=xs[k]-left;
+          if(width<=0) continue;
+          test(left+width/2,yy);
+          if(width>60 || avoid.length){
+            test(left+width*.22,yy);
+            test(left+width*.78,yy);
+          }
+        }
+      }
+    }
+    // 在当前内切圆内逐步寻找更大的净空，始终留在同一面。
+    let step=clearance*.8;
+    for(let i=0;i<20 && step>.03;i++){
+      const ox=x,oy=y,prior=best;
+      for(let j=0;j<8;j++){
+        const angle=j*TAU/8;
+        test(ox+Math.cos(angle)*step,oy+Math.sin(angle)*step);
+      }
+      step=Math.min(clearance*.92,step*(best>prior ? 1.12 : .5));
+    }
+    f.x=x; f.y=y; f.clearance=clearance;
+  }
+
+  function build(els,avoid=[]){
+    const {halves,elements,points,inf}=arrangement(els);
+    const faces=facesOf(halves);
+    faces.forEach(f=>label(f,elements,avoid));
+    faces.sort((a,b)=>Math.round(a.y*100)-Math.round(b.y*100)||a.x-b.x);
+    faces.forEach((f,i)=>f.index=i);
+    const regions=faces.map(({path,x,y,clearance,area,adj})=>({
+      path,x,y,clearance,area,neighbors:[...adj].map(f=>f.index).sort((a,b)=>a-b)
+    }));
+    return {regions,points,inf};
+  }
+  return {build};
+})();
+
+
+const Extrema=(()=>{
+  // 最少以互不重合为前提。每增加一个不同的完整边界，至少增加一块。
+  const min=els=>els.length+1;
+  function max(els){
+    const n=els.length;
+    if(!n) return 1;
+    // 第 k 个球面上至多有 k-1 个交圆。第一个球面增加 1 块，
+    // 从第二个起最多增加 2+(k-1)(k-2) 块。
+    if(els[0].type==='sphere') return 2*n+n*(n-1)*(n-2)/3;
+    const p=els.filter(e=>e.type==='seg').length, m=n-p;
+    // 先放直线，再放圆。有直线时，第 k 个圆至多被切成 2(p+k-1) 段。
+    return p ? 1+p*(p+1)/2+2*p*m+m*(m-1) : 2+m*(m-1);
+  }
+
+  // 各模板有 m 个圆和 8-m 条直线。每对在框内横截，且任意交点都远离其余边界。
+  // 删去任意直线不破坏条件。圆用相对画框中心的 [x,y,半径]，直线用 [角度,法向偏移]。
+  const templates=[
+    [[135,58],[31,62],[172,131],[78,28],[107,-77],[52,-69],[149,-6],[14,5]],
+    [[-24,24,209],[10,57],[138,-65],[85,-114],[44,84],[167,69],[27,-28],[114,2]],
+    [[45,0,260],[-83,-19,253],[158,-75],[66,34],[129,-3],[103,-61],[43,-28],[9,-50]],
+    [[113,24,253],[-78,44,215],[23,-82,187],[166,-45],[99,22],[61,7],[11,-80],[135,-72]],
+    [[-22,-81,185],[113,-2,230],[36,63,212],[-119,27,255],[72,-18],[103,14],[19,42],[159,2]],
+    [[12,86,172],[-95,45,200],[-82,-66,213],[49,-72,193],[85,24,181],[29,26],[135,-31],[86,25]],
+    [[-67,-12,196],[-21,-83,199],[64,-82,191],[126,-17,210],[78,65,187],[-49,76,201],[2,-70],[88,16]],
+    [[-164,14,191],[-69,-33,183],[-3,-93,160],[109,-80,204],[25,15,178],[46,99,180],[-93,92,170],[165,-13]]
+  ];
+  function planar(els,least){
+    const circles=els.filter(e=>e.type==='circle'), lines=els.filter(e=>e.type==='seg');
+    const m=circles.length, p=lines.length;
+    const cx=W2/2,cy=H2/2;
+    const circle=(e,x,y,r)=>Object.assign(e,{x:Math.round(cx+x),y:Math.round(cy+y),r});
+    const line=(e,deg,off)=>{
+      const ang=deg*Math.PI/180;
+      Object.assign(e,{x:Math.round(cx-off*Math.sin(ang)),y:Math.round(cy+off*Math.cos(ang)),ang});
+    };
+    if(least){
+      const outer=m===1?160:p?215:260;
+      const x=p?outer+48:cx;
+      circles.forEach((e,i)=>circle(e,x-cx,0,m===1?outer:Math.round(58+(outer-58)*i/(m-1))));
+      const left=m?x+outer:0;
+      lines.forEach((e,i)=>line(e,90,cx-left-(W2-left)*(i+1)/(p+1)));
+    }else if(!p){
+      // 先沿较小的同心圆等角分布，再对齐到整数坐标。取整后仍逐对相交且无三圆共点。
+      circles.forEach((e,i)=>{
+        const a=2*Math.PI*i/m-(m===2?0:Math.PI/2)+(m===8?Math.PI/18:0);
+        const rho=m===1?0:m<=4?114:92;
+        circle(e,rho*Math.cos(a),rho*Math.sin(a),m===1?205:m<=4?174:196);
+      });
+    }else if(p===3 && m<=1){
+      if(m) circle(circles[0],0,0,225);
+      lines.forEach((e,i)=>line(e,60*i,(i===1?-1:1)*(m?68:94)));
+    }else if(m===3 && p===1){
+      circles.forEach((e,i)=>circle(e,105*Math.sin(i*2*Math.PI/3),105*Math.cos(i*2*Math.PI/3),178));
+      line(lines[0],0,0);
+    }else if(m<=2 && p<=2){
+      circles.forEach((e,i)=>circle(e,m===1?0:i?115:-115,0,m===1?205:178));
+      lines.forEach((e,i)=>line(e,p===1?0:i?143:37,0));
+    }else{
+      const row=templates[m];
+      circles.forEach((e,i)=>circle(e,...row[i]));
+      lines.forEach((e,i)=>line(e,...row[m+i]));
+    }
+  }
+
+  // 单位为 0.02，同一行的整数坐标平方和相同，任四点的混合积非零。
+  // 球心在半径 a 的小球面上，每个球的半径 R>a。每对球面相交成圆，
+  // 每三个球心的外接圆半径 ≤ a，故三球面恰交于两点。
+  // 任四球心不共面，唯一外接球的半径是 a，故四个半径 R 的球面不可能共点。
+  const centers=[
+    [],
+    [[0,0,0]],
+    [[-95,0,0],[95,0,0]],
+    [[84,84,0],[0,-84,84],[-84,0,-84]],
+    [[75,75,75],[75,-75,-75],[-75,75,-75],[-75,-75,75]],
+    [[4,84,-83],[-83,4,84],[81,-86,-2],[-79,-58,-66],[79,58,66]],
+    [[-48,-59,94],[-75,64,70],[101,48,46],[-8,66,-101],[101,-66,-8],[-59,-48,-94]],
+    [[71,-28,87],[49,-57,-88],[-88,75,-5],[-68,-47,-81],[28,87,71],[-52,-69,77],[52,69,-77]],
+    [[-79,-17,-72],[77,76,3],[68,-23,-81],[-92,1,57],[-60,83,-35],[93,-53,16],[47,44,87],[-52,-91,27]]
+  ];
+  const radii=[0,2.60,3.02,3.40,3.66,3.74,3.80,4.00,3.94];
+  function spatial(els,least){
+    const n=els.length;
+    if(!least || n===1){
+      els.forEach((e,i)=>{
+        const [x,y,z]=centers[n][i];
+        Object.assign(e,{x:x/50,y:y/50,z:z/50,r:radii[n]});
+      });
+      return;
+    }
+    // 在初始视角正对的平面上排成一圈，球心间距严格大于直径。
+    const R=3.2+n*.1, r=Math.floor(50*Math.min(1.9,.84*R*Math.sin(Math.PI/n)))/50;
+    const c=Math.cos(.62),s=Math.sin(.62),cp=Math.cos(.30),sp=Math.sin(.30);
+    const snap=x=>Math.round(50*x)/50;
+    els.forEach((e,i)=>{
+      const a=2*Math.PI*i/n+(n===2?0:Math.PI/2);
+      const u=R*Math.cos(a),v=R*Math.sin(a);
+      Object.assign(e,{x:snap(c*u+s*sp*v),y:snap(cp*v),z:snap(s*u-c*sp*v),r});
+    });
+  }
+  function arrange(els,kind){
+    if(!els.length)return;
+    if(els[0].type==='sphere') spatial(els,kind==='min');
+    else planar(els,kind==='min');
+  }
+  return {arrange,max,min};
+})();
+
+
+
+/* 球面正交投影。所有长度（含深度）统一换算到 900 × 620 的逻辑坐标。 */
+const Spheres=(()=>{
+  const W=900, H=620, TAU=Math.PI*2, ink='#373054', focus='#7350dc';
+  const colors=['#b59bfa','#72cfff','#ffa1a1','#6de3bf','#ffda76','#ff97ce','#90afff','#aada87'];
+  const badges=['#7050ce','#197cb2','#d45b59','#14816b','#b66a14','#b14790','#465aa8','#437554'];
+  function tint(hex,to,f){
+    const a=parseInt(hex.slice(1),16), b=parseInt(to.slice(1),16);
+    const channel=i=>Math.round(((a>>i)&255)*(1-f)+((b>>i)&255)*f);
+    return 'rgb('+channel(16)+','+channel(8)+','+channel(0)+')';
+  }
+
+  function camera(els,{view,yaw=view?.yaw??0,pitch=view?.pitch??0,sel=-1}){
+    const cy=Math.cos(yaw), sy=Math.sin(yaw), cp=Math.cos(pitch), sp=Math.sin(pitch);
+    const right=[cy,0,sy], down=[-sp*sy,-cp,sp*cy], front=[-cp*sy,sp,cp*cy];
+    const spheres=els.map((e,i)=>{
+      const p=[e.x,e.y,e.z];
+      return {i,x:dot3(p,right),y:dot3(p,down),z:dot3(p,front),r:e.r};
+    });
+    let k=1, center=[0,0,0];
+    if(view){
+      k=view.k;
+      center=view.center;
+    }else if(spheres.length){
+      const bounds=axis=>[
+        Math.min(...spheres.map(s=>s[axis]-s.r)),
+        Math.max(...spheres.map(s=>s[axis]+s.r))
+      ];
+      const [x0,x1]=bounds('x'),[y0,y1]=bounds('y'),[z0,z1]=bounds('z');
+      k=Math.min((W-92)/(x1-x0),(H-92)/(y1-y0));
+      center=right.map((v,j)=>(v*(x0+x1)+down[j]*(y0+y1)+front[j]*(z0+z1))/2);
+    }
+    const ox=dot3(center,right), oy=dot3(center,down), oz=dot3(center,front);
+    for(const s of spheres){
+      s.x=W/2+(s.x-ox)*k; s.y=H/2+(s.y-oy)*k; s.z=(s.z-oz)*k;
+      s.r*=k;
+      s.rr=s.r*s.r;
+    }
+    return {k,center,right,down,spheres,sel,labels:[],yaw,pitch};
+  }
+  function move(view,dx,dy){
+    return view.right.map((v,i)=>(v*dx+view.down[i]*dy)/view.k);
+  }
+  function nearest(view,x,y){
+    let index=-1, z=-Infinity;
+    for(const s of view.spheres){
+      const h=s.rr-(s.x-x)**2-(s.y-y)**2;
+      if(h<0) continue;
+      const d=s.z+Math.sqrt(h);
+      if(d>z+1e-7 || (Math.abs(z-d)<1e-7 && s.i===view.sel)){ index=s.i; z=d; }
+    }
+    return index;
+  }
+  function hit(view,x,y){
+    if(!view) return -1;
+    for(const l of view.labels) if((l.x-x)**2+(l.y-y)**2<=(21*(view.unit||1))**2) return l.i;
+    return nearest(view,x,y);
+  }
+
+  // a 为较远的球，b 为较近的球。n 从 b 指向 a，nz ≤ 0。
+  // 交圆在屏幕上为一椭圆，短半轴为 r·|nz|；投影退化成线段时只画前半圆。
+  function geometry(view){
+    const eps=GEOM3_EPS*view.k;
+    const order=[...view.spheres].sort((a,b)=>a.z-b.z || (b.i===view.sel)-(a.i===view.sel));
+    const balls=[], circles=[], touches=[];
+    for(const b of order){
+      if(balls.some(a=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)<=8*eps && Math.abs(a.r-b.r)<=eps)) continue;
+      b.caps=[];
+      for(const a of balls){
+        const dx=a.x-b.x,dy=a.y-b.y,dz=a.z-b.z;
+        const planar=Math.hypot(dx,dy), d=Math.hypot(planar,dz);
+        if(d+b.r<=a.r+eps) b.inside=true;
+        if(d<=eps || d>a.r+b.r+eps || d<Math.abs(a.r-b.r)-eps) continue;
+        const along=(b.rr-a.rr+d*d)/(2*d);
+        const x=b.x+dx*along/d, y=b.y+dy*along/d, z=b.z+dz*along/d;
+        if(Math.abs(d-a.r-b.r)<=eps || Math.abs(d-Math.abs(a.r-b.r))<=eps){
+          if(!touches.some(p=>Math.hypot(x-p.x,y-p.y,z-p.z)<=eps*8)) touches.push({x,y,z});
+          continue;
+        }
+        const r=Math.sqrt(Math.max(0,(b.r-along)*(b.r+along)));
+        const nx=dx/d, ny=dy/d, nz=dz/d, l=planar/d;
+        const c={x,y,z,r,rx:-nz*r,rz:l*r,angle:Math.atan2(dy,dx),nx,ny,nz};
+        const h=along/b.r;
+        if(h<l) b.caps.push({c,h,l});
+        // 共轴球可能拥有同一交圆，不能因重复描边把隐藏的圆弧涂成实线。
+        if(!circles.some(p=>Math.hypot(p.x-x,p.y-y,p.z-z)<=8*eps && Math.abs(p.r-r)<=8*eps
+          && Math.hypot(p.ny*nz-p.nz*ny,p.nz*nx-p.nx*nz,p.nx*ny-p.ny*nx)<=8*GEOM3_EPS)) circles.push(c);
+      }
+      balls.push(b);
+    }
+    return {balls,circles,touches};
+  }
+
+  // 按球心深度由远到近叠加。b 的前半球不可能在 a 球心之后，被 a 挡住
+  // 当且仅当该点落在 a 内部。逐一裁去这样的球冠，避免整球排序在交圈处穿帮。
+  function clipCap(g,b,{c,h,l}){
+    g.beginPath();
+    if(h<=-l){
+      g.ellipse(c.x,c.y,c.rx,c.r,c.angle,0,TAU);
+    }else{
+      const theta=Math.acos(h/l);
+      g.arc(b.x,b.y,b.r,c.angle+theta,c.angle+TAU-theta);
+      if(c.rx>1e-6){
+        const t=Math.acos(Math.max(-1,Math.min(1,(b.z-c.z)/c.rz)));
+        g.ellipse(c.x,c.y,c.rx,c.r,c.angle,-t,t);
+      }
+    }
+    g.closePath();
+    g.clip();
+  }
+  function paint(g,b,trans){
+    if(b.inside && !trans) return;
+    g.save();
+    if(!trans) for(const cap of b.caps) clipCap(g,b,cap);
+    const {x,y,r}=b, color=colors[b.i%colors.length];
+    g.translate(x,y);
+    g.beginPath(); g.arc(0,0,r,0,TAU); g.clip();
+    const base=g.createRadialGradient(-.34*r,-.44*r,.015*r,0,0,r);
+    base.addColorStop(0,tint(color,'#ffffff',.79));
+    base.addColorStop(.28,tint(color,'#ffffff',.42));
+    base.addColorStop(.56,color);
+    base.addColorStop(.83,tint(color,ink,.14));
+    base.addColorStop(.94,tint(color,ink,.23));
+    base.addColorStop(1,tint(color,ink,.1));
+    g.globalAlpha=trans ? .52 : 1;
+    g.fillStyle=base; g.fillRect(-r,-r,2*r,2*r);
+    // 一圈柔和的轮廓光与左上方椭圆反光。
+    const rim=g.createRadialGradient(0,0,.82*r,0,0,r);
+    rim.addColorStop(0,'rgba(255,255,255,0)');
+    rim.addColorStop(.82,'rgba(255,255,255,.06)');
+    rim.addColorStop(1,'rgba(255,255,255,.58)');
+    g.globalAlpha=trans ? .62 : 1; g.fillStyle=rim; g.fillRect(-r,-r,2*r,2*r);
+    g.translate(-.39*r,-.56*r); g.rotate(-.59);
+    const glint=g.createLinearGradient(0,-.09*r,0,.09*r);
+    glint.addColorStop(0,'rgba(255,255,255,.93)');
+    glint.addColorStop(1,'rgba(255,255,255,.08)');
+    g.fillStyle=glint; g.beginPath(); g.ellipse(0,0,.205*r,.086*r,0,0,TAU); g.fill();
+    g.fillStyle='rgba(255,255,255,.77)'; g.beginPath(); g.arc(.283*r,.02*r,.048*r,0,TAU); g.fill();
+    g.restore();
+  }
+
+  function visible(balls,x,y,z){
+    for(const b of balls){
+      const dz=z-b.z;
+      if(dz>b.r) continue;
+      const sq=b.rr-(x-b.x)**2-(y-b.y)**2;
+      if(sq>=0 && (dz<-1e-7 || dz*dz<sq-1e-6)) return false;
+    }
+    return true;
+  }
+  // 只采样弧段的显隐；切换点二分定位，描边仍用原生椭圆，不用折线拼接。
+  function splitArcs(c,balls,quick,out){
+    const ca=c.ca=Math.cos(c.angle), sa=c.sa=Math.sin(c.angle);
+    const front=t=>{
+      const v=Math.cos(t), u=Math.sin(t);
+      return visible(balls,c.x+ca*c.rx*v-sa*c.r*u,c.y+sa*c.rx*v+ca*c.r*u,c.z+c.rz*v);
+    };
+    const line=c.rx<1e-5, start=line ? -Math.PI/2 : 0, end=line ? Math.PI/2 : TAU;
+    const n=Math.max(32,Math.ceil((end-start)*c.r/(quick ? 5 : 1.6)));
+    let prev=front(start), from=start;
+    for(let j=1;j<=n;j++){
+      const t=start+(end-start)*j/n, now=front(t);
+      if(now===prev) continue;
+      let lo=start+(end-start)*(j-1)/n, hi=t;
+      for(let k=0;k<8;k++){
+        const mid=(lo+hi)/2;
+        if(front(mid)===prev) lo=mid; else hi=mid;
+      }
+      const cut=(lo+hi)/2;
+      out[+prev].push({c,from,to:cut});
+      from=cut; prev=now;
+    }
+    out[+prev].push({c,from,to:end});
+  }
+  function arcs(g,list,width,color,dash=[]){
+    if(!list.length) return;
+    g.beginPath();
+    for(const {c,from,to} of list){
+      const dx=c.rx*Math.cos(from),dy=c.r*Math.sin(from);
+      g.moveTo(c.x+c.ca*dx-c.sa*dy,c.y+c.sa*dx+c.ca*dy);
+      if(c.rx<1e-5){
+        const y=c.r*Math.sin(to);
+        g.lineTo(c.x-c.sa*y,c.y+c.ca*y);
+      }else g.ellipse(c.x,c.y,c.rx,c.r,c.angle,from,to);
+    }
+    g.setLineDash(dash); g.lineWidth=width; g.strokeStyle=color; g.stroke();
+  }
+  function outlines(g,view,{balls,circles,touches},{trans,intersections=true,quick}){
+    const rims=[[],[]],seams=[[],[]];
+    for(const b of balls){
+      if(!trans && b.inside) continue;
+      splitArcs({x:b.x,y:b.y,z:b.z,r:b.r,rx:b.r,rz:0,angle:0,i:b.i},balls,quick,rims);
+    }
+    if(intersections) for(const c of circles) splitArcs(c,balls,quick,seams);
+    g.lineCap='round'; g.lineJoin='round';
+    if(trans){
+      arcs(g,rims[0],1.65,'rgba(55,48,84,.48)',[6,6]);
+      arcs(g,seams[0],1.8,circles.length>10?'rgba(63,46,113,.32)':'rgba(63,46,113,.58)',[5,5]);
+    }
+    arcs(g,rims[1],2.65,ink);
+    arcs(g,seams[1],5.4,'rgba(255,255,255,.71)');
+    arcs(g,seams[1],2.6,'#4b357d');
+    g.setLineDash([]);
+    if(intersections) for(const p of touches){
+      const front=visible(balls,p.x,p.y,p.z);
+      if(!front && !trans) continue;
+      g.beginPath(); g.arc(p.x,p.y,5,0,TAU);
+      g.fillStyle=front?'#ffda75':'#fff'; g.fill();
+      g.lineWidth=2; g.strokeStyle=ink; g.stroke();
+    }
+    const sel=view.spheres[view.sel];
+    if(sel){
+      const ring=rims[1].filter(a=>a.c.i===sel.i);
+      if(trans || !ring.length){
+        // 即使整球被遮挡，也保留选中提示，便于通过列表选中内含球。
+        g.beginPath(); g.arc(sel.x,sel.y,sel.r+8,0,TAU);
+        g.setLineDash([9,7]); g.lineWidth=2.8;
+        g.strokeStyle=trans?focus:'rgba(115,80,220,.62)'; g.stroke();
+      }else{
+        const outer=ring.map(({c,from,to})=>({c:{...c,r:c.r+8,rx:c.r+8},from,to}));
+        arcs(g,outer,2.8,focus,[9,7]);
+      }
+      g.setLineDash([]);
+    }
+  }
+
+  function labelPositions(view,trans){
+    // 连同被包含或投影重合的球都可以通过字母点选。优先在可见表面放置，
+    // 必须让位时保留到球心的引线。
+    const byDepth=[...view.spheres].sort((a,b)=>(b.z+b.r)-(a.z+a.r));
+    for(const b of byDepth){
+      if(b.x+b.r<0||b.x-b.r>W||b.y+b.r<0||b.y-b.r>H) continue;
+      let best=null, cost=Infinity;
+      for(const d of [0,46,84,124,b.r*.62,b.r*.84]){
+        const n=d===0?1:16;
+        for(let j=0;j<n;j++){
+          const a=j*TAU/n - Math.PI/2;
+          const x=Math.max(24,Math.min(W-24,b.x+d*Math.cos(a)));
+          const y=Math.max(24,Math.min(H-24,b.y+d*Math.sin(a)));
+          const r=Math.hypot(x-b.x,y-b.y);
+          const hidden=!trans && nearest(view,x,y)!==b.i;
+          let score=r+(hidden?b.r+28:0)+Math.max(0,r+19-b.r)*1.8;
+          if(view.spheres.length<=4)for(const q of view.spheres)if(q.i!==b.i){
+            score+=Math.max(0,34-Math.abs(Math.hypot(q.x-x,q.y-y)-q.r))*3
+          }
+          for(const l of view.labels) score+=Math.max(0,45*view.unit-Math.hypot(x-l.x,y-l.y))*500;
+          if(score<cost){ cost=score; best={x,y,i:b.i,r,hidden}; }
+        }
+        if(cost===0) break;
+      }
+      view.labels.push(best);
+    }
+  }
+  function labels(g,view,trans){
+    labelPositions(view,trans);
+    for(const l of view.labels){
+      if(l.r<20) continue;
+      const b=view.spheres[l.i];
+      g.beginPath(); g.moveTo(l.x,l.y); g.lineTo(b.x,b.y);
+      g.strokeStyle='rgba(55,48,84,.56)'; g.lineWidth=1.45; g.setLineDash([3,4]); g.stroke();
+      g.setLineDash([]);
+      g.beginPath(); g.arc(b.x,b.y,3,0,TAU); g.fillStyle=ink; g.fill();
+    }
+    g.font='bold '+(19*view.unit)+'px system-ui, sans-serif';
+    g.textBaseline='middle'; g.textAlign='center';
+    for(const {x,y,i,hidden} of view.labels){
+      const on=i===view.sel;
+      if(on){
+        g.beginPath(); g.arc(x,y,20.5*view.unit,0,TAU);
+        g.fillStyle=ink; g.fill();
+      }
+      g.beginPath(); g.arc(x,y,17*view.unit,0,TAU);
+      g.fillStyle=badges[i]; g.fill();
+      g.strokeStyle='#fff'; g.lineWidth=(on?2.7:2.15)*view.unit;
+      if(hidden) g.setLineDash([4,3]);
+      g.stroke(); g.setLineDash([]);
+      g.fillStyle='#fff';
+      g.fillText(String.fromCharCode(65+i),x,y+.6);
+    }
+  }
+  function draw(g,els,opts={}){
+    const view=camera(els,opts), scene=geometry(view);
+    view.unit=opts.unit||1;
+    g.save();
+    g.setLineDash([]);
+    for(const b of scene.balls){
+      if(b.inside || opts.quick) continue;
+      const {x,y,r}=b;
+      const shadow=g.createRadialGradient(x,y+.08*r,.8*r,x,y+.08*r,1.11*r);
+      shadow.addColorStop(0,'rgba(54,39,98,.12)');
+      shadow.addColorStop(1,'rgba(54,39,98,0)');
+      g.fillStyle=shadow; g.fillRect(x-r*1.12,y-r*1.04,r*2.24,r*2.24);
+    }
+    for(const b of scene.balls) paint(g,b,opts.trans);
+    outlines(g,view,scene,opts);
+    if(opts.marks!==false) labels(g,view,opts.trans);
+    g.restore();
+    return view;
+  }
+  return {draw,hit,move,colors,badges,frame:camera};
+})();
+
+
+/* 按几何边界作图。图形用字母，连通区域用数字。 */
+const paints=['#f3f0ff','#e2f4ff','#93e3d2','#ffc3b9','#ffdc83','#a5d5ff','#c8b4fa','#ffafd1','#cff0a0','#b5c5ff','#84daef','#ffcca0'];
+const letter=i=>String.fromCharCode(65+i),badge=i=>Spheres.badges[i],clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
+const tau=2*Math.PI, dist=(x,y,p)=>Math.hypot(x-p.x,y-p.y);
+let scene,projection,handleList=[],units=1,marked=[],checked=false;
+function disc(x,y,r,fill,outline,w){
+ ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fillStyle=fill;ctx.fill();
+ if(outline){ctx.lineWidth=w;ctx.strokeStyle=outline;ctx.stroke()}
+}
+function textAt(x,y,txt,size,fill){
+ ctx.font='bold '+size+'px -apple-system, BlinkMacSystemFont, sans-serif';
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=fill;ctx.fillText(txt,x,y+size*.05)
+}
+function pathFor(e){
+ ctx.beginPath();
+ if(e.type==='seg'){
+   const [x1,y1,x2,y2]=segEnds(e);ctx.moveTo(x1,y1);ctx.lineTo(x2,y2)
+ }else ctx.arc(e.x,e.y,e.r,0,tau);
+}
+function edgeGap(e,x,y){return e.type==='seg'?distSeg(x,y,e):Math.abs(Math.hypot(x-e.x,y-e.y)-e.r)}
+function controlsFor(els,selected){
+ const items=[],u=units;
+ function place(i,action,x,y,r){items.push({x,y,r:r*u,i,action})}
+ function best(e,candidates,rad){
+   let cost=Infinity,pt;
+   candidates.forEach(([x,y],j)=>{
+     const gap=Math.min(x,y,W2-x,H2-y);
+     const penalty=Math.max(0,rad*u+3-gap)*15;
+     const away=items.reduce((s,h)=>s+Math.max(0,h.r+rad*u+8-dist(x,y,h)),0);
+     const close=els.reduce((s,b)=>s+(e===b?0:Math.max(0,rad*u+7-edgeGap(b,x,y))),0);
+     const n=j+penalty+away*12+close*2;
+     if(n<cost){pt=[x,y];cost=n}
+   });
+   return pt
+ }
+ const arcPoints=(e,a)=>Array.from({length:36},(_,j)=>{
+   const t=a+Math.ceil(j/2)*(j%2?1:-1)*tau/36;
+   return [e.x+e.r*Math.cos(t),e.y+e.r*Math.sin(t)]
+ });
+ const sel=els.find(e=>e.index===selected);
+ if(sel){
+   place(selected,'move',sel.x,sel.y,5.4);
+   if(sel.type==='seg'){
+    const [x1,y1,x2,y2]=segEnds(sel),l=Math.hypot(x2-x1,y2-y1);
+    const f=clamp(24*u/l,.03,.3);
+    for(const j of [f,1-f]) place(selected,'angle',x1+(x2-x1)*j,y1+(y2-y1)*j,8.6)
+   }else place(selected,'radius',...best(sel,arcPoints(sel,sel.x<=450?2.38:.75),9),8.6)
+ }
+ for(const e of els){
+   let options;
+   if(e.type==='seg'){
+     const [ax,ay,bx,by]=segEnds(e);
+     options=[.11,.89,.2,.8,.33,.66,.48,.57,.42].map(t=>[ax+(bx-ax)*t,ay+(by-ay)*t])
+   }else options=arcPoints(e,e.x<449?-2.27:e.x>451?-.85:-1.57);
+   let [x,y]=best(e,options,15);
+   const r=els.length>=6?12:14;
+   place(e.index,'tag',clamp(x,r*u+2,W2-r*u-2),clamp(y,r*u+2,H2-r*u-2),r)
+ }
+ return items
+}
+let previous=null;
+// 匹配上一次画面中的同一块，拖动时尽量保留原有颜色和编号。
+function colorRegions(rr,els,manual,slice){
+ const used=paints.map(()=>0),key=(manual?'m':slice?'s':'p')+els.map(e=>e.index+e.type).join('');
+ const carry=previous?.key===key?previous.faces.slice():[];
+ const sameSize=carry.length===rr.length;
+ for(const r of rr){
+   r.mask=els.map(e=>+(e.type==='circle'?dist(r.x,r.y,e)<e.r:
+     (r.y-e.y)*Math.cos(e.ang)-(r.x-e.x)*Math.sin(e.ang)>0)).join('');
+   const match=carry.filter(v=>v.mask===r.mask).sort((a,b)=>dist(r.x,r.y,a)-dist(r.x,r.y,b))[0];
+   if(!match)continue;
+   carry.splice(carry.indexOf(match),1);
+   r.ordinal=match.ordinal;
+   if(!r.neighbors.some(i=>rr[i].color===match.color)){r.color=match.color;used[r.color]++}
+ }
+ if(!sameSize||carry.length)rr.forEach((r,i)=>r.ordinal=i);
+ for(const r of [...rr].sort((a,b)=>b.area-a.area)){
+  if(r.color!==undefined)continue;
+  const adjacent=r.neighbors.map(i=>rr[i].color);
+  let c=0,best=Infinity;
+  used.forEach((n,i)=>{
+    const score=(adjacent.includes(i)?1000:0)+n*20+i;
+    if(score<best){best=score;c=i}
+  });
+  r.color=c;used[c]++
+ }
+ previous={key,faces:rr.map(({x,y,ordinal,mask,color})=>({x,y,ordinal,mask,color}))}
+}
+function regionNumbers(rr,manual){
+ const u=units, positioned=[], taken=handleList.slice();
+ if(slice())taken.push({x:816,y:260,r:91},{x:816,y:360,r:91});
+ // 空间不够时，把编号移到图形旁边并加引线。
+ for(const r of rr){
+   const seq=manual?marked.indexOf(rr.indexOf(r)):r.ordinal;
+   if(seq<0)continue;
+   const wanted=(rr.length>25?10.4:rr.length>12?12:14)*u;
+   const rad=Math.min(wanted,Math.max(8*u,r.clearance*.82));
+   const clear=(x,y)=>Math.min(x,y,W2-x,H2-y)>rad&&taken.every(p=>dist(x,y,p)>rad+p.r+1);
+   let x=r.x,y=r.y,leader=false;
+   if(r.clearance<rad*.67||!clear(x,y)){
+    outer:for(let k=1;k<=10;k++){
+      for(let j=0;j<24;j++){
+       const ax=x+rad*k*1.6*Math.cos(tau*j/24),ay=y+rad*k*1.6*Math.sin(tau*j/24);
+       if(clear(ax,ay)){leader=true;x=ax;y=ay;break outer}
+      }
+    }
+   }
+   const p={x,y,r:rad,num:seq+1};positioned.push(p);taken.push(p);
+   if(leader){
+     ctx.beginPath();ctx.moveTo(r.x,r.y);ctx.lineTo(x,y);ctx.strokeStyle='#4a447f';ctx.lineWidth=.95*u;ctx.stroke();
+     disc(r.x,r.y,1.8*u,'#34305b')
+   }
+ }
+ for(const {x,y,r,num} of positioned){
+   disc(x,y,r,'#fffffff0','#332d6629',u);
+   textAt(x,y,num,num>9?r*.99:r*1.13,'#302953')
+ }
+}
+function sliceGuide(els,z){
+ // XZ 方向的投影。红线和下方滑块指向同一高度。
+ const x=816,y=308,k=10;
+ ctx.save();
+ ctx.fillStyle='#ffffffdf';ctx.fillRect(x-72,y-111,144,222);
+ ctx.strokeStyle='#d5d2ee';ctx.lineWidth=1.5;ctx.strokeRect(x-72,y-111,144,222);
+ textAt(x,y-87,'切片高度',units>1.5?24:18,'#544883');
+ for(const [i,e] of els.entries())disc(x+e.x*k,y-e.z*k,e.r*k,badge(i)+'25',badge(i),1.7);
+ ctx.beginPath();ctx.moveTo(x-64,y-z*k);ctx.lineTo(x+64,y-z*k);
+ ctx.strokeStyle='#ec447e';ctx.lineWidth=3.8;ctx.stroke();
+ disc(x+62,y-z*k,4.8,'#ec447e','white',1.5);
+ textAt(x,y+87,'Z = '+z.toFixed(2),units>1.5?22:17,'#a12b57');
+ ctx.restore()
+}
+function drawPlane(els,selected,slice,manual){
+ const balls=els;
+ const u=units, dots=[];
+ if(slice){
+   const z=+$('#depth').value, factor=48;
+   els=els.flatMap((e,index)=>{
+     const h=e.r*e.r-(z-e.z)**2,x=450+factor*e.x,y=310-factor*e.y;
+     if(Math.abs(h)<1e-10)dots.push({x,y,index});
+     return h>1e-10?[{type:'circle',x,y,r:Math.sqrt(h)*factor,index}]:[]
+   })
+ }else els=els.map((e,index)=>({...e,index}));
+ handleList=manual?[]:controlsFor(els,slice?-1:selected);
+ scene=Regions.build(els,slice?[...handleList,{x:816,y:260,r:88},{x:816,y:360,r:88}]:handleList);
+ const rr=scene.regions;
+ colorRegions(rr,els,manual,slice);
+ ctx.fillStyle='#f9faff';ctx.fillRect(0,0,W2,H2);
+ for(const [i,r] of rr.entries()){
+   let fill=paints[r.color];
+   if(manual)fill=marked.includes(i)?['#cfbeff','#8cddce','#ffc9a4','#9fd4ff','#ffb7d8'][r.color%5]:checked?'#fff0ab':'#f8f9ff';
+   ctx.fillStyle=fill;ctx.fill(r.path,'evenodd')
+ }
+ grid();
+ for(const e of els){
+   const on=e.index===selected&&!manual&&!slice;
+   pathFor(e);
+   if(on){ctx.lineWidth=9*u;ctx.strokeStyle='#7455dc2e';ctx.stroke()}
+   ctx.lineWidth=(on?3.5:2.5)*u;
+   ctx.strokeStyle=manual?'#3e3a63':slice?badge(e.index):on?'#6745d4':'#403960';
+   ctx.stroke()
+ }
+ for(const dot of dots)disc(dot.x,dot.y,4.5*u,badge(dot.index),'white',1.5*u);
+ if(ui.intersections&&!manual)for(const [x,y] of scene.points){
+   disc(x,y,4.6*u,'#ffc450','#704117',1.5*u)
+ }
+ if(ui.numbers||manual)regionNumbers(rr,manual);
+ for(const {x,y,i,r,action} of handleList){
+   const on=i===selected;
+   if(action==='tag'){
+     if(on)disc(x,y,r+3*u,'#392e67');
+     disc(x,y,r,badge(i),'white',2*u);
+     textAt(x,y,letter(i),r*1.12,'#fff')
+   }else if(action==='move')disc(x,y,r,'#fff','#6c47d6',2.3*u);
+   else{
+     disc(x,y,r,'#fff','#6c47d6',2.8*u);
+     disc(x,y,2.8*u,'#6c47d6')
+   }
+ }
+ if(slice)sliceGuide(balls,+$('#depth').value);
+ scene.circles=els.length;scene.tangent=dots.length;scene.total=exact2(els).count;
+}
+function grid(){
+ ctx.fillStyle='rgba(64,55,137,.11)';ctx.beginPath();
+ for(let y=10;y<H2;y+=20)for(let x=10;x<W2;x+=20){ctx.moveTo(x+1,y);ctx.arc(x,y,1,0,tau)}
+ ctx.fill()
+}
+function whichRegion(x,y){
+ ctx.save();ctx.resetTransform();
+ const i=scene.regions.findIndex(r=>ctx.isPointInPath(r.path,x,y,'evenodd'));
+ ctx.restore();return i
+}
+function pickFlat(els,x,y){
+ const u=units;
+ const handle=handleList.slice().reverse().find(h=>dist(x,y,h)<=h.r+7*u);
+ if(handle)return {...handle,action:handle.action==='tag'?'move':handle.action};
+ let hit=null,score=Infinity;
+ els.forEach((e,i)=>{
+  let d=edgeGap(e,x,y);
+  if(d>11*u){
+    if(e.type==='seg'||dist(x,y,e)>e.r)return;
+    d=30*u+dist(x,y,e)/e.r*10-(i===state.sel?8:0)
+  }
+  if(d<score){score=d;hit={i,action:'move'}}
+ });
+ return hit
+}
+
+
+/* 实验状态、历史与逐步回放 */
+const all=s=>Array.from(document.querySelectorAll(s));
+const space=()=>state.mode==='3d',list=()=>space()?els3:els2;
+const circle=(x,y,r)=>({type:'circle',x,y,r}),line=(x,y,a)=>({type:'seg',x,y,ang:a*Math.PI/180});
+const ball=(x,y,z,r)=>({type:'sphere',x,y,z,r});
+const fresh=mode=>({n:3,sel:0,yaw:.62,pitch:.30,view:mode==='2d'?'edit':'ghost',numbers:true,intersections:true,back:[],ahead:[]});
+let views={'2d':fresh('2d'),'3d':fresh('3d')},ui=views['2d'],baseline;
+let prefix=null,timer=null,stats=[],lastChip='',lastSetting='',lastSeq='',drag=null,pendingFrame=0,mission=null,rangeBase=null;
+const manual=()=>ui.view==='count',slice=()=>ui.view==='slice',inReview=()=>prefix!==null;
+const kNow=()=>prefix??state.n,shown=()=>activeEls().slice(0,kNow()),sel=()=>list()[state.sel];
+const nameOf=e=>e.type==='sphere'?'球面':typeName(e);
+const snap=()=>JSON.stringify({els:list(),sel:state.sel,n:state.n,yaw:state.yaw,pitch:state.pitch});
+function restore(saved){
+ const {els,...pose}=JSON.parse(saved);
+ list().splice(0,8,...els);Object.assign(state,pose)
+}
+function remember(before){
+ if(!before||snap()===before)return;
+ ui.back.push(before);if(ui.back.length>100)ui.back.shift();ui.ahead.length=0
+}
+const lens={scale:1,x:0,y:0,pointer:null};
+function setLens(scale=1,dx=0,dy=0){
+ const s=clamp(scale,1,4),ratio=s/lens.scale;
+ const limitX=cv.clientWidth*(s-1)/2,limitY=cv.clientHeight*(s-1)/2;
+ lens.x=clamp(lens.x*ratio+dx,-limitX,limitX);lens.y=clamp(lens.y*ratio+dy,-limitY,limitY);lens.scale=s;
+ cv.style.transform=s===1?'none':'translate('+lens.x+'px,'+lens.y+'px) scale('+s+')';
+ cv.style.cursor=manual()?(s>1?'move':'crosshair'):slice()?'default':'';
+ $('#stage').classList.toggle('magnified',s>1);
+ $('#fit').textContent=s+'×';$('#enlarge').disabled=s>=4;$('#shrink').disabled=s===1
+}
+function clearTransient(){
+ lens.pointer=null;lens.guide=null;setLens();
+ pause();prefix=null;marked=[];checked=false;
+ if(manual())ui.view='edit'
+}
+function edit(fn){
+ if(drag)return;
+ clearTransient();
+ const before=snap();previous=null;fn();remember(before);render()
+}
+function stepHistory(undo){
+ const from=undo?ui.back:ui.ahead,to=undo?ui.ahead:ui.back;
+ if(!from.length||manual()||drag)return;
+ clearTransient();to.push(snap());restore(from.pop());render()
+}
+function useMode(mode){
+ if(mode===state.mode||mission||drag)return;
+ clearTransient();rangeBase=null;
+ Object.assign(ui,{sel:state.sel,n:state.n,yaw:state.yaw,pitch:state.pitch});
+ ui=views[mode];Object.assign(state,{mode,sel:ui.sel,n:ui.n,yaw:ui.yaw,pitch:ui.pitch});
+ render()
+}
+function setN(n){
+ state.n=clamp(n,1,8);state.sel=Math.min(state.sel,state.n-1)
+}
+function nextSize(n){
+ if(mission||manual()||n===state.n)return;
+ edit(()=>{const old=state.n;setN(n);if(n>old)state.sel=n-1})
+}
+function updateKinds(kind){
+ if(mission||manual()||sel().type===kind)return;
+ edit(()=>{
+  const e=sel(),next=kind==='circle'?circle(e.x,e.y,138):line(e.x,e.y,0);
+  clampEl(next);list()[state.sel]=next
+ })
+}
+function choose(i){
+ if(manual()||drag)return;
+ clearTransient();state.sel=clamp(i,0,state.n-1);render()
+}
+function resetView(){Object.assign(state,{yaw:.62,pitch:.30})}
+function replaceScene(els){
+ list().splice(0,els.length,...els);setN(els.length);state.sel=0;
+ resetView();$('#depth').value=0;ui.view=space()?'ghost':'edit'
+}
+function scramble(){
+ const rnd=(a,b)=>Math.round(a+Math.random()*(b-a));
+ activeEls().forEach(e=>{
+  if(space())Object.assign(e,ball(rnd(-150,150)/50,rnd(-150,150)/50,rnd(-150,150)/50,rnd(65,150)/50));
+  else if(e.type==='circle')Object.assign(e,circle(rnd(170,730),rnd(150,470),rnd(74,192)));
+  else Object.assign(e,line(rnd(200,700),rnd(160,460),rnd(0,179)));
+  clampEl(e)
+ })
+}
+function pause(){if(timer!==null)clearInterval(timer);timer=null}
+function selectStep(k){
+ if(manual()||mission||drag)return;
+ pause();prefix=k>=state.n?null:k;render()
+}
+function play(){
+ if(timer!==null){pause();render();return}
+ if(drag||manual()||mission)return;
+ if(!inReview())prefix=0;
+ timer=setInterval(()=>{
+   prefix++;
+   if(prefix>=state.n){prefix=null;pause()}
+   render()
+ },1450);
+ render()
+}
+function pressed(el,on){el.setAttribute('aria-pressed',String(on))}
+function setRange(input,v){
+ input.value=v;input.style.setProperty('--p',(input.value-input.min)/(input.max-input.min)*100+'%')
+}
+function fit(){
+ const box=$('#stage').getBoundingClientRect(),w=Math.max(8,Math.min(box.width,box.height*W2/H2));
+ cv.style.width=w+'px';cv.style.height=(w*H2/W2)+'px';
+ units=clamp((W2/w)**.72,.9,1.86);setLens(lens.scale)
+}
+function draw(){
+ const els=shown(),selected=inReview()?kNow()-1:state.sel;
+ ctx.setTransform(BACK,0,0,BACK,0,0);
+ ctx.clearRect(0,0,W2,H2);
+ if(space()&&!slice()){
+   ctx.fillStyle='#f7f7ff';ctx.fillRect(0,0,W2,H2);grid();
+   projection=Spheres.draw(ctx,els,{yaw:state.yaw,pitch:state.pitch,sel:selected,trans:ui.view==='ghost',
+     marks:true,intersections:ui.intersections,quick:!!drag,scale:BACK,unit:clamp(units*.91,1,1.42),view:drag?.view||(inReview()?Spheres.frame(activeEls(),state):null)});
+   if(!els.length)textAt(450,310,'还没有球面 · 1 块',24,'#736b9c')
+ }else drawPlane(els,selected,slice(),manual());
+ drawSignature(1)
+}
+function analyze(){
+ const els=activeEls();
+ stats=Array.from({length:state.n+1},(_,k)=>(space()?sphereArrangement:exact2)(els.slice(0,k)))
+}
+function timeline(){
+ const k=kNow(),count=stats[k].count,seq=$('#sequence');
+ $('#timeline').hidden=!!mission||manual();
+ if($('#timeline').hidden)return;
+ const diff=k?count-stats[k-1].count:0;
+ $('#why').innerHTML=k?'加入 '+letter(k-1)+'，增加 <b>'+diff+'</b> 块':'还没放图形，已有 <b>1</b> 块';
+ $('#play').innerHTML=timer!==null?'<svg class="labicon i-pause" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5h3v14H6ZM15 5h3v14h-3Z"/></svg>暂停':inReview()?'<svg class="labicon i-play" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4 19 12 6 20Z"/></svg>继续':'<svg class="labicon i-play" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4 19 12 6 20Z"/></svg>播放';
+ const id=stats.map(s=>s.count).join(',');
+ if(lastSeq!==id){
+  seq.classList.toggle('long',state.n>4);
+  seq.innerHTML=stats.map((s,i)=>(i?'<svg class="labicon i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>':'')+'<button data-step="'+i+'" aria-label="'+(i?'加入 '+letter(i-1):'起点')+'，共 '+s.count+' 块"><span>'+(i?'+ '+letter(i-1):'起点')+'</span><strong>'+s.count+'</strong></button>').join('');
+  lastSeq=id
+ }
+ all('[data-step]').forEach((b,i)=>{
+   pressed(b,k===i);
+   if(k===i&&seq.scrollWidth>seq.clientWidth+1){
+     const dx=b.getBoundingClientRect().left-seq.getBoundingClientRect().left;
+     if(dx<0||dx+b.offsetWidth>seq.clientWidth)seq.scrollLeft+=dx-(seq.clientWidth-b.offsetWidth)/2
+   }
+ })
+}
+function totals(){
+ const k=kNow(),s=stats[k],els=activeEls(),preview=inReview();
+ const overlap=space()?s.coincident:s.inf;
+ $('#regions').textContent=manual()?'?':s.count;
+ $('#size').textContent=k;
+ $('#cross').textContent=space()?s.cross:s.inf?'∞':s.pts;
+ $('#rLabel').textContent=space()?'空间区域':'区域数';
+ $('#sLabel').textContent=space()?'球面数':'图形数';
+ $('#xLabel').textContent=space()?'交圆数':'交点数';
+ $('#current').textContent=manual()?'自己数一数':preview?'第 '+k+' 步 / 共 '+state.n+' 步':'当前读数';
+ $('#minimum b').textContent=Extrema.min(els);$('#maximum b').textContent=Extrema.max(els);
+ $('#compare').hidden=manual()||!!mission||preview;
+ $('#compareNote').textContent=manual()?'点击每一块，别忘了图形外面。':preview?'点最后一步可返回全部图形。':
+ mission?'试着移动图形或调整参数，达到目标。':overlap?'有图形重合，重合的边界只分割一次。':
+ space()&&s.touches?'有 '+s.touches+' 个相切点，切点不算交圆。':'点击排布，最少按图形互不重合计算';
+ $('#explain').disabled=manual()||!!mission;
+ $('#mini').disabled=manual()||!!mission;
+ $('#mini').textContent=manual()?'已数 '+marked.length+' 块':(space()?'空间 ':'共 ')+s.count+' 块';
+ let hint='',legend='';
+ if(manual()){
+   hint=lens.scale>1?'拖动画面，轻点标记或取消':'点一下标记，再点一下取消';
+   $('#tiles').innerHTML=marked.length?marked.map((_,i)=>'<b>'+(i+1)+'</b>').join(''):'还没有标记';
+   const left=s.count-marked.length;
+   $('#checkMsg').textContent=checked?(left?'还差 '+left+' 块，找找浅黄色的地方':'全找到了！共 '+s.count+' 块'):'已标记 '+marked.length+' 块';
+ }else if(slice()){
+   hint='这一层有 '+scene.circles+' 个圆，分成 '+scene.total+' 块'+(scene.tangent?'，另有 '+scene.tangent+' 个切点':'');
+   $('#level').value=Number($('#depth').value).toFixed(2);
+   setRange($('#depth'),$('#depth').value)
+ }else if(preview)hint='正在观察第 '+k+' 步，点画布返回全部';
+ else if(space())hint='拖空白处旋转，拖球面移动';
+ else hint=sel().type==='circle'?'拖圆心移动，拖圆边上的白点调大小':'拖直线移动，拖两端的白点旋转';
+ if(ui.intersections&&!manual())legend=space()&&!slice()?'实线在前，虚线在后':'图形交点';
+ if((!space()||slice())&&scene.total!==scene.regions.length)hint='有边界极为接近，部分编号可能重叠';
+ $('#hint').innerHTML=(manual()?'<svg class="labicon i-touch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 12V5a2 2 0 0 1 4 0v7-3c0-2 4-2 4 1v2-1c0-2 4-2 4 1v3c0 3-2 6-5 6h-3c-2 0-3-1-4-2l-4-5c-1-2 1-4 4-2l2 2"/></svg>':space()&&!slice()?'<svg class="labicon i-orbit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12c0-12 14-12 14 0s-14 12-14 0ZM5 9c-5 1-5 5 3 6 12 2 19-4 11-6m-9 3-2 3 2 3"/></svg>':'<svg class="labicon i-pointer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3l16 8-7 2-2 7ZM14 14l6 6"/></svg>')+'<span>'+hint+'</span>';
+ $('#legend').classList.toggle('space',space()&&!slice());
+ if(slice())legend='拖动红线改变高度';
+ if(space()&&ui.view==='solid')legend=ui.intersections?'只显示看得见的交线':'';
+ $('#legend').classList.toggle('level',slice());$('#legend').hidden=!legend;$('#legend').textContent=legend;
+ cv.setAttribute('aria-label',(space()?'空间':'平面')+'分割，'+hint+(manual()?'':'，共 '+s.count+' 块'))
+}
+function fields(e){
+ if(space()){
+   const h=+(5.92-e.r).toFixed(2);
+   return [['r','半径',.4,5.4,.02],...['x','y','z'].map(k=>[k,'球心 '+k.toUpperCase(),-h,h,.02])]
+ }
+ const l=e.type==='circle'?e.r+4:8,f=e.type==='circle'?'圆心 ':'支点 ';
+ return [e.type==='circle'?['r','半径',18,300,1]:['ang','角度 °',0,180,1],['x',f+'X',l,900-l,1],['y',f+'Y',l,620-l,1]]
+}
+function inspector(){
+ const locked=!!mission||manual(),e=sel();
+ $('#tally').hidden=!manual();$('#controls').hidden=manual();
+ $('#batch').hidden=locked||space()||state.n===1;
+ all('[data-batch]').forEach(b=>b.disabled=activeEls().every(e=>e.type===b.dataset.batch));$('#examples').hidden=locked;
+ $('#sample').textContent=space()?'相切、嵌套、相交':'相切、重合、共点';
+ $('#aLabel').textContent=space()?'球面数量':'图形数量';
+ $('#n').value=state.n;setRange($('#amount'),state.n);
+ $('#less').disabled=locked||state.n===1;$('#more').disabled=locked||state.n===8;
+ $('#amount').disabled=locked;$('#shuffle').disabled=locked;
+ const id=activeEls().map(e=>e.type).join(',');
+ if(lastChip!==id){
+   const chips=$('#chips');
+   chips.style.setProperty('--cols',Math.min(4,state.n));
+   chips.innerHTML=activeEls().map((e,i)=>'<button data-chip="'+i+'" aria-label="'+letter(i)+' '+nameOf(e)+'" style="--tag:'+badge(i)+'">'+letter(i)+({seg:'<svg class="labicon i-seg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19 20 5"/></svg>',circle:'<svg class="labicon i-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0Z"/></svg>',sphere:'<svg class="labicon i-space" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0M3 12c0-5 18-5 18 0s-18 5-18 0Z"/></svg>'})[e.type]+'</button>').join('');
+   lastChip=id
+ }
+ all('[data-chip]').forEach((b,i)=>pressed(b,i===state.sel&&!inReview()));
+ $('#selection').innerHTML='选中 <b style="background:'+badge(state.sel)+'">'+letter(state.sel)+'</b>'+nameOf(e);
+ $('#switch').hidden=space();$('#centerView').hidden=!space();
+ all('[data-kind]').forEach(b=>{pressed(b,b.dataset.kind===e.type);b.disabled=locked});
+ const props=fields(e);
+ if(lastSetting!==e.type){
+  $('#sliders').innerHTML=props.map(([k,label])=>'<div class="setting"><label for="range-'+k+'">'+label+'</label><input type="range" id="range-'+k+'" data-key="'+k+'"><input type="number" data-num="'+k+'" aria-label="'+label+' 数值"></div>').join('');
+  lastSetting=e.type
+ }
+ props.forEach(([k,label,min,max,step])=>{
+   const range=$('#range-'+k),numeric=$('[data-num="'+k+'"]');
+   const v=k==='ang'?Math.round(e.ang*180/Math.PI):+e[k].toFixed(space()?2:0);
+   for(const node of [range,numeric]){node.min=min;node.max=max;node.step=step}
+   setRange(range,v);
+   if(document.activeElement!==numeric)numeric.value=space()?v.toFixed(2):v
+ })
+}
+function updateTools(){
+ all('[data-mode]').forEach(b=>{pressed(b,b.dataset.mode===state.mode);b.disabled=!!mission});
+ all('[data-view]').forEach(b=>{pressed(b,b.dataset.view===ui.view);b.disabled=!!mission&&b.dataset.view==='count'});
+ $('#flat').hidden=space();$('#solid').hidden=!space();$('#manual').hidden=!manual();$('#section').hidden=!slice();
+ $('#marks').hidden=manual()||(space()&&!slice());$('#points').hidden=manual();
+ pressed($('#marks'),ui.numbers);pressed($('#points'),ui.intersections);
+ const label=space()&&!slice()?'交圆':'交点';
+ $('#points span').textContent=label;$('#points').title=label;$('#points').setAttribute('aria-label','显示'+label);
+ $('#marks').setAttribute('aria-label','显示编号');
+ $('#undo').disabled=manual()||!ui.back.length;$('#redo').disabled=manual()||!ui.ahead.length;
+ $('#mission').disabled=!!mission;$('#download').disabled=!!mission;
+ $('#goal').hidden=!mission;
+ if(mission)updateGoal()
+}
+function render(){
+ analyze();updateTools();timeline();inspector();fit();draw();totals()
+}
+function schedule(){
+ if(!pendingFrame)pendingFrame=requestAnimationFrame(()=>{pendingFrame=0;render()})
+}
+
+/* 指针操作。一次连续的拖动只保存一个撤销步骤。 */
+function coords(ev){
+ const r=cv.getBoundingClientRect();
+ return [(ev.clientX-r.left)*W2/r.width,(ev.clientY-r.top)*H2/r.height]
+}
+function press(ev){
+ if(ev.button!==0||drag||!ev.isPrimary)return;
+ ev.preventDefault();cv.focus({preventScroll:true});
+ if(inReview()){selectStep(state.n);return}
+ const [x,y]=coords(ev);
+ if(slice()&&x>=743&&x<=890&&y>=236&&y<=380){
+   lens.guide=ev.pointerId;cv.setPointerCapture(ev.pointerId);changeDepth(y);return
+ }
+ if(manual()){
+   lens.pointer={x:ev.clientX,y:ev.clientY,dx:0,dy:0,id:ev.pointerId};cv.setPointerCapture(ev.pointerId);return
+ }
+ if(slice())return;
+ const hit=space()?{i:Spheres.hit(projection,x,y),action:'move'}:pickFlat(activeEls(),x,y);
+ if(!hit)return;
+ if(hit.i>=0)state.sel=hit.i;
+ const e=sel();
+ drag={...hit,x,y,id:ev.pointerId,action:hit.i<0?'orbit':hit.action,orig:{...e},yaw:state.yaw,pitch:state.pitch,
+       before:snap(),view:space()&&hit.i>=0?projection:null,startR:dist(x,y,e),startA:Math.atan2(y-e.y,x-e.x)};
+ cv.setPointerCapture(ev.pointerId);cv.classList.add('drag');render()
+}
+function changeDepth(y){
+ $('#depth').value=clamp((308-y)/10,-6,6);draw();totals()
+}
+function movePointer(ev){
+ if(lens.guide===ev.pointerId&&slice()){changeDepth(coords(ev)[1]);return}
+ const p=lens.pointer;
+ if(p&&p.id===ev.pointerId){
+  const dx=ev.clientX-p.x,dy=ev.clientY-p.y;
+  if(lens.scale>1)setLens(lens.scale,dx-p.dx,dy-p.dy);
+  p.dx=dx;p.dy=dy;return
+ }
+ if(!drag||ev.pointerId!==drag.id)return;
+ const [x,y]=coords(ev),d=drag,dx=x-d.x,dy=y-d.y,e=sel(),o=d.orig;
+ if(d.action==='orbit'){
+   state.yaw=d.yaw+dx*.007;state.pitch=clamp(d.pitch+dy*.007,-1.5,1.5)
+ }else{
+   if(space()){
+     const delta=Spheres.move(d.view,dx,dy);
+     ['x','y','z'].forEach((k,j)=>e[k]=Math.round((o[k]+delta[j])*50)/50)
+   }else if(d.action==='radius'){
+     e.r=Math.round(o.r+dist(x,y,o)-d.startR);e.x=o.x;e.y=o.y
+   }else if(d.action==='angle'){
+     const deg=(o.ang+Math.atan2(y-o.y,x-o.x)-d.startA)*180/Math.PI;
+     e.ang=((Math.round(deg)%180+180)%180)*Math.PI/180
+   }else{e.x=Math.round(o.x+dx);e.y=Math.round(o.y+dy)}
+   clampEl(e)
+ }
+ schedule()
+}
+function release(ev){
+ if(lens.guide===ev.pointerId){lens.guide=null;return}
+ const p=lens.pointer;
+ if(p&&p.id===ev.pointerId){
+   lens.pointer=null;
+   if(ev.type!=='pointerup'||Math.hypot(p.dx,p.dy)>7)return;
+   const i=whichRegion(...coords(ev));
+   if(i<0)return;
+   if(marked.includes(i))marked.splice(marked.indexOf(i),1);else marked.push(i);
+   checked=marked.length===stats[state.n].count;
+   draw();totals();return
+ }
+ if(!drag||ev.pointerId!==drag.id)return;
+ if(ev.type==='pointercancel')restore(drag.before);
+ else remember(drag.before);
+ drag=null;cv.classList.remove('drag');render()
+}
+function assignValue(k,value){
+ const e=sel();
+ if(k==='amount'){const n=state.n;setN(value);if(state.n>n)state.sel=state.n-1;return}
+ e[k]=k==='ang'?value*Math.PI/180:value;
+ clampEl(e)
+}
+function beginRange(ev){
+ const t=ev.target;
+ if(!t.matches('#amount,[data-key]')||t.disabled||drag)return;
+ clearTransient();if(!rangeBase)rangeBase=snap();
+ assignValue(t.dataset.key||'amount',Number(t.value));render()
+}
+function endRange(){
+ if(rangeBase){remember(rangeBase);rangeBase=null;render()}
+}
+function numberChange(ev){
+ const t=ev.target;
+ if(!t.matches('[data-num]'))return;
+ const k=t.dataset.num;
+ if(t.value!==''){
+   const v=clamp(Math.round(+t.value/+t.step)*+t.step,+t.min,+t.max);
+   edit(()=>assignValue(k,+v.toFixed(2)))
+ }
+ t.value=k==='ang'?Math.round(sel().ang*180/Math.PI):sel()[k].toFixed(space()?2:0)
+}
+function zoom(){
+ const on=document.body.classList.toggle('zoom'),b=$('#expand');
+ b.innerHTML=on?'<svg class="labicon i-collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3v6H3m12-6v6h6m0 6h-6v6m-6 0v-6H3"/></svg>':'<svg class="labicon i-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>';b.title=on?'退出放大':'放大画布';b.setAttribute('aria-label',b.title);fit();draw()
+}
+function viewAs(mode){
+ if(drag)return;
+ const prev=ui.view;
+ if(prev===mode)return;
+ if(prev==='count'||mode==='count')clearTransient();
+ ui.view=mode;render()
+}
+function bind(){
+ const on=(s,f)=>$(s).addEventListener('click',f);
+ document.addEventListener('click',ev=>{
+   const b=ev.target.closest('button');if(!b||b.disabled||drag)return;
+   const d=b.dataset;
+   if(d.mode)useMode(d.mode);
+   if(d.view)viewAs(d.view);
+   if(d.kind)updateKinds(d.kind);
+   if(d.batch&&!mission&&!manual())edit(()=>{
+    for(let i=0;i<state.n;i++){
+      const e=list()[i];
+      if(e.type===d.batch)continue;
+      const next=d.batch==='circle'?circle(e.x,e.y,156):line(e.x,e.y,(i*59+21)%180);
+      clampEl(next);list()[i]=next
+    }
+   });
+   if('step' in d)selectStep(+d.step);
+   if('chip' in d)choose(+d.chip);
+   if('example' in d){closeDialog();edit(()=>replaceScene(examples()[+d.example][2]))}
+   if('task' in d){closeDialog();challenge(+d.task)}
+   if('exit' in d)quitChallenge();
+   if('again' in d)startTask();
+   if('idea' in d)showIdea();
+   if('advance' in d)advance()
+ });
+ on('#less',()=>nextSize(state.n-1));on('#more',()=>nextSize(state.n+1));
+ on('#marks',()=>{ui.numbers=!ui.numbers;render()});
+ on('#points',()=>{ui.intersections=!ui.intersections;render()});
+ on('#undo',()=>stepHistory(true));on('#redo',()=>stepHistory(false));
+ on('#expand',zoom);on('#play',play);
+ on('#shuffle',()=>edit(scramble));
+ on('#reset',()=>mission?startTask():edit(()=>{replaceScene(JSON.parse(baseline[state.mode]));setN(3);ui.numbers=true;ui.intersections=true}));
+ on('#centerView',()=>edit(resetView));
+ for(const [id,kind] of [['#minimum','min'],['#maximum','max']])on(id,()=>edit(()=>{Extrema.arrange(activeEls(),kind);resetView();if(space())ui.view='ghost'}));
+ on('#zero',()=>{$('#depth').value=0;render()});
+ $('#depth').oninput=()=>{draw();totals()};
+ on('#clearMarks',()=>{marked=[];checked=false;render()});
+ on('#verify',()=>{checked=true;setLens();render()});
+ on('#shrink',()=>setLens(lens.scale/2));on('#enlarge',()=>setLens(lens.scale*2));on('#fit',()=>setLens());
+ on('#help',help);on('#download',download);on('#mission',tasks);on('#examples',samples);
+ on('#explain',explain);on('#mini',explain);on('#close',closeDialog);
+ $('dialog').onclick=ev=>{
+   if(ev.target!==$('dialog'))return;
+   const r=ev.target.getBoundingClientRect();
+   if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)closeDialog()
+ };
+ $('#controls').addEventListener('input',beginRange);
+ $('#controls').addEventListener('change',ev=>{endRange();numberChange(ev)});
+ cv.addEventListener('pointerdown',press);cv.addEventListener('pointermove',movePointer);
+ for(const t of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(t,release);
+ document.addEventListener('keydown',ev=>{
+   if($('dialog').open||drag)return;
+   const key=ev.key;
+   if(ev.target.matches('input')){if(key==='Enter')ev.target.blur();return}
+   if((ev.ctrlKey||ev.metaKey)&&key.toLowerCase()==='z'){ev.preventDefault();stepHistory(!ev.shiftKey);return}
+   if(key==='Escape'){
+    if(document.body.classList.contains('zoom'))zoom();
+    else if(manual()||inReview()){clearTransient();render()}
+    else if(mission)quitChallenge();
+   }
+   if(manual())return;
+   if(['ArrowLeft','ArrowRight'].includes(key)){
+     ev.preventDefault();
+     const dir=key==='ArrowLeft'?-1:1;
+     if(inReview())selectStep(clamp(prefix+dir,0,state.n));
+     else choose((state.sel+dir+state.n)%state.n)
+   }
+ });
+ new ResizeObserver(()=>{fit();draw()}).observe($('#stage'))
+}
+function start(){
+ defaults();
+ els2.splice(0,3,circle(331,277,202),line(450,310,165),circle(568,343,202));
+ els3.splice(0,3,ball(-1.62,-.96,0,2.56),ball(1.62,-.96,0,2.56),ball(0,1.68,0,2.56));
+ baseline={'2d':JSON.stringify(els2),'3d':JSON.stringify(els3)};
+ bind();render()
+}
+
+
+/* 小实验、练习与导出 */
+function dialog(title,html){
+ pause();timeline();
+ $('#title').innerHTML=title;$('#content').innerHTML=html;
+ const d=$('dialog');if(!d.open)d.showModal();d.scrollTop=0
+}
+function closeDialog(){$('dialog').close()}
+function help(){
+ const intro=space()?'<h3>怎样观察球面？</h3><p>拖动空白处转动视角，拖动球或字母移动球。点「实心」看遮挡，点「透视」找交圆。颜色区分各个球面，画面上的投影重叠不一定代表空间相交。</p><h3>切片是什么？</h3><p>从 Z 轴正方向往下看，沿 Z 轴移动水平面。球面通常被切出一个圆，刚好相切时只留下一个点。点不能把这一层分开。</p>':
+ '<h3>试着改变区域数</h3><p>拖圆的内部移动它，拖边上的白色圆点缩放。拖直线两端的白点，直线就绕支点转动。字母标出图形，数字标出区域，黄点是交点。</p><h3>你能找全吗？</h3><p>点「数一数」隐藏答案，逐个点击区域，再点「检查」找出遗漏。很小的区域可以点「＋」放大，再拖动画面查看。</p>';
+ dialog('<svg class="labicon i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0zM9 9a3 3 0 1 1 5 2.2q-2 1.3-2 2.8M12 17h.01"/></svg>实验指南',intro+'<h3>每次加一个图形</h3><p>点「播放」从空白开始，或点任意一步。点最后一步或画布回到全部图形。开始调整时会自动结束回放。</p><h3>精确调整</h3><p>点字母切换图形，数字框可直接输入。左右方向键切换选中项。用 ⌘ / Ctrl + Z 撤销，加 Shift 重做。两个实验分别保留本次打开期间的设置。</p><div class="note">图形外面也算一块。平面只数画框内能连通的部分，相同颜色可能重复使用。重合边界按一次计算。</div>')
+}
+// 解释最后一步。单看交点总数的变化会漏掉已经存在的共点。
+function lastCut(els,gain){
+ const n=els.length,tag=letter(n-1),last=els[n-1],prior=els.slice(0,-1);
+ if(!n)return '';
+ if(!gain)return tag+' 和已有的'+nameOf(last)+'完全重合，边界没变，所以没有增加区域。';
+ if(n===1)return (space()?'一个球面把空间分成里面和外面。':last.type==='circle'?'第一个圆有里面和外面，外面也算一块。':'一条直线穿过画框，把原来的一块分成两块。');
+ if(space()){
+  const pairs=prior.map(q=>sphereArrangement([q,last]));
+  const common=pairs.filter(s=>s.cross>0).length;
+  if(!common)return '球面 '+tag+(pairs.some(v=>v.touches)?' 与别的球面相切，但切点不能把球面分开。':' 没有和其他球面相交。')+'它把原来的一块分成两块，只多出一块。';
+  if(n===3&&stats[n].cross===1&&common===2)return '三个球面共用同一个交圆。这个圆把 C 分成两片，所以增加了 2 块。';
+  if(n===3&&gain===4)return '球面 C 分别与 A、B 交出两个圆。两个圆又在 C 上交于两点，把 C 分成四片，空间就多出 4 块。';
+  if(common===1)return '球面 '+tag+' 上出现了一个交圆。这个圆把球面分成两片，空间增加了 2 块。';
+  if(gain===2+(n-1)*(n-2))return '球面 '+tag+' 上有 '+common+' 个交圆。每两个交圆都交于两点，没有三个交圆经过同一点。它们把新球面分成 '+gain+' 片，每一片都分出一块。';
+  return '球面 '+tag+' 与前面 '+common+' 个球面相交成圆。加入它以后，空间从 '+stats[n-1].count+' 块变成 '+stats[n].count+' 块，增加了 '+gain+' 块。可以切换到透视模式，看看这些交圆的位置。'
+ }
+ const isLine=last.type==='seg';
+ const hits=[];
+ for(const e of prior)for(const [x,y] of Regions.build([e,last]).points){
+  if(isLine&&Math.min(x,y,W2-x,H2-y)<=GEOM2_EPS)continue;
+  if(!hits.some(p=>dist(x,y,p)<=GEOM2_EPS))hits.push({x,y})
+ }
+ const t=hits.length;
+ if(!t)return nameOf(last)+' '+tag+' 在画框内部没有碰到原来的边界，直接把一块分成两块。';
+ if(isLine&&n===3&&t===1&&prior.every(e=>e.type==='seg')&&prior.every(e=>edgeGap(e,hits[0].x,hits[0].y)<GEOM2_EPS))
+   return 'A、B、C 经过同一个点。C 虽然碰到了两条线，却只被分成两段，所以只多出 2 块。把 C 平移一点，再看会怎样。';
+ if(!isLine&&t===1)return '圆 '+tag+' 和旧边界只在一个点相遇。它仍然只多围出一块。';
+ const pieces=t+(isLine?1:0);
+ const head=nameOf(last)+' '+tag+' 在框内遇到 '+t+' 个不同的交点，被分成 '+pieces+(isLine?' 段。':' 段弧。');
+ if(gain===pieces)return head+'每段都把一块分成两块，所以多出 '+gain+' 块。';
+ return head+'其中有 '+(pieces-gain)+' 段用来接通原本分离的边界，其余 '+gain+' 段才分出新区域。'
+}
+function explain(){
+ const k=kNow(),els=shown(),n=els.length,p=els.filter(e=>e.type==='seg').length,m=n-p,ans=stats[k].count;
+ const terms=stats.slice(0,k+1).map((s,i)=>i?s.count-stats[i-1].count:1);
+ const table=terms.map((d,i)=>'<tr><td>'+(i?letter(i-1)+' · '+nameOf(els[i-1]):'起点')+'</td><td>'+(i?'+'+d:'—')+'</td><td>'+stats[i].count+'</td></tr>').join('');
+ const why=lastCut(els,terms[k]);
+ const formula=space()?'第一个球面最多增加 1 块。第 k 个球面（k ≥ 2）上最多出现 k − 1 个不同的交圆，最多增加 2 + (k − 1) × (k − 2) 块。':
+ p?'先放 '+p+' 条直线，最多有 1 + '+Array.from({length:p},(_,i)=>i+1).join(' + ')+' = '+(1+p*(p+1)/2)+' 块。'+(m?'再放 '+m+' 个圆，最多再增加 '+Array.from({length:m},(_,i)=>2*(p+i)).join(' + ')+' 块。':''):
+ '第一个圆分出 2 块。之后每个新圆与之前每个圆都交于两点，且交点互不重合时，第 k 个圆最多能增加 2 × (k − 1) 块。';
+ const extra=slice()?'<p>当前切片在 Z = '+Number($('#depth').value).toFixed(2)+'，这一层有 '+scene.total+' 块。下面统计整个空间。</p>':'';
+ dialog('<svg class="labicon i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v16h18M6 15C10 15 9 6 14 6s3 6 7 6"/></svg>区域是怎么数的？',extra+'<p>还没有图形时，'+(space()?'整个空间':'画框内')+'算一块。每加一个图形，记下多出了几块。</p><table><thead><tr><th>加入图形</th><th>新增加</th><th>共几块</th></tr></thead><tbody>'+table+'</tbody></table><div class="note">'+(n?terms.join(' + ')+' = ':'')+ans+' 块'+(stats[k].inf||stats[k].coincident?'。重合的边界只算一次。':'')+'</div>'+(n?'<h3>最后一步发生了什么？</h3><p>'+why+'</p><h3>这组图形最多分成 '+Extrema.max(els)+' 块</h3><p>'+formula+'</p>':'')+'<p>外面的区域也要数。'+(space()?'球面之间相切产生的点不算交圆。':'只计算画框内的区域。交点按位置计数，框边不算图形。')+'</p>')
+}
+function examples(){
+ return space()?[
+  ['两个球面外切','只有一个公共点',[ball(-2,0,0,2),ball(2,0,0,2)]],
+  ['两个同心球面','切一刀，看看里面有什么',[ball(0,0,0,3.7),ball(0,0,0,1.9)]],
+  ['两个球面重合','把其中一个向右移一点',[ball(0,0,0,2.5),ball(0,0,0,2.5)]],
+  ['两球相交','从不同角度观察交圆',[ball(-1.4,0,0,2.4),ball(1.4,0,0,2.4)]],
+  ['三球共圆','三个球面共享一个交圆',[ball(-1.5,0,0,2.5),ball(0,0,0,2),ball(1.5,0,0,2.5)]],
+  ['三球相交','试一试上下移动切片',JSON.parse(baseline['3d']).slice(0,3)]
+ ]:[
+  ['两圆相切','向左、向右各移一点试试',[circle(280,310,170),circle(620,310,170)]],
+  ['两圆重合','同一条边界会算几次？',[circle(450,310,205),circle(450,310,205)]],
+  ['三个同心圆','从最里层数到最外层',[80,164,250].map(r=>circle(450,310,r))],
+  ['三条平行线','每加一条，多几块？',[150,310,470].map(y=>line(450,y,0))],
+  ['三线共点','把一条线轻轻挪开',[0,60,120].map(a=>line(450,310,a))],
+  ['三圆相交','看清中间最小的一块',[circle(450,198,174),circle(338,392,174),circle(562,392,174)]],
+  ['两条切线','让一条直线穿过圆',[circle(450,310,180),line(450,130,0),line(450,490,0)]]
+ ]
+}
+function thumbnail(els){
+ const shapes=els.map((e,i)=>{
+   let shape;
+   if(e.type==='seg'){
+     const [a,b,c,d]=segEnds(e);
+     shape='<path d="M'+a+' '+b+'L'+c+' '+d+'"/>'
+   }else{
+     const x=space()?450+e.x*78:e.x,y=space()?310-e.y*78:e.y,r=space()?e.r*70:e.r;
+     shape='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" />'
+   }
+   return '<g stroke="'+badge(i)+'" fill="'+badge(i)+'21" stroke-width="23">'+shape+'</g>'
+ }).join('');
+ return '<svg class="pic" viewBox="0 0 900 620" aria-hidden="true">'+shapes+'</svg>'
+}
+function samples(){
+ dialog('<svg class="labicon i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z"/></svg>经典排布','<p>选择一种排布，动一动，观察区域数的变化。</p><div class="list">'+examples().map(([title,desc,els],i)=>'<button class="outline" data-example="'+i+'">'+thumbnail(els)+'<div>'+title+'<span>'+desc+'</span></div><svg class="labicon i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>').join('')+'</div>')
+}
+function challenges(){
+ return space()?[
+  ['让两球相交',4,[ball(-2.7,0,0,1.7),ball(2.7,0,0,1.7)],'把两个球移近，直到它们相交成圆。也可以增加半径。'],
+  ['三个球面分四块',4,JSON.parse(baseline['3d']).slice(0,3),'试着缩小三个球的半径，让球面两两分离。'],
+  ['让三球分出八块',8,[ball(-1.6,-1,0,1.2),ball(1.6,-1,0,1.2),ball(0,1.6,0,1.2)],'让三球面两两相交，还要有两个共同的交点。试把三个半径都调到 2 以上。']
+ ]:[
+  ['两圆分出四块',4,[circle(240,310,150),circle(660,310,150)],'把一个圆拖向另一个，让它们的边界交于两个点。'],
+  ['三线分出七块',7,[0,60,120].map(a=>line(450,310,a)),'现在三条线都经过同一点。试着只平移其中一条，让三条直线围出一个三角形。'],
+  ['三圆分出八块',8,[circle(450,185,128),circle(310,410,128),circle(590,410,128)],'让每两个圆都交于两点，且六个交点互不重合。可以试着增大半径。'],
+  ['两线两圆分出十四块',14,[circle(309,310,190),circle(591,310,190),line(450,310,0),line(450,537,0)],'让两条线交在画框里，还要让每条直线都穿过两个圆。试着把 D 移到中间，再转一个小角度。']
+ ]
+}
+function tasks(){
+ dialog('<svg class="labicon i-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v4c0 9-10 9-10 0zM7 6H3c0 5 2 6 5 6m9-6h4c0 5-2 6-5 6m-4 3v5m-4 1h8"/></svg>'+(space()?'空间':'平面')+'挑战','<p>只用移动、旋转和缩放来达成目标。退出后会回到你现在的实验。</p><div class="list">'+challenges().map(([title,target],i)=>'<button class="outline" data-task="'+i+'"><b>0'+(i+1)+'</b><div>'+title+'<span>目标 '+target+' 块</span></div><svg class="labicon i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>').join('')+'</div>')
+}
+function challenge(i){
+ clearTransient();
+ mission={i,saved:snap(),ui,z:$('#depth').value};
+ ui=fresh(state.mode);startTask()
+}
+function startTask(){
+ clearTransient();
+ const [title,target,els,idea]=challenges()[mission.i];
+ Object.assign(mission,{title,target,idea});
+ ui.back=[];ui.ahead=[];ui.intersections=true;ui.numbers=true;
+ replaceScene(els);render()
+}
+function updateGoal(){
+ const s=stats[state.n],win=s.count===mission.target&&!s.inf&&!s.coincident;
+ mission.win=win;
+ const g=$('#goal');
+ g.classList.toggle('success',win);
+ const html='<span>'+(win?'答对了！':'目标 '+mission.target+' 块，')+'现在 '+s.count+' 块</span>'+
+  (win?'<button data-advance>'+(mission.i+1===challenges().length?'完成':'下一题')+'</button>':'<button data-idea>提示</button>')+
+  '<button data-again>重来</button><button data-exit>退出</button>';
+ if(g.innerHTML!==html)g.innerHTML=html
+}
+function showIdea(){dialog('<svg class="labicon i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17c0-3-4-3-4-8a7 7 0 1 1 14 0c0 5-4 5-4 8zM10 21h4m-2-4v-5m-2-2 2 2 2-2"/></svg>'+mission.title,'<p>'+mission.idea+'</p>')}
+function advance(){
+ if(!mission.win)return;
+ if(++mission.i>=challenges().length)quitChallenge();else startTask()
+}
+function quitChallenge(){
+ if(!mission)return;
+ clearTransient();
+ const saved=mission;mission=null;ui=saved.ui;$('#depth').value=saved.z;restore(saved.saved);render()
+}
+function download(){
+ const k=kNow(),s=stats[k],out=document.createElement('canvas');
+ out.width=cv.width;out.height=cv.height+218;
+ const g=out.getContext('2d');
+ g.fillStyle='white';g.fillRect(0,0,out.width,out.height);
+ g.fillStyle='#332953';g.font='bold 43px sans-serif';g.fillText('分割实验室 · '+(space()?'空间分割':'平面分割'),48,75);
+ g.textAlign='right';g.fillStyle='#6c50c5';g.font='bold 36px sans-serif';
+ g.fillText(manual()?'数一数 · 一共有几块？':(space()?k+' 个球面  ·  '+s.cross+' 个交圆':k+' 个图形  ·  '+(s.inf?'无穷多':s.pts)+' 个交点')+'  ·  '+(space()?'整个空间 ':'')+s.count+' 块',1752,75);
+ g.drawImage(cv,0,114);g.fillStyle='#6d6786';g.font='26px sans-serif';
+ g.fillText('© 石门中学伍岭教练 · wuling.name',1752,out.height-40);
+ g.textAlign='left';g.fillText(slice()?'Z = '+(+$('#depth').value).toFixed(2)+'，这一层分成 '+scene.total+' 块':space()?'颜色区分球面，交圆是两个球面的公共部分。':'只数画框内的区域，别忘了图形外面。',48,out.height-40);
+ const link=document.createElement('a');link.href=out.toDataURL('image/png');link.download='分割实验室-'+(slice()?'切片':space()?'空间':manual()?'数一数':'平面')+'.png';
+ link.click()
+}
+
+
+start();
+})();</script>
+</body>
+</html>

@@ -1,0 +1,2229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="author" content="石门中学伍岭教练 wuling.name">
+<title>投影实验室 · 光与影</title>
+<style>
+:root{--ink:#292943;--slate:#59647d;--purple:#624acb;--line:#d5dae8;--lilac:#f0edff;--teal:#127566;--pink:#bf4374;--gold:#ffd269;--cream:#fffefa;--radius:21px;font:15px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body,h1,h2,h3,p{margin:0}
+body{min-height:100vh;background-color:#f8f4ea;background-image:linear-gradient(#a4926a16 1px,transparent 1px),linear-gradient(90deg,#a4926a16 1px,transparent 1px);background-size:26px 26px}
+button,input{font:inherit;color:inherit}
+button,label,input{cursor:pointer;touch-action:manipulation}
+button{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;background:none;padding:0;font-weight:620;font-size:14px;white-space:nowrap;transition:background .14s,color .14s,border-color .14s}
+button:not(:disabled):active{transform:translateY(1px)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #8060df;outline-offset:2px}
+.icon,#solidGrid svg{flex:none;width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+.app{width:min(96%,1280px);margin:auto;padding:0 10px max(16px,env(safe-area-inset-bottom))}
+.topbar,.brand,nav,.seg,.between,h2,.options,.options label,.solid-name,.zoom,.light-tabs,.choice-row,.choice-row>div,.data,.q-bottom,#coach,#levels{display:flex;align-items:center}
+.between,.topbar,.data,.q-bottom,.choice-row{justify-content:space-between}
+.topbar{padding:10px 2px;min-height:clamp(78px,10.6vh,102px);gap:12px}
+.brand{gap:11px}
+.logo{width:62px;filter:drop-shadow(0 3px 0 #33244f1a)}
+h1{font-size:clamp(26px,2.45vw,34px);font-weight:850;white-space:nowrap;letter-spacing:.018em}
+.tagline{font-size:16px;font-weight:750;letter-spacing:.14em;padding:2px 4px;transform:rotate(-4deg);position:relative}
+.tagline:before{content:'';z-index:-1;position:absolute;inset:36% 0 1px -3px;background:var(--gold);clip-path:polygon(3% 11%,100% 0,97% 96%,0 85%)}
+nav{gap:19px}
+.seg{background:#f0eff8;border-radius:12px;padding:4px;gap:2px}
+.seg button{min-height:37px;padding:0 14px;flex:1;border-radius:9px;color:var(--slate)}
+.seg button[aria-pressed=true],#nextBtn,#okBtn{background:var(--purple);color:white;box-shadow:0 2px 3px #39238520}
+.modes{background:#fffef8;border:1.6px solid var(--ink);box-shadow:0 2px 0 #24233e28}
+.modes button{min-height:38px;padding:0 18px}
+.modes button[aria-pressed=true]{background:var(--ink)}
+#helpBtn{min-height:40px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(358px,30vw,400px);gap:20px;align-items:start}
+.card{background:var(--cream);border:1.7px solid var(--ink);border-radius:var(--radius);box-shadow:0 4px 0 #29284a24,0 12px 22px -17px #4f452b45;min-width:0}
+.bench{padding:14px 16px 0;overflow:hidden;position:sticky;top:8px}
+.toolbar{margin-bottom:13px}
+.solid-name{gap:8px;font-size:18px;font-weight:750}
+.solid-name .icon,h2 .icon{color:var(--purple)}
+.stage{border-radius:14px;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse 72% 74% at 60% 16%,#fffdfa 0%,#f6f7ff 61%,#edf1fe 100%);box-shadow:inset 0 0 0 1px #bdc8df}
+#scene{display:block;width:100%;height:clamp(362px,min(100svh - 312px,45vw),564px);touch-action:none;user-select:none;cursor:grab;-webkit-user-select:none;-webkit-touch-callout:none}
+#scene:focus-visible{outline-offset:-4px}
+.stage-badge,.zoom,#clipTag{position:absolute;display:flex;align-items:center;font-weight:600;font-size:13px;background:#ffffffed;border:1px solid #d5d9ec;padding:7px 10px;border-radius:9px;top:13px;pointer-events:none;line-height:1.3}
+#modeTag{left:13px;gap:7px}
+#modeTag:before{content:"";background:#ffc749;width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 1px #b57b1280}
+#modeTag.point:before{background:#73dbe5}
+#quickRead{right:13px;pointer-events:auto;color:#5744b8;gap:7px}
+#quickRead:after{content:'↗';font-size:12px}
+.zoom{top:auto;bottom:12px;right:12px;pointer-events:auto;gap:1px;padding:2px;box-shadow:0 2px 5px #4232650c}
+.zoom button{width:33px;height:31px;border-radius:7px}
+.zoom .icon{width:18px}
+#clipTag{top:auto;bottom:12px;left:12px;background:#fff5dc;border-color:#f1dbaa;color:#83500d;font-size:12px}
+.foot-tools{min-height:63px;gap:10px}
+.options{gap:22px}
+.options label{gap:7px;font-weight:550;font-size:14px;min-height:38px}
+.options input{margin:0;width:17px;height:17px;accent-color:var(--purple)}
+#resetBtn{background:#f0edfe;color:#563eb0;border-radius:10px;padding:0 13px;min-height:37px}
+#coach{gap:11px;margin:0 -16px;padding:4px 18px 4px 13px;min-height:65px;line-height:1.6;font-size:14px;border-top:1px solid #ebdfba;background:#fff4d5;color:#604719}
+#coach strong{margin-right:11px;color:#714507;white-space:nowrap}
+.mascot-svg{width:51px;height:60px;margin:-3px 0;flex:none}
+.panel{display:grid;gap:16px;min-width:0}
+.panel .card{padding:17px 18px}
+h2{font-size:18px;gap:8px;line-height:1.35}
+h3{font-size:14px}
+.tabs{margin-bottom:15px}
+.tabs button{font-size:15px}
+.light-tabs{gap:7px;padding-bottom:11px}
+.light-tabs button{min-height:34px;flex:1;border:1px solid var(--line);border-radius:9px;font-size:13px;color:var(--slate)}
+.light-tabs .empty{border-style:dashed}
+.light-tabs i{font-style:normal;font-weight:740;background:var(--pink);color:white;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:6px;font-size:12px}
+#tabB i{background:#5746ba}
+#tabA[aria-pressed=true]{background:#fff1f3;border-color:#eeacc9;color:#8f2e57}
+#tabB[aria-pressed=true]{background:var(--lilac);border-color:#aa9ce9;color:#4f3ca7}
+#removeLightBtn{flex:0 0 32px}
+.light-mode,.presets,#solidGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.light-mode{margin-bottom:9px}
+.light-mode button,.preset,#solidGrid button,.choice-row button,#levels button{border:1px solid var(--line);background:white;border-radius:10px;min-height:41px}
+#modeParallel[aria-pressed=true]{background:#ffdd80;border-color:#b7821c;color:#4a3510}
+#modePoint[aria-pressed=true]{background:#c6f2f5;border-color:#3d9faa;color:#145163}
+.ctl{display:grid;grid-template-columns:48px minmax(0,1fr) 52px;align-items:center;gap:10px;min-height:40px;font-size:14px;font-weight:600}
+.ctl label{white-space:nowrap}
+.ctl output{font-size:13px;text-align:center;padding:5px 2px;color:var(--hue);background:var(--pale);border-radius:8px;font-weight:720}
+.ctl input{margin:0;padding:0;width:100%;min-width:0;height:36px;appearance:none;-webkit-appearance:none;background:transparent;touch-action:pan-y}
+.ctl input::-webkit-slider-runnable-track{height:7px;background:linear-gradient(to right,var(--bar) 0 var(--fill),#e7ebf4 var(--fill) 100%);border-radius:12px}
+.ctl input::-webkit-slider-thumb{-webkit-appearance:none;width:19px;height:19px;border:2px solid var(--hue);border-radius:50%;background:white;box-shadow:0 1px 3px #232c4e30;margin-top:-6px}
+.ctl input::-moz-range-track{height:7px;background:#e7ebf4;border-radius:8px}
+.ctl input::-moz-range-progress{background:var(--bar);height:7px;border-radius:9px}
+.ctl input::-moz-range-thumb{width:16px;height:16px;border:2px solid var(--hue);border-radius:50%;background:white}
+.ctl{--hue:#6542bd;--bar:#9674e4;--pale:#f0ecfe}
+.ctl[data-tone="sea"]{--hue:#126b80;--bar:#4dbdc8;--pale:#e2f6f9}
+.ctl[data-tone="pink"]{--hue:#ab3265;--bar:#e67da5;--pale:#ffecf4}
+.min-note,#miniLegend{font-size:12px;line-height:1.55;color:var(--slate);margin-top:6px}
+#presetCard{border-top:1px dashed var(--line);margin-top:12px;padding-top:12px}
+.presets,#solidGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.presets{margin-top:9px}
+.preset{font-size:13px;gap:4px;min-height:38px}
+.preset .icon{color:#b97214;width:16px}
+.preset:nth-child(n+3) .icon{color:#168196}
+#solidGrid button{flex-direction:column;font-size:12px;gap:4px;min-height:60px}
+#solidGrid button[aria-pressed=true],.choice-row button[aria-pressed=true]{color:#5539b1;background:var(--lilac);border-color:#7554d8;box-shadow:inset 0 0 0 .5px #7354d7}
+#solidGrid svg{width:28px;height:28px;stroke:var(--ink)}
+#solidGrid #upright{color:var(--slate);border-style:dashed}
+#upright .icon{width:22px!important;stroke:currentColor!important}
+.choice-row{gap:12px;font-size:13px;margin:11px 0 6px}
+.choice-row>div{flex:1;gap:5px}
+.choice-row button{min-height:32px;border-radius:8px;flex:1;font-size:13px}
+#solidGrid{margin-bottom:7px}
+.link-btn,#recallBtn{color:#5437b0;font-size:13px;min-height:28px}
+.readout{margin:13px 0 6px;display:grid;grid-template-columns:43% 1fr;gap:14px}
+#miniCard{flex-direction:column;min-width:0;padding:6px;border-radius:12px;background-color:#f3f4fc;background-image:radial-gradient(#bacedc70 .8px,transparent 1px);background-size:13px 13px;border:1px solid #dce0f2;color:#57567a;gap:2px}
+#miniCard span{display:flex;gap:4px;align-items:center;font-size:12px}
+#miniCard .icon{width:13px}
+#miniCanvas{width:100%;height:auto;display:block}
+#singleMetrics{display:flex;flex-direction:column;justify-content:center;gap:5px}
+#shapeName{font-size:21px;line-height:1.2;font-weight:780;color:#5f42bd;margin-bottom:3px}
+.data{font-size:13px;color:var(--slate);line-height:1.55}
+.data b{font-size:15px;color:var(--ink)}
+#dualMetrics{border-collapse:collapse;font-size:13px;text-align:right}
+#dualMetrics th{color:var(--slate);font-weight:550}
+#dualMetrics tbody th{text-align:left;white-space:nowrap}
+#dualMetrics td{font-weight:700}
+#dualMetrics thead th:nth-child(2){color:var(--pink)}
+#dualMetrics thead th:last-child{color:var(--purple)}
+#dualMetrics tr+tr{border-top:1px solid #e2e4ef}
+#miniLegend{margin-top:9px}
+.comparison{border-top:1px dashed var(--line);margin-top:10px;padding-top:6px;font-size:13px}
+.comparison p{margin-top:3px;line-height:1.5;color:var(--slate)}
+#thenLabel{color:#a23a1e}
+footer{font-size:11px;color:#777b85;text-align:center;line-height:16px;margin:12px 0 0}
+#progress{color:var(--purple);font-size:13px;font-weight:650}
+.chapters{margin:13px 0 10px}
+.chapters button{font-size:13px;min-height:34px;padding:0 6px}
+#levels{gap:7px;margin-bottom:14px}
+#levels button{min-height:34px;flex:1;border-radius:8px}
+#levels button.passed{background:#e7f8f2;color:#187363;border-color:#aedccd}
+#levels button[aria-pressed=true]{color:white;background:#6349c7;border-color:#6349c7}
+#qTitle{font-size:18px}
+#qGoal,#qFeedback{font-size:14px;line-height:1.6;margin-top:6px}
+#qInputs{margin:10px 0}
+#qInputs .ctl{grid-template-columns:67px minmax(0,1fr) 52px}
+.q-bottom{gap:9px}
+#qFeedback{font-weight:600;flex:1;background:#fff2d5;color:#715021;border-radius:9px;padding:7px 10px;margin:0;font-size:13px}
+#qFeedback.good{background:#e0f7ed;color:#116657}
+#hintBtn,#nextBtn,#okBtn{padding:0 13px;border-radius:9px;min-height:35px}
+#hintBtn{color:#5945be;background:var(--lilac)}
+#toast{position:fixed;bottom:max(25px,env(safe-area-inset-bottom));left:50%;transform:translate(-50%,10px);opacity:0;pointer-events:none;z-index:10;padding:10px 16px;border-radius:10px;background:#272641;color:white;font-size:14px;max-width:92%;width:max-content;transition:opacity .2s,transform .2s}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+dialog{border:2px solid var(--ink);border-radius:20px;padding:20px 22px;width:min(94%,470px);max-height:88svh;color:var(--ink);background:var(--cream)}
+dialog::backdrop{background:#131b3c69}
+#closeSheet{height:34px;width:34px;background:#eff0f7;border-radius:9px}
+#sheetContent{line-height:1.75;font-size:14px}
+#sheetContent p{margin:12px 0}
+#sheetContent b{color:#5941ae}
+#sheetContent canvas{width:100%;height:auto;display:block;margin:10px 0;border-radius:10px;background:#f4f5ff}
+#okBtn{width:100%;min-height:40px}
+@media(hover:hover){
+ .seg button[aria-pressed=false]:hover,.zoom button:hover{background:#e5e4f5}
+ .panel button:not([aria-pressed=true]):hover,#miniCard:hover{border-color:#8e7cdd}
+ button:not(:disabled):hover{filter:brightness(.97)}
+}
+@media(max-height:800px) and (min-width:901px){
+ .panel .card{padding:13px 16px}
+ .panel{gap:13px}
+ .tabs{margin-bottom:10px}
+ .light-tabs{padding-bottom:8px}
+ .light-mode{margin-bottom:6px}
+ #presetCard{margin-top:7px;padding-top:9px}
+ .ctl{min-height:36px}
+ .readout{margin:9px 0 4px}
+ .topbar{min-height:71px;padding:7px 2px}
+ .logo{width:54px}
+ #scene{height:clamp(355px,min(100svh - 301px,45vw),505px)}
+}
+@media(max-width:1100px){
+ .app{padding-left:0;padding-right:0}
+ .layout{gap:14px;grid-template-columns:minmax(0,1fr) 340px}
+ .panel .card{padding:14px}
+ .bench{padding:12px 12px 0}
+ #coach{margin:0 -12px}
+ .view-switch button{padding:0 9px}
+ .preset{font-size:12px}
+}
+@media(max-width:900px){
+ .app{max-width:730px}
+ .layout{display:flex;flex-direction:column;align-items:stretch}
+ .topbar{min-height:70px}
+ .brand{gap:7px}
+ .logo{width:46px}
+ nav{gap:10px}
+ .modes button{padding:0 11px}
+ .bench{position:relative;top:auto}
+ #scene{height:clamp(230px,62vw,405px)}
+ .panel{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:12px;align-items:start}
+ .panel .card{padding:12px}
+ .readout{gap:9px}
+ .foot-tools{min-height:54px}
+ #coach{min-height:50px}
+ .mascot-svg{height:48px;width:41px}
+}
+@media(max-width:680px){
+ .app{width:calc(100% - 22px)}
+ .topbar{display:grid;grid-template-columns:1fr auto;gap:6px;padding:7px 2px 11px}
+ .brand{gap:7px}
+ .logo{width:41px}
+ h1{font-size:23px}
+ .tagline{font-size:13px}
+ nav{display:contents}
+ .modes{grid-row:2;grid-column:1/-1}
+ .modes button{min-height:31px;font-size:13px}
+ #helpBtn{font-size:13px;min-height:31px}
+ .layout,.panel{gap:11px}
+ .panel{grid-template-columns:100%}
+ .card{border-radius:16px}
+ .bench{padding:8px 9px 0}
+ .toolbar{margin-bottom:7px}
+ .view-switch{padding:3px}
+ .view-switch button{min-height:30px;font-size:13px;padding:0 10px}
+ .view-switch .icon{display:none}
+ .solid-name{font-size:15px;gap:4px}
+ .solid-name .icon{width:17px}
+ #scene{height:clamp(206px,min(67vw,33svh),360px)}
+ .stage-badge{top:7px;padding:5px 7px;font-size:11px;gap:4px}
+ #modeTag{left:7px}
+ #modeTag:before{width:8px;height:8px}
+ #quickRead{right:7px}
+ .zoom{right:6px;bottom:5px;padding:1px}
+ .zoom button{width:28px;height:27px}
+ .zoom .icon{width:16px}
+ #clipTag{bottom:6px;left:7px;padding:5px 7px;font-size:11px}
+ .options{gap:14px}
+ .options label{font-size:13px;gap:4px}
+ .options input{width:16px;height:16px}
+ .foot-tools{min-height:49px}
+ #resetBtn{font-size:12px;min-height:30px;padding:0 8px;gap:4px}
+ #coach{font-size:12px;line-height:1.5;margin:0 -9px;padding:4px 10px 4px 5px;gap:4px;min-height:47px}
+ #coach strong{margin-right:7px}
+ .mascot-svg{width:37px;height:43px}
+ .panel .card{padding:11px 13px}
+ .tabs{margin-bottom:10px}
+ .seg.tabs button{min-height:33px;font-size:14px}
+ .light-tabs{padding-bottom:8px}
+ .light-mode{margin-bottom:4px}
+ .light-mode button{min-height:35px;font-size:13px}
+ .ctl{min-height:36px;font-size:13px}
+ #presetCard{margin-top:6px;padding-top:8px}
+ .presets{margin-top:6px}
+ .preset{min-height:34px}
+ .readout{gap:13px}
+ .data{font-size:13px}
+ h2{font-size:16px}
+ .chapters{margin:9px 0 7px}
+ #levels{margin-bottom:9px}
+ #qGoal,#qFeedback{font-size:13px}
+ #qInputs{margin:6px 0}
+}
+@media(max-width:370px){
+ .app{width:calc(100% - 14px)}
+ .tagline,.solid-name .icon,.preset .icon{display:none}
+ .options{gap:9px}
+ .view-switch button{padding:0 8px}
+ .options label,.ctl{font-size:12px}
+ .panel .card{padding:10px}
+ .readout{gap:8px}
+ .data b{font-size:14px}
+ .data,#dualMetrics{font-size:12px}
+ #qInputs .ctl{grid-template-columns:63px minmax(0,1fr) 49px}
+}
+@media(min-width:600px) and (max-height:510px){
+ .app{width:98%;max-width:1100px}
+ .layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(268px,36vw,335px);gap:10px}
+ .topbar{display:flex;padding:4px 1px;min-height:47px}
+ .logo{width:39px}
+ .tagline,#helpBtn span,.view-switch .icon,.preset .icon,.solid-name .icon{display:none}
+ h1{font-size:21px}
+ nav{display:flex}
+ .modes{padding:2px}
+ .modes button{font-size:12px;min-height:30px}
+ .bench{padding:7px 7px 0;top:3px;position:sticky}
+ .toolbar{margin-bottom:5px}
+ .solid-name{font-size:14px}
+ .view-switch{padding:2px}
+ .view-switch button{font-size:12px;min-height:29px;padding:0 7px}
+ #scene{height:clamp(173px,100svh - 158px,340px)}
+ .options{gap:9px}
+ .options label,#resetBtn{font-size:12px;gap:4px}
+ #resetBtn{min-height:30px;padding:0 8px}
+ .foot-tools{min-height:45px}
+ #coach{display:none}
+ .panel{grid-template-columns:100%;gap:11px}
+ .panel .card{padding:10px}
+ .tabs{margin-bottom:7px}
+ .tabs button,.light-mode button{font-size:13px;min-height:32px}
+ .light-tabs{padding-bottom:6px}
+ .light-tabs button{font-size:12px;min-height:30px}
+ .light-mode{margin-bottom:0}
+ .ctl{min-height:32px;font-size:12px;gap:6px;grid-template-columns:40px 1fr 45px}
+ .ctl input{height:32px}
+ #presetCard{padding-top:7px;margin-top:5px}
+ .presets{margin-top:5px}
+ .preset{min-height:30px}
+ .data,.data b,#dualMetrics{font-size:12px}
+ .stage-badge{top:5px;padding:5px 7px;font-size:11px}
+ #modeTag{left:5px}
+ #quickRead{right:5px}
+ .zoom{right:5px;bottom:5px}
+ .zoom button{width:25px;height:24px}
+ #clipTag{bottom:5px;left:5px;font-size:10px}
+ #solidGrid button{min-height:45px;font-size:11px}
+ #solidGrid svg{width:23px;height:23px}
+ h2{font-size:16px}
+ .chapters{margin:7px 0}
+ .chapters button{font-size:12px}
+ #levels{margin-bottom:7px}
+ #qGoal,#qFeedback{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.tune{display:flex;align-items:center;gap:8px;min-width:0}
+.tune button{width:32px;height:33px;flex:none;background:#f0eff9;color:#55459e;font-size:18px;border-radius:9px;border:1px solid #d9d5ef}
+#azRow:has(:disabled){opacity:.55}
+#azRange:disabled{cursor:default}
+#qWhy{display:none}
+@media(max-width:370px),(min-width:600px) and (max-height:510px){
+ .tune{gap:5px}
+ .tune button{width:28px;height:32px}
+ #qInputs .ctl{grid-template-columns:60px minmax(0,1fr) 45px;gap:6px;font-size:12px}
+}
+@media(min-width:600px) and (max-height:510px){
+ #qWhy{display:block;margin-top:8px;color:#68542b;font-size:12px;line-height:1.55}
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 68 62" aria-hidden="true" stroke="#262947" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M3 48L30 40 53 48 27 58Z" fill="#9586db"/>
+        <g fill="#ffce4b"><circle cx="46" cy="18" r="11"/><path d="M46 2V0M58 6l2-2m2 14h4M58 30l3 3M34 6l-2-2M30 18h-4M46 34v3"/></g>
+        <path d="M7 21L24 13 42 21 24 30Z" fill="#fff6cb"/><path d="M7 21L24 30V50L7 41Z" fill="#8974de"/><path d="M24 30L42 21V41L24 50Z" fill="#bcb0ff"/>
+        <path d="M29 34v1m8-5v1m-6 8q3 1 5-3" fill="none"/><path d="M54 45v9m-4-4.5h8" stroke="#dd8534" stroke-width="3"/>
+      </svg>
+      <h1>投影实验室</h1><span class="tagline">光与影</span>
+    </div>
+    <nav aria-label="实验模式">
+      <div class="seg modes"><button id="freeBtn" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M9 3h6M10 3v7L4 20q-.3 1 1 1h14q1.3 0 1-1l-6-10V3M8 14q2-1 4 0t4 0"/></svg> 自由实验</button><button id="challengeBtn" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 21V3q4-2 7 0t7 0v11q-4 2-7 0t-7 0"/></svg> 闯关挑战</button></div>
+      <button id="helpBtn" aria-label="怎么玩"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 2.8q-1 .2-1 2.2M12 17h.01"/></svg> <span>怎么玩</span></button>
+    </nav>
+  </header>
+  <main class="layout">
+    <section class="bench card" aria-label="投影画板">
+      <div class="toolbar between">
+        <div class="solid-name"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5M12 12v10"/></svg> <strong id="brandSolid"></strong></div>
+        <div class="seg view-switch" role="group" aria-label="观察角度">
+          <button data-view="iso" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5M12 12v10"/></svg> 立体</button><button data-view="top" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M4 7h16v14H4ZM8 2h8M12 2v5"/></svg> 俯视</button><button data-view="front" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M4 3h16v16H4ZM2 22h20"/></svg> 正视</button>
+        </div>
+      </div>
+      <div id="stage" class="stage">
+        <canvas id="scene" tabindex="0" aria-label="三维投影板。拖动灯调节光线，拖动物体旋转，拖空白处改变观察方向。方向键切换观察方向，加减键缩放。"></canvas>
+        <span id="modeTag" class="stage-badge"></span>
+        <button id="quickRead" class="stage-badge" aria-label="展开影子俯视图"></button>
+        <div class="zoom">
+          <button id="zoomOut" title="缩小" aria-label="缩小"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 12h14"/></svg></button>
+          <button id="fit" title="还原当前视角和缩放" aria-label="还原视角和缩放"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5M12 10a2 2 0 1 1 0 4 2 2 0 1 1 0-4"/></svg></button>
+          <button id="zoomIn" title="放大" aria-label="放大"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 12h14M12 5v14"/></svg></button>
+        </div>
+        <span id="clipTag" hidden></span>
+      </div>
+      <div class="foot-tools between">
+        <div class="options">
+          <label><input type="checkbox" id="rays" checked>光线</label>
+          <label><input type="checkbox" id="object" checked>物体</label>
+          <label><input type="checkbox" id="grid" checked>网格</label>
+        </div>
+        <button id="resetBtn"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg> <span>重置实验</span></button>
+      </div>
+      <div id="coach"><svg class="mascot-svg" viewBox="0 0 120 140" aria-hidden="true">
+              <defs>
+                <radialgradient id="bulbG" cx="40%" cy="34%" r="72%">
+                  <stop offset="0" stop-color="#FFFDF0"></stop><stop offset="52%" stop-color="#FFE9A0"></stop><stop offset="1" stop-color="#FFCB4E"></stop>
+                </radialgradient>
+                <lineargradient id="capG" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#EFF3FF"></stop><stop offset="1" stop-color="#C3CCE8"></stop>
+                </lineargradient>
+              </defs>
+              <ellipse cx="60" cy="129" rx="25" ry="5.5" fill="#241C3A" opacity=".13"></ellipse>
+              <g class="mascot-float">
+                <g stroke="#FFB01F" stroke-width="4.5" stroke-linecap="round">
+                  <path d="M17 44 l-9 -6"></path><path d="M103 44 l9 -6"></path>
+                  <path d="M9 66 l-10 1"></path><path d="M111 66 l10 1"></path>
+                </g>
+                <circle cx="60" cy="58" r="34" fill="url(#bulbG)" stroke="#241C3A" stroke-width="3.4"></circle>
+                <path d="M40 40 q8 -9 20 -9" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"></path>
+                <ellipse cx="49" cy="60" rx="4.6" ry="6.2" fill="#241C3A"></ellipse>
+                <ellipse cx="72" cy="60" rx="4.6" ry="6.2" fill="#241C3A"></ellipse>
+                <circle cx="50.6" cy="57.4" r="1.7" fill="#fff"></circle><circle cx="73.6" cy="57.4" r="1.7" fill="#fff"></circle>
+                <ellipse cx="38" cy="71" rx="5.6" ry="3" fill="#FF8FB6" opacity=".7"></ellipse>
+                <ellipse cx="83" cy="71" rx="5.6" ry="3" fill="#FF8FB6" opacity=".7"></ellipse>
+                <path d="M54 71 q6 6 12 0" fill="none" stroke="#241C3A" stroke-width="2.4" stroke-linecap="round"></path>
+                <rect x="45" y="90" width="30" height="9" rx="4" fill="url(#capG)" stroke="#241C3A" stroke-width="2.8"></rect>
+                <rect x="48" y="99" width="24" height="8" rx="3.4" fill="#AEBBDB" stroke="#241C3A" stroke-width="2.8"></rect>
+                <rect x="46" y="107" width="28" height="7" rx="3.4" fill="#C6CFEA" stroke="#241C3A" stroke-width="2.8"></rect>
+                <ellipse cx="43" cy="117" rx="7" ry="4.6" fill="#FFD23F" stroke="#241C3A" stroke-width="2.6"></ellipse>
+                <ellipse cx="77" cy="117" rx="7" ry="4.6" fill="#FFD23F" stroke="#241C3A" stroke-width="2.6"></ellipse>
+                <path d="M100 24 l2.4 6 6.4.6-4.9 4.2 1.4 6.3-5.3-3.3-5.3 3.3 1.4-6.3-4.9-4.2 6.4-.6Z" fill="#20C2E8" stroke="#241C3A" stroke-width="1.8" stroke-linejoin="round"></path>
+              </g>
+            </svg> <div><strong id="promptTitle">动手试试</strong><span id="bubble"></span></div></div>
+    </section>
+    <aside class="panel">
+      <section id="controlCard" class="card">
+        <div id="freeTools">
+          <div class="seg tabs" role="group" aria-label="选择操控对象"><button id="lightTab" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg> 光源</button><button id="solidTab" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5M12 12v10"/></svg> 几何体</button></div>
+          <div id="lightCard">
+            <div class="light-tabs"><button id="tabA" aria-pressed="true"><i>A</i>主光源</button><button id="tabB" aria-pressed="false" class="empty">＋ 添加副光源</button><button id="removeLightBtn" hidden title="移除副光源" aria-label="移除副光源"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
+            <div class="light-mode"><button id="modeParallel" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg> 平行光</button><button id="modePoint" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M9 17c0-4-4-3.8-4-9a7 7 0 1 1 14 0c0 5.2-4 5-4 9ZM10 21h4M12 17v-5l-2-2m2 2 2-2"/></svg> 点光源</button></div>
+            <div class="ctl" id="azRow" data-tone="pink"><label for="azRange">方位角</label><input type="range" id="azRange" min="0" max="360" step="1"><output id="azVal" for="azRange"></output></div>
+            <div class="ctl" id="elRow" data-tone="sea"><label for="elRange">仰角</label><input type="range" id="elRange" min="16" max="90" step="1"><output id="elVal" for="elRange"></output></div>
+            <div class="ctl" id="hRow" data-tone="sea"><label for="hRange">灯高</label><input type="range" id="hRange" min="2.6" max="10" step="0.1"><output id="hVal" for="hRange"></output></div>
+            <div class="ctl" id="rRow" data-tone="purple"><label for="rRange">偏移</label><input type="range" id="rRange" min="0" max="2.4" step="0.05"><output id="rVal" for="rRange"></output></div>
+            <div class="min-note" id="heightNote" hidden></div>
+            <div id="presetCard">
+              <h3>一键演示</h3>
+              <div class="presets">
+                <button class="preset" data-preset="ortho"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg> 垂直照</button>
+                <button class="preset" data-preset="oblique"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M3 5l10 10m0-5v5H8m1-12 11 11m0-5v5h-5M3 21h18"/></svg> 斜着照</button>
+                <button class="preset" data-preset="near"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M12 3v14m-5-5 5 5 5-5M4 21h16"/></svg> 低灯</button>
+                <button class="preset" data-preset="far"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M12 17V3m-5 5 5-5 5 5M4 21h16"/></svg> 高灯</button>
+              </div>
+            </div>
+          </div>
+          <div id="solidCard" hidden>
+            <div id="solidGrid"><button class="solid-btn" data-kind="prism"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#ac9bf5" d="M5 8 16 3 27 8V24L16 29 5 24Z"/><path d="M5 8l11 5 11-5m-11 5v16" fill="none" /></svg>正棱柱</button><button class="solid-btn" data-kind="pyramid"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#ffb088" d="M16 2 2 23 18 29 30 21Z"/><path d="M16 2l2 27" fill="none" /></svg>正棱锥</button><button class="solid-btn" data-kind="frustum"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#82dacc" d="M10 6 17 3 24 6 30 22 16 29 2 22Z"/><path d="M10 6l7 4 7-4m-7 4-1 19" fill="none" /></svg>正棱台</button><button class="solid-btn" data-kind="poly"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fac95f" d="M16 2 30 15 16 30 2 15Z"/><path d="M2 15l16 4 12-4M16 2l2 17-2 11" fill="none" /></svg>正多面体</button><button class="solid-btn" data-kind="cylinder"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#8ec6ff" d="M5 8C5 1 27 1 27 8V24C27 31 5 31 5 24Z"/><path d="M5 8c0 7 22 7 22 0" fill="none" /></svg>圆柱</button><button class="solid-btn" data-kind="cone"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#ffa6b4" d="M16 3 4 23C4 31 28 31 28 23Z"/><path d="M4 23c0-5 24-5 24 0" fill="none" stroke-dasharray="2 3"/></svg>圆锥</button><button class="solid-btn" data-kind="sphere"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#8adaab" d="M29 16a13 13 0 1 1-26 0 13 13 0 1 1 26 0"/><path d="M7 14q1-5 6-6" fill="none" /></svg>球</button><button class="upright" id="upright"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg> 摆正</button></div>
+            <div class="choice-row" id="sidesRow"><strong>底面边数</strong><div id="sidesInput" role="group" aria-label="底面边数"></div></div>
+            <div class="choice-row" id="facesRow" hidden><strong>面数</strong><div id="facesInput" role="group" aria-label="正多面体面数"></div></div>
+            <div class="ctl" id="rotRow" data-tone="purple"><label for="rotRange">自转</label><input type="range" id="rotRange" min="0" max="360" step="1"><output id="rotVal" for="rotRange"></output></div>
+            <div class="ctl" id="tiltRow" data-tone="sea"><label for="tiltRange">俯仰</label><input type="range" id="tiltRange" min="-85" max="85" step="1"><output id="tiltVal" for="tiltRange"></output></div>
+            <div class="ctl" id="liftRow" data-tone="pink"><label for="liftRange">离地</label><input type="range" id="liftRange" min="0.15" max="1.15" step="0.05"><output id="liftVal" for="liftRange"></output></div>
+            <p id="ballNote" class="min-note" hidden>球从哪个方向看都一样，转动它不会改变影子。</p>
+          </div>
+        </div>
+        <div id="quests" hidden>
+          <div class="between"><h2><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 21V3q4-2 7 0t7 0v11q-4 2-7 0t-7 0"/></svg> 小挑战</h2><span id="progress"></span></div>
+          <div class="seg chapters" id="chapters" role="group" aria-label="挑战主题"></div>
+          <div id="levels" role="group" aria-label="选择题目"></div>
+          <h3 id="qTitle"></h3><p id="qGoal"></p>
+          <div id="qInputs"></div>
+          <div class="q-bottom"><span id="qFeedback" role="status"></span><button id="hintBtn">给我提示</button><button id="nextBtn" hidden>下一关 →</button></div>
+          <p id="qWhy" hidden></p>
+        </div>
+      </section>
+      <div class="recordBlock">
+        <section id="readoutCard" class="card">
+          <div class="between">
+            <h2><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 5h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM8 2v5m8-5v5m-8 5h8m-8 4h5"/></svg> 实验记录</h2>
+            <button id="saveBtn" class="link-btn"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M4 7h3l2-3h6l2 3h3q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg> <span id="saveBtnText">留影对比</span></button>
+          </div>
+          <div class="readout">
+            <button id="miniCard" aria-label="放大查看完整影子和面积说明">
+              <canvas id="miniCanvas" width="420" height="330" aria-label="完整影子的俯视轮廓"></canvas>
+              <span>俯视轮廓 <svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M4 10V4h6M4 4l6 6m10 4v6h-6m6 0-6-6"/></svg></span>
+            </button>
+            <div id="singleMetrics">
+              <div id="shapeName"></div>
+              <div class="data"><span>完整面积</span><b id="mArea"></b></div>
+              <div class="data"><span>板内面积</span><b id="mBoard"></b></div>
+              <div class="data"><span>相对正投影</span><b id="mRatio"></b></div>
+            </div>
+            <table id="dualMetrics" hidden aria-label="双光源影子读数">
+              <thead><tr><td></td><th>A 灯</th><th>B 灯</th></tr></thead>
+              <tbody><tr><th>完整</th><td id="mFullA"></td><td id="mFullB"></td></tr>
+              <tr><th>板内</th><td id="mBoardA"></td><td id="mBoardB"></td></tr>
+              <tr><th>重叠</th><td id="mOverlap" colspan="2"></td></tr></tbody>
+            </table>
+          </div>
+          <p id="miniLegend"></p>
+          <div class="comparison" id="comparison" hidden>
+            <div class="between"><b id="thenLabel"></b><button id="recallBtn">恢复留影</button></div>
+            <p id="delta"></p>
+          </div>
+        </section>
+        <footer>石门中学伍岭教练 wuling.name</footer>
+      </div>
+    </aside>
+  </main>
+</div>
+<dialog id="sheet" aria-labelledby="sheetTitle">
+  <div class="between"><h2 id="sheetTitle"></h2><button id="closeSheet" aria-label="关闭"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
+  <div id="sheetContent"></div>
+  <button id="okBtn">知道了</button>
+</dialog>
+<div id="toast" role="status"></div>
+<script>
+
+(() => {
+  "use strict";
+
+  /* ============================== 0. math kit ============================== */
+  const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const len = a => Math.hypot(a[0], a[1], a[2]);
+  const norm = a => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const deg = d => d * Math.PI / 180;
+
+  const d2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const area2 = poly => {
+    let s = 0;
+    for (let i = 0; i < poly.length; i++) {
+      const p = poly[i], q = poly[(i + 1) % poly.length];
+      s += p[0] * q[1] - q[0] * p[1];
+    }
+    return Math.abs(s) / 2;
+  };
+  const perim2 = poly => {
+    let s = 0;
+    for (let i = 0; i < poly.length; i++) s += d2(poly[i], poly[(i + 1) % poly.length]);
+    return s;
+  };
+  const centroid2 = poly => {
+    const c = poly.reduce((a, p) => [a[0] + p[0], a[1] + p[1]], [0, 0]);
+    return [c[0] / poly.length, c[1] / poly.length];
+  };
+
+  function convexHull(pts) {
+    if (pts.length < 3) return pts.slice();
+    const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const lo = [];
+    for (const q of p) {
+      while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop();
+      lo.push(q);
+    }
+    const up = [];
+    for (let i = p.length - 1; i >= 0; i--) {
+      const q = p[i];
+      while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop();
+      up.push(q);
+    // © 石门中学伍岭教练 · wuling.name
+    }
+    lo.pop(); up.pop();
+    const h = lo.concat(up);
+    return h.length >= 3 ? h : pts.slice();
+  }
+
+  // clip convex polygon to square [-B,B]^2 (Sutherland-Hodgman)
+  function clipSquare(poly, B) {
+    const clipEdge = (pts, inside, intersect) => {
+      const out = [];
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i], b = pts[(i + 1) % pts.length];
+        const ia = inside(a), ib = inside(b);
+        if (ia) out.push(a);
+        if (ia !== ib) out.push(intersect(a, b));
+      }
+      return out;
+    };
+    let out = poly.slice();
+    const ax = [
+      { inside: p => p[0] >= -B, cut: (a, b) => { const t = (-B - a[0]) / (b[0] - a[0]); return [-B, a[1] + t * (b[1] - a[1])]; } },
+      { inside: p => p[0] <= B, cut: (a, b) => { const t = (B - a[0]) / (b[0] - a[0]); return [B, a[1] + t * (b[1] - a[1])]; } },
+      { inside: p => p[1] >= -B, cut: (a, b) => { const t = (-B - a[1]) / (b[1] - a[1]); return [a[0] + t * (b[0] - a[0]), -B]; } },
+      { inside: p => p[1] <= B, cut: (a, b) => { const t = (B - a[1]) / (b[1] - a[1]); return [a[0] + t * (b[0] - a[0]), B]; } }
+    ];
+    for (const e of ax) {
+      if (!out.length) break;
+      out = clipEdge(out, e.inside, e.cut);
+    }
+    return out;
+  }
+
+  /* ============================== 1. state ============================== */
+  const BOARD = 3.15;
+
+  const state = {
+    kind: "prism",
+    sides: 4,
+    faces: 6,
+    rot: 0,
+    tilt: 0,
+    lift: 0.75,
+    view: "iso",
+    yaw: -0.62,
+    pitch: 0.66,
+    dist: 10.6,
+    yawG: -0.62,
+    pitchG: 0.6,
+    distG: 10.6,
+    drag: null,
+    hover: false,
+    t: 0,
+    lightAnim: null
+  };
+
+  // 两盏灯：A 常开，B 可选
+  const LIGHTS = {
+    A: { mode: "parallel", az: 18, el: 90, h: 3.2, r: 0.5 },
+    B: { mode: "point", az: 152, el: 52, h: 4.6, r: 1.5 }
+  };
+  let lightBOn = false;
+  let activeLight = "A";
+  const lightOf = k => LIGHTS[k];
+
+  const DEFAULT = { rot: 0, tilt: 0, lift: 0.75 };
+
+  /* ============================== 2. solids ============================== */
+  function polyFromVerts(verts, faces, meta) {
+    const center = verts.reduce((a, p) => add(a, p), [0, 0, 0]).map(v => v / verts.length);
+    const fcs = faces.map(idx => {
+      const pts = idx.map(i => verts[i]);
+      const c = pts.reduce((a, p) => add(a, p), [0, 0, 0]).map(v => v / pts.length);
+      let n = norm(cross(sub(pts[1], pts[0]), sub(pts[2], pts[1])));
+      if (dot(n, sub(c, center)) < 0) { n = mul(n, -1); }
+      return { idx, pts, c, n };
+    // 作者：石门中学伍岭教练（wuling.name）
+    });
+    return Object.assign({ type: "poly", verts, faces: fcs, samples: verts.slice() }, meta);
+  }
+
+  /* ---- 几何体参数化构建 ---- */
+  const CN = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二"];
+
+  function ring(n, R, y, phase) {
+    phase = phase === undefined ? Math.PI / 2 : phase;
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const a = phase + i * Math.PI * 2 / n;
+      out.push([R * Math.cos(a), y, R * Math.sin(a)]);
+    }
+    return out;
+  }
+  const seq = n => Array.from({ length: n }, (_, i) => i);
+
+  // 由顶点自动识别所有支撑平面，得到多面体各面（用于正多面体）
+  function facesFromVerts(verts) {
+    const planes = [];
+    const n = verts.length;
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) for (let k = j + 1; k < n; k++) {
+      let nor = cross(sub(verts[j], verts[i]), sub(verts[k], verts[i]));
+      const L = len(nor);
+      if (L < 1e-9) continue;
+      nor = mul(nor, 1 / L);
+      let d = dot(nor, verts[i]);
+      let maxd = -Infinity, mind = Infinity;
+      for (const p of verts) { const t = dot(nor, p); maxd = Math.max(maxd, t); mind = Math.min(mind, t); }
+      if (Math.abs(maxd - d) > 1e-6) {
+        if (Math.abs(mind - d) > 1e-6) continue;
+        nor = mul(nor, -1); d = -d;
+      }
+      if (planes.some(pl => Math.abs(pl.d - d) < 1e-6 && dot(pl.n, nor) > 0.9999)) continue;
+      const idx = [];
+      verts.forEach((p, ii) => { if (Math.abs(dot(nor, p) - d) < 1e-6) idx.push(ii); });
+      if (idx.length < 3) continue;
+      planes.push({ n: nor, d, idx });
+    }
+    return planes.map(pl => {
+      const c = pl.idx.reduce((a, ii) => add(a, verts[ii]), [0, 0, 0]).map(v => v / pl.idx.length);
+      const u = norm(sub(verts[pl.idx[0]], c));
+      const v = cross(pl.n, u);
+      return pl.idx.slice().sort((p1, p2) => {
+        const a1 = sub(verts[p1], c), a2 = sub(verts[p2], c);
+        return Math.atan2(dot(a1, v), dot(a1, u)) - Math.atan2(dot(a2, v), dot(a2, u));
+      });
+    // 石门中学伍岭教练 · wuling.name · 保留所有权利
+    });
+  }
+
+  function rotateAxis(p, k, ang) {
+    const cp = Math.cos(ang), sp = Math.sin(ang);
+    const kv = cross(k, p), kd = dot(k, p);
+    return [
+      p[0] * cp + kv[0] * sp + k[0] * kd * (1 - cp),
+      p[1] * cp + kv[1] * sp + k[1] * kd * (1 - cp),
+      p[2] * cp + kv[2] * sp + k[2] * kd * (1 - cp)
+    ];
+  }
+
+  // 让最朝下的一面贴住水平面，返回点变换函数
+  function settleXform(verts, facesRaw, height) {
+    const middle = centroid3(verts);
+    let best = -2, bestN = null;
+    for (const f of facesRaw) {
+      const a = verts[f[0]], b = verts[f[1]], c = verts[f[2]];
+      let nor = norm(cross(sub(b, a), sub(c, a)));
+      const fc = f.reduce((acc, i) => add(acc, verts[i]), [0, 0, 0]).map(v => v / f.length);
+      if (dot(nor, sub(fc, middle)) < 0) nor = mul(nor, -1);
+      if (-nor[1] > best) { best = -nor[1]; bestN = nor; }
+    }
+    let axis = null, ang = 0;
+    if (bestN && bestN[1] > -0.9999) {
+      const target = [0, -1, 0];
+      const ax = cross(bestN, target);
+      const sn = len(ax), cs = dot(bestN, target);
+      if (sn > 1e-8) { axis = mul(ax, 1 / sn); ang = Math.atan2(sn, cs); }
+    }
+    const rot = p => axis ? rotateAxis(p, axis, ang) : p.slice();
+    const minY = Math.min(...verts.map(p => rot(p)[1]));
+    return p => { const q = rot(p); return [q[0], q[1] - minY + height, q[2]]; };
+  }
+
+  const centroid3 = pts => pts.reduce((a, p) => add(a, p), [0, 0, 0]).map(v => v / pts.length);
+
+  const RAW_CACHE = new Map();
+
+  function rawGeom(key, maker) {
+    if (!RAW_CACHE.has(key)) RAW_CACHE.set(key, maker());
+    return RAW_CACHE.get(key);
+  }
+
+  function platonicVerts(fc) {
+    const P = [1, 1, 1];
+    if (fc === 4) return [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]];
+    if (fc === 6) {
+      const v = [];
+      for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) v.push([x, y, z]);
+      return v;
+    }
+    if (fc === 8) return [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+    const ph = (1 + Math.sqrt(5)) / 2;
+    if (fc === 12) {
+      const v = [];
+      for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) v.push([x, y, z]);
+      for (const y of [-1, 1]) for (const z of [-1, 1]) v.push([0, y / ph, z * ph]);
+      for (const x of [-1, 1]) for (const y of [-1, 1]) v.push([x / ph, y * ph, 0]);
+      for (const x of [-1, 1]) for (const z of [-1, 1]) v.push([x * ph, 0, z / ph]);
+      return v;
+    // 石门中学伍岭教练 · wuling.name
+    }
+    // 20
+    const v = [];
+    for (const y of [-1, 1]) for (const z of [-1, 1]) v.push([0, y, z * ph]);
+    for (const x of [-1, 1]) for (const y of [-1, 1]) v.push([x, y * ph, 0]);
+    for (const x of [-1, 1]) for (const z of [-1, 1]) v.push([x * ph, 0, z]);
+    return v;
+  }
+
+  const PLATONIC_NAME = { 4: ["正四面体", "TETRAHEDRON"], 6: ["正方体", "CUBE"], 8: ["正八面体", "OCTAHEDRON"], 12: ["正十二面体", "DODECAHEDRON"], 20: ["正二十面体", "ICOSAHEDRON"] };
+
+  // 生成"底面在 y = 0"的原始几何
+  function buildRaw(cfg) {
+    const kind = cfg.kind;
+    if (kind === "prism" || kind === "pyramid" || kind === "frustum") {
+      const n = clamp(Math.round(cfg.sides), 3, 8);
+      const R = 0.72;
+      const side = 2 * R * Math.sin(Math.PI / n);
+      const H = clamp(side * (kind === "pyramid" ? 1.1 : 1), 0.75, 1.3);
+      let verts = [], faces = [];
+      if (kind === "prism") {
+        verts = ring(n, R, 0).concat(ring(n, R, H));
+        faces.push(seq(n));
+        faces.push(seq(n).map(i => i + n));
+        for (let i = 0; i < n; i++) {
+          const j = (i + 1) % n;
+          faces.push([i, j, j + n, i + n]);
+        }
+      } else if (kind === "pyramid") {
+        verts = ring(n, R, 0).concat([[0, H, 0]]);
+        faces.push(seq(n));
+        for (let i = 0; i < n; i++) faces.push([i, (i + 1) % n, n]);
+      } else {
+        const R2 = R * 0.5;
+        verts = ring(n, R, 0).concat(ring(n, R2, H));
+        faces.push(seq(n));
+        faces.push(seq(n).map(i => i + n));
+        for (let i = 0; i < n; i++) {
+          const j = (i + 1) % n;
+          faces.push([i, j, j + n, i + n]);
+        }
+      }
+      const name = "正" + CN[n] + (kind === "prism" ? "棱柱" : kind === "pyramid" ? "棱锥" : "棱台");
+      const en = "REGULAR " + n + "-" + (kind === "prism" ? "PRISM" : kind === "pyramid" ? "PYRAMID" : "FRUSTUM");
+      return { type: "poly", verts, faceIdx: faces, name, en, family: kind, n };
+    // © 石门中学伍岭教练 · wuling.name
+    }
+    if (kind === "poly") {
+      const fc = cfg.faces;
+      const base = platonicVerts(fc);
+      const R0 = Math.hypot(...base[0]);
+      const k = 0.78 / R0;
+      let verts = base.map(v => mul(v, k));
+      let faces = rawGeom("poly" + fc, () => facesFromVerts(verts));
+      const nm = PLATONIC_NAME[fc] || ["正多面体", "PLATONIC"];
+      return { type: "poly", verts, faceIdx: faces, name: nm[0], en: nm[1], family: "poly", faces: fc };
+    }
+    // 圆柱、圆锥是两端面的凸包，中间各层不会改变轮廓。
+    if (kind === "cylinder" || kind === "cone") {
+      const cyl = kind === "cylinder";
+      const r = cyl ? 0.66 : 0.7, H = cyl ? 1.28 : 1.34;
+      const samples = ring(192, r, 0).concat(cyl ? ring(192, r, H) : [[0,H,0]]);
+      return { type: kind, r, H, samples, name: cyl ? "圆柱" : "圆锥", en: kind.toUpperCase() };
+    }
+    const R = 0.66, cy = R, samples = [[0,0,0], [0,2*R,0]];
+    for (let i = 1; i < 18; i++) {
+      const phi = -Math.PI / 2 + i / 18 * Math.PI;
+      for (let k2 = 0; k2 < 40; k2++) {
+        const th = k2 / 40 * Math.PI * 2;
+        samples.push([R * Math.cos(phi) * Math.cos(th), cy + R * Math.sin(phi), R * Math.cos(phi) * Math.sin(th)]);
+      // 作者：石门中学伍岭教练（wuling.name）
+      }
+    }
+    return { type: "sphere", R, cy, samples, name: "球", en: "SPHERE" };
+  }
+
+  function buildSolid(cfg) {
+    const raw = buildRaw(cfg);
+    const lift = cfg.lift;
+    // 球体旋转不改变轮廓；无倾斜的圆柱与圆锥绕自身轴旋转也相同。
+    const tiltA = raw.type === "sphere" ? 0 : deg(cfg.tilt || 0);
+    const yawA = raw.type !== "poly" && !tiltA ? 0 : deg(cfg.rot || 0);
+    const cyw = Math.cos(yawA), syw = Math.sin(yawA);
+    const ctl = Math.cos(tiltA), stl = Math.sin(tiltA);
+
+    const settle = raw.family === "poly" ? settleXform(raw.verts, raw.faceIdx, 0) : (p => p.slice());
+    const srcPts = raw.type === "poly" ? raw.verts : raw.samples;
+    const pts1 = srcPts.map(settle);
+    const c1 = centroid3(pts1);
+    const height = Math.max(...pts1.map(p=>p[1]));
+    if (raw.type === "cone" || raw.family === "pyramid") c1[1] = height / 4;
+    if (raw.family === "frustum") c1[1] = height * 11 / 28;
+    if (raw.type !== "poly") c1[0] = c1[2] = 0;
+
+    // 绕重心：先俯仰（绕 X 轴），再自转（绕 Y 轴）
+    const rotAbout = p => {
+      let q = sub(p, c1);
+      q = [q[0], q[1] * ctl - q[2] * stl, q[1] * stl + q[2] * ctl];
+      q = [q[0] * cyw + q[2] * syw, q[1], -q[0] * syw + q[2] * cyw];
+      return add(q, c1);
+    };
+    const pts2 = pts1.map(rotAbout);
+    const minY = Math.min(...pts2.map(p => p[1]));
+    const dy = lift - minY;
+    const xform = p => { const q = rotAbout(settle(p)); return [q[0], q[1] + dy, q[2]]; };
+
+    let s;
+    if (raw.type === "poly") {
+      const verts = raw.verts.map(xform);
+      const cc = centroid3(verts);
+      const faces = raw.faceIdx.map(idx => {
+        const pts = idx.map(i => verts[i]);
+        const c = centroid3(pts);
+        let nrm = norm(cross(sub(pts[1], pts[0]), sub(pts[2], pts[1])));
+        if (dot(nrm, sub(c, cc)) < 0) nrm = mul(nrm, -1);
+        return { idx, pts, c, n: nrm };
+      });
+      s = { type: "poly", verts, faces, samples: verts.slice(), name: raw.name, en: raw.en, family: raw.family };
+    } else if (raw.type === "sphere") {
+      const samples = raw.samples.map(xform);
+      s = { type: "sphere", R: raw.R, samples, name: raw.name, en: raw.en };
+    } else {
+      s = {
+        type: raw.type, r: raw.r, H: raw.H, samples: raw.samples.map(xform),
+        name: raw.name, en: raw.en
+      };
+    // 石门中学伍岭教练 · wuling.name · 保留所有权利
+    }
+    s.xform = xform;
+    s.topY = Math.max(...s.samples.map(p => p[1]));
+    s.baseY = Math.min(...s.samples.map(p => p[1]));
+    // 相对正投影的参照面积：竖直投影的凸包
+    if (s.type === "poly") s.base = area2(convexHull(s.samples.map(p => [p[0], p[2]])));
+    else if (s.type === "sphere") {
+      s.center = [0, lift + s.R, 0];
+      s.baseY = lift; s.topY = lift + 2*s.R;
+      s.base = Math.PI*s.R*s.R;
+    } else {
+      s.origin = xform([0,0,0]);
+      s.axis = norm(sub(xform([0,s.H,0]), s.origin));
+      s.u = norm(sub(xform([1,0,0]), s.origin));
+      s.v = norm(sub(xform([0,0,1]), s.origin));
+      s.base = capProjection(s, {mode:"parallel", az:0, el:90}, false).fullArea;
+    }
+    return s;
+  }
+
+  let SOLID = buildSolid({ kind: "prism", sides: 4, faces: 6, rot: 0, tilt: 0, lift: 0.75 });
+
+  /* ============================== 3. camera ============================== */
+  const canvas = document.getElementById("scene");
+  const ctx = canvas.getContext("2d");
+  /* 离屏画布：作者信息贴图（只在内存里，页面上看不到） */
+  const SIG_TEX = document.createElement("canvas");
+  SIG_TEX.width = 1024; SIG_TEX.height = 128;
+  (() => {
+    const g = SIG_TEX.getContext("2d");
+    g.fillStyle = "#5B4A8A";
+    g.font = "900 54px 'PingFang SC','Hiragino Sans GB',sans-serif";
+    g.textBaseline = "middle";
+    g.fillText("石门中学伍岭教练 · wuling.name", 6, 66);
+  })();
+
+  /* 场景水印：一行贴在三维地面上的极小字 + 一张极淡的离屏贴图 */
+  function drawSignature() {
+    const p3 = project([-2.25, 0.004, 2.15]);
+    if (p3) {
+      ctx.save();
+      ctx.translate(p3.x, p3.y);
+      ctx.rotate(-0.28);
+      ctx.globalAlpha = 0.085;
+      ctx.fillStyle = "#6B5A9A";
+      ctx.font = "700 7px 'PingFang SC','Hiragino Sans GB',sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("石门中学伍岭教练 · wuling.name", 0, 0);
+      ctx.restore();
+    }
+    ctx.save();
+    ctx.globalAlpha = 0.018;
+    ctx.drawImage(SIG_TEX, W * 0.06, H * 0.10, W * 0.52, W * 0.52 * 128 / 1024);
+    ctx.restore();
+  }
+
+  const miniCanvas = document.getElementById("miniCanvas");
+  const mctx = miniCanvas.getContext("2d");
+  const stage = document.getElementById("stage");
+
+  let W = 0, H = 0, DPR = 1;
+  const cam = {};
+
+  const el=id=>document.getElementById(id);
+  const settings={rays:true,object:true,grid:true};
+  const views={
+    iso:{yaw:-.32,pitch:.54,dist:10.6},
+    top:{yaw:0,pitch:Math.PI/2,dist:10.6},
+    front:{yaw:0,pitch:0,dist:10.6}
+  };
+  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+  let dirty=0,latest=null,calcKey='',saved=null,mission=-1;
+  function schedule(){if(!dirty)dirty=requestAnimationFrame(frame);}
+  function resize(){
+    const rect=canvas.getBoundingClientRect();
+    W=Math.max(1,rect.width);H=Math.max(1,rect.height);
+    DPR=clamp(window.devicePixelRatio||1,1,2.5);
+    canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    schedule();
+  }
+  function updateCamera(){
+    // 轴测视图使用正交相机，平行光线在画面中也保持平行。
+    const cp=Math.cos(state.pitch),sy=Math.sin(state.yaw),cy=Math.cos(state.yaw);
+    const dir=[cp*sy,Math.sin(state.pitch),cp*cy];
+    const target=[0,0,0];
+    cam.pos=add(target,mul(dir,state.dist));cam.fwd=mul(dir,-1);
+    cam.right=[cy,0,-sy];cam.up=norm(cross(cam.right,cam.fwd));
+    const top=state.view==='top',front=state.view==='front';
+    const small=W<480||H<300;
+    cam.cx=W/2;
+    cam.cy=H*(top?.52:front?.83:.63);
+    const fit=top?Math.min((W-26)/6.45,(H-(small?49:60))/6.45):
+      front?Math.min((W-35)/6.5,H/5.25):
+      Math.min((W-18)/(small?7.15:8.4),H/6.2);
+    // 先按投影板和点光源一起取景，再应用手动缩放。保持灯高和光线交点不变。
+    let framed=fit;
+    const lamps=(lightBOn?[LIGHTS.A,LIGHTS.B]:[LIGHTS.A]).filter(L=>L.mode==='point');
+    if(!top && lamps.length){
+      const small=W<510||H<310;
+      const points=lamps.map(pointPosOf);
+      const highest=Math.max(...points.map(p=>dot(p,cam.up)));
+      const outer=Math.max(...points.map(p=>Math.abs(dot(p,cam.right))));
+      // 用滑块的最大偏移量预留角标空间，转动方位角时取景不会突然跳变。
+      const cramped=W/2-Number(el('rRange').max)*fit < (small?146:176);
+      const headroom=cramped?(small?57:74):(small?33:43);
+      const ground=BOARD*(Math.abs(cam.up[0])+Math.abs(cam.up[2]))+.105;
+      const bottom=small?7:12;
+      // 取正常桌面灯高作为下限，低灯与初始灯之间共用同一比例尺。
+      const peak=Math.max(highest,dot(pointPosOf(initialA),cam.up));
+      const freeHeight=H-headroom-bottom;
+      framed=Math.min(fit,freeHeight/(peak+ground),(W/2-(small?30:42))/Math.max(outer,.01));
+      cam.cy=clamp(cam.cy,headroom+peak*framed,H-bottom-ground*framed);
+    }
+    cam.orthoScale=framed*10.6/state.dist;
+  }
+
+  function project(p) {
+    const dx = p[0] - cam.pos[0], dy = p[1] - cam.pos[1], dz = p[2] - cam.pos[2];
+    const z = dx * cam.fwd[0] + dy * cam.fwd[1] + dz * cam.fwd[2];
+    if (!cam.orthoScale && z <= 0.12) return null;
+    const x = dx * cam.right[0] + dy * cam.right[1] + dz * cam.right[2];
+    const y = dx * cam.up[0] + dy * cam.up[1] + dz * cam.up[2];
+    const s = cam.orthoScale || cam.focal / z;
+    return { x: cam.cx + x * s, y: cam.cy - y * s, z, s };
+  }
+
+  /* ============================== 4. lights ============================== */
+  function sunDirOf(L) {
+    if (L.el === 90) return [0, 1, 0];
+    const e = deg(L.el), a = deg(L.az);
+    return norm([Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)]);
+  }
+  function pointPosOf(L) {
+    const a = deg(L.az);
+    return [L.r * Math.sin(a), L.h, L.r * Math.cos(a)];
+  }
+  function lightPosOf(L) {
+    return L.mode === "parallel" ? add([0, 0.9, 0], mul(sunDirOf(L), 4.2)) : pointPosOf(L);
+  // 石门中学伍岭教练 · wuling.name
+  }
+
+  // 把一个世界点投到投影面 y = 0
+  function castToFloor(L, p) {
+    if (L.mode === "parallel") {
+      const u = sunDirOf(L);
+      if (u[1] < 0.02) return null;
+      return [p[0] - u[0] * (p[1] / u[1]), 0, p[2] - u[2] * (p[1] / u[1])];
+    }
+    const P = pointPosOf(L);
+    if (P[1] <= p[1] + 1e-3) return null;
+    const k = P[1] / (P[1] - p[1]);
+    return [P[0] + (p[0] - P[0]) * k, 0, P[2] + (p[2] - P[2]) * k];
+  }
+
+  // 剔除浮点运算形成的重复点和共线点，不把夹角很浅的真正顶点抹去。
+  const curveNames = new WeakMap();
+  function cleanPoly(poly) {
+    if (curveNames.has(poly)) return poly;
+    const out = [];
+    for (const p of poly) if (!out.length || d2(p, out[out.length - 1]) > 1e-9) out.push(p);
+    if (out.length > 1 && d2(out[0], out[out.length - 1]) < 1e-9) out.pop();
+    const kept = out.filter((p, i) => {
+      const a = out[(i+out.length-1)%out.length], b = out[(i+1)%out.length];
+      return Math.abs((p[0]-a[0])*(b[1]-a[1]) - (p[1]-a[1])*(b[0]-a[0])) >
+        1e-9 * Math.max(d2(a,p), d2(b,p));
+    });
+    return kept.length >= 3 ? kept : out;
+  }
+
+  // 以 c + u cos(t) + v sin(t) 表示椭圆。u、v 不必是主轴。
+  function ellipseData(c, u, v) {
+    const det = Math.abs(u[0]*v[1] - u[1]*v[0]);
+    const isCircle = Math.abs(Math.hypot(...u)-Math.hypot(...v)) < 1e-9 &&
+      Math.abs(u[0]*v[0]+u[1]*v[1]) < 1e-9;
+    return { c, u, v, det, isCircle };
+  }
+  function ellipseShape(e) {
+    return e.isCircle ? {name:"圆", en:"CIRCLE", tip:"curve"} :
+      {name:"椭圆", en:"ELLIPSE", tip:"curve"};
+  }
+  function sampleEllipse(e) {
+    const {c,u,v} = e;
+    const point = t => [c[0]+u[0]*Math.cos(t)+v[0]*Math.sin(t),
+                        c[1]+u[1]*Math.cos(t)+v[1]*Math.sin(t)];
+    const extrema = [0,1].map(i=>Math.atan2(v[i],u[i]));
+    if (e.det < 1e-10) {
+      // 光线平行于底面时，圆面投成一条线段。
+      const t = Math.hypot(u[0],v[0]) > Math.hypot(u[1],v[1]) ? extrema[0] : extrema[1];
+      return [point(t),point(t+Math.PI)];
+    }
+    const pts = [];
+    for (let i=0; i<256; i++) pts.push(point(i*Math.PI/128));
+    // 加入四个精确极值点，截板判定不依赖离散点恰好落在极值位置。
+    for (const t of extrema) pts.push(point(t),point(t+Math.PI));
+    return pts;
+  }
+  function ballProjection(s, L) {
+    const R = s.R, y = s.center[1];
+    const a = deg(L.az), dx = Math.sin(a), dz = Math.cos(a);
+    let offset, along, across;
+    if (L.mode === "parallel") {
+      const v = sunDirOf(L);
+      offset = -y*Math.hypot(v[0],v[2])/v[1];
+      along = R/v[1]; across = R;
+    } else {
+      // 光源与球面相切的圆锥截地面。椭圆中心不一定是球心的投影。
+      const k = L.h-y, q = k*k-R*R;
+      offset = L.r*(1-k*L.h/q);
+      along = R*L.h*Math.sqrt(q+L.r*L.r)/q;
+      across = R*L.h/Math.sqrt(q);
+    }
+    const e = ellipseData([dx*offset,dz*offset],[along*dx,along*dz],[-across*dz,across*dx]);
+    return {raw:convexHull(sampleEllipse(e)), fullArea:Math.PI*along*across, shape:ellipseShape(e)};
+  }
+
+  function floorPoint(L, p) {
+    const q = castToFloor(L,p);
+    return [q[0],q[2]];
+  }
+
+  // 圆面中心 C，s.u 为水平半径方向，s.v 是倾斜后的另一条半径方向。
+  // 点光投影中分母为 1 + e sin(t)。把它化为椭圆后再求面积和切点。
+  function capImage(s, C, L) {
+    const c = floorPoint(L,C);
+    let u, v, e=0;
+    if (L.mode === "parallel") {
+      const n = sunDirOf(L);
+      const transform = a => [0,2].map(i=>s.r*(a[i]-a[1]*n[i]/n[1]));
+      u = transform(s.u); v = transform(s.v);
+    } else {
+      const P = pointPosOf(L), d = L.h-C[1];
+      e = -s.r*s.v[1]/d;
+      const scale = s.r*L.h/d, q = 1-e*e;
+      u = [0,2].map(i=>scale*s.u[i]/Math.sqrt(q));
+      v = [0,2].map(i=>scale*(s.v[i]+(C[i]-P[i])*s.v[1]/d)/q);
+      c[0] -= e*v[0]; c[1] -= e*v[1];
+    }
+    return {...ellipseData(c,u,v), e};
+  }
+
+  function capProjection(s, L, draw=true) {
+    const cone = s.type === "cone", point = L.mode === "point";
+    const axisEnd = add(s.origin,mul(s.axis,s.H));
+    const base = capImage(s,s.origin,L), top = cone ? null : capImage(s,axisEnd,L);
+    const light = point ? sub(pointPosOf(L),s.origin) : sunDirOf(L);
+    const axial = dot(light,s.axis), x = dot(light,s.u), z = dot(light,s.v);
+    const radius = Math.hypot(x,z);
+    // 切平面包含光源或平行于光线。两条切线的角度满足 x cos(t)+z sin(t)=k。
+    const k = (point ? s.r : 0) - (cone ? s.r*axial/s.H : 0);
+    if (radius <= Math.abs(k)+1e-10) {
+      const disk = cone || axial<0 ? base : top;
+      return {raw:draw ? convexHull(sampleEllipse(disk)) : null,
+        fullArea:Math.PI*disk.det, shape:ellipseShape(disk)};
+    }
+    const center = Math.atan2(z,x), span = Math.acos(k/radius);
+    const t1 = center-span, t2 = center+span;
+    const rim = (C,t) => floorPoint(L,add(C,add(mul(s.u,s.r*Math.cos(t)),mul(s.v,s.r*Math.sin(t)))));
+    const quad = [rim(s.origin,t1), rim(s.origin,t2)];
+    if (cone) quad.push(floorPoint(L,axisEnd));
+    else quad.push(rim(axisEnd,t2),rim(axisEnd,t1));
+    // 两切线与两弦之间的面积加上弓形面积；受光面取背光一侧的轮廓弧。
+    const segment = (disk,lit) => {
+      const phase = t => Math.atan2(Math.sin(t)+disk.e, Math.sqrt(1-disk.e*disk.e)*Math.cos(t));
+      let delta = phase(t2)-phase(t1);
+      if (delta<0) delta += 2*Math.PI;
+      if (lit) delta = 2*Math.PI-delta;
+      return disk.det*(delta-Math.sin(delta))/2;
+    };
+    const fullArea = area2(quad) + segment(base,axial<0) +
+      (cone ? 0 : segment(top,axial>(point ? s.H : 0)));
+    if (!draw) return {fullArea};
+    const raw = convexHull(quad.concat(sampleEllipse(base),cone ? [] : sampleEllipse(top)));
+    let shape;
+    if (base.det < 1e-10 && (cone || top.det < 1e-10)) shape = classify(cleanPoly(raw));
+    else if (cone) shape = {name:base.isCircle?"圆弧＋尖角":"椭圆弧＋尖角", en:"TEARDROP", tip:"tip"};
+    else if (!point && base.isCircle) shape = {name:"长圆形", en:"CAPSULE", tip:"curve"};
+    else shape = {name:"弧线＋直边", en:"CURVED SIDES", tip:"curve"};
+    return {raw,fullArea,shape};
+  }
+
+  function computeShadowFor(L) {
+    let raw, fullArea, shape;
+    if (SOLID.type === "poly") {
+      raw = cleanPoly(convexHull(SOLID.samples.map(p=>floorPoint(L,p))));
+      fullArea = area2(raw);
+      shape = classify(raw);
+    } else {
+      ({raw,fullArea,shape} = SOLID.type==="sphere" ? ballProjection(SOLID,L) : capProjection(SOLID,L));
+      // 同一轮廓再次判形时保留解析结论，避免把椭圆的采样点当成多边形顶点。
+      curveNames.set(raw,shape);
+    }
+    const clipped = raw.some(([x,z])=>Math.abs(x)>BOARD+1e-8 || Math.abs(z)>BOARD+1e-8);
+    const poly = clipped ? clipSquare(raw,BOARD) : raw;
+    const boardArea = clipped ? Math.min(fullArea,area2(poly)) : fullArea;
+    return {raw,poly,shape,fullArea,boardArea,clipped};
+  }
+
+  // 两个凸多边形的交集（Sutherland–Hodgman）
+  function polyIntersect(a, b) {
+    if (!a.length || !b.length) return [];
+    const ccw = p => {
+      let ssum = 0;
+      for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; ssum += p[i][0] * q[1] - q[0] * p[i][1]; }
+      return ssum > 0;
+    };
+    let A = ccw(a) ? a.slice() : a.slice().reverse();
+    const B = ccw(b) ? b : b.slice().reverse();
+    for (let i = 0; i < B.length && A.length; i++) {
+      const p1 = B[i], p2 = B[(i + 1) % B.length];
+      const side = p => (p2[0] - p1[0]) * (p[1] - p1[1]) - (p2[1] - p1[1]) * (p[0] - p1[0]);
+      const inter = (p, q) => {
+        const t = side(p) / (side(p) - side(q));
+        return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+      // © 石门中学伍岭教练 · wuling.name
+      };
+      const next = [];
+      for (let j = 0; j < A.length; j++) {
+        const cur = A[j], prev = A[(j - 1 + A.length) % A.length];
+        const ci = side(cur) >= -1e-12, pi = side(prev) >= -1e-12;
+        if (ci) { if (!pi) next.push(inter(prev, cur)); next.push(cur); }
+        else if (pi) next.push(inter(prev, cur));
+      }
+      A = next;
+    }
+    return A.length >= 3 ? A : [];
+  }
+
+  /* ============================== 5. shape naming ============================== */
+  function classify(poly) {
+    if (!poly || poly.length<3) return {name:"—",en:"NONE",tip:"fail"};
+    if (curveNames.has(poly)) return curveNames.get(poly);
+    const n=poly.length;
+    const edges=poly.map(([x,z],i)=>[poly[(i+1)%n][0]-x,poly[(i+1)%n][1]-z]);
+    const sides=edges.map(e=>Math.hypot(...e));
+    const unit=edges.map(([x,z],i)=>[x/sides[i], z/sides[i]]);
+    const cross2=(i,j)=>unit[i][0]*unit[j][1]-unit[i][1]*unit[j][0];
+    const dot2=(i,j)=>unit[i][0]*unit[j][0]+unit[i][1]*unit[j][1];
+    const epsilon=1e-7;
+    const equal=sides.every(x=>Math.abs(x-sides[0])<epsilon*Math.max(x,sides[0]));
+    // 正多边形不仅要等边，外角也必须相等。
+    const turn=Math.acos(-1)*2/n;
+    const regular=equal && edges.every((_,i)=>
+      Math.abs(Math.atan2(Math.abs(cross2(i,(i+1)%n)),dot2(i,(i+1)%n))-turn)<epsilon);
+    const named=(name,en)=>({name,en,tip:"poly"});
+    if (n===3) return regular ? named("等边三角形","EQUILATERAL") : named("三角形","TRIANGLE");
+    if (n===4) {
+      const p=Math.abs(cross2(0,2))<epsilon, q=Math.abs(cross2(1,3))<epsilon;
+      if (p && q) {
+        const rect=Math.abs(dot2(0,1))<epsilon;
+        if (rect && equal) return named("正方形","SQUARE");
+        if (rect) return named("长方形","RECTANGLE");
+        if (equal) return named("菱形","RHOMBUS");
+        return named("平行四边形","PARALLELOGRAM");
+      }
+      return p || q ? named("梯形","TRAPEZOID") : named("四边形","QUADRILATERAL");
+    }
+    const en = n===5 ? "PENTAGON" : n===6 ? "HEXAGON" : n+"-GON";
+    return named((regular ? "正" : "")+(CN[n]||n)+"边形",en);
+  }
+
+  /* ============================== 6. drawing ============================== */
+  const INK = "#241C3A";
+  const SHADOW_C = "#2E2657";
+
+  function line(a, b) {
+    if (!a || !b) return;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+
+  function drawBoard() {
+    const corners = [
+      [-BOARD, 0, -BOARD], [BOARD, 0, -BOARD], [BOARD, 0, BOARD], [-BOARD, 0, BOARD]
+    ].map(project);
+    if (corners.some(p => !p)) return;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(corners[0].x, corners[0].y);
+    for (let i = 1; i < 4; i++) ctx.lineTo(corners[i].x, corners[i].y);
+    ctx.closePath();
+    const sky=ctx.createLinearGradient(0,0,0,H);
+    sky.addColorStop(0,"#ffecbe");sky.addColorStop(.35,"#fffefa");sky.addColorStop(1,"#f8f8ff");
+    ctx.save();ctx.lineWidth=2;ctx.strokeStyle="#3f3d69";ctx.fillStyle="#b6b4d9";
+
+    ctx.beginPath();corners.forEach((p,i)=>i?ctx.lineTo(p.x,p.y+Math.max(4,cam.orthoScale*.105)):ctx.moveTo(p.x,p.y+Math.max(4,cam.orthoScale*.105)));ctx.closePath();
+    ctx.shadowBlur=18;ctx.shadowOffsetY=6;ctx.shadowColor="#463a7325";ctx.fill();ctx.stroke();ctx.restore();
+    ctx.beginPath();corners.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=sky;
+    ctx.fill();
+
+    if(settings.grid){
+      ctx.save();ctx.clip();
+      for(let k=-6;k<=6;k++){
+        const v=k/2;
+        ctx.strokeStyle=k===0?'#9084bc85':k%2?'#bcc6e24f':'#acb7d486';
+        ctx.lineWidth=k===0?1.35:1;
+        line(project([v,0,-BOARD]),project([v,0,BOARD]));
+        line(project([-BOARD,0,v]),project([BOARD,0,v]));
+      }
+      ctx.restore();
+    }
+
+    // ink border
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#4a4871";
+    ctx.beginPath();
+    ctx.moveTo(corners[0].x, corners[0].y);
+    for (let i = 1; i < 4; i++) ctx.lineTo(corners[i].x, corners[i].y);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawShadow(sh, opt) {
+    if (!sh.poly.length) return;
+    const scrub = sh.poly.map(p => project([p[0], 0.004, p[1]]));
+    if (scrub.some(p => !p)) return;
+    const o = opt || {};
+    const fill = o.fill || "rgba(46,38,87,.90)";
+    const strokeW = o.strokeW == null ? 2.6 : o.strokeW;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(scrub[0].x, scrub[0].y);
+    for (let i = 1; i < scrub.length; i++) ctx.lineTo(scrub[i].x, scrub[i].y);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+
+    if (o.hatch !== false) {
+      ctx.save();
+      ctx.clip();
+      let bxs = 1e9, bxe = -1e9, bys = 1e9, bye = -1e9;
+      for (const q of scrub) { bxs = Math.min(bxs, q.x); bxe = Math.max(bxe, q.x); bys = Math.min(bys, q.y); bye = Math.max(bye, q.y); }
+      ctx.strokeStyle = "rgba(255,255,255,.11)";
+      ctx.lineWidth = 1.8;
+      const span = bye - bys;
+      for (let k = bxs - span; k < bxe; k += 11) {
+        ctx.beginPath();
+        ctx.moveTo(k, bye);
+        ctx.lineTo(k + span, bys);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    if (strokeW > 0) {
+      ctx.lineWidth = strokeW;
+      ctx.strokeStyle = o.stroke || INK;
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(scrub[0].x, scrub[0].y);
+      for (let i = 1; i < scrub.length; i++) ctx.lineTo(scrub[i].x, scrub[i].y);
+      ctx.closePath();
+      ctx.stroke();
+    }
+    ctx.restore();
+  // 石门中学伍岭教练 · wuling.name
+  }
+
+  // 两个影子重叠的区域：画得更深，代表两盏灯都照不到
+  function drawOverlap(inter) {
+    if (inter.length < 3) return;
+    const scrub = inter.map(p => project([p[0], 0.006, p[1]]));
+    if (scrub.some(p => !p)) return;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(scrub[0].x, scrub[0].y);
+    for (let i = 1; i < scrub.length; i++) ctx.lineTo(scrub[i].x, scrub[i].y);
+    ctx.closePath();
+    ctx.fillStyle = "rgba(26,20,52,.55)";
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function lightHandle(L){
+    const compact=W<510||H<310;
+    const left=compact?26:39, right=W-left, bottom=H-(compact?42:58);
+    const raw=project(lightPosOf(L)), origin=project([0,.9,0]);
+    let upper=compact?24:33;
+    if(raw.x<(compact?128:145)||raw.x>W-(compact?142:170))upper=compact?55:72;
+    if(L.mode==='parallel'){
+      // 平行光没有固定的发光点。沿光照方向安排拖动手柄。
+      const x=raw.x-origin.x,y=raw.y-origin.y;
+      const k=Math.min(1,(x>0?right-origin.x:origin.x-left)/Math.max(.01,Math.abs(x)),
+        (y>0?bottom-origin.y:origin.y-upper)/Math.max(.01,Math.abs(y)));
+      return {x:origin.x+x*k,y:origin.y+y*k};
+    }
+    const x=clamp(raw.x,left,right),y=clamp(raw.y,upper,bottom);
+    const out=raw.y<upper-2||Math.abs(x-raw.x)>1;
+    return {x,y:out?Math.max(y,compact?34:46):y,out};
+  }
+  function offstageLamp(x,y,key,k){
+    const label=(lightBOn?key+' 灯':'灯高')+' ↑ '+LIGHTS[key].h.toFixed(1);
+    ctx.save();ctx.font='bold 12px sans-serif';
+    const w=Math.ceil(ctx.measureText(label).width)+18;
+    ctx.translate(clamp(x,w*.55,W-w*.55),y);ctx.scale(Math.min(1,k+.09),Math.min(1,k+.09));
+    ctx.fillStyle='#fff';ctx.strokeStyle=key==='A'?'#b83e71':'#6347ba';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.roundRect(-w/2,-14,w,28,9);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#332f59';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(label,0,1);ctx.restore();
+  }
+  function drawRays(L,sh,color){
+    // 以投影轮廓为端点，反向沿入射光线寻找光源，避免射线终点落在影子内部。
+    if(!settings.rays || !settings.object || !sh.raw.length)return;
+    const par=L.mode==='parallel',dir=sunDirOf(L),P=pointPosOf(L);
+    const samples=sh.raw, n=samples.length, count=Math.min(lightBOn?3:4,n);
+    const picks=[];
+    if(par){
+      // 取画面上两条最外侧的切线，补入相隔足够远的轮廓顶点。
+      const vx=dot(dir,cam.right),vy=-dot(dir,cam.up);
+      const separation=([x,z])=>{const p=project([x,0,z]);return (p.x*vy-p.y*vx)/(Math.hypot(vx,vy)||1)};
+      const ordered=samples.map(p=>({p,v:separation(p)})).sort((a,b)=>a.v-b.v);
+      const lo=ordered[0].v,hi=ordered[n-1].v;
+      for(let j=0;j<count;j++){
+        const target=lerp(lo,hi,j/(count-1));
+        const hit=ordered.reduce((a,b)=>Math.abs(a.v-target)<Math.abs(b.v-target)?a:b);
+        if(picks.every(p=>Math.abs(separation(p)-hit.v)>8))picks.push(hit.p);
+      }
+    }else for(let j=0;j<count;j++)picks.push(samples[Math.floor(j*n/count)]);
+    ctx.save();ctx.setLineDash([5,5]);ctx.lineWidth=1.55;ctx.strokeStyle=color;ctx.lineCap='round';
+    for(const [x,z] of picks){
+      const e3=[x,0,z],start=par?add(e3,mul(dir,(SOLID.topY+1.65)/dir[1])):P;
+      const a=project(start),b=project(e3);
+      if(!a||!b)continue;
+      line(a,b);
+      if(Math.abs(x)<BOARD && Math.abs(z)<BOARD){
+        ctx.fillStyle=color;ctx.beginPath();ctx.arc(b.x,b.y,2.45,0,Math.PI*2);ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+  function shadeOf(n){
+    const value=L=>dot(n,L.mode==='parallel'?sunDirOf(L):norm(sub(pointPosOf(L),[0,(SOLID.topY+SOLID.baseY)/2,0])));
+    const key=lightBOn?.65*value(LIGHTS.A)+.35*value(LIGHTS.B):value(LIGHTS.A);
+    const k=clamp(.51+.43*key+.09*n[1],.04,1);
+    const mix=(a,b,x)=>'rgb('+a.map((v,i)=>Math.round(lerp(v,b[i],x))).join(',')+')';
+    return {fill:mix([119,102,217],[255,250,226],k),low:mix([93,77,195],[253,231,190],k)};
+  }
+
+  function drawPolySolid() {
+    const faces = SOLID.faces.map(f => ({ f, d: project(f.c) ? project(f.c).z : 0 }));
+    faces.sort((a, b) => b.d - a.d);
+    for (const { f } of faces) {
+      if(dot(f.n,cam.fwd)>-1e-8)continue;
+      const pts = f.pts.map(project);
+      if (pts.some(p => !p)) continue;
+      const sh = shadeOf(f.n);
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.closePath();
+      const grad=ctx.createLinearGradient(pts[0].x,Math.min(...pts.map(p=>p.y)),pts[0].x,Math.max(...pts.map(p=>p.y)));
+      grad.addColorStop(0,sh.fill);grad.addColorStop(1,sh.low);ctx.fillStyle=grad;
+      ctx.fill();
+      ctx.lineJoin = "round";
+      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = INK;
+      ctx.stroke();
+    // © 石门中学伍岭教练 · wuling.name
+    }
+  }
+
+  function ringScreen(r, y, n = 48) {
+    const out = [];
+    for (let i = 0; i <= n; i++) {
+      const a = i / n * Math.PI * 2;
+      const local = [r * Math.cos(a), y, r * Math.sin(a)];
+      const p = project(SOLID.xform ? SOLID.xform(local) : local);
+      if (!p) return null;
+      out.push(p);
+    }
+    return out;
+  }
+
+  function tracePath(pts) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+    ctx.closePath();
+  }
+
+  // fill the half plane {p : (p - c)·d >= off}
+  function fillHalf(cx, cy, dx, dy, off, color) {
+    const R = 5000;
+    const nx = -dy, ny = dx;
+    ctx.beginPath();
+    ctx.moveTo(cx + dx * off + nx * R, cy + dy * off + ny * R);
+    ctx.lineTo(cx + dx * off - nx * R, cy + dy * off - ny * R);
+    ctx.lineTo(cx + dx * (off + R) - nx * R, cy + dy * (off + R) - ny * R);
+    ctx.lineTo(cx + dx * (off + R) + nx * R, cy + dy * (off + R) + ny * R);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  function drawBaseRim(ring) {
+    if (!ring || ring.length < 2) return;
+    const cz = ring.reduce((a, p) => a + p.z, 0) / ring.length;
+    ctx.save();
+    ctx.lineCap = "round";
+    for (let i = 0; i < ring.length - 1; i++) {
+      const a = ring[i], b = ring[i + 1];
+      const near = (a.z + b.z) / 2 < cz;
+      ctx.setLineDash(near ? [] : [5, 5]);
+      ctx.lineWidth = near ? 2 : 1.5;
+      ctx.strokeStyle = near ? INK : "rgba(36,28,58,.38)";
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawCurvedSolid() {
+    const scr = SOLID.samples.map(project);
+    if (scr.some(p => !p)) return;
+    const hullPts = convexHull(scr.map(p => [p.x, p.y]));
+    if (hullPts.length < 3) return;
+    const c = centroid2(hullPts);
+    let rad = 0;
+    for (const p of hullPts) rad = Math.max(rad, Math.hypot(p[0] - c[0], p[1] - c[1]));
+
+    const c3=[0,(SOLID.topY+SOLID.baseY)/2,0];
+    const l3=LIGHTS.A.mode==='point'?norm(sub(pointPosOf(LIGHTS.A),c3)):sunDirOf(LIGHTS.A);
+    const lx=-dot(l3,cam.right),ly=dot(l3,cam.up);
+    ctx.save();ctx.lineJoin='round';
+    // 1. 曲面明暗：沿光照方向分带的柱面光，亮→暗
+    const hp = hullPts.map(p => ({ x: p[0], y: p[1] }));
+    tracePath(hp);
+    ctx.save();
+    tracePath(hp);
+    ctx.clip();
+    if (SOLID.type === "sphere") {
+      const g = ctx.createRadialGradient(
+        c[0] - lx * rad * 0.42, c[1] - ly * rad * 0.42, rad * 0.05,
+        c[0] - lx * rad * 0.10, c[1] - ly * rad * 0.10, rad * 1.22
+      );
+      g.addColorStop(0.00, "#FFFFFF");
+      g.addColorStop(0.23, "#fffbec");
+      g.addColorStop(0.41, "#f0e8ff");
+      g.addColorStop(0.68, "#c2b2f1");
+      g.addColorStop(0.83, "#9883dc");
+      g.addColorStop(1.00, "#7663bd");
+      ctx.fillStyle = g;
+    } else {
+      const g = ctx.createLinearGradient(
+        c[0] - lx * rad * 1.06, c[1] - ly * rad * 1.06,
+        c[0] + lx * rad * 1.06, c[1] + ly * rad * 1.06
+      );
+      g.addColorStop(0.00, "#FFFFFF");
+      g.addColorStop(0.20, "#FFFFFF");
+      g.addColorStop(0.21, "#F2EDFD");
+      g.addColorStop(0.48, "#E6DEF9");
+      g.addColorStop(0.49, "#D5CAF2");
+      g.addColorStop(0.74, "#C5B6E8");
+      g.addColorStop(0.75, "#AE9DD7");
+      g.addColorStop(1.00, "#A392D2");
+      ctx.fillStyle = g;
+    }
+    ctx.fillRect(c[0] - rad * 2, c[1] - rad * 2, rad * 4, rad * 4);
+    ctx.restore();
+
+    // 边缘补一圈淡淡的反射光，让柱体更"圆"
+    ctx.save();
+    tracePath(hp);
+    ctx.clip();
+    ctx.lineWidth = rad * 0.10;
+    ctx.strokeStyle = "rgba(255,255,255,.55)";
+    tracePath(hp);
+    ctx.stroke();
+    ctx.restore();
+
+    // 2. solid specific details
+    if (SOLID.type === "cylinder") {
+      const top = ringScreen(SOLID.r, SOLID.H);
+      if (top && dot(sub(SOLID.xform([0,SOLID.H,0]),SOLID.xform([0,0,0])),cam.fwd)<-1e-7) {
+        const tc = centroid2(top.map(p => [p.x, p.y]));
+        const tg = ctx.createLinearGradient(
+          tc[0] - lx * rad * 1.05, tc[1] - ly * rad * 1.05,
+          tc[0] + lx * rad * 1.05, tc[1] + ly * rad * 1.05
+        );
+        tg.addColorStop(0.00, "#FFFFFF");
+        tg.addColorStop(0.48, "#FBF7FF");
+        tg.addColorStop(0.78, "#EFE9FC");
+        tg.addColorStop(1.00, "#E3DAF7");
+        tracePath(top);
+        ctx.fillStyle = tg;
+        ctx.fill();
+        ctx.lineWidth = 2.1;
+        ctx.strokeStyle = INK;
+        ctx.stroke();
+      }
+      const bot = ringScreen(SOLID.r, 0);
+      if (bot) drawBaseRim(bot);
+    } else if (SOLID.type === "cone") {
+      const bot = ringScreen(SOLID.r, 0);
+      if (bot) drawBaseRim(bot);
+      const ap = project(SOLID.xform ? SOLID.xform([0, SOLID.H, 0]) : [0, SOLID.H, 0]);
+      if (ap && hullPts.some(p=>Math.hypot(p[0]-ap.x,p[1]-ap.y)<.2)) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(ap.x, ap.y + 2, 3.4, 0, Math.PI * 2);
+        ctx.fillStyle = "#FFD23F";
+        ctx.fill();
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = INK;
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // 3. bold silhouette
+    tracePath(hullPts.map(p => ({ x: p[0], y: p[1] })));
+    ctx.lineWidth = 2.9;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+    ctx.restore();
+
+  // 石门中学伍岭教练 · wuling.name · 保留所有权利
+  }
+
+  function drawSolid() {
+    if (SOLID.type === "poly") drawPolySolid();
+    else drawCurvedSolid();
+  }
+
+  // sun / bulb icons
+  let lightScreens = { A: { x: -999, y: -999 } };
+  let solidHull = [];
+  const LIGHT_TONE = {
+    A: { sun: "#FFD23F", glow: "rgba(255,210,63,.22)", bulb: "#7BE3F7", halo: "rgba(123,227,247,.55)", haloEnd: "rgba(123,227,247,0)", ray: "rgba(255,79,151,.75)" },
+    B: { sun: "#FF9E4A", glow: "rgba(255,158,74,.24)", bulb: "#C9B4FF", halo: "rgba(180,150,255,.55)", haloEnd: "rgba(180,150,255,0)", ray: "rgba(123,92,250,.7)" }
+  };
+
+  function drawLight(L, p, key, isActive) {
+    if (!p) return;
+    const tone = LIGHT_TONE[key];
+    ctx.save();
+    ctx.globalAlpha = isActive ? 1 : 0.72;
+    if (L.mode === "parallel") {
+      const u = sunDirOf(L);
+      const c3 = [0, SOLID.topY * 0.6, 0];
+      const a3 = project(add(c3, mul(u, 2.2)));
+      const b3 = project(add(c3, mul(u, 1.4)));
+      if (a3 && b3) {
+        let vx = b3.x - a3.x, vy = b3.y - a3.y;
+        const l = Math.hypot(vx, vy) || 1; vx /= l; vy /= l;
+        const ang = Math.atan2(vy, vx);
+        ctx.strokeStyle=ctx.fillStyle=lightBOn?tone.ray:"#ce7615";
+        ctx.lineWidth = 2.1;
+        ctx.lineCap = "round";
+        for (const sd of [-1, 1]) {
+          const ox = p.x + Math.cos(ang + Math.PI / 2) * 25 * sd;
+          const oy = p.y + Math.sin(ang + Math.PI / 2) * 25 * sd;
+          const sx = ox + vx * 36, sy = oy + vy * 36;
+          ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(sx, sy); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(sx - Math.cos(ang - 0.45) * 8, sy - Math.sin(ang - 0.45) * 8);
+          ctx.lineTo(sx - Math.cos(ang + 0.45) * 8, sy - Math.sin(ang + 0.45) * 8);
+          ctx.closePath(); ctx.fill();
+        }
+      }
+      ctx.beginPath(); ctx.arc(p.x, p.y, 20, 0, Math.PI * 2);
+      ctx.fillStyle = tone.glow; ctx.fill();
+      ctx.beginPath(); ctx.arc(p.x, p.y, 12.5, 0, Math.PI * 2);
+      ctx.fillStyle = tone.sun; ctx.fill();
+      ctx.lineWidth = 2.3; ctx.strokeStyle = INK; ctx.stroke();
+      ctx.strokeStyle = INK; ctx.lineWidth = 2.1; ctx.lineCap = "round";
+      for (let i = 0; i < 8; i++) {
+        const a = i / 8 * Math.PI * 2 + state.t * 0.22;
+        ctx.beginPath();
+        ctx.moveTo(p.x + Math.cos(a) * 16, p.y + Math.sin(a) * 16);
+        ctx.lineTo(p.x + Math.cos(a) * 21, p.y + Math.sin(a) * 21);
+        ctx.stroke();
+      }
+    } else {
+      const g = ctx.createRadialGradient(p.x, p.y, 3, p.x, p.y, 44);
+      g.addColorStop(0, tone.halo);
+      g.addColorStop(1, tone.haloEnd);
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 44, 0, Math.PI * 2); ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y - 2, 10.5, Math.PI * 0.82, Math.PI * 2.18);
+      ctx.lineTo(p.x + 6, p.y + 9);
+      ctx.lineTo(p.x - 6, p.y + 9);
+      ctx.closePath();
+      ctx.fillStyle = tone.bulb; ctx.fill();
+      ctx.lineWidth = 2.3; ctx.strokeStyle = INK; ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(p.x - 6, p.y + 11); ctx.lineTo(p.x + 6, p.y + 11);
+      ctx.moveTo(p.x - 4.5, p.y + 15); ctx.lineTo(p.x + 4.5, p.y + 15);
+      ctx.lineWidth = 2.3; ctx.lineCap = "round"; ctx.stroke();
+    }
+    if(!lightBOn){ctx.restore();return;}
+    // badge
+    ctx.globalAlpha = 1;
+    ctx.beginPath();
+    const badgeX=p.x + 17*(p.labelSide||1);
+    ctx.arc(badgeX, p.y - 15, 8, 0, Math.PI * 2);
+    ctx.fillStyle = key === "A" ? INK : "#7B5CFA";
+    ctx.fill();
+    ctx.lineWidth = 1.8; ctx.strokeStyle = "#fff"; ctx.stroke();
+    ctx.fillStyle = "#fff";
+    ctx.font = "900 9px 'PingFang SC',sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(key, badgeX, p.y - 14.5);
+    ctx.restore();
+  // 石门中学伍岭教练 · wuling.name
+  }
+
+  function shadowData(){
+    const key=JSON.stringify([state.kind,state.sides,state.faces,state.rot,state.tilt,state.lift,LIGHTS.A,lightBOn&&LIGHTS.B]);
+    if(latest && calcKey===key)return latest;
+    const shA=computeShadowFor(LIGHTS.A),shB=lightBOn?computeShadowFor(LIGHTS.B):null;
+    const shapeA=shA.shape||classify(cleanPoly(shA.raw));
+    const shapeB=shB?(shB.shape||classify(cleanPoly(shB.raw))):null;
+    const overlap=shB && shA.boardArea>1e-9 && shB.boardArea>1e-9?polyIntersect(shA.poly,shB.poly):[];
+    calcKey=key;
+    return latest={shA,shB,shapeA,shapeB,overlap,common:area2(overlap),ratio:shA.fullArea/SOLID.base};
+  }
+  function render(){
+    updateCamera();
+    ctx.clearRect(0,0,W,H);
+    const data=shadowData(),{shA,shB,overlap}=data;
+    drawBoard();
+    if(shB){
+      drawShadow(shA,{fill:'rgba(213,77,126,.50)',stroke:'#ac3a68',strokeW:1.8});
+      drawShadow(shB,{fill:'rgba(109,87,212,.50)',stroke:'#5644b3',strokeW:1.8});
+      drawOverlap(overlap);
+    }else drawShadow(shA,{fill:'rgba(65,59,112,.89)',stroke:'#363256',strokeW:2});
+    if(saved && mission<0){
+      ctx.save();ctx.setLineDash([5,4]);ctx.lineWidth=2;ctx.strokeStyle='#c6592e';
+      for(const old of [saved.shA,saved.shB]){
+        if(!old?.poly.length)continue;
+        tracePath(old.poly.map(([x,z])=>project([x,0,z])));ctx.stroke();
+      }
+      ctx.restore();
+    }
+    drawRays(LIGHTS.A,shA,lightBOn?'#c42b6499':'#d48214bf');
+    if(shB)drawRays(LIGHTS.B,shB,'#6651c999');
+    solidHull=[];
+    if(settings.object){
+      solidHull=convexHull(SOLID.samples.map(p=>{const q=project(p);return[q.x,q.y]}));
+      drawSolid();
+    }
+    lightScreens={};
+    // 俯视时灯与物体可能完全重合，保留无遮挡的真实投影。
+    if(state.view!=='top' && settings.object){
+      const compact=W<510||H<310, k=compact?.76:1.06;
+      const keys=lightBOn?(activeLight==='A'?['B','A']:['A','B']):['A'];
+      for(const key of keys)lightScreens[key]=lightHandle(LIGHTS[key]);
+      const {A,B}=lightScreens;
+      if(B && Math.hypot(A.x-B.x,A.y-B.y)<k*62){
+        // 只有平行光手柄可以平移。两个点光源靠近时只错开字母，保持射线与灯泡相连。
+        const free=LIGHTS.B.mode==='parallel'?B:LIGHTS.A.mode==='parallel'?A:null;
+        if(free){
+          const other=free===A?B:A;
+          free.x=other.x+(other.x>W/2?-1:1)*k*65;
+        }else (A.x<=B.x?A:B).labelSide=-1;
+      }
+      for(const key of keys){
+        const {x,y,out,labelSide}=lightScreens[key];
+        if(out){offstageLamp(x,y,key,k);continue}
+        ctx.save();ctx.translate(x,y);ctx.scale(k,k);
+        drawLight(LIGHTS[key],{x:0,y:0,labelSide},key,key===activeLight);ctx.restore();
+      }
+    }
+    drawSignature();
+    return data;
+  }
+
+  /* 俯视轮廓和实验记录均使用地面坐标。留影与当前轮廓共用比例尺。 */
+  const text=(id,v)=>{const node=el(id);v=String(v);if(node.textContent!==v)node.textContent=v};
+  const fmt=v=>v.toFixed(2);
+  const pct=v=>(v*100).toFixed(1).replace(/\.0$/,'')+'%';
+  const hidden=(id,hide)=>{if(el(id).hidden!==hide)el(id).hidden=hide};
+  const pressed=(button,value)=>button.setAttribute('aria-pressed',String(!!value));
+  function toast(msg){
+    text('toast',msg);el('toast').classList.add('show');
+    clearTimeout(toast.timer);toast.timer=setTimeout(()=>el('toast').classList.remove('show'),2200);
+  }
+  function drawMini({shA,shB,overlap},node=miniCanvas){
+    const c=node.getContext('2d'),w=node.width,h=node.height;
+    const guide=mission<0?saved:null;
+    const shadows=[shA,shB,guide?.shA,guide?.shB].filter(Boolean);
+    const clipped=shadows.some(s=>s.clipped);
+    const board=[[-BOARD,-BOARD],[BOARD,-BOARD],[BOARD,BOARD],[-BOARD,BOARD]];
+    const all=shadows.flatMap(s=>s.raw).concat(clipped?board:[]);
+    const x=all.map(p=>p[0]),z=all.map(p=>p[1]);
+    const l=Math.min(...x),r=Math.max(...x),b=Math.min(...z),t=Math.max(...z);
+    const scale=.87*Math.min(w/(r-l||1),h/(t-b||1));
+    const ox=w/2-(r+l)*scale/2,oy=h/2-(b+t)*scale/2;
+    c.clearRect(0,0,w,h);c.save();c.lineJoin='round';
+    function paint(poly,fill,edge){
+      if(poly.length<3)return;
+      c.beginPath();poly.forEach(([x,z],i)=>{if(i)c.lineTo(x*scale+ox,z*scale+oy);else c.moveTo(x*scale+ox,z*scale+oy)});c.closePath();
+      if(fill){c.fillStyle=fill;c.fill()}
+      if(edge){c.strokeStyle=edge;c.stroke()}
+    }
+    function shade(s,light,dark,edge){
+      if(s.clipped)paint(s.raw,light,null);
+      paint(s.poly,dark,null);paint(s.raw,null,edge);
+    }
+    c.lineWidth=w/112;
+    if(shB){
+      shade(shA,'#f67db13b','#d9558e99','#ad3066');
+      shade(shB,'#a689f547','#7862d999','#4b3ca0');
+      paint(overlap,'#30254cc9',null);
+    }else shade(shA,'#6452cb29','#544e8e','#312d5b');
+    if(clipped){c.setLineDash([w/60,w/70]);c.lineWidth=w/170;paint(board,null,'#636b8d')}
+    if(guide){
+      c.lineWidth=w/82;c.setLineDash([w/34,w/55]);
+      paint(guide.shA.raw,null,'#f37732');if(guide.shB)paint(guide.shB.raw,null,'#e17b2b');
+    }
+    c.restore();
+  }
+  function projectionType(l){return l.mode==='point'?'中心投影':l.el===90?'正投影':'斜投影'}
+  function updateReadout(d){
+    const {shA:a,shB:b,shapeA,shapeB,common,ratio}=d;
+    const t=projectionType(LIGHTS[activeLight]);
+    text('modeTag',b?'双光源 · '+activeLight+' 灯':t);
+    el('modeTag').classList.toggle('point',LIGHTS[activeLight].mode==='point');
+    text('quickRead',b?'重叠 '+fmt(common):shapeA.name+' · '+fmt(a.fullArea));
+    const clip=[a,b].filter(Boolean).some(s=>s.clipped);
+    hidden('clipTag',!clip);
+    text('clipTag',a.boardArea<1e-8&&!b?'影子在板外':'部分影子在板外');
+    hidden('singleMetrics',!!b);hidden('dualMetrics',!b);
+    text('shapeName',shapeA.name);text('mArea',fmt(a.fullArea));text('mBoard',fmt(a.boardArea));text('mRatio',fmt(ratio)+' 倍');
+    if(b){
+      for(const [key,s] of [['A',a],['B',b]]){
+        text('mFull'+key,fmt(s.fullArea));text('mBoard'+key,fmt(s.boardArea));
+      }
+      text('mOverlap',fmt(common));
+    }
+    const hasRef=saved && mission<0;
+    const cutNote=clip||(hasRef&&(saved.shA.clipped||saved.shB?.clipped));
+    text('miniLegend',(b?'A 灯投出'+shapeA.name+'，B 灯投出'+shapeB.name+'。':'')+
+      (cutNote?'虚线框是投影板，浅色部分在板外。':b?'深色是板内重叠区。':'面积用平方单位表示。点轮廓可放大。'));
+    hidden('comparison',!hasRef);hidden('saveBtn',mission>=0);
+    if(hasRef){
+      const diff=Number(fmt(a.fullArea))-Number(fmt(saved.shA.fullArea));
+      text('thenLabel','橙色虚线 · '+saved.name);
+      text('delta','主灯完整面积 '+fmt(saved.shA.fullArea)+' → '+fmt(a.fullArea)+'，'+(Math.abs(diff)<.005?'读数不变。':(diff>0?'增加 ':'减少 ')+fmt(Math.abs(diff))+'。'));
+    }
+    if(mission>=0){updateQuest(d);return}
+    let title='动手试试',msg='拖动太阳改变光照，拖动物体转一转。拖动空白处可以换个角度看。';
+    if(clip){
+      title='影子去哪了？';msg='投影板有边界。看俯视轮廓，比较完整面积和落在板内的面积。';
+    }else if(!settings.object){
+      title='只看影子';msg='切换到俯视，观察完整轮廓。重新勾选「物体」可以找回几何体和灯。';
+    }else if(b){
+      title='两道影子';msg=common>1e-7?'最深的区域里，两盏灯的光都被挡住了。试试把它们分开。':'现在两道影子分开了。移动副光源，看看哪里先变暗。';
+    }else if(hasRef){
+      title='比一比';msg='橙色虚线是刚才的影子。试着只改一个量，观察形状、大小和位置。';
+    }else if(state.view==='front'){
+      title='从正面看';msg='投影板与视线平行，影子看起来像一条线。换成俯视，再看它的轮廓。';
+    }else if(state.view==='top'){
+      title='从上往下看';msg='物体挡住了影子？取消勾选「物体」，看一看藏在下面的轮廓。';
+    }else if(LIGHTS.A.mode==='point' && !LIGHTS.A.r){
+      title='灯在正上方';msg='偏移为 0 时，方位角不起作用。先调大偏移，再改变方位角。';
+    }else if(LIGHTS.A.mode==='point'){
+      title='猜一猜';msg='灯光从一点向外散开。保持物体不动，降低灯泡，影子会变大还是变小？';
+    }else if(LIGHTS.A.el===90){
+      title='正投影';msg='光线垂直照向板面，改变方位角没有影响。换个几何体，猜猜它的影子是什么形状。';
+    }else if(el('solidTab').getAttribute('aria-pressed')==='true'){
+      title='试试离地高度';msg='平行光斜照时，升高物体只会让完整影子平移。留一次影来验证吧。';
+    }else if(LIGHTS.A.el!==initialA.el){
+      title='观察仰角';msg='仰角是光线和水平面的夹角。把它慢慢调到 90°，看看影子怎么变。';
+    }
+    text('promptTitle',title);text('bubble',msg);
+  }
+  function sheet(title,content){
+    text('sheetTitle',title);el('sheetContent').innerHTML=content;
+    el('sheet').showModal();el('sheet').scrollTop=0;
+  }
+  function enlarge(){
+    const d=shadowData(),{shA:a,shB:b,shapeA,shapeB,common}=d;
+    const summary=(s,shape,tag)=>'<p><b>'+tag+' · '+shape.name+'</b>　完整面积 '+fmt(s.fullArea)+'，板内面积 '+fmt(s.boardArea)+'，板内占比 '+pct(s.boardArea/s.fullArea)+'。</p>';
+    sheet('影子的俯视轮廓','<canvas id="bigMini" width="960" height="615"></canvas>'+
+      summary(a,shapeA,b?'A 灯':projectionType(LIGHTS.A))+
+      (b?summary(b,shapeB,'B 灯')+'<p>板内重叠面积为 '+fmt(common)+'，两道影子在板内共覆盖 '+fmt(a.boardArea+b.boardArea-common)+' 平方单位。</p>':
+      '<p>当前姿态下，竖直正投影面积为 '+fmt(SOLID.base)+'。完整面积除以这个数，约为 <b>'+fmt(d.ratio)+' 倍</b>。</p>')+
+      (saved&&mission<0?'<p>橙色虚线是上次留影，主灯完整面积为 '+fmt(saved.shA.fullArea)+'。</p>':'')+
+      '<p>完整面积包括板外的部分。俯视图会自动缩放，留影和当前轮廓使用相同的比例尺。每个小格边长为 0.5 单位，读数保留两位小数。曲边在板内的裁切与重叠面积按轮廓采样估算。</p>');
+    drawMini(d,el('bigMini'));
+  }
+  el('quickRead').onclick=el('miniCard').onclick=enlarge;
+  el('helpBtn').onclick=()=>sheet('怎么玩？',
+    '<p><b>移动光源</b>　横拖太阳或灯泡改变方位，上下拖动改变仰角或灯高。点光源还可以调偏移，移到物体正上方时偏移为 0。</p>'+
+    '<p><b>切换物体</b>　打开「几何体」选形状。拖动物体能转动它，拖动空白处能改变观察方向。方向键也能调整视角。</p>'+
+    '<p><b>观察光线</b>　平行光的方向一致，点光源的光从同一点向外发散。太阳和灯泡图标是可拖动的手柄，超出画面时会停在边缘。</p>'+
+    '<p><b>只看影子</b>　选择俯视并取消勾选「物体」。点画板右上角或记录里的轮廓，可放大查看完整影子。</p>'+
+    '<p><b>留影对比</b>　留下当前影子的虚线，调节一个条件，再比一比。恢复留影可回到原先的设置。</p>'+
+    '<p><b>闯关挑战</b>　只调题目里的滑块，达到目标即可过关。点题号能自由选关，返回自由实验会恢复之前的场景。</p>');
+  el('okBtn').onclick=el('closeSheet').onclick=()=>el('sheet').close();
+
+  /* 控件、灯和相机。自由实验与挑战分别保留自己的设置。 */
+  const initialA={mode:'parallel',az:78,el:43,h:4.3,r:1.05};
+  const initialB={mode:'point',az:250,el:55,h:4.6,r:1.5};
+  const initialObject={kind:'prism',sides:4,faces:6,rot:0,tilt:0,lift:.75};
+  const presets={
+    ortho:{mode:'parallel',az:0,el:90},
+    oblique:{mode:'parallel',az:78,el:38},
+    near:{mode:'point',az:84,h:3.6,r:1.05},
+    far:{mode:'point',az:84,h:9.4,r:1.05}
+  };
+  const lampKeys=['az','el','h','r'],bodyKeys=['rot','tilt','lift'];
+  const all=s=>Array.from(document.querySelectorAll(s));
+  const minH=()=>Math.max(2.6,Math.ceil((SOLID.topY+.35)*10-1e-9)/10);
+  const pressedGroup=(s,attr,val)=>all(s).forEach(b=>pressed(b,b.dataset[attr]===String(val)));
+  const readValue=(key,v)=>key==='lift'||key==='r'?v.toFixed(2):key==='h'?v.toFixed(1):Math.round(v)+'°';
+  function paint(input,out,key,v){
+    input.value=v;
+    const f=(+input.value-input.min)/(input.max-input.min);
+    input.style.setProperty('--fill',f*100+'%');
+    out.textContent=readValue(key,v);
+    input.setAttribute('aria-valuetext',out.textContent);
+  }
+  function refreshControls(){
+    const L=LIGHTS[activeLight],par=L.mode==='parallel';
+    text('brandSolid',SOLID.name);
+    pressed(el('modeParallel'),par);pressed(el('modePoint'),!par);
+    pressed(el('tabA'),activeLight==='A');pressed(el('tabB'),activeLight==='B');
+    const b=el('tabB');
+    if(b.classList.contains('empty')===lightBOn){
+      b.innerHTML=lightBOn?'<i>B</i>副光源':'＋ 添加副光源';
+      b.classList.toggle('empty',!lightBOn);
+    }
+    hidden('removeLightBtn',!lightBOn);
+    const overhead=par?L.el===90:L.r===0;
+    el('azRange').disabled=overhead;
+    el('azRow').title=overhead?'光源在正上方，改变方位角没有影响':'';
+    hidden('elRow',!par);hidden('hRow',par);hidden('rRow',par);hidden('heightNote',par);
+    const min=minH();el('hRange').min=min.toFixed(1);
+    text('heightNote','灯泡要高于物体，当前最低灯高为 '+min.toFixed(1)+'。');
+    for(const key of [...lampKeys,...bodyKeys])paint(el(key+'Range'),el(key+'Val'),key,lampKeys.includes(key)?L[key]:state[key]);
+    hidden('sidesRow',!['prism','pyramid','frustum'].includes(state.kind));
+    hidden('facesRow',state.kind!=='poly');
+    pressedGroup('.solid-btn','kind',state.kind);pressedGroup('[data-sides]','sides',state.sides);pressedGroup('[data-faces]','faces',state.faces);
+    const ball=state.kind==='sphere';
+    hidden('ballNote',!ball);hidden('rotRow',ball);hidden('tiltRow',ball);
+    el('upright').disabled=ball||(!state.rot&&!state.tilt);
+    ['rays','object','grid'].forEach(k=>el(k).checked=settings[k]);
+    el('rays').disabled=!settings.object;
+    schedule();
+  }
+  function rebuild(){
+    SOLID=buildSolid(state);
+    for(const L of Object.values(LIGHTS))L.h=clamp(L.h,minH(),10);
+    refreshControls();
+  }
+  function freeTab(body){
+    hidden('solidCard',!body);hidden('lightCard',body);pressed(el('lightTab'),!body);pressed(el('solidTab'),body);
+    schedule();
+  }
+  function setView(view){
+    Object.assign(state,views[view],{view,drag:null});
+    canvas.style.cursor='';
+    pressedGroup('[data-view]','view',view);schedule();
+  }
+  function saveScene(){
+    const model={};for(const key of Object.keys(initialObject))model[key]=state[key];
+    return {model,A:{...LIGHTS.A},B:{...LIGHTS.B},lightBOn,activeLight,settings:{...settings},
+      camera:{view:state.view,yaw:state.yaw,pitch:state.pitch,dist:state.dist},body:!el('solidCard').hidden};
+  }
+  function loadScene(cfg={}){
+    state.lightAnim=null;state.drag=null;
+    Object.assign(state,initialObject,cfg.model);
+    Object.assign(LIGHTS.A,initialA,cfg.A);Object.assign(LIGHTS.B,initialB,cfg.B);
+    lightBOn=!!cfg.lightBOn;activeLight=lightBOn?cfg.activeLight||'B':'A';
+    Object.assign(settings,{rays:true,object:true,grid:true},cfg.settings);
+    setView(cfg.camera?.view||'iso');Object.assign(state,cfg.camera);
+    freeTab(!!cfg.body);rebuild();
+  }
+  function markSaved(){
+    text('saveBtnText',saved?'清除留影':'留影对比');
+    pressed(el('saveBtn'),!!saved);schedule();
+  }
+  // 留影仅在当前页面内保留。
+  el('saveBtn').onclick=()=>{
+    if(saved){saved=null;markSaved();return}
+    const {shA,shB}=shadowData();
+    saved={shA,shB,scene:saveScene(),name:SOLID.name};
+    markSaved();toast('已留影。调一调滑块，和橙色虚线比一比。');
+  };
+  el('recallBtn').onclick=()=>{if(saved){loadScene(saved.scene);toast('已恢复留影时的设置')}};
+  el('resetBtn').onclick=()=>{
+    if(mission>=0){startQuest(mission);return}
+    saved=null;markSaved();loadScene();toast('已恢复初始实验');
+  };
+  el('lightTab').onclick=()=>freeTab(false);
+  el('solidTab').onclick=()=>freeTab(true);
+  for(const key of ['rays','object','grid'])el(key).onchange=e=>{settings[key]=e.target.checked;refreshControls()};
+  for(const key of ['A','B'])el('tab'+key).onclick=()=>{
+    if(key==='B')lightBOn=true;
+    activeLight=key;refreshControls();
+  };
+  el('removeLightBtn').onclick=()=>{
+    lightBOn=false;activeLight='A';state.lightAnim=null;
+    Object.assign(LIGHTS.B,initialB);LIGHTS.B.h=Math.max(LIGHTS.B.h,minH());refreshControls();
+  };
+  function selectMode(mode){
+    state.lightAnim=null;
+    const L=LIGHTS[activeLight];
+    L.mode=mode;L.h=Math.max(minH(),L.h);refreshControls();
+  }
+  el('modeParallel').onclick=()=>selectMode('parallel');
+  el('modePoint').onclick=()=>selectMode('point');
+  for(const b of all('.preset'))b.onclick=()=>{
+    const L=LIGHTS[activeLight],p=presets[b.dataset.preset];
+    const target={...L,...p};target.h=Math.max(minH(),target.h);
+    state.lightAnim={key:activeLight,from:{...L},target,start:performance.now()};
+    schedule();
+  };
+  function change(key,v){
+    state.lightAnim=null;
+    if(lampKeys.includes(key)){LIGHTS[activeLight][key]=v;refreshControls()}
+    else{state[key]=v;rebuild()}
+  }
+  for(const key of [...lampKeys,...bodyKeys])el(key+'Range').oninput=e=>change(key,+e.target.value);
+  for(const key of ['sides','faces']){
+    for(const n of (key==='sides'?[3,4,5,6,7,8]:[4,6,8,12,20])){
+      const btn=document.createElement('button');btn.textContent=n;btn.dataset[key]=n;
+      btn.onclick=()=>change(key,n);el(key+'Input').append(btn);
+    }
+  }
+  for(const b of all('.solid-btn'))b.onclick=()=>{
+    if(state.kind===b.dataset.kind)return;
+    state.kind=b.dataset.kind;state.rot=state.tilt=0;rebuild();
+  };
+  el('upright').onclick=()=>{state.rot=state.tilt=0;rebuild()};
+  for(const b of all('[data-view]'))b.onclick=()=>setView(b.dataset.view);
+  function zoom(steps){state.dist=clamp(state.dist+steps,6.5,16);schedule()}
+  el('fit').onclick=()=>setView(state.view);
+  el('zoomOut').onclick=()=>zoom(1);el('zoomIn').onclick=()=>zoom(-1);
+
+  /* 关卡只固定实验条件，使用实际投影的边界、面积与交集判断。 */
+  const sunlight=(el,az=0)=>({mode:'parallel',el,az});
+  const lamp=(h,r=0,az=0)=>({mode:'point',h,r,az});
+  const question=(title,goal,model,A,key,hint,why,test,B)=>({
+    title,goal,model:typeof model==='string'?{kind:model}:model,A,key,hint,why,test,B
+  });
+  const quests=[
+    question('找回正方形','让正四棱柱的影子变成正方形。','prism',sunlight(45,78),'el',
+      '想象太阳升到正上方，把仰角调到最大。','光线垂直照向板面，上下两个正方形的投影刚好重合。',d=>d.shapeA.name==='正方形'),
+    question('多出一个角','正四棱锥的底面有四条边。你能投出五边形吗？','pyramid',sunlight(85,45),'el',
+      '把仰角调小到 45° 左右，看看锥尖的影子。','锥尖的投影越过底面的一条边，轮廓就多了一个角。',d=>d.shA.raw.length===5),
+    question('正方体变魔术','转动正方体，投出六边形，让面积达到正投影的 2.3 倍以上。',{kind:'poly',faces:6},sunlight(45),'rot',
+      '先转到 45°，观察正方体的棱在板上怎么排列。','同一个正方体能投出不同的六边形。边一样长，角却不一定一样大。',d=>d.shA.raw.length===6 && d.ratio>=2.3),
+    question('圆里冒出尖角','移动点光源，让圆锥的影子露出一个尖角。','cone',lamp(3.5,0,80),'r',
+      '增大偏移，把灯泡移到圆锥的一侧。','锥尖的投影跑到了底面圆影之外，两条直线在这里相交。',d=>d.shapeA.tip==='tip'),
+
+    question('球影翻倍','让球的影子面积达到正投影的 2 倍左右（1.94～2.06 倍）。',{kind:'sphere',lift:.2},sunlight(80,90),'el',
+      '从 80° 往下调，试一试 30°。','仰角为 30° 时，椭圆的长轴是球直径的两倍，短轴与直径相等。',d=>Math.abs(d.ratio-2)<=.060001),
+    question('圆形跑道','斜照圆柱，把影子拉成长圆形，面积达到正投影的 1.94～2.06 倍。','cylinder',sunlight(90,90),'el',
+      '向左拖动滑块，在 51° 左右观察面积。','圆柱的上下底面投出两个同样大的圆，中间由两条直线连接。',d=>d.shapeA.name==='长圆形'&&Math.abs(d.ratio-2)<=.060001),
+    question('四倍蜂巢','用点光源把正六棱柱的影子放大到正投影的 4 倍。',{kind:'prism',sides:6},lamp(7.2),'h',
+      '上底离地 1.5，把灯高调到它的两倍。','灯高为 3 时，上底影子的边长放大到 2 倍，面积就放大到原来的 2 × 2 倍。',d=>Math.abs(d.ratio-4)<1e-6),
+    question('影子搬回家','只改变离地高度，让六棱台的影子全部回到投影板上。',{kind:'frustum',sides:6,lift:1.15},sunlight(27,90),'lift',
+      '把棱台往下降，看看板内面积能否追上完整面积。','在固定的平行光下，升降物体只会平移影子，完整面积保持不变。',d=>!d.shA.clipped),
+
+    question('分开两道影子','只转动 B 灯，让球的两道影子在板上完全分开。','sphere',sunlight(55),'az',
+      '试着把 B 灯转到 A 灯对面，方位角为 180°。','两束光的方向分得足够开，板上就没有两盏灯都照不到的区域了。',d=>d.common<1e-7&&!d.shA.clipped&&!d.shB.clipped,sunlight(55,5)),
+    question('合二为一','调整 B 灯的仰角，让两盏灯投出的影子完全重合。','prism',sunlight(45,90),'el',
+      '两盏灯的方位相同，再让它们的仰角也相同。A 灯仰角是 45°。','两组平行光的方向相同，投出的轮廓和位置也相同。',d=>d.shA.fullArea+d.shB.fullArea-2*d.common<1e-6,sunlight(85,90)),
+    question('一半最暗','让重叠区占 A 灯完整影子的 47%～53%。',{kind:'prism',rot:45},sunlight(90),'el',
+      '把 B 灯的仰角从 40° 往上调，试一试 56°。','两盏灯都照不到的区域最暗。现在它约占 A 灯正方形影子的一半。',d=>Math.abs(d.common/d.shA.fullArea-.5)<=.03,sunlight(40)),
+    question('不同形状，一样大','A 灯投出椭圆，B 灯投出圆。让两者的完整面积相差不超过 A 的 2.5%。',{kind:'sphere',lift:.2},sunlight(30,90),'h',
+      '把正上方的 B 灯往下移到 3.3 左右，比较两列完整面积。','圆和椭圆也能有近乎相等的面积。只看形状，很难判断谁占的地方更多。',d=>Math.abs(d.shB.fullArea/d.shA.fullArea-1)<=.025,lamp(7.2))
+  ];
+  const chapters=['找形状','比大小','双光源'];
+  const completed=new Set(),progressKey='wuling.shadow-lab.v1';
+  try{const ids=JSON.parse(localStorage.getItem(progressKey));if(Array.isArray(ids))for(const id of ids)if(Number.isInteger(id)&&quests[id])completed.add(id)}catch(_){}
+  let adjusting=false,freeScene=null,lastQuest=Math.max(0,quests.findIndex((q,i)=>!completed.has(i))),hint=false,questScene=null;
+  for(const [i,name] of chapters.entries()){
+    const b=document.createElement('button');b.dataset.group=i;b.textContent=name;
+    b.onclick=()=>{
+      if(Math.floor(mission/4)===i)return;
+      const next=quests.findIndex((q,k)=>Math.floor(k/4)===i&&!completed.has(k));
+      startQuest(next<0?i*4:next);
+    };
+    el('chapters').append(b);
+  }
+  function updateProgress(){
+    text('progress','已完成 '+completed.size+' / '+quests.length);
+    const group=Math.floor(mission/4);
+    pressedGroup('[data-group]','group',group);
+    for(const b of el('levels').children){
+      const id=+b.dataset.level;
+      pressed(b,id===mission);b.classList.toggle('passed',completed.has(id));
+      b.textContent=(id+1)+(completed.has(id)?' ✓':'');
+    }
+  }
+  function startQuest(i){
+    mission=lastQuest=i;hint=false;adjusting=false;
+    const q=quests[i],group=Math.floor(i/4);
+    loadScene({model:q.model,A:q.A,B:q.B,lightBOn:!!q.B});
+    el('levels').replaceChildren();
+    for(let j=group*4;j<group*4+4;j++){
+      const b=document.createElement('button');b.dataset.level=j;
+      b.setAttribute('aria-label','第 '+(j+1)+' 关 '+quests[j].title);b.title=quests[j].title;
+      b.onclick=()=>{if(j!==mission)startQuest(j)};el('levels').append(b);
+    }
+    updateProgress();
+    text('qTitle',q.title);text('qGoal',q.goal);
+    const key=q.key,row=el(key+'Row').cloneNode(true);
+    row.id='questRow';row.hidden=false;
+    const label=row.querySelector('label'),input=row.querySelector('input'),out=row.querySelector('output');
+    label.htmlFor='questRange';if(q.B)label.textContent='B 灯'+label.textContent;
+    input.id='questRange';out.id='questValue';out.setAttribute('for','questRange');
+    const val=lampKeys.includes(key)?LIGHTS[activeLight][key]:state[key];
+    paint(input,out,key,val);input.oninput=()=>{
+      change(key,+input.value);paint(input,out,key,+input.value);
+    };
+    // 拖动过程只预览，松手后记录过关。按键和单步按钮可精确调节。
+    const end=()=>{adjusting=false;schedule()};
+    input.onpointerdown=()=>{adjusting=true};
+    input.onchange=input.onpointerup=input.onpointercancel=input.onlostpointercapture=input.onblur=end;
+    const tune=document.createElement('div');tune.className='tune';
+    for(const dir of [-1,1]){
+      const step=document.createElement('button');
+      step.setAttribute('aria-label',(dir<0?'减小':'增大')+label.textContent);
+      step.textContent=dir<0?'−':'＋';
+      step.onclick=()=>{
+        adjusting=false;
+        if(dir<0)input.stepDown();else input.stepUp();
+        input.dispatchEvent(new Event('input',{bubbles:true}));
+      };
+      if(dir<0)tune.append(step,input);else tune.append(step);
+    }
+    row.insertBefore(tune,out);el('qInputs').replaceChildren(row);
+  }
+  function switchMode(training){
+    if(training===(mission>=0))return;
+    state.lightAnim=null;
+    hidden('freeTools',training);hidden('quests',!training);
+    pressed(el('freeBtn'),!training);pressed(el('challengeBtn'),training);
+    el('resetBtn').querySelector('span').textContent=training?'重试本关':'重置实验';
+    if(training){
+      freeScene=saveScene();startQuest(lastQuest);
+      if(questScene){
+        loadScene(questScene);
+        const k=quests[mission].key;
+        paint(el('questRange'),el('questValue'),k,lampKeys.includes(k)?LIGHTS[activeLight][k]:state[k]);
+      }
+    }else{
+      questScene=saveScene();mission=-1;loadScene(freeScene);
+    }
+  }
+  el('freeBtn').onclick=()=>switchMode(false);
+  el('challengeBtn').onclick=()=>switchMode(true);
+  el('hintBtn').onclick=()=>{hint=!hint;schedule()};
+  el('nextBtn').onclick=()=>{
+    if(completed.size===quests.length){switchMode(false);toast('12 关全部完成！已回到自由实验。');return}
+    for(let k=1;k<=quests.length;k++){
+      const i=(mission+k)%quests.length;if(!completed.has(i)){startQuest(i);break}
+    }
+  };
+  function updateQuest(d){
+    const q=quests[mission],ready=q.test(d),win=ready&&!adjusting;
+    if(win&&!completed.has(mission)){
+      completed.add(mission);updateProgress();
+      try{localStorage.setItem(progressKey,JSON.stringify([...completed]))}catch(_){}
+    }
+    let live='影子是'+d.shapeA.name;
+    if([2,4,5,6].includes(mission))live='当前为正投影的 '+fmt(d.ratio)+' 倍';
+    if(mission===7)live='板内占比 '+pct(d.shA.boardArea/d.shA.fullArea);
+    if(mission===8)live='重叠面积 '+fmt(d.common);
+    if(mission===9)live='重合度 '+pct(d.common/(d.shA.fullArea+d.shB.fullArea-d.common));
+    if(mission===10)live='重叠区占 A 的 '+pct(d.common/d.shA.fullArea);
+    if(mission===11)live='面积相差 '+pct(Math.abs(d.shB.fullArea/d.shA.fullArea-1));
+    hidden('hintBtn',win);hidden('nextBtn',!win);
+    text('nextBtn',completed.size===quests.length?'完成挑战':'下一关 →');
+    text('hintBtn',hint?'收起提示':'给我提示');
+    el('qFeedback').classList.toggle('good',win);
+    text('qFeedback',win?'过关！'+live:ready?'达到目标，松手试试！':hint?q.hint:live);
+    hidden('qWhy',!win);text('qWhy',win?q.why:'');
+    text('promptTitle',win?'发现规律':hint?'再试试':'挑战目标');
+    text('bubble',win?q.why:hint?live:q.goal);
+  }
+
+  /* 鼠标和触屏共享一套手势。挑战中的光源和物体由题目滑块控制。 */
+  function hit(x,y){
+    if(mission>=0)return 'orbit';
+    let nearest=null,radius=29;
+    for(const key of Object.keys(lightScreens)){
+      const p=lightScreens[key];
+      const d=Math.min(Math.hypot(x-p.x,y-p.y), lightBOn?Math.hypot(x-p.x-17*(p.labelSide||1),y-p.y+15):Infinity);
+      if(d<radius || (d===radius && key===activeLight)){radius=d;nearest=key}
+    }
+    if(nearest)return nearest;
+    let inside=false;
+    for(let i=0,j=solidHull.length-1;i<solidHull.length;j=i++){
+      const [a,b]=solidHull[i],[u,v]=solidHull[j];
+      if((b>y)!==(v>y)&&x<(u-a)*(y-b)/(v-b)+a)inside=!inside;
+    }
+    return inside?'spin':'orbit';
+  }
+  function orbit(yaw,pitch){
+    state.view='iso';state.yaw=yaw;state.pitch=clamp(pitch,.045,Math.PI/2);
+    pressedGroup('[data-view]','view','iso');schedule();
+  }
+  const wrap=v=>((v%360)+360)%360;
+  canvas.onpointerdown=e=>{
+    if(state.drag||e.button!==0||!e.isPrimary)return;
+    const kind=hit(e.offsetX,e.offsetY);
+    if(LIGHTS[kind]){
+      state.lightAnim=null;activeLight=kind;freeTab(false);refreshControls();
+    }else if(kind==='spin')state.lightAnim=null;
+    canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';
+    state.drag={id:e.pointerId,kind,x:e.clientX,y:e.clientY,yaw:state.yaw,pitch:state.pitch,rot:state.rot,tilt:state.tilt,...LIGHTS[kind]};
+  };
+  canvas.onpointermove=e=>{
+    const d=state.drag;
+    if(!d){canvas.style.cursor=LIGHTS[hit(e.offsetX,e.offsetY)]?'move':'grab';return}
+    if(d.id!==e.pointerId)return;
+    const x=e.clientX-d.x,y=e.clientY-d.y;
+    if(Math.hypot(x,y)<2)return;
+    if(d.kind==='orbit')orbit(d.yaw-x*.008,d.pitch+y*.007);
+    else if(d.kind==='spin'){
+      if(state.kind==='sphere'){toast('球的各个方向都一样，试着移动光源吧。');return}
+      state.rot=wrap(Math.round(d.rot+x*.85));state.tilt=clamp(Math.round(d.tilt+y*.55),-85,85);rebuild();
+    }else{
+      const L=LIGHTS[d.kind];
+      L.az=wrap(Math.round(d.az+x*.7));
+      if(L.mode==='parallel')L.el=clamp(Math.round(d.el-y*.36),16,90);
+      else L.h=clamp(Math.round((d.h-y*.022)*10)/10,minH(),10);
+      refreshControls();
+    }
+  };
+  function endDrag(e){if(e.pointerId===state.drag?.id){state.drag=null;canvas.style.cursor=''}}
+  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=endDrag;
+  canvas.addEventListener('wheel',e=>{
+    if(!e.deltaY||e.ctrlKey)return;e.preventDefault();zoom(Math.sign(e.deltaY)*.55);
+  },{passive:false});
+  canvas.onkeydown=e=>{
+    const dx=Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft'),dy=Number(e.key==='ArrowUp')-Number(e.key==='ArrowDown');
+    if(dx||dy)orbit(state.yaw+dx*.1,state.pitch+dy*.1);
+    else if(['=','+','-'].includes(e.key))zoom(e.key==='-'?1:-1);
+    else if(e.key==='Home')setView('iso');
+    else return;e.preventDefault();
+  };
+  function frame(now){
+    dirty=0;
+    const a=state.lightAnim;
+    if(a){
+      const t=reduced.matches?1:clamp((now-a.start)/410,0,1);
+      const ease=1-(1-t)**3,L=LIGHTS[a.key];
+      L.mode=a.target.mode;
+      for(const key of lampKeys){
+        if(key==='az')L.az=wrap(a.from.az+(wrap(a.target.az-a.from.az+180)-180)*ease);
+        else L[key]=lerp(a.from[key],a.target[key],ease);
+      }
+      L.h=Math.max(L.h,minH());
+      if(t>=1){Object.assign(L,a.target);state.lightAnim=null}
+      refreshControls();
+    }
+    const d=render();updateReadout(d);drawMini(d);
+    el('zoomIn').disabled=state.dist<=6.5;el('zoomOut').disabled=state.dist>=16;
+  }
+  if(window.ResizeObserver)new ResizeObserver(resize).observe(stage);
+  window.addEventListener('resize',resize);
+  loadScene();resize();
+
+})();
+</script>
+</body>
+</html>

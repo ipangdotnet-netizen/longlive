@@ -2,773 +2,1650 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A4 百格表</title>
-<style>
-  /* ===== 打印纸张设置：A4，无边距 ===== */
-  @page { size: A4; margin: 0; }
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>百格表</title>
+<script id="embedded-state" type="application/json"></script>
+<style>*{box-sizing:border-box}
+:root{
+  color-scheme:light;--ink:#202d31;--muted:#647579;--line:#e1e7e7;--green:#0c7767;--tint:#e8f6f1;--soft:#f4f7f6;--space:clamp(14px,3vh,36px);
+  --grid:clamp(486px,calc(100svh - 228px),700px);
+  --paperPad:24px;
+}
+[hidden]{display:none!important}
+html,body,h1,h2,h3,p{margin:0}
+body{font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;
+  background:radial-gradient(#dce4e2 0.65px,transparent .9px) 0 0 / 18px 18px,#f3f6f5}
+button,input,select,textarea{font:inherit;color:inherit;min-width:0;margin:0;outline-offset:3px;accent-color:var(--green)}
+button,select,input[type=checkbox]{cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#fff;white-space:nowrap;line-height:1.25;
+  font-size:14px;font-weight:500;border:1px solid #dce3e2;border-radius:9px;min-height:37px;padding:7px 13px;-webkit-tap-highlight-color:transparent;
+  transition:background .15s,color .15s,border-color .15s}
+button:disabled{opacity:.48;cursor:default}
+button:active:enabled{filter:brightness(.96)}
+:focus-visible{outline:2px solid #209d87}
+input:not([type=checkbox]),select{border:1px solid #d7e0df;border-radius:8px;background:#fff;padding:8px 10px;height:39px;font-weight:500;font-size:14px;color:var(--ink);width:100%}
+input::placeholder,textarea::placeholder{color:#859495;opacity:1}
+input:not([type=checkbox]):focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #18846a15;outline:0}
+input[type=checkbox]{width:16px;height:16px}
+select{padding-right:4px}
+h1{font-size:21px;letter-spacing:.03em;font-weight:700}
+h2{display:flex;align-items:center;gap:8px;font-size:16px;line-height:24px;font-weight:650}
+h2 .ic{color:var(--green);width:19px;height:19px}
+h3{font-size:14px;font-weight:600;margin:18px 0 8px}
+.ic{display:block;width:17px;height:17px;flex-shrink:0;pointer-events:none}
+.row,.bar,.bar-actions,.brand,.toolbar,.views,.hint,.paper-options,.previewBar,.checkline,.split,#draft{display:flex;align-items:center}
+.row,.previewBar{justify-content:space-between;gap:8px}
+.plain,.icon,.link{background:transparent;border-color:transparent}
+.icon{padding:0;width:34px;height:34px;min-height:0;flex-shrink:0;color:#526467}
+.icon .ic{width:18px;height:18px}
+.link{font-size:13px;color:var(--green);gap:3px;padding:3px 0;min-height:28px}
+.link .ic{width:14px;height:14px}
+.primary{background:var(--green);border-color:var(--green);color:#fff;padding-inline:18px;font-weight:600}
+.tint,button#cycle[aria-pressed=true]{background:var(--tint);border-color:transparent;color:var(--green);font-weight:600}
+@media(hover:hover){
+  button:enabled:hover{background:#f2f6f5;color:var(--green);border-color:#a0c6be}
+  .plain:enabled:hover,.icon:enabled:hover,.link:enabled:hover{background:var(--soft);border-color:transparent}
+  .primary:enabled:hover{background:#07685a;color:white;border-color:#07685a}
+  .tint:enabled:hover,#cycle:enabled:hover{background:#daf0ea}
+  #clearBtn:enabled:hover{color:#bd4131;border-color:#eccdc5;background:#fff7f5}
+}
+.surface{border:1px solid var(--line);background:#fff;border-radius:17px;box-shadow:0 2px 4px #25372f04,0 5px 13px #25372f05}
+#header{background:#fff;border-bottom:1px solid var(--line);position:relative;z-index:5}
+.bar{margin:auto;min-height:68px;padding:0 clamp(18px,3.4vw,64px);justify-content:space-between;gap:14px;max-width:1660px}
+.brand{gap:11px;white-space:nowrap}
+.logo{width:33px;height:33px}
+#draft{font-size:12px;color:var(--muted);gap:6px;margin-left:5px;border-left:1px solid var(--line);padding-left:16px}
+#draft .ic{color:var(--green)}
+#draft.fail,#draft.fail .ic{color:#af4719}
+.views{background:#f0f4f3;border-radius:11px;padding:4px;gap:2px}
+.views button{background:transparent;color:var(--muted);border:0;min-height:32px;padding:6px 16px;border-radius:8px;font-size:13px}
+.views [aria-pressed=true]{background:white;color:var(--green);box-shadow:0 1px 4px #173e3221;font-weight:600}
+.bar-actions{gap:8px}
+.bar-actions>.plain{padding-inline:9px}
+.split{position:relative;margin:0 4px}
+#saveBtn{border-radius:9px 0 0 9px}
+#moreSave{border-radius:0 9px 9px 0;border-left:0;padding-inline:6px}
+#moreSave .ic{width:14px}
+#saveMenu{position:absolute;top:calc(100% + 8px);right:0;padding:5px;border-radius:11px;box-shadow:0 8px 25px #0a30261a;min-width:180px}
+#saveMenu button{display:flex;justify-content:flex-start;gap:10px;width:100%;border:0}
+@media(min-width:1120px){.views{position:absolute;left:50%;transform:translateX(-50%)}}
+#editor{width:min(calc(100% - 48px),calc(var(--grid) + 2 * var(--paperPad) + 2px + 24px + 350px));margin:var(--space) auto;display:grid;grid-template-columns:minmax(0,1fr) 350px;
+  gap:24px;align-items:start}
+.paper{position:relative;padding:16px var(--paperPad) 12px;min-width:0;box-shadow:0 8px 22px #233c3510,0 1px 2px #354f4408}
+.paper-top{margin:0 -5px 14px 0}
+.title-editor{flex:1;display:flex;min-width:0;gap:10px;align-items:flex-start;cursor:text}
+.title-editor .ic{color:#849695;width:18px;height:18px;margin-top:7px}
+#title{display:block;resize:none;border:0;background:transparent;width:100%;font-size:19px;font-weight:600;line-height:26px;padding:3px 0;max-height:162px;outline:0;overflow-y:auto}
+#title::placeholder{font-weight:500;font-size:17px}
+.title-editor:focus-within{box-shadow:0 1.5px var(--green)}
+.title-editor:focus-within .ic{color:var(--green)}
+.toolbar{gap:2px}
+.toolbar i{height:17px;border-left:1px solid var(--line);margin:0 6px}
+#focus[aria-pressed=false] .icon-shrink,#focus[aria-pressed=true] .icon-expand{display:none}
+#pager{margin-bottom:12px;justify-content:center;gap:4px}
+#pager select{width:auto;max-width:65%;font-size:13px;padding:3px 8px;height:30px;border-color:transparent;background:var(--soft)}
+#grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:1cqi;container-type:inline-size;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y pinch-zoom}
+.paper{container-type:inline-size}
+.cell{display:flex;flex-direction:column;gap:0;aspect-ratio:1;min-height:0;width:100%;padding:0;line-height:1.13;cursor:pointer;
+  border:1.2px solid #c9d5d4;border-radius:1.25cqi;--cellFont:3.05cqi;font-size:var(--cellFont);font-weight:550;background:#fff;color:#29393d;
+  touch-action:pan-y pinch-zoom;overflow:hidden;transition:none;font-family:"Helvetica Neue",Arial,"PingFang SC",sans-serif}
+.cell span{pointer-events:none;display:block}
+.cell .pre{font-size:85%;margin-bottom:.25cqi}
+#grid.drawing,.drawing .cell{touch-action:none;cursor:crosshair}
+#grid .cell[data-painted]{background:var(--color);color:var(--fg);border-color:transparent}
+#grid .cell:focus-visible{outline-offset:1px}
+@media(hover:hover){#grid .cell:hover{box-shadow:0 0 0 2px #38867240;outline:1.5px solid #1c917a;outline-offset:0}}
+.foot{margin-top:12px;font-size:13px;color:var(--muted)}
+.hint{gap:6px}
+.foot .link{color:var(--muted);gap:5px}
+.foot .link .ic{width:16px;height:16px}
+#sidebar{display:grid;gap:16px;min-width:0}
+.card{padding:20px 21px 21px;min-width:0}
+.card .row .link{margin-right:-3px}
+#cycle{font-size:13px;min-height:31px;padding:5px 10px;gap:5px;border-radius:20px}
+#cycle .ic{width:15px;height:15px}
+#colors,#mini{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 3px;margin:20px -5px 19px}
+.swatch{display:flex;flex-direction:column;border:0;background:transparent;border-radius:10px;min-height:36px;padding:4px 1px;gap:7px;line-height:1.15;font-size:12px;color:#617173;min-width:0}
+.chip{height:32px;width:32px;background:var(--color);border-radius:50%;box-shadow:inset 0 0 0 1px #00000009;display:grid;place-items:center}
+.swatch .eraser{border:1px solid #c7d3d1;box-shadow:none}
+.swatch .eraser .ic{width:18px;height:18px}
+.swatch[aria-pressed=true] .chip{outline:2px solid var(--green);outline-offset:3px}
+.swatch[aria-pressed=true]{color:var(--green);font-weight:650}
+.swatch .count{max-width:100%;display:flex;gap:4px;align-items:baseline;font-size:12px;line-height:15px}
+.swatch .colorName{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.swatch .qty{font-weight:550;flex-shrink:0}
+.swatch .count.many .colorName{display:none}
+.actions{display:flex;align-items:center;justify-content:space-between;gap:7px;padding-top:16px;border-top:1px solid #e9edec}
+.actions button{font-size:13px;padding:7px 4px;flex:auto;gap:5px}
+.actions .ic{height:16px;width:16px}
+.metric{color:var(--muted);margin:12px 0 10px;align-items:baseline}
+.metric b{font-size:28px;font-weight:650;line-height:1.2;color:var(--ink);margin-right:3px}
+.metric strong{color:var(--green);font-size:17px;font-weight:600}
+#track{height:9px;display:flex;border-radius:9px;background:#edf2f1;overflow:hidden}
+.three,.formGrid,#rename{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-top:14px}
+.three label,#dialogBody label{display:grid;gap:6px;color:#526463;font-size:13px}
+#mobilePreview,#compactCount{display:none}
+body.focus #header,body.focus #sidebar{display:none}
+body.focus #editor{display:block;width:min(calc(100% - 24px),calc(100svh - 125px));min-width:min(500px,100%);margin:12px auto}
+@media(min-width:900px) and (max-height:780px){
+ :root{--space:14px;--grid:clamp(462px,calc(100svh - 215px),578px)}
+ .bar{min-height:62px}
+ #sidebar{gap:12px}
+ .card{padding-block:16px}
+ #colors{margin-block:15px;row-gap:8px}
+}
+@media(max-width:1010px){#draft{display:none}#editor{gap:15px;width:calc(100% - 30px);max-width:calc(var(--grid) + 407px);grid-template-columns:minmax(0,1fr) 335px}:root{--paperPad:20px}}
+@media(max-width:870px){
+ :root{--space:16px}
+ .views{display:none}
+ .bar{min-height:60px}
+ #editor{display:flex;flex-direction:column;align-items:stretch;width:min(650px,calc(100% - 28px));gap:14px}
+ #sidebar{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ .tools,#mobilePreview{grid-column:1/-1}
+ #mobilePreview{display:flex}
+ #colors{grid-template-columns:repeat(12,1fr)}
+ .card{padding:17px}
+ .actions{gap:10px}
+ .actions button{font-size:14px}
+ .three{gap:6px}
+}
+@media(max-width:620px){
+ :root{--space:10px;--paperPad:12px}
+ .surface{border-radius:14px}
+ #header .bar{padding:0 12px;gap:5px;min-height:56px}
+ .brand{gap:7px}
+ h1{font-size:18px}
+ .logo{width:27px;height:27px}
+ .bar-actions{gap:4px}
+ .bar-actions button{min-height:35px;padding:6px 9px}
+ .bar-actions .plain span,#saveBtn span,.foot .link span{display:none}
+ .split{margin:0 2px}
+ .bar-actions #moreSave{padding-inline:4px}
+ #editor{width:calc(100% - 18px);gap:10px;margin-bottom:calc(20px + env(safe-area-inset-bottom))}
+ .paper{padding:9px var(--paperPad) 6px}
+ .paper-top{margin:0 -4px 8px 0}
+ .title-editor{gap:6px}
+ .title-editor .ic{width:15px}
+ #title,#title::placeholder{font-size:16px}
+ .toolbar{gap:0}
+ .toolbar i{margin-inline:2px}
+ .cell{border-radius:1.45cqi;--cellFont:3.85cqi}
+ .foot{margin-top:6px;font-size:12px;gap:6px}
+ #compactCount{display:inline-flex;flex:none;margin-left:auto;font-size:12px;color:var(--green);font-weight:550}
+ .hint{gap:4px}
+ .hint .ic{width:14px}
+ .foot .link{min-width:26px}
+ #sidebar{grid-template-columns:1fr;gap:10px}
+ .card{padding:15px 16px 16px}
+ #colors{grid-template-columns:repeat(6,1fr);margin-block:12px;row-gap:7px}
+ .actions{padding-top:12px;gap:6px}
+ .actions button{font-size:13px}
+ .three{gap:10px}
+ input:not([type=checkbox]),select{font-size:16px}
+ .metric{margin:7px 0}
+ .metric b{font-size:25px}
+}
+@media(max-width:365px){
+ .bar-actions #printBtn .ic,.actions .ic{display:none}
+ .card{padding-inline:12px}
+ .chip{height:29px;width:29px}
+ .swatch .count{font-size:11px;gap:2px}
+ .foot{font-size:11px}
+}
+body:has(dialog[open]){overflow:hidden}
+#toast{background:#1f3835;color:white;font-size:14px;border-radius:12px;padding:11px 20px;max-width:90%;width:max-content;position:fixed;z-index:15;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translate(-50%,4px);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;overflow-wrap:anywhere}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+dialog{color:inherit;border:0;padding:0;border-radius:18px;width:min(445px,calc(100% - 24px));max-width:none;max-height:90svh;box-shadow:0 20px 80px #071b1c28;overscroll-behavior:contain}
+dialog::backdrop{background:#1027275e;backdrop-filter:blur(3px)}
+.dialogHead,#dialogActions{background:white;position:sticky;z-index:1;display:flex;align-items:center}
+.dialogHead{padding:18px 16px 8px 23px;top:0}
+.dialogHead h2{font-size:19px}
+#dialogBody{padding:8px 23px 12px}
+#dialogActions{bottom:0;gap:10px;padding:13px 23px 20px;justify-content:flex-end}
+#dialogActions button{min-width:76px}
+#dialogBody p{line-height:1.8;overflow-wrap:anywhere}
+.formGrid,#rename{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+#rename{gap:7px 13px}
+#dialogBody .checkline,#dialogBody #rename label{display:flex;align-items:center;gap:9px}
+#rename input{padding:4px 8px;height:34px}
+.checkline{margin-top:15px}
+.dot{height:14px;width:14px;flex:none;border-radius:50%;background:var(--color);box-shadow:inset 0 0 0 1px #202a2a16}
+.tips h3:first-child{margin-top:0}
+.tips p,.note{font-size:13px;color:var(--muted)}
+.note{margin-top:10px}
+#params:not(:empty){margin-top:14px}
+#mini{margin:12px -4px 17px}
+#mini .chip{width:29px;height:29px}
+#matches{padding:12px 14px;background:#f1f8f5;color:#246556;white-space:pre-wrap;font-size:13px;line-height:1.7;border-radius:10px;overflow-wrap:anywhere}
+#matches.error,#paperWarning{background:#fff4e9;color:#ac491b}
+.detail{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:10px 0}
+.detail strong{margin-left:auto}
+.detail span:last-child{font-size:12px;color:var(--muted);width:53px;text-align:right}
+.detailList{color:var(--muted);font-size:13px;line-height:1.8;max-height:115px;overflow:auto;margin-top:6px;overflow-wrap:anywhere}
+#preview{padding:18px 14px 35px}
+.previewBar,#paperWarning{max-width:794px;margin:0 auto 18px;border-radius:12px;padding:10px 14px;gap:8px}
+.previewBar{position:sticky;top:8px;z-index:2;flex-wrap:wrap;box-shadow:0 4px 18px #1027270d}
+.previewBar button{padding:4px 0;font-size:13px}
+.paper-options{gap:12px}
+.paper-options select{width:auto;font-size:13px;height:34px;padding:5px}
+.paper-options label{display:flex;gap:5px;align-items:center;font-size:13px}
+#pageCount{font-size:13px;color:var(--muted)}
+#preview.measuring{display:block!important;position:absolute;visibility:hidden;left:0;top:0;width:100%;pointer-events:none}
+@media(max-width:740px){
+ #preview{padding:10px}
+ .previewBar{padding:5px 10px 10px;gap:3px;margin-bottom:11px}
+ .paper-options{order:3;width:100%;justify-content:space-between;gap:8px 2px;flex-wrap:wrap}
+ .paper-options select,.paper-options label{font-size:12px}
+}
+@media(max-width:415px){
+  .paper-options:has(#legendOption:not([hidden])){display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+  .paper-options:has(#legendOption:not([hidden])) label{padding:0 3px 4px}
+}
+@media print{
+ html,body{margin:0!important;padding:0!important;background:white!important;overflow:visible!important}
+ body>*:not(#preview),#preview>*:not(#sheets),dialog::backdrop{display:none!important}
+ body #preview[hidden],body #preview,body #preview.measuring{display:block!important;position:static!important;visibility:visible!important;margin:0!important;padding:0!important;width:auto!important}
+}
 
-  * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; }
+@page { size:A4 portrait; margin:0; }
 
-  body {
-    background: #e9edf2;
-    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system,
-                 BlinkMacSystemFont, "Segoe UI", sans-serif;
-    padding: 12px 0 40px;
-  }
+#sheets {
+  display:block;
+  width:100%;
+  min-width:0;
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,
+              BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:#000;
+  text-align:left;
+  letter-spacing:normal;
+  -webkit-text-size-adjust:none;
+  text-size-adjust:none;
+}
+#sheets .page {
+  width:210mm;
+  height:296mm; /* 留出 1 mm，避免打印舍入造成空白尾页 */
+  padding:12mm;
+  overflow:hidden;
+  background:#fff;
+}
+#sheets .paper-title {
+  display:flex;
+  flex-direction:column;
+  margin:0 0 8mm;
+  padding:6mm 7mm;
+  border:1.2pt solid #000;
+  border-radius:1mm;
+  font-size:30pt;
+  font-weight:700;
+  line-height:1.28;
+}
+#sheets .paper-title.paper-small { padding-block:4mm; }
+#sheets .paper-key {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  flex:none;
+  gap:2mm 6mm;
+  font-size:10.5pt;
+  font-weight:500;
+  padding-top:3.5mm;
+  border-top:.65pt solid #b5b5b5;
+  margin-top:3mm;
+}
+#sheets .paper-entry {display:flex;align-items:center;gap:1.7mm}
+#sheets .paper-dot {width:3.5mm;height:3.5mm;border-radius:.7mm}
+#sheets .paper-name {font-weight:650}
+#sheets .paper-amount {color:#404040}
+#sheets .paper-text {
+  flex:1;
+  min-height:0;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  overflow:hidden;
+}
+#sheets .paper-grid {
+  display:grid;
+  grid-template-columns:repeat(10,16.8mm);
+  grid-auto-rows:16.8mm;
+  gap:2mm;
+}
+#sheets .paper-cell {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  border:1pt solid #000;
+  border-radius:.6mm;
+  color:#000;
+  background:#fff;
+  font-size:var(--paper-number-size,11.5pt);
+  font-weight:500;
+  font-variant-numeric:tabular-nums;
+  line-height:1.2;
+  text-align:center;
+}
+#sheets .paper-label { flex:none; white-space:pre; }
+#sheets .paper-prefix, #sheets .paper-number { display:inline; }
+#sheets.paper-stacked .paper-label { width:calc(100% - 5px); }
+#sheets.paper-stacked .paper-prefix {
+  display:block;
+  white-space:pre-wrap;
+  word-break:break-all;
+  overflow-wrap:anywhere;
+}
+#sheets .paper-cell[data-level="1"]  { background:#e11d1d; color:#fff; }
+#sheets .paper-cell[data-level="2"]  { background:#12a150; color:#fff; }
+#sheets .paper-cell[data-level="3"]  { background:#000;    color:#fff; }
+#sheets .paper-cell[data-level="4"]  { background:#ffd400; }
+#sheets .paper-cell[data-level="5"]  { background:#1d4ed8; color:#fff; }
+#sheets .paper-cell[data-level="6"]  { background:#7c3aed; color:#fff; }
+#sheets .paper-cell[data-level="7"]  { background:#e8590c; color:#fff; }
+#sheets .paper-cell[data-level="8"]  { background:#9ca3af; }
+#sheets .paper-cell[data-level="9"]  { background:#ff6fb5; }
+#sheets .paper-cell[data-level="10"] { background:#00c2d1; }
+#sheets .paper-cell[data-level="11"] { background:#a0522d; color:#fff; }
 
-  /* ===== 一叠 A4 纸 ===== */
-  #sheets {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 16px;
+/* 仅预览缩放。外层同步占据缩放后的高度，裁掉变换前的滚动区域。 */
+@media screen {
+  #sheets .page-wrap {
+    width:calc(210mm * var(--paper-scale,1));
+    height:calc(296mm * var(--paper-scale,1));
+    max-width:100%;
+    margin-inline:auto;
+    overflow:hidden;
+    box-shadow:0 2px 5px #16274310,0 8px 28px #16274312;
   }
-
-  /* 单张 A4 纸。注意：这里的尺寸必须与 JS 里的 LAYOUT 保持一致 */
-  .page {
-    width: 210mm;
-    height: 296mm;              /* 略小于 297mm，避免打印时溢出到空白页 */
-    flex: 0 0 auto;
-    background: #fff;
-    padding: 12mm;
-    display: flex;
-    flex-direction: column;
-    gap: 8mm;                   /* = LAYOUT.gapTitle */
-    box-shadow: 0 2px 18px rgba(0, 0, 0, .22);
-    overflow: hidden;
+  #sheets .page-wrap + .page-wrap { margin-top:20px; }
+  #sheets .page {
+    transform:scale(var(--paper-scale,1));
+    transform-origin:0 0;
   }
-
-  /* ===== 顶部大字号文本框：高度固定 = 100 格时的实际高度（78mm） ===== */
-  .title-box {
-    flex: 0 0 auto;
-    height: 78mm;                /* = LAYOUT.titleH */
-    border: 1.2pt solid #000;
-    border-radius: 1mm;
-    padding: 6mm 7mm;
-    font-size: 30pt;
-    line-height: 1.28;
-    font-weight: 700;
-    color: #000;
-    outline: none;
-    overflow: auto;
-    word-break: break-word;
-    white-space: pre-wrap;
+}
+@media print {
+  #sheets { width:auto; }
+  #sheets, #sheets * {
+    -webkit-print-color-adjust:exact !important;
+    print-color-adjust:exact !important;
   }
-  .title-box.empty::before {
-    content: attr(data-placeholder);
-    color: #b9c0c9;
-    font-weight: 400;
-  }
-
-  /* ===== 方格区：固定尺寸，每行 10 格 ===== */
-  .grid { display: flex; flex-direction: column; gap: 2mm; }
-  .row  { display: flex; gap: 2mm; break-inside: avoid; page-break-inside: avoid; }
-
-  .cell {
-    width: 16.8mm;              /* 固定格子边长，与 100 格时完全一致 */
-    height: 16.8mm;             /* = (210 - 24 - 9×2) ÷ 10 */
-    flex: 0 0 auto;
-    border: 1pt solid #000;
-    border-radius: .6mm;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #fff;
-    color: #000;                /* 数字为黑色 */
-    font-size: 11.5pt;
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-    cursor: pointer;
-    user-select: none;
-    -webkit-tap-highlight-color: transparent;
-    transition: background .06s linear, color .06s linear;
-  }
-
-  /* 左键循环：白 → 红 → 绿 → 黑 → 黄 → 蓝 → 白 */
-  .cell.lv1 { background: #e11d1d; color: #fff; }  /* 红 */
-  .cell.lv2 { background: #12a150; color: #fff; }  /* 绿 */
-  .cell.lv3 { background: #000;    color: #fff; }  /* 黑 */
-  .cell.lv4 { background: #ffd400; color: #000; }  /* 黄（黑字更清楚） */
-  .cell.lv5 { background: #1d4ed8; color: #fff; }  /* 蓝 */
-
-  /* 右键循环：白 → 紫 → 橙 → 灰 → 粉红 → 青 → 白 */
-  .cell.lv6  { background: #7c3aed; color: #fff; }  /* 紫 */
-  .cell.lv7  { background: #e8590c; color: #fff; }  /* 橙 */
-  .cell.lv8  { background: #9ca3af; color: #000; }  /* 灰（黑字更清楚） */
-  .cell.lv9  { background: #ff6fb5; color: #000; }  /* 粉红 */
-  .cell.lv10 { background: #00c2d1; color: #000; }  /* 青 */
-
-  /* 统一转换色：赭色（赭石 #a0522d） */
-  .cell.lv11 { background: #a0522d; color: #fff; }
-
-  /* ===== 屏幕上的工具条（打印时自动隐藏） ===== */
-  .toolbar {
-    position: fixed;
-    right: 18px;
-    bottom: 18px;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 10px;
-    max-width: calc(100vw - 36px);
-    background: rgba(255, 255, 255, .96);
-    border: 1px solid #d3d8e0;
-    border-radius: 12px;
-    padding: 8px 12px;
-    box-shadow: 0 6px 22px rgba(0, 0, 0, .16);
-    font-size: 13px;
-    color: #444;
-    z-index: 99;
-  }
-  .toolbar button {
-    font: inherit;
-    font-size: 14px;
-    padding: 8px 16px;
-    border-radius: 9px;
-    border: 1px solid #cfd5de;
-    background: #fff;
-    color: #222;
-    cursor: pointer;
-  }
-  .toolbar button:hover { background: #f3f6fa; }
-  .toolbar button.primary {
-    background: #111;
-    border-color: #111;
-    color: #fff;
-  }
-  .toolbar button.primary:hover { background: #333; }
-  .field {
-    display: flex; align-items: center; gap: 6px;
-    padding-right: 10px; border-right: 1px solid #e2e6ec;
-  }
-  .field input {
-    font: inherit; font-size: 14px;
-    padding: 7px 9px;
-    border: 1px solid #cfd5de; border-radius: 8px;
-    outline: none; color: #222;
-  }
-  .field input:focus { border-color: #111; box-shadow: 0 0 0 2px rgba(0,0,0,.08); }
-  #prefix   { width: 92px; }
-  #countInput { width: 72px; }
-  .count { font-variant-numeric: tabular-nums; }
-  .legend { display: flex; align-items: center; gap: 5px; }
-  .dot {
-    width: 11px; height: 11px; border-radius: 3px;
-    display: inline-block; margin-left: 4px;
-  }
-  .dot.lv1 { background: #e11d1d; }
-  .dot.lv2 { background: #12a150; }
-  .dot.lv3 { background: #000; }
-  .dot.lv4 { background: #ffd400; }
-  .dot.lv5 { background: #1d4ed8; }
-  .dot.lv6  { background: #7c3aed; }
-  .dot.lv7  { background: #e8590c; }
-  .dot.lv8  { background: #9ca3af; }
-  .dot.lv9  { background: #ff6fb5; }
-  .dot.lv10 { background: #00c2d1; }
-  .dot.lv11 { background: #a0522d; }
-  .legend .sep {
-    display: inline-block; width: 1px; height: 14px;
-    background: #e2e6ec; margin: 0 7px; font-style: normal;
-  }
-
-  /* ===== 屏幕上的轻提示 ===== */
-  .toast {
-    position: fixed; left: 50%; bottom: 88px;
-    transform: translateX(-50%);
-    background: rgba(17, 17, 17, .93);
-    color: #fff; font-size: 13px; line-height: 1.5;
-    padding: 9px 16px; border-radius: 10px;
-    max-width: 80vw; text-align: center;
-    opacity: 0; pointer-events: none;
-    transition: opacity .18s; z-index: 100;
-  }
-  .toast.show { opacity: 1; }
-
-  /* ===== 打印专用规则 ===== */
-  @media print {
-    body { background: #fff; padding: 0; }
-    /* 打印时改成块级流，浏览器分页最可靠：一张纸 = 一页 */
-    #sheets { zoom: 1 !important; display: block; }
-    .page {
-      box-shadow: none;
-      margin: 0;
-      height: 296mm;
-      overflow: hidden;
-      break-inside: avoid;
-      page-break-inside: avoid;
-    }
-    /* 每张纸单独占一页 */
-    .page:not(:last-child) {
-      break-after: page;
-      page-break-after: always;
-    }
-    .toolbar { display: none !important; }
-    .toast { display: none !important; }
-    .title-box { overflow: hidden; }
-    /* 让彩色底块与白字能真正打印出来 */
-    * {
-      -webkit-print-color-adjust: exact !important;
-      print-color-adjust: exact !important;
-    }
-    .cell.lv1 { background: #e11d1d !important; color: #fff !important; }
-    .cell.lv2 { background: #12a150 !important; color: #fff !important; }
-    .cell.lv3 { background: #000    !important; color: #fff !important; }
-    .cell.lv4 { background: #ffd400 !important; color: #000 !important; }
-    .cell.lv5 { background: #1d4ed8 !important; color: #fff !important; }
-    .cell.lv6  { background: #7c3aed !important; color: #fff !important; }
-    .cell.lv7  { background: #e8590c !important; color: #fff !important; }
-    .cell.lv8  { background: #9ca3af !important; color: #000 !important; }
-    .cell.lv9  { background: #ff6fb5 !important; color: #000 !important; }
-    .cell.lv10 { background: #00c2d1 !important; color: #000 !important; }
-    .cell.lv11 { background: #a0522d !important; color: #fff !important; }
-  }
+  #sheets .page-wrap { page-break-inside:avoid; break-inside:avoid; }
+  #sheets .page-wrap + .page-wrap { page-break-before:always; break-before:page; }
+}
 </style>
 </head>
 <body>
-
-  <div id="sheets">
-    <div class="page" id="firstSheet">
-      <div class="title-box empty" id="titleBox" contenteditable="true"
-           data-placeholder="在此输入标题或说明文字…（第一行文字将作为保存时的文件名）"></div>
+<header id="header">
+  <div class="bar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 36 36" aria-hidden="true">
+        <rect x="1" y="1" width="15" height="15" rx="4" fill="#117d70"/>
+        <rect x="20" y="1" width="15" height="15" rx="7.5" fill="#f4b249"/>
+        <rect x="1" y="20" width="15" height="15" rx="4" fill="#7ac9b5"/>
+        <rect x="20" y="20" width="15" height="15" rx="4" fill="#117d70"/>
+      </svg><h1>百格表</h1>
+      <span id="draft" title="本地草稿只保留在当前浏览器。如需备份或分享，请保存为 HTML 文件。"><svg class="ic icon-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 18A5.5 5.5 0 1 1 7 7.1a6.3 6.3 0 0 1 12 2.6 4.25 4.25 0 0 1-.4 8.3H17 M9 15l2.6 2.5L16 13"/></svg><span id="draftText">本机草稿</span></span>
+    </div>
+    <nav class="views" aria-label="切换视图">
+      <button id="editTab" aria-pressed="true"><svg class="ic icon-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>编辑</button><button id="previewTab" aria-pressed="false"><svg class="ic icon-page" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3q0-1 1-1h8l5 5v14q0 1-1 1H6q-1 0-1-1Z M13 2v6h6 M9 12h6m-6 4h5"/></svg>打印预览</button>
+    </nav>
+    <div class="bar-actions">
+      <button class="plain" id="newBtn" title="新建表格" aria-label="新建表格"><svg class="ic icon-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg><span>新建</span></button>
+      <button class="plain" id="openBtn" title="打开百格表文件" aria-label="打开百格表文件"><svg class="ic icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 18V5Q2.5 3.5 4 3.5H9l3 3h7q1 0 1 1V10 M2.5 19l2-8q.25-1 1.5-1h15q1.4 0 1 1.5l-2.2 8Q19.5 20.5 18 20.5H4q-2 0-1.5-1.5"/></svg><span>打开</span></button>
+      <div class="split">
+        <button id="saveBtn" title="保存为可编辑的 HTML 文件 (⌘ / Ctrl + S)" aria-label="保存文件"><svg class="ic icon-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 3h11L21 8.5v11q0 1.5-1.5 1.5h-15Q3 21 3 19.5v-15Q3 3 4.5 3 M7 3v6h8V3M7 21v-8h10v8"/></svg><span>保存</span></button>
+        <button id="moreSave" aria-label="其他保存选项" aria-expanded="false" title="其他保存选项"><svg class="ic icon-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div id="saveMenu" class="surface" hidden>
+          <button id="saveAs"><svg class="ic icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 8h11q1 0 1 1v11q0 1-1 1H9q-1 0-1-1V9q0-1 1-1z M4 16H3V3h13v1"/></svg>另存为 HTML</button>
+          <button id="saveJSON"><svg class="ic icon-downfile" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v4q0 2 2 2h12q2 0 2-2v-4 M12 3v12m-5-5 5 5 5-5"/></svg>导出 JSON 数据</button>
+          <button id="restore" hidden><svg class="ic icon-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 1 7M12 7v5l4 2"/></svg>恢复文件原稿</button>
+          <button id="oldDraft" hidden><svg class="ic icon-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 1 7M12 7v5l4 2"/></svg>导入旧版草稿</button>
+        </div>
+      </div>
+      <button class="primary" id="printBtn" title="打印或存为 PDF"><svg class="ic icon-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8V3h12v5M6 17H4q-2 0-2-2v-5q0-2 2-2h16q2 0 2 2v5q0 2-2 2h-2 M6 14h12v7H6z M17 11h1"/></svg><span>打印</span></button>
     </div>
   </div>
-
-  <div class="toolbar">
-    <label class="field">编号前缀
-      <input id="prefix" type="text" maxlength="8" placeholder="如 A-" autocomplete="off">
-    </label>
-    <label class="field">方格数
-      <input id="countInput" type="number" min="1" max="1000" step="1" value="100">
-    </label>
-    <span class="legend">
-      <i class="dot lv1"></i>红 <i class="dot lv2"></i>绿 <i class="dot lv3"></i>黑
-      <i class="dot lv4"></i>黄 <i class="dot lv5"></i>蓝
-      <em class="sep"></em>右键：
-      <i class="dot lv6"></i>紫 <i class="dot lv7"></i>橙 <i class="dot lv8"></i>灰
-      <i class="dot lv9"></i>粉红 <i class="dot lv10"></i>青
-      <em class="sep"></em><i class="dot lv11"></i>赭色
-    </span>
-    <span class="count">已标记 <b id="sumMarked">0</b>/<b id="sumTotal">100</b>
-      （左：<b id="c1">0</b>·<b id="c2">0</b>·<b id="c3">0</b>·<b id="c4">0</b>·<b id="c5">0</b>
-       右：<b id="c6">0</b>·<b id="c7">0</b>·<b id="c8">0</b>·<b id="c9">0</b>·<b id="c10">0</b>·赭：<b id="c11">0</b>）</span>
-    <button type="button" id="ochreBtn">选中变赭色</button>
-    <button type="button" id="clearBtn">清空</button>
-    <button type="button" id="saveBtn">保存文件</button>
-    <button type="button" id="openBtn">打开文件</button>
-    <button type="button" class="primary" id="printBtn">打印</button>
-    <input type="file" id="fileInput" accept=".html,.htm,.json,text/html,application/json" hidden>
+</header>
+<main id="editor">
+  <section class="surface paper" aria-label="百格表编辑">
+    <div class="row paper-top">
+      <label class="title-editor"><svg class="ic icon-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15 16.5 2.5a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L9 20l-6 1 1-6Z M14.5 4.5l5 5"/></svg><textarea rows="1" id="title" placeholder="添加标题或说明" aria-label="标题或说明" title="可换行，保存时用第一行作为文件名"></textarea></label>
+      <div class="toolbar">
+        <button class="icon" id="undo" title="撤销 (⌘ / Ctrl + Z)" aria-label="撤销"><svg class="ic icon-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5 3 10l5 5 M3 10h11a6 6 0 0 1 6 6v3"/></svg></button>
+        <button class="icon" id="redo" title="重做 (⌘ / Ctrl + Shift + Z)" aria-label="重做"><svg class="ic icon-redo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 5l5 5-5 5m5-5H10a6 6 0 0 0-6 6v3"/></svg></button>
+        <i></i>
+        <button class="icon" id="focus" title="专注模式" aria-label="专注模式" aria-pressed="false"><svg class="ic icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg><svg class="ic icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3v6H3m12-6v6h6m0 6h-6v6m-6 0v-6H3"/></svg></button>
+      </div>
+    </div>
+    <div id="pager" class="row" hidden>
+      <button id="prev" class="icon" title="上一组" aria-label="上一组"><svg class="ic icon-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <select id="group" aria-label="选择编号范围"></select>
+      <button id="next" class="icon" title="下一组" aria-label="下一组"><svg class="ic icon-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+    <div id="grid" role="group" aria-label="用方向键选择方格，空格或回车标记"></div>
+    <div class="row foot">
+      <span class="hint"><svg class="ic icon-mouse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9a7 7 0 0 1 14 0v6a7 7 0 0 1-14 0ZM12 6v4"/></svg><span id="hint"></span></span>
+      <span id="compactCount" aria-label="已标记格数"></span><button class="link" id="helpBtn" aria-label="操作帮助"><svg class="ic icon-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM9 9a3 3 0 1 1 5 2.2q-2 1.3-2 2.8M12 17h.01"/></svg><span>帮助</span></button>
+    </div>
+  </section>
+  <aside id="sidebar">
+    <section class="surface card tools">
+      <div class="row">
+        <h2><svg class="ic icon-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a10 10 0 0 0 0 20c2.2 0 2.6-1.7 1.6-3.2s-.4-3.6 2.1-3.6H17c3.2 0 5-2 5-4.8C22 6 17.8 2 12 2Z M6.7 12h.3m1.4-4H9m3.2-1.6h.6m3.1 2h.6"/></svg>标记工具</h2>
+        <button id="cycle" aria-pressed="true" title="切回原版的左右键循环换色"><svg class="ic icon-cycle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a9.3 9.3 0 0 1 16-3l2 3m0-5v5h-5M21 15a9.3 9.3 0 0 1-16 3l-2-3m0 5v-5h5"/></svg>循环换色</button>
+      </div>
+      <div id="colors" aria-label="选择画笔颜色"></div>
+      <div class="actions">
+        <button id="batchBtn" class="tint"><svg class="ic icon-wand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18 15 6l3 3L6 21Zm9-9 3 3M6 2v5M3.5 4.5h5M19 14v6m-3-3h6M20 2v2m-1-1h2"/></svg>批量标记</button>
+        <button id="convertBtn" title="把所有已标记的格子改为同一种颜色"><svg class="ic icon-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h17l-4-4M21 17H4l4 4"/></svg>统一换色</button>
+        <button id="clearBtn" title="清空标记，保留标题和编号"><svg class="ic icon-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 14q0 1 1 1h10q1 0 1-1l1-14M10 10v7m4-7v7"/></svg>清空</button>
+      </div>
+    </section>
+    <section class="surface card progress">
+      <div class="row"><h2><svg class="ic icon-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3a9 9 0 1 0 11 11H10Z M14 2v8h8a9 9 0 0 0-8-8Z"/></svg>标记进度</h2><button id="statsBtn" class="link">统计明细<svg class="ic icon-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
+      <div class="row metric"><div><b id="marked">0</b> / <span id="total">100</span> 格</div><strong id="percent">0%</strong></div>
+      <div id="track" role="progressbar" aria-label="已标记比例" aria-valuemin="0" aria-valuemax="100"></div>
+    </section>
+    <section class="surface card settings">
+      <div class="row"><h2><svg class="ic icon-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3m6 0h9M3 17h9m6 0h3M12 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>表格设置</h2><button class="link" id="formatBtn">更多设置<svg class="ic icon-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
+      <div class="three">
+        <label>方格数<input id="count" type="text" inputmode="numeric" title="可设 1 至 1000 格" autocomplete="off"></label>
+        <label>起始编号<input id="start" type="text" inputmode="numeric" title="可从 0 到 9999 开始编号" autocomplete="off"></label>
+        <label>编号前缀<input id="prefix" type="text" maxlength="8" placeholder="如 A-" autocomplete="off"></label>
+      </div>
+    </section>
+    <button id="mobilePreview"><svg class="ic icon-page" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3q0-1 1-1h8l5 5v14q0 1-1 1H6q-1 0-1-1Z M13 2v6h6 M9 12h6m-6 4h5"/></svg>打印预览与设置</button>
+  </aside>
+</main>
+<section id="preview" hidden aria-label="打印预览">
+  <div class="previewBar surface">
+    <button class="plain" id="back"><svg class="ic icon-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>返回编辑</button>
+    <div class="paper-options">
+      <select id="printHeading" aria-label="打印标题区"><option value="large">大标题框</option><option value="small">小标题框</option><option value="off">无标题框</option></select>
+      <select id="ink" aria-label="打印标记"><option value="color">彩色标记</option><option value="mono">黑白标记</option><option value="blank">不印标记</option></select>
+      <label><input type="checkbox" id="printNumbers">显示编号</label>
+      <label id="legendOption" title="在首页大标题框内列出各颜色的名称和格数"><input type="checkbox" id="printLegend">颜色图例</label>
+    </div>
+    <span id="pageCount"></span>
   </div>
-
-  <div class="toast" id="toast"></div>
-
+  <p id="paperWarning" hidden>标题超出打印区域，请缩短文字或选择大标题框。</p>
+  <div id="sheets"></div>
+</section>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="modal" aria-labelledby="dialogTitle">
+  <div class="row dialogHead"><h2 id="dialogTitle"></h2><button id="close" class="icon" aria-label="关闭"><svg class="ic icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
+  <form id="dialogForm">
+    <div id="dialogBody"></div>
+    <div id="dialogActions"><button type="button" id="cancel">取消</button><button id="accept" class="primary" type="submit">确定</button></div>
+  </form>
+</dialog>
+<template id="formatPanel">
+  <div class="formGrid">
+    <label>编号格式<select id="digits"><option value="0">正常编号</option><option value="2">补齐 2 位</option><option value="3">补齐 3 位</option><option value="4">补齐 4 位</option><option value="5">补齐 5 位</option></select></label>
+    <label>打印标题区<select id="heading"><option value="large">大标题框 · 78 mm</option><option value="small">小标题框 · 36 mm</option><option value="off">无标题框</option></select></label>
+  </div>
+  <label class="checkline"><input id="showNumbers" type="checkbox">显示格内编号</label>
+  <p class="note">隐藏编号后仍可按原编号批量标记。标题框只在第一页打印。</p>
+  <h3>颜色名称</h3>
+  <div id="rename"></div>
+  <p class="note">可以用颜色区分科目、任务或状态，例如把绿色改为「已完成」。</p>
+</template>
+<template id="batchPanel">
+  <label id="ruleLabel">选择范围<select id="rule">
+    <option value="list">指定编号或区间</option><option value="multiple">某个数的倍数</option>
+    <option value="step">等间隔</option><option value="odd">奇数</option><option value="even">偶数</option>
+    <option value="prime">质数</option><option value="row">整行</option><option value="column">整列</option>
+    <option value="random">随机抽取</option><option value="all">全部方格</option><option value="marked">已标记的方格</option>
+  </select></label>
+  <div id="params"></div>
+  <h3>标记颜色</h3><div id="mini"></div>
+  <div id="matches" aria-live="polite"></div>
+</template>
+<template id="helpPanel">
+  <div class="tips">
+    <h3>循环换色</h3>
+    <p>左键或轻点依次切换红、绿、黑、黄、蓝，再回到空白。右键或按住 Shift 点击可切换紫、橙、灰、粉红、青和空白。</p>
+    <h3>选择画笔</h3><p>选中颜色或橡皮后，按住拖动可连续涂色或擦除。一次拖动可以整笔撤销。手机上可在格子外侧上下滑动页面。</p>
+    <h3>键盘操作</h3><p>用方向键移动，空格或回车标记，删除键擦除。按 ⌘ 或 Ctrl 搭配 Z 撤销、Shift + Z 重做、S 保存。Esc 退出预览或专注模式。</p>
+    <h3>文件与打印</h3><p>本机草稿依赖浏览器存储。请用「保存」备份可继续编辑的 HTML 文件，文件名取自标题首行。可以打开旧版保存的 HTML 或 JSON 数据。</p>
+    <p>彩色打印时，可在大标题框里加上颜色图例。图例、黑白或不印标记只影响本次预览和打印。打印时请选择 A4、实际大小，关闭页眉页脚。需要彩色底纹时请启用背景图形。</p>
+  </div>
+</template>
 <script>
-  const KEY = 'a4-hundred-grid-v1';
-
-  /* 布局常量 —— 必须与 CSS 里的 .page / .cell 尺寸一致 */
-  const LAYOUT = {
-    sheetH: 296,   // 纸高 mm
-    pad: 12,       // 页边距 mm
-    gapTitle: 8,   // 标题框与方格区的间距 mm
-    titleH: 78,    // 标题框固定高度 mm（= 100 个方格时的实际高度）
-    cell: 16.8,    // 格子边长 mm（固定不变）
-    gap: 2,        // 格子间距 mm
-    cols: 10       // 每行格子数
-  };
-  const MAXCOUNT = 1000;
-
-  const sheetsEl = document.getElementById('sheets');
-  const titleBox = document.getElementById('titleBox');
-  const prefixEl = document.getElementById('prefix');
-  const countInput = document.getElementById('countInput');
-  const sumMarkedEl = document.getElementById('sumMarked');
-  const sumTotalEl  = document.getElementById('sumTotal');
-  /* 各颜色的格子数：[1]=红 … [5]=蓝（左键），[6]=紫 … [10]=青（右键），[11]=赭色（统一转换） */
-  const tallyEls = [null].concat(
-    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(k => document.getElementById('c' + k))
-  );
-  const saveBtn   = document.getElementById('saveBtn');
-  const openBtn   = document.getElementById('openBtn');
-  const fileInput = document.getElementById('fileInput');
-
-  /* ---------- 状态：0=空白；左键 1=红 2=绿 3=黑 4=黄 5=蓝；右键 6=紫 7=橙 8=灰 9=粉红 10=青；11=赭色 ---------- */
-  let cellCount = 100;
-  let levels = new Array(100).fill(0);
-  let cells = [];
-
-  /* ---------- 计算每张纸能放几行 ---------- */
-  function rowsPerSheet(withTitle) {
-    const inner = LAYOUT.sheetH - LAYOUT.pad * 2;
-    const avail = withTitle ? inner - LAYOUT.titleH - LAYOUT.gapTitle : inner;
-    // k 行占高 = k*cell + (k-1)*gap <= avail
-    return Math.max(1, Math.floor((avail + LAYOUT.gap) / (LAYOUT.cell + LAYOUT.gap) + 1e-9));
+(()=>{
+'use strict';
+const Files = (() => {
+  const defaults = Object.freeze(['空白','红','绿','黑','黄','蓝','紫','橙','灰','粉红','青','赭色']);
+  const formatError = () => new Error('未找到百格表数据，请选择保存过的百格表 HTML 或 JSON 文件。');
+  const htmlName = name => /\.html?$/i.test(name);
+  const plain = text => typeof text === 'string'
+    ? text.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '') : '';
+  const short = text => Array.from(plain(text).replace(/[\r\n\t]/g, '')).slice(0,8).join('');
+  function number(value, fallback){
+    if (typeof value === 'string' && value.trim()) value = Number(value);
+    return Number.isFinite(value) ? value : fallback;
   }
-  function planRows(totalRows) {
-    const plan = [];
-    let left = totalRows;
-    let first = true;
-    while (left > 0) {
-      const k = Math.min(left, rowsPerSheet(first));
-      plan.push(k);
-      left -= k;
-      first = false;
+  function integer(value, min, max, fallback){
+    return Math.min(max, Math.max(min, Math.round(number(value,fallback))));
+  }
+
+  // 旧版标题是 contenteditable 的 HTML。只读文字和分行，不把导入的标签交给页面。
+  const entities = {amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' ',ensp:'\u2002',emsp:'\u2003',
+    copy:'©',reg:'®',ndash:'–',mdash:'—',hellip:'…',times:'×',divide:'÷',middot:'·',bull:'•'};
+  function entity(token,code){
+    if (code[0] === '#'){
+      const n = code[1].toLowerCase() === 'x' ? parseInt(code.slice(2),16) : Number(code.slice(1));
+      return n > 0 && n <= 0x10ffff && !(n >= 0xd800 && n <= 0xdfff) ? String.fromCodePoint(n) : '�';
     }
-    return plan.length ? plan : [0];
+    if (Object.prototype.hasOwnProperty.call(entities,code)) return entities[code];
+    if (typeof document === 'undefined') return token;
+    const decoder = document.createElement('textarea');
+    decoder.innerHTML = token; // 这里只可能是单个 &名称;，不接收标签或属性。
+    return decoder.value;
   }
-
-  /* ---------- 按当前数量重建所有纸面与方格 ---------- */
-  function buildLayout() {
-    sheetsEl.innerHTML = '';      // 标题框会被暂时摘下，随后挂回第 1 张纸
-    const totalRows = Math.ceil(cellCount / LAYOUT.cols);
-    const plan = planRows(totalRows);
-    let idx = 0;
-
-    plan.forEach((rowCount, sheetIndex) => {
-      const sheet = document.createElement('div');
-      sheet.className = 'page';
-      sheet.dataset.sheet = sheetIndex + 1;
-      if (sheetIndex === 0) sheet.appendChild(titleBox);   // 只有第 1 张纸带标题框
-
-      const grid = document.createElement('div');
-      grid.className = 'grid';
-
-      for (let r = 0; r < rowCount; r++) {
-        const row = document.createElement('div');
-        row.className = 'row';
-        for (let c = 0; c < LAYOUT.cols && idx < cellCount; c++, idx++) {
-          const cell = document.createElement('div');
-          cell.className = 'cell';
-          cell.dataset.index = idx;
-          cell.setAttribute('role', 'button');
-          row.appendChild(cell);
-        }
-        grid.appendChild(row);
+  function legacyText(html){
+    const source = plain(html).replace(/<!--[\s\S]*?-->/g, '')
+      .replace(/<(script|style|iframe|template|noscript|object|head)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '');
+    const block = /^(div|p|li|ul|ol|h[1-6]|section|blockquote|header|footer|article|pre|tr|hr)$/;
+    const tag = /<\/?([a-z][\w:-]*)\b(?:[^<>"']|"[^"]*"|'[^']*')*>/gi;
+    const lines = [];
+    let pos = 0, line = '', match;
+    while ((match = tag.exec(source))){
+      line += source.slice(pos,match.index);
+      const name = match[1].toLowerCase();
+      if (name === 'br' || (block.test(name) && line)){
+        lines.push(line);
+        line = '';
       }
-      sheet.appendChild(grid);
-      sheetsEl.appendChild(sheet);
-    });
-  }
-
-  /* ---------- 方格文字：前缀 + 编号（前缀过长时自动缩小字号） ---------- */
-  function updateLabels() {
-    const p = prefixEl.value;
-    cells.forEach((c, i) => {
-      const label = p + (i + 1);
-      c.textContent = label;
-      const len = label.length;
-      c.style.fontSize = len <= 3 ? '' : (len <= 4 ? '9.5pt' : (len <= 5 ? '7.5pt' : '6pt'));
-    });
-  }
-
-  /* ---------- 重绘颜色与计数 ---------- */
-  const LV_CLASS = ['', 'lv1', 'lv2', 'lv3', 'lv4', 'lv5', 'lv6', 'lv7', 'lv8', 'lv9', 'lv10', 'lv11'];
-  const LV_MAX = 11;   // 最大状态值
-
-  function render() {
-    const tally = new Array(LV_MAX + 1).fill(0);   // 下标 = 状态值
-    cells.forEach((c, i) => {
-      const lv = levels[i] || 0;
-      for (let k = 1; k <= LV_MAX; k++) c.classList.toggle(LV_CLASS[k], lv === k);
-      c.dataset.level = lv;
-      c.setAttribute('aria-pressed', lv ? 'true' : 'false');
-      tally[lv]++;
-    });
-    sumMarkedEl.textContent = cellCount - tally[0];
-    sumTotalEl.textContent = cellCount;
-    for (let k = 1; k <= LV_MAX; k++) tallyEls[k].textContent = tally[k];
-  }
-
-  /* ---------- 改变方格数量（默认保留原有标记，多余的截断） ---------- */
-  function setCount(n, keepMarks) {
-    n = Math.round(Number(n));
-    if (!isFinite(n)) return;
-    n = Math.max(1, Math.min(MAXCOUNT, n));
-    if (keepMarks === undefined) keepMarks = true;
-
-    const old = levels, oldCount = cellCount;
-    cellCount = n;
-    levels = new Array(n).fill(0);
-    if (keepMarks) {
-      for (let i = 0; i < Math.min(n, oldCount); i++) levels[i] = old[i] || 0;
+      pos = tag.lastIndex;
     }
-    buildLayout();
-    cells = Array.from(sheetsEl.querySelectorAll('.cell'));
-    updateLabels();
-    render();
-    if (countInput.value !== String(n)) countInput.value = n;
+    line += source.slice(pos);
+    if (line) lines.push(line);
+    return plain(lines.join('\n').replace(/&(#(?:x[0-9a-f]+|\d+)|[a-z][a-z0-9]{1,31});/gi, entity));
   }
 
-  /* ---------- 状态存取 ---------- */
-  function stateObj() {
+  function normalize(obj){
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) throw formatError();
+    const hasLevels = Array.isArray(obj.levels), hasMarks = Array.isArray(obj.marked);
+    if (!hasLevels && !hasMarks) throw formatError();
+    const version = number(obj.v, obj.v == null ? (hasLevels ? 2 : 1) : -1);
+    if (![1,2,3].includes(version)) throw new Error('暂不支持此版本的百格表，请用对应版本打开。');
+    const marked = hasLevels ? [] : obj.marked;
+    let inferred = hasLevels ? obj.levels.length : 100;
+    const indices = new Set();
+    for (const item of marked){
+      const i = number(item,-1);
+      if (!Number.isInteger(i) || i < 0 || i >= 1000) continue;
+      indices.add(i);
+      inferred = Math.max(inferred,i+1);
+    }
+    const count = integer(obj.count,1,1000,inferred);
+    const levels = Array.from({length:count},(_,i) => {
+      if (!hasLevels) return indices.has(i) ? 3 : 0;
+      const v = number(obj.levels[i],0);
+      return Number.isInteger(v) && v >= 0 && v <= 11 ? v : 0;
+    });
+    const names = defaults.map((original,i) =>
+      i && Array.isArray(obj.names) ? short(plain(obj.names[i]).trim()) || original : original);
+    const savedAt = number(obj.savedAt,0);
     return {
-      v: 2,
-      count: cellCount,
-      levels: levels,
-      title: titleBox.innerHTML,
-      prefix: prefixEl.value,
-      savedAt: Date.now()
+      v:3, title:version < 3 ? legacyText(obj.title) : plain(obj.title),
+      count, start:integer(obj.start,0,9999,1), prefix:short(obj.prefix), levels,
+      digits:integer(obj.digits,0,5,0),
+      heading:['large','small','off'].includes(obj.heading) ? obj.heading : 'large',
+      showNumbers:typeof obj.showNumbers === 'boolean' ? obj.showNumbers : true,
+      names, savedAt:Number.isSafeInteger(savedAt) && savedAt >= 0 ? savedAt : 0
     };
   }
 
-  function applyState(data) {
-    if (!data) return false;
-    const hasLevels = Array.isArray(data.levels) || Array.isArray(data.marked);
-    if (!hasLevels) return false;
-
-    let n = Number(data.count);
-    if (!(n >= 1 && n <= MAXCOUNT)) {
-      n = Array.isArray(data.levels) ? data.levels.length
-        : (Array.isArray(data.marked) ? Math.max.apply(null, data.marked.concat([99])) + 1 : 100);
-    }
-    setCount(n, false);                    // 先重建方格，再灌入颜色
-    levels.fill(0);
-    if (Array.isArray(data.levels)) {
-      for (let i = 0; i < Math.min(cellCount, data.levels.length); i++) {
-        const lv = Number(data.levels[i]) || 0;
-        levels[i] = (lv >= 0 && lv <= 11) ? lv : 0;
+  // 读取数据块，不加载文档、图片、样式或可执行脚本。支持旧文件的属性顺序与引号。
+  function stateBlock(html){
+    const script = /(<script(?=[\s>])((?:[^>"']|"[^"]*"|'[^']*')*)>)([\s\S]*?)<\/script\s*>/gi;
+    let m;
+    while ((m = script.exec(html))){
+      if (/\sid\s*=\s*(?:"embedded-state"|'embedded-state'|embedded-state)(?=\s|$)/i.test(m[2])){
+        const begin = m.index + m[1].length;
+        return {begin, end:begin + m[3].length, text:m[3], attrs:m[2]};
       }
-    } else {
-      // 兼容最早期版本（只有黑白两态）：已标记的按“黑”恢复
-      data.marked.forEach(i => { if (i >= 0 && i < cellCount) levels[i] = 3; });
     }
-    if (typeof data.title === 'string') titleBox.innerHTML = data.title;
-    if (typeof data.prefix === 'string') prefixEl.value = data.prefix;
-    return true;
+    return null;
   }
-
-  function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(stateObj())); }
-    catch (e) { /* 隐私模式下忽略 */ }
-  }
-
-  /* 读取“保存文件”里内嵌的状态（在 <head> 里的 #embedded-state） */
-  function readEmbedded() {
-    const el = document.getElementById('embedded-state');
-    if (!el) return null;
-    try { return JSON.parse(el.textContent); } catch (e) { return null; }
-  }
-
-  function load() {
-    let local = null;
-    try { local = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { local = null; }
-    const emb = readEmbedded();
-    // 打开保存的文件时以文件里的状态为准；但本地更新的编辑不能被旧文件覆盖
-    const useEmb = !!emb && (!local || (emb.savedAt || 0) >= (local.savedAt || 0));
-    applyState(useEmb ? emb : local);
-  }
-
-  /* ---------- 左键点击：白 → 红 → 绿 → 黑 → 黄 → 蓝 → 白（与之前完全一致） ---------- */
-  sheetsEl.addEventListener('click', (e) => {
-    if (typeof e.button === 'number' && e.button !== 0) return;   // 只响应左键
-    const cell = e.target.closest('.cell');
-    if (!cell) return;
-    const i = Number(cell.dataset.index);
-    if (!(i >= 0 && i < cellCount)) return;
-    const cur = levels[i] || 0;
-    const L = (cur >= 1 && cur <= 5) ? cur : 0;   // 若是右键留下的颜色，则从「红」重新开始
-    levels[i] = (L + 1) % 6;                      // 0=白，1-5=红绿黑黄蓝
-    render();
-    save();
-  });
-
-  /* ---------- 右键点击 1、2、3、4、5 次，依次变紫、橙、灰、粉红、青；第 6 次回白 ---------- */
-  sheetsEl.addEventListener('contextmenu', (e) => {
-    const cell = e.target.closest('.cell');
-    if (!cell) return;
-    e.preventDefault();                           // 屏蔽浏览器右键菜单
-    const i = Number(cell.dataset.index);
-    if (!(i >= 0 && i < cellCount)) return;
-    const cur = levels[i] || 0;
-    const R = (cur >= 6 && cur <= 10) ? cur - 5 : 0;   // 0..5
-    const next = (R + 1) % 6;                          // 第 6 次回到白
-    levels[i] = next === 0 ? 0 : next + 5;             // 6=紫 7=橙 8=灰 9=粉红 10=青
-    render();
-    save();
-  });
-
-  /* ---------- 中键 / 侧键点方格：颜色同样不变 ---------- */
-  sheetsEl.addEventListener('auxclick', (e) => {
-    if (e.target.closest('.cell')) e.preventDefault();
-  });
-
-  /* ---------- 文本框：占位提示 + 自动保存 ---------- */
-  function syncTitle() {
-    titleBox.classList.toggle('empty', titleBox.textContent.trim() === '');
-  }
-  titleBox.addEventListener('input', () => { syncTitle(); save(); });
-  titleBox.addEventListener('blur', syncTitle);
-
-  /* ---------- 编号前缀 ---------- */
-  prefixEl.addEventListener('input', () => { updateLabels(); save(); });
-
-  /* ---------- 方格数输入 ---------- */
-  countInput.addEventListener('input', () => {
-    const n = Math.round(Number(countInput.value));
-    if (isFinite(n) && n >= 1 && n <= MAXCOUNT && n !== cellCount) {
-      setCount(n);
-      save();
+  function parse(text){
+    if (typeof text !== 'string' || !text.trim()) throw formatError();
+    let source = text.trim();
+    if (source.startsWith('<')){
+      const block = stateBlock(source);
+      if (!block || !block.text.trim()) throw formatError();
+      source = block.text.trim();
     }
-  });
-  countInput.addEventListener('blur', () => {
-    const n = Math.round(Number(countInput.value));
-    if (!isFinite(n) || n < 1 || n > MAXCOUNT) countInput.value = cellCount;
-  });
+    let data;
+    try { data = JSON.parse(source); }
+    catch { throw new Error('百格表数据不完整或格式有误，请检查文件。'); }
+    return normalize(data);
+  }
+  function pack(data,cleanHTML){
+    const block = typeof cleanHTML === 'string' && stateBlock(cleanHTML);
+    if (!block || !/\stype\s*=\s*(?:"application\/json"|'application\/json'|application\/json)(?=\s|$)/i.test(block.attrs))
+      throw new Error('页面缺少百格表数据区，无法保存。');
+    const json = JSON.stringify(normalize(data)).replace(/</g, '\\u003c');
+    return cleanHTML.slice(0,block.begin) + json + cleanHTML.slice(block.end);
+  }
 
-  /* ---------- 按钮 ---------- */
-  document.getElementById('printBtn').addEventListener('click', () => {
-    fitScreen(1);            // 打印前还原为真实 A4 尺寸
-    window.print();
-  });
-
-  document.getElementById('clearBtn').addEventListener('click', () => {
-    if (!levels.some(v => v > 0) && !titleBox.textContent.trim()) return;
-    if (confirm('确定要清空所有已标记的方格和文本框内容吗？')) {
-      levels.fill(0);
-      titleBox.innerHTML = '';
-      syncTitle();
-      render();
-      save();
+  const htmlType = {description:'百格表网页', accept:{'text/html':['.html','.htm']}};
+  const jsonType = {description:'百格表数据', accept:{'application/json':['.json']}};
+  function inputFile(){
+    return new Promise((resolve,reject) => {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = '.html,.htm,.json,text/html,application/json';
+      input.hidden = true;
+      let timer;
+      function finish(){
+        clearTimeout(timer);
+        window.removeEventListener('focus',onFocus);
+        const file = input.files?.[0] || null;
+        input.remove();
+        resolve(file);
+      }
+      // 较老浏览器没有 cancel 事件，文件对话框关闭时焦点会回到窗口。
+      function onFocus(){ timer = setTimeout(finish,700); }
+      input.addEventListener('change',finish,{once:true});
+      input.addEventListener('cancel',finish,{once:true});
+      if (!('oncancel' in input)) window.addEventListener('focus',onFocus,{once:true});
+      try { document.body.appendChild(input); input.click(); }
+      catch {
+        window.removeEventListener('focus',onFocus);
+        input.remove();
+        reject(new Error('无法打开文件选择器，请换用其他浏览器。'));
+      }
+    });
+  }
+  async function readText(file){
+    if (typeof file.text === 'function') return file.text();
+    return new Promise((resolve,reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reader.onabort = () => reject(reader.error);
+      reader.readAsText(file,'utf-8');
+    });
+  }
+  async function open(){
+    let handle = null;
+    if (typeof window.showOpenFilePicker === 'function'){
+      try {
+        [handle] = await window.showOpenFilePicker({multiple:false,types:[htmlType,jsonType]});
+        if (!handle) return null;
+      } catch (e){ if (e.name === 'AbortError') return null; }
     }
-  });
-
-  /* ---------- 一键把所有已选中的方格变成赭色 ---------- */
-  document.getElementById('ochreBtn').addEventListener('click', () => {
-    let n = 0;
-    for (let i = 0; i < cellCount; i++) if (levels[i] > 0) n++;
-    if (!n) { toast('还没有选中任何方格'); return; }
-    if (!confirm('把所有已选中的 ' + n + ' 个方格都改成赭色？\n（原本的红/绿/黑/黄/蓝/紫/橙/灰/粉红/青都会被覆盖）')) return;
-    for (let i = 0; i < cellCount; i++) if (levels[i] > 0) levels[i] = 11;
-    render();
-    save();
-    toast('已把 ' + n + ' 个方格改成赭色');
-  });
-
-  /* ---------- 保存文件：文件名 = 文本框里的第一行文字 ---------- */
-  /* 取“逻辑第一行”（只看硬回车/段落，不受自动换行影响） */
-  function firstLineOfTitle() {
-    let h = titleBox.innerHTML;
-    h = h.replace(/<br\s*\/?>/gi, '\n')
-         .replace(/<\/(div|p|li|h[1-6]|section)>/gi, '\n')
-         .replace(/<[^>]*>/g, '');
-    h = h.replace(/&nbsp;/g, ' ')
-         .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-         .replace(/&quot;/g, '"').replace(/&#39;/g, "'")
-         .replace(/&amp;/g, '&');
-    const line = h.split('\n').map(s => s.trim()).find(s => s.length > 0);
-    return line || '';
-  }
-
-  function saveFileName() {
-    let name = firstLineOfTitle()
-      .replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_')   // 去掉文件名非法字符
-      .replace(/\s+/g, ' ')
-      .replace(/\.(html?|json)$/i, '')
-      .slice(0, 60)
-      .trim()
-      .replace(/^\.+/, '');
-    if (!name) name = '百格表';
-    return name + '.html';
-  }
-
-  /* ---------- 把当前状态打包成一份可独立打开的完整 HTML ---------- */
-  function buildSaveHtml() {
-    /* 把状态内嵌进页面，再序列化成完整的 HTML ——
-       保存下来的文件双击即可打开，并且能继续编辑、再次保存 */
-    const old = document.getElementById('embedded-state');
-    if (old) old.remove();
-    const st = document.createElement('script');
-    st.type = 'application/json';
-    st.id = 'embedded-state';
-    st.textContent = JSON.stringify(stateObj()).replace(/</g, '\\u003c');
-    document.head.appendChild(st);
-
-    const zoomBackup = sheetsEl.style.zoom;
-    sheetsEl.style.zoom = '';             // 存成真实 A4 尺寸，不带屏幕缩放
-    const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-    sheetsEl.style.zoom = zoomBackup;
-    st.remove();
-    return html;
-  }
-
-  /* ---------- 轻提示 ---------- */
-  const toastEl = document.getElementById('toast');
-  let toastTimer = 0;
-  function toast(msg) {
-    toastEl.textContent = msg;
-    toastEl.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 4200);
-  }
-
-  /* ---------- 回退方案：普通下载（进浏览器默认下载目录） ---------- */
-  function downloadBlob(html, name) {
-    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = name;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 3000);
-  }
-
-  /* ---------- 当前文件句柄：打开过的文件 / 上次保存到的文件 ---------- */
-  let currentFileHandle = null;
-  let currentFileName = '';       // 显示用
-
-  /* 文件写入权限（需用户点击触发） */
-  async function ensureFilePermission(fh) {
-    if (!fh || !fh.queryPermission) return false;
-    const opts = { mode: 'readwrite' };
+    let file, text;
     try {
-      if (await fh.queryPermission(opts) === 'granted') return true;
-      if (await fh.requestPermission(opts) === 'granted') return true;
-    } catch (e) { /* 忽略 */ }
-    return false;
+      file = handle ? await handle.getFile() : await inputFile();
+      if (!file) return null;
+      text = await readText(file);
+    } catch { throw new Error('无法读取文件，请确认文件存在且允许访问。'); }
+    const data = parse(text);
+    const name = file.name || handle?.name || '';
+    // JSON 只用于导入。扩展名或内容不符合 HTML 时不保留可写句柄。
+    if (!htmlName(name) || !text.trimStart().startsWith('<')) handle = null;
+    // 老版的标题可能有样式，首次迁移时让使用者选择保存位置。
+    if (handle && JSON.parse(stateBlock(text).text.trim()).v !== 3) handle = null;
+    return {data,handle,name};
   }
 
-  async function writeToFileHandle(fh, html) {
-    const w = await fh.createWritable();
-    await w.write(new Blob([html], { type: 'text/html;charset=utf-8' }));
-    await w.close();
+  function filename(title){
+    const first = plain(title).split('\n').find(line => line.trim()) || '';
+    const stem = first.trim().replace(/[\\/:*?"<>|]/g,'_').replace(/\s+/g,' ')
+      .replace(/\.(html?|json)$/i,'').replace(/^\.+/,'');
+    let base = Array.from(stem).slice(0,60).join('').replace(/[. ]+$/,'');
+    if (/^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(base)) base = '_' + base;
+    return (base || '百格表') + '.html';
   }
-
-  function rememberFile(fh) {
-    if (!fh) return;
-    currentFileHandle = fh;
-    currentFileName = fh.name || '';
-    saveBtn.title = currentFileName
-      ? '保存文件时会直接写回「' + currentFileName + '」所在的文件夹'
-      : '';
+  async function writable(handle){
+    if (!handle.queryPermission) return true;
+    const opts = {mode:'readwrite'};
+    if (await handle.queryPermission(opts) === 'granted') return true;
+    return await handle.requestPermission?.(opts) === 'granted';
   }
-
-  /* 支持 File System Access 的浏览器可以记住文件位置，否则提示用户 */
-  const CAN_PICK_SAVE = typeof window.showSaveFilePicker === 'function';
-  const CAN_PICK_OPEN = typeof window.showOpenFilePicker === 'function';
-
-
-  /* ---------- 保存文件 ---------- */
-  async function doSave(html, name) {
-    /* 1) 已经有文件句柄（刚打开的文件 / 上次保存到的文件）且文件名没变
-          → 直接写回原处，也就是「打开文件的那个文件夹」 */
-    if (currentFileHandle) {
-      try {
-        if ((!currentFileName || currentFileName === name) && await ensureFilePermission(currentFileHandle)) {
-          await writeToFileHandle(currentFileHandle, html);
-          toast('已保存：' + currentFileHandle.name + '（与原文件同一个位置）');
-          return;
-        }
-      } catch (e) { currentFileHandle = null; currentFileName = ''; }
+  async function write(handle,blob){
+    const stream = await handle.createWritable();
+    try { await stream.write(blob); await stream.close(); }
+    catch (e){
+      try { await stream.abort(); } catch {}
+      throw e;
     }
-
-    /* 2) 没有句柄，或文件名已变 → 让用户选择保存位置 */
-    if (CAN_PICK_SAVE) {
+    return {handle,name:handle.name,download:false};
+  }
+  function download(blob,name){
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    try {
+      link.href = url;
+      link.download = name;
+      document.body.appendChild(link);
+      link.click();
+    } finally {
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url),5000);
+    }
+    return {handle:null,name,download:true};
+  }
+  async function save(data, cleanHTML, handle = null, as = false){
+    const html = pack(data,cleanHTML);
+    const blob = new Blob([html],{type:'text/html;charset=utf-8'});
+    const name = filename(data.title);
+    const sameName = handle && htmlName(handle.name) && handle.name.replace(/\.html?$/i,'.html') === name;
+    if (!as && sameName){
+      try { if (await writable(handle)) return await write(handle,blob); }
+      catch (e){ if (e.name === 'AbortError') return null; }
+    }
+    if (typeof window.showSaveFilePicker === 'function'){
+      let chosen;
       try {
-        const fh = await window.showSaveFilePicker({
-          suggestedName: name,
-          types: [{ description: 'HTML 文件', accept: { 'text/html': ['.html'] } }]
-        });
-        await writeToFileHandle(fh, html);
-        rememberFile(fh);
-        toast('已保存：' + fh.name);
-        return;
-      } catch (e) {
-        if (e && e.name === 'AbortError') return;      // 用户取消
-        /* 其它错误 → 退回下载 */
+        chosen = await window.showSaveFilePicker({suggestedName:name,types:[htmlType],excludeAcceptAllOption:true});
+        if (!chosen) return null;
+      } catch (e){ if (e.name === 'AbortError') return null; }
+      if (chosen){
+        if (!htmlName(chosen.name)) throw new Error('请选择以 .html 或 .htm 结尾的文件名，原文件未改动。');
+        try { return await write(chosen,blob); }
+        catch (e){ if (e.name === 'AbortError') return null; }
       }
     }
+    try { return download(blob,name); }
+    catch { throw new Error('保存未完成，请检查浏览器的下载权限。'); }
+  }
+  return {parse,open,save,pack,defaults};
+})();
 
-    /* 3) 普通下载：文件会进浏览器默认下载目录 */
-    downloadBlob(html, name);
-    toast('已将 ' + name + ' 下载到浏览器默认下载目录\n（此浏览器不支持选择保存位置）');
+// 批量标记只返回索引。编号按纸面数值匹配，行列按完整的十列网格计算，跨页不重置。
+const Batch = (() => {
+  const cols = 10;
+  const digits = text => text.replace(/[０-９]/g, c => String(c.charCodeAt(0) - 0xff10));
+
+  function integer(value, name, min = 1, max = Number.MAX_SAFE_INTEGER) {
+    if (typeof value === 'string') {
+      const text = digits(value.trim());
+      value = /^\d+$/.test(text) ? Number(text) : NaN;
+    }
+    if (!Number.isSafeInteger(value) || value < min || value > max) {
+      if (max === Number.MAX_SAFE_INTEGER) throw new Error(name + '须为正整数');
+      if (min === max) throw new Error(name + '只能填 ' + min);
+      throw new Error(name + '须为 ' + min + ' 至 ' + max + ' 的整数');
+    }
+    return value;
   }
 
-  saveBtn.addEventListener('click', async () => {
-    save();
-    const html = buildSaveHtml();
-    await doSave(html, saveFileName());
-  });
-
-  /* ---------- 打开文件：把之前保存的状态读回来 ---------- */
-  /* 返回 true 表示读取成功（并已应用到界面） */
-  function applyText(text) {
-    let data = null;
-    const m = text.match(/<script[^>]*id="embedded-state"[^>]*>([\s\S]*?)<\/script>/i);
-    if (m) { try { data = JSON.parse(m[1]); } catch (e) { data = null; } }
-    if (!data) { try { data = JSON.parse(text); } catch (e) { data = null; } }
-    if (!data || !applyState(data)) {
-      alert('没能在该文件里找到可读的状态数据。\n请选择由本程序“保存文件”生成的文件。');
-      return false;
+  function fromList(input, start, count) {
+    if (typeof input === 'number') input = String(input);
+    if (typeof input !== 'string' || !input.trim()) throw new Error('请输入编号或编号区间');
+    const text = digits(input.trim());
+    const item = /(\d+)(?:[ \t　]*[-~﹣－−–—―～至到][ \t　]*(\d+))?/y;
+    const separator = /(?:\s*[,，、;；]\s*|\s+)/y;
+    const last = start + count - 1;
+    const invalid = () => new Error('请用逗号分隔编号和区间，不要填写前缀');
+    // 每段只登记开始与结束位置，重叠区间、重复编号只计一次。
+    const changes = new Int32Array(count + 1);
+    let pos = 0;
+    while (pos < text.length) {
+      item.lastIndex = pos;
+      const match = item.exec(text);
+      if (!match) throw invalid();
+      const a = integer(match[1], '编号', start, last);
+      const b = match[2] === undefined ? a : integer(match[2], '编号', start, last);
+      if (a > b) throw new Error('区间请从小到大填写');
+      changes[a - start]++;
+      changes[b - start + 1]--;
+      if (item.lastIndex === text.length) break;
+      separator.lastIndex = item.lastIndex;
+      if (!separator.test(text) || separator.lastIndex === text.length) throw invalid();
+      pos = separator.lastIndex;
     }
-    updateLabels();
-    syncTitle();
-    render();
-    save();
+    const result = [];
+    let active = 0;
+    for (let i = 0; i < count; i++) {
+      active += changes[i];
+      if (active) result.push(i);
+    }
+    return result;
+  }
+
+  function prime(n) {
+    if (n < 2) return false;
+    if (n % 2 === 0) return n === 2;
+    for (let d = 3; d * d <= n; d += 2) if (n % d === 0) return false;
     return true;
   }
 
-  openBtn.addEventListener('click', async () => {
-    /* 优先用文件选择器：能拿到文件句柄，之后“保存文件”就直接写回同一位置 */
-    if (CAN_PICK_OPEN) {
-      try {
-        const [fh] = await window.showOpenFilePicker({
-          types: [
-            { description: '百格表文件', accept: { 'text/html': ['.html', '.htm'] } },
-            { description: '状态文件', accept: { 'application/json': ['.json'] } }
-          ]
-        });
-        const file = await fh.getFile();
-        const text = await file.text();
-        if (applyText(text)) {
-          rememberFile(fh);
-          toast('已打开：' + fh.name + '\n之后“保存文件”会写回同一个文件夹');
+  function indices(kind, params, start, count) {
+    start = integer(start, '起始编号', 0, 9999);
+    count = integer(count, '方格数', 1, 1000);
+    const p = params || {};
+    if (kind === 'list') return fromList(p.text, start, count);
+    const cells = Array.from({length:count}, (_, i) => i);
+    switch (kind) {
+      case 'all': return cells;
+      case 'odd': return cells.filter(i => (start + i) % 2 === 1);
+      case 'even': return cells.filter(i => (start + i) % 2 === 0);
+      case 'prime': return cells.filter(i => prime(start + i));
+      case 'multiple': {
+        const divisor = integer(p.n, '倍数规则中的数');
+        return cells.filter(i => (start + i) % divisor === 0);
+      }
+      case 'step': {
+        const first = integer(p.first, '首项编号', start, start + count - 1) - start;
+        const step = integer(p.step, '公差');
+        return cells.filter(i => i >= first && (i - first) % step === 0);
+      }
+      case 'row': {
+        const row = integer(p.n, '行号', 1, Math.ceil(count / cols));
+        return cells.slice((row - 1) * cols, row * cols);
+      }
+      case 'column': {
+        const column = integer(p.n, '列号', 1, Math.min(count, cols));
+        return cells.filter(i => i % cols === column - 1);
+      }
+      case 'random': {
+        const n = integer(p.n, '抽取格数', 1, count);
+        // 部分 Fisher–Yates 洗牌，不放回地均匀抽取。
+        for (let i = 0; i < n; i++) {
+          const j = i + Math.floor(Math.random() * (count - i));
+          [cells[i], cells[j]] = [cells[j], cells[i]];
         }
-      } catch (e) { /* 用户取消 */ }
+        return cells.slice(0, n).sort((a, b) => a - b);
+      }
+      default: throw new Error('请选择批量标记方式');
+    }
+  }
+  return {indices};
+})();
+
+const Paper = (() => {
+  const sheets = () => document.getElementById('sheets');
+  const headingHeight = {large:78, small:36, off:0};
+  function append(parent, className, text) {
+    const el = document.createElement('div');
+    el.className = className;
+    if (text !== undefined) el.textContent = text;
+    parent.appendChild(el);
+    return el;
+  }
+
+  // 以半磅为单位，用未缩放的排版尺寸选择能够容纳文字的最大字号。
+  function setSize(el, min, max, fits) {
+    let lo = min * 2, hi = max * 2;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      el.style.fontSize = mid / 2 + 'pt';
+      if (fits()) lo = mid;
+      else hi = mid - 1;
+    }
+    el.style.fontSize = lo / 2 + 'pt';
+    return fits();
+  }
+
+  function sizeLabels(root, label) {
+    // 编号使用等宽数字，末格位数最多。只量这一格，全表共用同一字号。
+    const cell = label.parentElement;
+    const fits = () => label.scrollWidth <= cell.clientWidth - 4 &&
+                       label.offsetHeight <= cell.clientHeight - 4;
+    cell.style.fontSize = '9pt';
+    if (!fits()) root.classList.add('paper-stacked');
+    setSize(cell, 5, 11.5, fits);
+    root.style.setProperty('--paper-number-size', cell.style.fontSize);
+    cell.style.removeProperty('font-size');
+  }
+
+  function fit() {
+    const root = sheets();
+    const page = root.querySelector('.page');
+    if (!page || !root.clientWidth || !page.offsetWidth) return;
+    root.style.setProperty('--paper-scale', Math.min(1, root.clientWidth / page.offsetWidth));
+  }
+
+  function render(data, ink = 'color', legend = []) {
+    const root = sheets();
+    const pages = document.createDocumentFragment();
+    let title, lastLabel, count = 0, index = 0;
+    while (index < data.count) {
+      const height = count ? 0 : headingHeight[data.heading];
+      // 每页上下各留 12 mm。标题只在首页出现，下方另留 8 mm。
+      const available = 296 - 24 - (height ? height + 8 : 0);
+      const rows = Math.floor((available + 2) / (16.8 + 2) + 1e-9);
+      const end = Math.min(data.count, index + 10 * rows);
+      const wrap = append(pages, 'page-wrap');
+      const page = append(wrap, 'page');
+      page.dataset.sheet = String(++count);
+      if (height) {
+        title = append(page, 'paper-title');
+        title.style.height = height + 'mm';
+        if (data.heading === 'small') title.classList.add('paper-small');
+        append(title, 'paper-text', data.title);
+        if (legend.length && data.heading==='large' && ink==='color') {
+          const bar = append(title, 'paper-key');
+          for (const {color, name, count} of legend) {
+            const entry = append(bar, 'paper-entry');
+            append(entry, 'paper-dot').style.backgroundColor = color;
+            append(entry, 'paper-name', name);
+            append(entry, 'paper-amount', count + ' 格');
+          }
+        }
+      }
+      const grid = append(page, 'paper-grid');
+      for (; index < end; index++) {
+        const cell = append(grid, 'paper-cell');
+        const mark = data.levels[index];
+        cell.dataset.level = ink === 'blank' ? 0 : ink === 'mono' && mark ? 3 : mark;
+        if (data.showNumbers) {
+          lastLabel = append(cell, 'paper-label');
+          if (data.prefix) append(lastLabel, 'paper-prefix', data.prefix);
+          append(lastLabel, 'paper-number', String(data.start + index).padStart(data.digits, '0'));
+        }
+      }
+    }
+    root.classList.remove('paper-stacked');
+    root.replaceChildren(pages);
+    if (lastLabel) sizeLabels(root, lastLabel);
+    let overflow = false;
+    if (title && data.title) {
+      const box = title.firstElementChild;
+      overflow = !setSize(title, 9, 30, () => box.scrollHeight <= box.clientHeight &&
+                                              box.scrollWidth <= box.clientWidth);
+    }
+    fit();
+    return {pages:count, overflow};
+  }
+  return {render, fit};
+})();
+
+// 保存干净的页面模板。以后保存时只替换数据块，不复制正在编辑的控件或弹窗。
+const template = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+const $ = id => document.getElementById(id);
+const grid = $('grid'), modal = $('modal'), preview = $('preview');
+const colors = ['#fff','#e11d1d','#12a150','#000','#ffd400','#1d4ed8','#7c3aed','#e8590c','#9ca3af','#ff6fb5','#00c2d1','#a0522d'];
+const colorOrder = [1,2,3,4,5,6,7,8,9,10,11,0];
+const whiteOn = new Set([1,2,3,5,6,7,11]);
+const blank = () => Files.parse('{"v":3,"count":100,"levels":[]}');
+const copy = d => ({...d,levels:d.levels.slice(),names:d.names.slice()});
+const contents = d => JSON.stringify({...d,savedAt:0});
+function element(parent,tag,cls='',text) {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (text !== undefined) el.textContent = text;
+  parent.appendChild(el);
+  return el;
+}
+function pressed(button,on){button.setAttribute('aria-pressed',String(on))}
+function button(parent,cls,text){
+  const b = element(parent,'button',cls,text);
+  b.type='button';
+  return b;
+}
+let timer;
+function toast(msg,ms=2200){
+  clearTimeout(timer);
+  $('toast').textContent=msg;
+  $('toast').classList.add('show');
+  timer=setTimeout(()=>$('toast').classList.remove('show'),ms);
+}
+let saved = null, legacy = null, storage, key;
+let data, fileHandle = null, pageIndex = 0, cellIndex = 0, tool = -1;
+let counts = [], stroke = null, saving = false, edits = 0, typing = '';
+let past=[], future=[];
+const inPreview = ()=>!preview.hidden;
+function draftStatus(ok){
+  $('draftText').textContent=ok?'草稿已保存':'请手动保存';
+  $('draft').classList.toggle('fail',!ok);
+}
+function load(){
+  const json = $('embedded-state').textContent.trim();
+  if (json) {
+    try {saved = Files.parse(json)}
+    catch {toast('文件中的表格数据无法读取，请检查原文件。',5500)}
+  }
+  data=saved?copy(saved):blank();
+  // 每个文件路径与内嵌版本分别保存草稿，避免覆盖另一份表格。
+  key='hundred-grid:3:'+location.pathname+':'+data.savedAt;
+  try {
+    storage=window.localStorage;
+    const draft=storage.getItem(key);
+    if (draft) {
+      data=Files.parse(draft);
+      draftStatus(true);
+    }
+    if (draft && saved && contents(saved)!==contents(data))
+      toast('已恢复本机草稿，可从保存菜单切回文件原稿。',4200);
+    const old=storage.getItem('a4-hundred-grid-v1');
+    if(old) {
+      try {legacy=Files.parse(old)} catch {}
+    }
+    $('oldDraft').hidden=!legacy;
+  } catch {
+    draftStatus(false);
+  }
+}
+function persist(){
+  data.savedAt=Date.now();
+  edits++;
+  try {storage.setItem(key,JSON.stringify(data));draftStatus(true)}
+  catch {
+    if (!$('draft').classList.contains('fail') || edits===1) toast('浏览器无法保存本地草稿，请用「保存」备份文件。',4000);
+    draftStatus(false);
+  }
+}
+function snapshot(){return {data:copy(data),pageIndex,cellIndex}}
+function record(before,field=''){
+  if(!field || typing!==field){
+    past.push(before);
+    if(past.length>100) past.shift();
+  }
+  typing=field;
+  future=[];
+  persist();
+  historyUI();
+}
+function historyUI(){
+  $('undo').disabled=!past.length;
+  $('redo').disabled=!future.length;
+  $('restore').hidden=!saved || contents(saved)===contents(data);
+}
+function change(action,field=''){
+  const before=snapshot();
+  action();
+  if(contents(data)===contents(before.data)) return;
+  record(before,field);
+  if(field==='title') sizeTitle();
+  else if(field==='prefix') drawGrid();
+  else render();
+}
+function travel(back){
+  const stack=back?past:future;
+  if(!stack.length) return;
+  typing='';
+  const inGrid=grid.contains(document.activeElement);
+  (back?future:past).push(snapshot());
+  ({data,pageIndex,cellIndex}=stack.pop());
+  persist(); render();
+  if(inGrid && !inPreview()) activeCell()?.focus();
+}
+$('undo').onclick=()=>travel(true);
+$('redo').onclick=()=>travel(false);
+
+function nameOf(lv){
+  const base=Files.defaults[lv];
+  return data.names[lv]===base?base:base+' · '+data.names[lv];
+}
+function number(i){return String(data.start+i).padStart(data.digits,'0')}
+function label(i){return data.prefix+number(i)}
+function updateCell(el,i){
+  const lv=data.levels[i];
+  el.toggleAttribute('data-painted',!!lv);
+  el.style.setProperty('--color',colors[lv]);
+  el.style.setProperty('--fg',whiteOn.has(lv)?'#fff':'#000');
+  pressed(el,lv>0);
+  el.title=label(i)+' · '+nameOf(lv);
+  el.setAttribute('aria-label',el.title);
+}
+function sizeTitle(){
+  const t=$('title');
+  t.style.height='auto';
+  t.style.height=Math.max(32,t.scrollHeight)+'px';
+  document.title=(data.title.split('\n').find(s=>s.trim())?.trim().slice(0,50)||'')+(data.title.trim()?' · ':'')+'百格表';
+}
+function render(){
+  pageIndex=Math.max(0,Math.min(pageIndex,Math.floor((data.count-1)/100)));
+  for(const prop of ['title','prefix','start','count']){
+    if($(prop).value!==String(data[prop])) $(prop).value=data[prop];
+  }
+  sizeTitle();
+  drawGrid();
+  palette();
+  progress();
+  historyUI();
+  if(inPreview()) drawPreview();
+}
+function drawGrid(){
+  const begin=pageIndex*100, end=Math.min(begin+100,data.count);
+  const groups=Math.ceil(data.count/100);
+  const pager=$('group');
+  $('pager').hidden=groups===1;
+  pager.replaceChildren();
+  for(let g=0;g<groups;g++){
+    const from=g*100, to=Math.min(data.count-1,from+99);
+    pager.add(new Option('第 '+(g+1)+' 组   ·   '+number(from)+' – '+number(to),String(g)));
+  }
+  pager.value=String(pageIndex);
+  $('prev').disabled=!pageIndex;
+  $('next').disabled=pageIndex>=groups-1;
+  if(cellIndex<begin || cellIndex>=end) cellIndex=begin;
+  const fragment=document.createDocumentFragment();
+  const digits=number(end-1).length;
+  const width=Array.from(data.prefix).reduce((n,c)=>n+(c.charCodeAt(0)<128 ? .69 : 1.07),0);
+  const twoLines=width>0 && (width+digits*.6)>2.7;
+  const size=twoLines?Math.min(3.15,8.1/(digits*.64),8.4/Math.min(width,4.6)):Math.min(4.2,8.1/(width+digits*.63));
+  for(let i=begin;i<end;i++){
+    const el=button(fragment,'cell');
+    el.dataset.i=i;
+    el.tabIndex=i===cellIndex?0:-1;
+    if(data.showNumbers){
+      if(twoLines){
+        const pre=element(el,'span','pre',data.prefix);
+        pre.style.cssText='width:96%;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-all';
+        element(el,'span','',number(i));
+      } else el.textContent=label(i);
+      if(twoLines || size<3.85) el.style.fontSize='min('+size.toFixed(2)+'cqi, var(--cellFont))';
+    }
+    updateCell(el,i);
+  }
+  grid.replaceChildren(fragment);
+}
+function activeCell(){return grid.children[cellIndex-pageIndex*100]}
+function selectCell(i){
+  if(i<0||i>=data.count) return;
+  if(activeCell()) activeCell().tabIndex=-1;
+  cellIndex=i;
+  if(pageIndex!==Math.floor(i/100)){
+    pageIndex=Math.floor(i/100);
+    drawGrid();
+  }
+  activeCell().tabIndex=0;
+}
+function gotoPage(n){
+  pageIndex=n; cellIndex=n*100;
+  drawGrid();
+}
+$('prev').onclick=()=>gotoPage(pageIndex-1);
+$('next').onclick=()=>gotoPage(pageIndex+1);
+$('group').onchange=e=>gotoPage(Number(e.target.value));
+function swatch(parent,lv,onPick,mini=false){
+  const b=button(parent,'swatch');
+  b.title=lv?nameOf(lv):'橡皮';
+  b.setAttribute('aria-label',b.title);
+  b.dataset.color=lv;
+  const chip=element(b,'span','chip'+(!lv?' eraser':''));
+  chip.style.setProperty('--color',colors[lv]);
+  if(!lv)chip.innerHTML='<svg class="ic icon-eraser" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 21-7.5-7.5a2 2 0 0 1 0-2.8L11 2.2a2 2 0 0 1 2.8 0l7.5 7.5a2 2 0 0 1 0 2.8L13 21H10Zm-4-14 11 11m-7 3h12"/></svg>';
+  if(!mini){
+    const caption=element(b,'span','count');
+    if(lv){
+      element(caption,'span','colorName',data.names[lv]);
+      element(caption,'span','qty','0');
+    } else caption.textContent='橡皮';
+  }
+  b.onclick=()=>onPick(lv);
+  return b;
+}
+function palette(){
+  $('colors').replaceChildren();
+  for(const lv of colorOrder)swatch($('colors'),lv,choose);
+  choose(tool);
+}
+const smallScreen=matchMedia('(max-width:620px)');
+function hint(){
+  const short=smallScreen.matches;
+  $('hint').textContent=tool<0?(short?'轻点换色，选画笔可拖涂':'左键或右键循环换色，选画笔可连续涂色'):
+    (tool?data.names[tool]+'画笔':'橡皮')+(short?' · 按住拖动':'已选中，按住拖动')+(tool?'涂色':'擦除');
+}
+function choose(lv){
+  tool=lv;
+  for(const b of $('colors').children) pressed(b,+b.dataset.color===lv);
+  pressed($('cycle'),lv<0);
+  grid.classList.toggle('drawing',lv>=0);
+  hint();
+}
+$('cycle').onclick=()=>{
+  if(tool<0)toast(smallScreen.matches?'点一下方格换色，或直接选颜色涂画。':'左键从红色开始，右键从紫色开始。');
+  choose(-1);
+};
+function percent(n){
+  return (n/data.count*100).toFixed(1).replace(/\.0$/,'')+'%';
+}
+function progress(){
+  counts=Array(12).fill(0);
+  for(const lv of data.levels) counts[lv]++;
+  const marked=data.count-counts[0];
+  $('marked').textContent=marked;
+  $('compactCount').textContent=marked+' / '+data.count;
+  $('total').textContent=data.count;
+  $('percent').textContent=percent(marked);
+  $('track').setAttribute('aria-valuenow',String(marked/data.count*100));
+  $('track').replaceChildren();
+  for(const b of $('colors').children){
+    const lv=Number(b.dataset.color);
+    if(!lv) continue;
+    b.lastElementChild.lastElementChild.textContent=counts[lv];
+    b.lastElementChild.classList.toggle('many',counts[lv]>=100);
+    const title=nameOf(lv)+' · '+counts[lv]+' 格';
+    b.title=title;
+    b.setAttribute('aria-label',title);
+    if(counts[lv]){
+      const r=element($('track'),'span');
+      r.style.background=colors[lv]; r.style.width=counts[lv]/data.count*100+'%';r.title=title;
+    }
+  }
+  for(const id of ['clearBtn','convertBtn']) $(id).disabled=!marked;
+}
+
+// 点选沿用旧版左右两组颜色。选定画笔后，一次拖动只记为一次撤销。
+function setLevel(i,lv){
+  if(data.levels[i]===lv) return false;
+  data.levels[i]=lv;
+  updateCell(grid.children[i-pageIndex*100],i);
+  return true;
+}
+function tap(i,right=false,erase=false){
+  selectCell(i);
+  const before=snapshot(), cur=data.levels[i];
+  let lv=tool;
+  if(erase) lv=0;
+  else if(right) lv=cur>=6 && cur<=10?(cur===10?0:cur+1):6;
+  else if(tool<0) lv=cur>=1 && cur<=5?(cur+1)%6:1;
+  if(setLevel(i,lv)){progress();record(before)}
+}
+grid.addEventListener('click',e=>{
+  const el=e.target.closest('.cell');
+  if(el && (tool===-1 || e.detail===0 || e.shiftKey)) tap(+el.dataset.i,e.shiftKey);
+});
+grid.addEventListener('auxclick',e=>e.preventDefault());
+grid.addEventListener('contextmenu',e=>{
+  const el=e.target.closest('.cell');
+  if(!el) return;
+  e.preventDefault();
+  if(!stroke) tap(+el.dataset.i,true);
+});
+grid.addEventListener('focusin',e=>{
+  if(e.target.matches('.cell')) selectCell(+e.target.dataset.i);
+});
+grid.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey) return;
+  const step={ArrowUp:-10,ArrowDown:10,ArrowLeft:-1,ArrowRight:1,PageUp:-100,PageDown:100}[e.key];
+  if(step || e.key==='Home' || e.key==='End'){
+    e.preventDefault();
+    let next=step?cellIndex+step:e.key==='Home'?0:data.count-1;
+    if(next>=data.count && step===10 &&
+       Math.floor(cellIndex/10)<Math.floor((data.count-1)/10))next=data.count-1;
+    if(step===100 && pageIndex<Math.floor((data.count-1)/100))next=Math.min(next,data.count-1);
+    selectCell(next);
+    activeCell().focus();
+  }
+  if(['Delete','Backspace','Enter',' '].includes(e.key)){
+    e.preventDefault();
+    if(!e.repeat)tap(cellIndex,e.shiftKey,e.key==='Delete'||e.key==='Backspace');
+  }
+});
+grid.addEventListener('pointerdown',e=>{
+  const el=e.target.closest('.cell');
+  if(tool<0 || !el || stroke || e.button!==0 || !e.isPrimary || e.shiftKey || e.ctrlKey) return;
+  e.preventDefault();
+  selectCell(+el.dataset.i);
+  if(e.pointerType==='mouse') el.focus({preventScroll:true});
+  grid.setPointerCapture(e.pointerId);
+  stroke={id:e.pointerId,x:e.clientX,y:e.clientY,before:snapshot(),spacing:el.getBoundingClientRect().width*.42};
+  stroke.changed=setLevel(cellIndex,tool);
+  if(stroke.changed)progress();
+});
+grid.addEventListener('pointermove',e=>{
+  if(!stroke || e.pointerId!==stroke.id) return;
+  const dx=e.clientX-stroke.x,dy=e.clientY-stroke.y;
+  const steps=Math.max(1,Math.ceil(Math.hypot(dx,dy)/stroke.spacing));
+  let changed=false;
+  for(let n=1;n<=steps;n++){
+    const el=document.elementFromPoint(stroke.x+n*dx/steps,stroke.y+n*dy/steps)?.closest('.cell');
+    if(el && setLevel(+el.dataset.i,tool))changed=true;
+  }
+  stroke.x=e.clientX;stroke.y=e.clientY;
+  if(changed){stroke.changed=true;progress()}
+});
+function endStroke(e){
+  if(!stroke || (e.pointerId!==undefined && stroke.id!==e.pointerId)) return;
+  if(stroke.changed) record(stroke.before);
+  stroke=null;
+}
+for(const name of ['pointerup','pointercancel','lostpointercapture'])grid.addEventListener(name,endStroke);
+window.addEventListener('blur',endStroke);
+window.addEventListener('pagehide',endStroke);
+
+function dialog(title,panel,ok,onSubmit){
+  const body=$('dialogBody');
+  $('dialogTitle').textContent=title;
+  body.replaceChildren();
+  if(panel) body.append($(panel).content.cloneNode(true));
+  $('accept').textContent=ok;
+  $('cancel').hidden=!onSubmit;
+  $('accept').disabled=false;
+  $('dialogForm').onsubmit=e=>{
+    e.preventDefault();
+    if(onSubmit?.()!==false)modal.close();
+  };
+  if(!modal.open) modal.showModal();
+  modal.scrollTop=0;
+  return body;
+}
+$('cancel').onclick=$('close').onclick=()=>modal.close();
+modal.onclose=()=>{if(!modal.open)$('dialogBody').replaceChildren()};
+modal.addEventListener('click',e=>{
+  if(e.target!==modal) return;
+  const r=modal.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close();
+});
+function ask(title,desc,ok,action){
+  const body=dialog(title,null,ok,action);
+  element(body,'p','',desc);
+  $('cancel').focus();
+}
+$('helpBtn').onclick=()=>dialog('操作帮助','helpPanel','知道了');
+$('formatBtn').onclick=()=>{
+  dialog('更多设置','formatPanel','应用',()=>{
+    change(()=>{
+      data.digits=+$('digits').value;
+      data.heading=$('heading').value;
+      data.showNumbers=$('showNumbers').checked;
+      for(let i=1;i<12;i++) data.names[i]=$('rename'+i).value.trim()||Files.defaults[i];
+    });
+  });
+  $('digits').value=data.digits>1?data.digits:0;
+  $('heading').value=data.heading;
+  $('showNumbers').checked=data.showNumbers;
+  for(let i=1;i<12;i++){
+    const label=element($('rename'),'label');
+    element(label,'span','dot').style.setProperty('--color',colors[i]);
+    const input=element(label,'input');
+    input.value=data.names[i];
+    input.placeholder=Files.defaults[i];
+    input.maxLength=8;
+    input.id='rename'+i;
+    input.setAttribute('aria-label',Files.defaults[i]+'的名称');
+  }
+};
+$('statsBtn').onclick=()=>{
+  const body=dialog('统计明细',null,'完成');
+  element(body,'p','note','共 '+data.count+' 格，已标记 '+(data.count-counts[0])+' 格。占比按全部方格计算。');
+  for(const lv of colorOrder){
+    if(!counts[lv])continue;
+    const item=element(body,'div','detail');
+    element(item,'span','dot').style.setProperty('--color',colors[lv]);
+    element(item,'span','',nameOf(lv));
+    element(item,'strong','',counts[lv]+' 格');
+    element(item,'span','',percent(counts[lv]));
+    if(lv){
+      const ids=[];
+      data.levels.forEach((v,i)=>{if(v===lv)ids.push(label(i))});
+      element(body,'div','detailList',ids.join('、'));
+    }
+  }
+};
+function batch(convert=false){
+  let selected=convert?11:tool<0?1:tool;
+  let targets=[];
+  dialog(convert?'统一换色':'批量标记','batchPanel','应用',()=>{
+    if(!targets.length) return false;
+    let changed=0;
+    change(()=>{
+      for(const i of targets){
+        if(data.levels[i]!==selected)changed++;
+        data.levels[i]=selected;
+      }
+      if(changed && !targets.some(i=>Math.floor(i/100)===pageIndex)){
+        pageIndex=Math.floor(targets[0]/100);
+        cellIndex=targets[0];
+      }
+    });
+    toast(changed?(selected?'已标记 ':'已擦除 ')+changed+' 格':'所选方格已是该颜色');
+  });
+  $('ruleLabel').hidden=convert;
+  if(convert) $('rule').value='marked';
+  function setColor(lv){
+    selected=lv;
+    for(const b of $('mini').children) pressed(b,+b.dataset.color===lv);
+    if(!$('matches').classList.contains('error') && targets.length) summary();
+  }
+  for(const lv of colorOrder)swatch($('mini'),lv,setColor,true);
+  function summary(error){
+    $('accept').disabled=!targets.length;
+    $('matches').classList.toggle('error',!!error);
+    if(error){
+      $('matches').textContent=error;
       return;
     }
-    fileInput.click();     // 旧浏览器/不支持时回退到 input
-  });
-
-  fileInput.addEventListener('change', () => {
-    const f = fileInput.files && fileInput.files[0];
-    if (!f) return;
-    const reader = new FileReader();
-    reader.onload = () => applyText(String(reader.result || ''));
-    reader.readAsText(f, 'utf-8');
-    fileInput.value = '';
-  });
-
-  /* Ctrl / Cmd + S 直接保存文件 */
-  window.addEventListener('keydown', (e) => {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
-      e.preventDefault();
-      saveBtn.click();
-    }
-  });
-
-  /* ---------- 屏幕上把 A4 缩放到窗口内 ---------- */
-  function fitScreen(forceZoom) {
-    sheetsEl.style.zoom = '';
-    const natural = sheetsEl.getBoundingClientRect().width;   // ≈ 210mm 对应像素
-    const avail = window.innerWidth - 24;
-    const z = (typeof forceZoom === 'number') ? forceZoom : Math.min(1, avail / natural);
-    sheetsEl.style.zoom = z;
+    const list=targets.slice(0,14).map(label).join('、')+(targets.length>14?'…':'');
+    const text=targets.length?'共 '+targets.length+' 格 · '+(selected?'标为「'+nameOf(selected)+'」':'擦除标记')+'\n'+list:'当前范围没有匹配的方格';
+    $('matches').textContent=text;
   }
-  window.addEventListener('resize', () => fitScreen());
-  window.addEventListener('beforeprint', () => { sheetsEl.style.zoom = 1; });
-  window.addEventListener('afterprint', () => fitScreen());
+  function evaluate(){
+    targets=[];
+    const params={};
+    for(const input of $('params').querySelectorAll('input'))params[input.name]=input.value;
+    try {
+      const kind=$('rule').value;
+      if(kind==='marked') data.levels.forEach((v,i)=>{if(v)targets.push(i)});
+      else targets=Batch.indices(kind,params,data.start,data.count);
+      summary();
+    } catch(err){summary(err.message)}
+  }
+  function setParams(){
+    const kind=$('rule').value, root=$('params');
+    root.replaceChildren();
+    root.className=kind==='step'?'formGrid':'';
+    function field(name,prompt,value='',placeholder=''){
+      const label=element(root,'label','',prompt);
+      const f=element(label,'input');
+      f.name=name; f.id='param-'+name;f.value=value; f.placeholder=placeholder;
+      f.autocomplete='off';
+      if(name!=='text') f.inputMode='numeric';
+      f.oninput=evaluate;
+      return f;
+    }
+    if(kind==='list'){
+      const end=data.start+data.count-1;
+      const ex=data.count>10?'例如 '+data.start+'-'+(data.start+4)+'，'+(data.start+7)+'，'+(data.start+10):'例如 '+data.start+'-'+end;
+      field('text','编号 '+data.start+' 至 '+end+'，无需输入前缀','',ex);
+    } else if(kind==='step'){
+      field('first','起始编号',data.start);
+      field('step','步长',2);
+    } else if(kind==='multiple')field('n','标记这个数的倍数',3);
+    else if(kind==='random'){
+      field('n','随机抽取几格',Math.min(10,data.count));
+      button(root,'link','重新抽取').onclick=evaluate;
+    } else if(kind==='row')field('n','第几行（从整张表的第一行算起）',1);
+    else if(kind==='column')field('n','第几列',1);
+    evaluate();
+  }
+  $('rule').onchange=setParams;
+  setColor(selected);setParams();
+  if(!convert) {
+    $('matches').classList.remove('error');
+    $('matches').textContent='输入编号后，这里会显示匹配的方格。';
+    $('param-text').focus();
+  }
+}
+$('batchBtn').onclick=()=>batch();
+$('convertBtn').onclick=()=>batch(true);
+$('clearBtn').onclick=()=>ask('清空标记','将清空全部 '+(data.count-counts[0])+' 个标记，保留标题和表格设置。可撤销。','清空标记',()=>{
+  change(()=>data.levels.fill(0));
+});
+function finishNumber(field){
+  const input=$(field);
+  const min=field==='count'?1:0,max=field==='count'?1000:9999;
+  const raw=input.value.trim().replace(/[０-９]/g,c=>String(c.charCodeAt(0)-0xff10));
+  const n=Number(raw);
+  input.value=data[field];
+  if(!/^\d+$/.test(raw) || n<min || n>max){
+    toast((field==='count'?'方格数':'起始编号')+'须为 '+min+' 至 '+max+' 的整数');
+    return;
+  }
+  if(data[field]===n)return;
+  const apply=()=>change(()=>{
+    if(field==='count'){
+      data.levels=Array.from({length:n},(_,i)=>data.levels[i]||0);
+    }
+    data[field]=n;
+  });
+  const lost=field==='count'?data.levels.slice(n).filter(Boolean).length:0;
+  if(lost){
+    ask('减少方格数','缩减到 '+n+' 格后，末尾的 '+lost+' 个标记将被移除。确认后仍可撤销。','缩减到 '+n+' 格',apply);
+  } else apply();
+}
+for(const field of ['count','start']){
+  const input=$(field);
+  input.onchange=()=>finishNumber(field);
+  input.onkeydown=e=>{
+    if(e.isComposing)return;
+    if(e.key==='Escape'){input.value=data[field];input.blur();e.stopPropagation()}
+    if(e.key==='Enter'){e.preventDefault();input.blur()}
+  };
+}
+for(const field of ['title','prefix']){
+  $(field).oninput=()=>change(()=>{data[field]=$(field).value},field);
+  $(field).onblur=()=>{typing=''};
+}
+function setFocus(on){
+  document.body.classList.toggle('focus',on);
+  pressed($('focus'),on);
+  $('focus').title=on?'退出专注模式 (Esc)':'专注模式';
+  $('focus').setAttribute('aria-label',$('focus').title);
+  sizeTitle();window.scrollTo(0,0);
+}
+$('focus').onclick=()=>setFocus(!document.body.classList.contains('focus'));
 
-  /* ---------- 初始化 ---------- */
-  setCount(100, false);
-  load();
-  syncTitle();
-  updateLabels();
-  render();
-  fitScreen();
+function drawPreview(){
+  $('printHeading').value=data.heading;
+  $('printNumbers').checked=data.showNumbers;
+  const ink=$('ink').value;
+  const available=data.heading==='large' && ink==='color' && counts[0]<data.count;
+  $('legendOption').hidden=!available;
+  const legend=available && $('printLegend').checked ?
+    colorOrder.filter(i=>i && counts[i]).map(i=>({color:colors[i],name:data.names[i],count:counts[i]})) : [];
+  const result=Paper.render(data,ink,legend);
+  $('pageCount').textContent='A4 · 共 '+result.pages+' 页';
+  $('paperWarning').hidden=!result.overflow;
+  return result;
+}
+let scrollBefore=0;
+function view(on){
+  if(inPreview()===on)return;
+  if(on){
+    if(document.body.classList.contains('focus'))setFocus(false);
+    scrollBefore=window.scrollY;
+  }
+  $('editor').hidden=on;
+  preview.hidden=!on;
+  pressed($('editTab'),!on);
+  pressed($('previewTab'),on);
+  if(on)drawPreview();
+  else {
+    $('ink').value='color';
+    $('printLegend').checked=false;
+    sizeTitle();
+  }
+  $('printBtn').querySelector('span').textContent=on?'打印':matchMedia('(max-width:870px)').matches?'预览':'打印';
+  window.scrollTo(0,on?0:scrollBefore);
+}
+$('printHeading').onchange=e=>change(()=>{data.heading=e.target.value});
+$('printNumbers').onchange=e=>change(()=>{data.showNumbers=e.target.checked});
+$('printLegend').onchange=$('ink').onchange=drawPreview;
+$('previewTab').onclick=$('mobilePreview').onclick=()=>view(true);
+$('back').onclick=$('editTab').onclick=()=>view(false);
+function preparePrint(){
+  if(preview.hidden) preview.classList.add('measuring');
+  const result=drawPreview();
+  preview.classList.remove('measuring');
+  return result;
+}
+function print(){
+  if(!inPreview() && matchMedia('(max-width:870px)').matches){view(true);return}
+  if(preparePrint().overflow){
+    view(true);
+    toast('标题太长，缩短文字或更换标题框后再打印。',3400);
+    return;
+  }
+  window.print();
+}
+$('printBtn').onclick=print;
+window.addEventListener('beforeprint',preparePrint);
+window.addEventListener('afterprint',()=>{if(inPreview())Paper.fit()});
+function resize(){
+  if(inPreview())Paper.fit(); else sizeTitle();
+  const mobile=matchMedia('(max-width:870px)').matches;
+  $('printBtn').querySelector('span').textContent=mobile && !inPreview()?'预览':'打印';
+  hint();
+}
+window.addEventListener('resize',resize);
+
+function menu(open){
+  $('saveMenu').hidden=!open;
+  $('moreSave').setAttribute('aria-expanded',String(open));
+}
+$('moreSave').onclick=()=>menu($('saveMenu').hidden);
+document.addEventListener('click',e=>{if(!e.target.closest('#moreSave'))menu(false)});
+document.addEventListener('focusin',e=>{if(!e.target.closest('.split'))menu(false)});
+function replaceDocument(next,handle=null){
+  past=[];future=[];typing='';tool=-1;
+  data=copy(next);
+  pageIndex=cellIndex=0;
+  fileHandle=handle;
+  $('ink').value='color';
+  view(false);
+  persist();render();
+  window.scrollTo(0,0);
+}
+function replaceIfSafe(next,handle,action){
+  const apply=()=>{replaceDocument(next,handle);toast(action+'成功')};
+  if(contents(data)===contents(blank()))apply();
+  else ask(action,'当前浏览器草稿会被替换。如需保留，请先取消并保存当前表格。',action,apply);
+}
+$('newBtn').onclick=()=>replaceIfSafe(blank(),null,'新建表格');
+$('restore').onclick=()=>replaceIfSafe(saved,null,'恢复文件原稿');
+$('oldDraft').onclick=()=>replaceIfSafe(legacy,null,'导入旧版草稿');
+$('openBtn').onclick=async()=>{
+  try{
+    const opened=await Files.open();
+    if(opened) replaceIfSafe(opened.data,opened.handle,'打开文件');
+  } catch(err){toast(err.message,4800)}
+};
+async function saveFile(as=false){
+  if(saving)return;
+  saving=true;
+  const token=edits;
+  try{
+    const snapshot={...copy(data),savedAt:Date.now()};
+    const result=await Files.save(snapshot,template,fileHandle,as);
+    if(!result)return;
+    if(token===edits)fileHandle=result.handle;
+    toast((result.download?'已请求下载 ':'已保存 ')+result.name+(token===edits?'':'，请另存后续改动'),3000);
+  } catch(err){toast(err.message,4500)}
+  finally{saving=false}
+}
+$('saveBtn').onclick=()=>saveFile();
+$('saveAs').onclick=()=>saveFile(true);
+$('saveJSON').onclick=()=>{
+  const a=document.createElement('a');
+  const url=URL.createObjectURL(new Blob([JSON.stringify({...data,savedAt:Date.now()},null,2)],{type:'application/json'}));
+  a.href=url;a.download='百格表数据.json';
+  document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+};
+window.addEventListener('keydown',e=>{
+  if(e.isComposing || modal.open || stroke)return;
+  const key=e.key.toLowerCase();
+  if(e.key==='Escape'){
+    if(!$('saveMenu').hidden){menu(false);$('moreSave').focus()}
+    else if(inPreview())view(false);
+    else if(document.body.classList.contains('focus'))setFocus(false);
+    return;
+  }
+  if(!(e.ctrlKey||e.metaKey) || e.altKey)return;
+  if(key==='s'||key==='p'){
+    e.preventDefault();
+    document.activeElement.blur();
+    if(modal.open)return;
+    if(key==='s')saveFile(e.shiftKey);
+    else print();
+  }
+  if((key==='z'||key==='y') && !e.target.matches('input,textarea')){
+    e.preventDefault();
+    travel(key==='z'&&!e.shiftKey);
+  }
+});
+load();render();resize();
+
+})();
 </script>
 </body>
 </html>
