@@ -1,0 +1,2640 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="石门中学伍岭教练 wuling.name">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f5fd">
+<title>折叠实验室 · 折与展</title>
+<style>:root{
+ --ink:#2c294f;--soft:#69658b;--accent:#664bd7;--pale:#f0ecff;--line:#e2e1f5;--gap:15px;
+ font:14px/1.48 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+ color:var(--ink);background:#f5f5fd;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%
+}
+*{box-sizing:border-box}
+[hidden],#sheet{display:none!important}
+body,h1,h2,h3,p{margin:0}
+button,input{font:inherit;color:inherit;margin:0}
+button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:0 11px;border:1px solid transparent;border-radius:10px;white-space:nowrap;background:none;font-size:13px;font-weight:600;user-select:none;touch-action:manipulation;transition:color .14s,background .14s,border-color .14s}
+button:disabled{cursor:default;opacity:.37}
+:focus-visible{outline:3px solid #ad9dfa;outline-offset:1px}
+button.primary{color:white;background:var(--accent);box-shadow:0 2px 6px #664bd719}
+button.outline{border-color:var(--line);background:white}
+button.soft,button.pressed{color:var(--accent);background:var(--pale)}
+button.icon{min-width:32px;width:32px;padding:0;color:#656080}
+button:enabled:active{transform:translateY(1px)}
+.labicon{width:17px;height:17px;flex-shrink:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:19px;box-shadow:0 2px 5px #47329606}
+h1{font-size:21px;letter-spacing:.03em}
+h2,h3,.row,.bar,.brand,.top-actions,.switch,#topline,#caption,#hint,#displayBtns,.scrub,.counter,.badgeLine,.tools{display:flex;align-items:center}
+.row,.bar,#topline,#caption{justify-content:space-between;gap:8px}
+h2{font-size:16px;gap:8px;font-weight:650}
+h3{font-size:14px;gap:6px}
+h2 .labicon{color:#7457e5;width:19px;height:19px}
+.muted{color:var(--soft);font-size:12px;font-weight:400}
+header{height:68px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:white;border-bottom:1px solid var(--line);padding:0 clamp(16px,2vw,44px)}
+.brand{gap:11px;white-space:nowrap}
+.brand span{color:#8a83a8;padding-left:13px;border-left:1px solid var(--line);font-size:15px;font-weight:550}
+.top-actions{justify-content:flex-end;gap:9px}
+.top-actions button{min-height:37px}
+#quiz{gap:0}#quiz svg{margin-right:6px}
+.switch{padding:3px;background:#f2f1fb;color:#686484;border-radius:11px;gap:2px}
+.switch button{min-height:30px;border-radius:8px}
+.switch button[aria-pressed="true"]{background:#fff;color:var(--accent);box-shadow:0 1px 6px #46337918}
+nav.switch button{min-height:35px;font-size:14px;padding:0 17px}
+nav.switch svg{width:18px;height:18px}
+main{
+ --rail:94px;display:grid;grid-template-columns:var(--rail) minmax(0,1fr) clamp(320px,25.7vw,386px);
+ grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"rail board side" "rail play side";gap:var(--gap);
+ margin:auto;width:min(100%,1580px);height:max(690px,calc(100vh - 68px));height:max(690px,calc(100dvh - 68px));max-height:1080px;padding:16px 20px 23px
+}
+#library{grid-area:rail;display:flex;flex-direction:column;gap:5px;padding:8px;min-width:0}
+#library button{position:relative;flex-direction:column;min-width:0;flex:1;color:#5d587e;gap:5px;border-radius:13px;padding:6px 0;font-size:13px;max-height:144px}
+#library button svg{width:45px;height:45px}
+#library button[aria-pressed=true],.options button[aria-pressed=true]{background:#efebff;color:var(--accent);border-color:#d5cafa}
+#board{grid-area:board;position:relative;display:flex;flex-direction:column;padding:14px 17px 11px;min-width:0;overflow:hidden;isolation:isolate;background:radial-gradient(circle at 68% 8%,#f3efff 0,transparent 67%),radial-gradient(circle at 8% 97%,#edf8ff 0,transparent 54%),#fdfdff}
+#board:before{position:absolute;content:"";inset:0;background:radial-gradient(#7262cf21 1.1px,transparent 1.25px) 50% 50% / 19px 19px;z-index:-1}
+#topline{min-height:39px;position:relative;z-index:1}
+#modelName{font-size:18px;white-space:nowrap;gap:9px}
+#modelName small{font-size:12px;color:var(--soft);font-weight:500}
+#perspective{position:absolute;left:50%;transform:translateX(-50%);background:#ffffffdc;border:1px solid var(--line);box-shadow:0 3px 10px #51459307}
+#perspective button{padding:0 14px}
+#perspective button[aria-pressed=true]{background:#ebe7ff;box-shadow:none}
+#displayBtns{gap:5px}
+#displayBtns button{min-height:33px;color:#625b88;background:#ffffffcf;border-color:#e6e3f7}
+#displayBtns button[aria-pressed=true]{color:var(--accent);background:#f1edff;border-color:#ddd6ff}
+#guide{padding:0 9px;font-size:12px}
+#stage{flex:1;min-height:0;position:relative;margin:0 -11px}
+#work{position:absolute;width:100%;height:100%;display:block;touch-action:none;user-select:none;cursor:grab;outline-offset:-3px;-webkit-touch-callout:none}
+#work[data-kind=punch]{cursor:crosshair}
+#work.isDrag{cursor:grabbing}
+#caption{min-height:34px;position:relative;z-index:1}
+#hint{font-size:12px;color:#685f8b;gap:7px;background:#ffffffad;min-height:27px;padding:4px 8px;border-radius:8px}
+#hint svg{color:#7e61dd;width:16px}
+#second{color:#5c5184;background:#fff;border-color:#e6e3fa;min-height:32px;font-size:12px}
+#notice{position:absolute;bottom:54px;left:50%;transform:translateX(-50%);background:#282445ec;padding:9px 15px;border-radius:12px;max-width:94%;width:max-content;color:white;font-size:13px;opacity:0;pointer-events:none;transition:opacity .14s}
+#notice.show{opacity:1}
+#transport{grid-area:play;padding:14px 19px 13px;min-width:0}
+#read{margin-left:2px;padding:2px 9px;font-size:14px;border-radius:7px;color:var(--accent);background:#f1edff}
+#timing{padding:3px;margin-left:auto}
+#timing button{font-size:12px;min-height:27px}
+#stageName{color:var(--soft);font-size:13px}
+#stageName:empty{display:none}
+.scrub{gap:10px;margin-top:10px}
+#play{width:42px;height:42px;min-width:42px;padding:0;border-radius:50%;box-shadow:0 4px 10px #7051e22b}
+#play svg{width:20px;height:20px}
+#play .i-play{margin-left:2px}
+.scrub .icon{color:#716990}
+#track{position:relative;min-width:0;flex:1;height:48px}
+#progress{display:block;position:absolute;top:0;left:0;right:0}
+input[type=range]{--p:50%;--color:#8866f1;appearance:none;-webkit-appearance:none;display:block;height:29px;min-width:0;width:100%;background:linear-gradient(to right,var(--color) var(--p),#e7e4f5 var(--p)) center/100% 5px no-repeat;touch-action:pan-y;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{appearance:none;background:white;box-shadow:0 2px 5px #49349038;width:17px;height:17px;border:3px solid var(--color);border-radius:50%}
+input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;background:white;box-shadow:0 2px 5px #49349038;border:3px solid var(--color)}
+#progress::-webkit-slider-thumb{width:20px;height:20px}
+#ticks{position:absolute;bottom:0;width:100%;height:18px}
+#ticks button{position:absolute;min-height:18px;font-weight:500;font-size:12px;transform:translateX(-50%);padding:0 3px;color:var(--soft)}
+#ticks button:first-child{transform:translateX(-10%)}
+#ticks button:last-child{transform:translateX(-90%)}
+#ticks button[aria-pressed=true]{color:var(--accent);font-weight:700}
+aside{grid-area:side;display:flex;flex-direction:column;gap:12px;min-width:0;position:relative}
+aside section{padding:15px 17px}
+aside small{position:absolute;right:4px;bottom:-20px;color:#9290ae;font-size:10px}
+#blueprint{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
+.counter{gap:4px;margin-right:-5px}
+.counter .icon{min-width:26px;width:26px;min-height:27px}
+#number{font-size:13px;font-weight:600;color:#62549f;min-width:51px;text-align:center}
+#net{display:flex;align-items:center;justify-content:center;flex:1;min-height:0;background:#f9f9fe;border:1px solid #edebfa;border-radius:13px;position:relative}
+.diagram{height:100%;width:100%;display:block;overflow:visible;user-select:none}
+#net svg{width:91%;height:88%;position:absolute;top:6%}
+.diagram [data-face]{cursor:pointer;outline:none}
+.diagram [data-face]:hover,.diagram [data-face]:focus-visible{filter:brightness(.94)}
+.diagram [data-face]:focus-visible polygon{stroke:#6241cb;stroke-width:.05}
+.row button{flex:1}
+#netInfo{text-align:center}
+#adjacency{display:grid;gap:13px}
+#faceInfo{display:grid;gap:9px}
+.badgeLine{gap:6px;font-size:13px;color:#575176}
+.badgeLine span{min-width:51px;color:#757191}
+.badgeLine strong{font-weight:550}
+.badgeLine .face{min-width:28px;height:28px;min-height:28px;padding:0;border:1.5px solid transparent;color:var(--dark);background:var(--tint);border-radius:8px;font-size:14px;font-weight:650}
+.badgeLine .face.chosen{border-color:var(--dark)}
+.badgeLine .face:hover{outline:2px solid #c6b9f9}
+#counts,.stats{display:flex;border-top:1px solid #eae9f6;padding-top:11px}
+.stat{display:flex;flex-direction:column;align-items:center;flex:1;text-align:center;font-size:12px;color:var(--soft)}
+.stat+.stat{border-left:1px solid #ebe8fa}
+.stat b{font-size:21px;font-weight:650;color:var(--ink);line-height:1.38}
+#prompt,#print{padding:0 16px;min-height:49px;border-radius:15px;text-align:left;gap:9px}
+#prompt span,#print span{flex:1;font-size:13px;white-space:normal}
+#prompt{color:#84501e;background:#fff8ed;border-color:#f5dfb6}
+#prompt .i-bulb{color:#df8700}
+#print .i-printer{color:var(--accent)}
+aside:has(#settings:not([hidden])){gap:13px}
+#settings,#insight{display:flex;flex-direction:column;gap:14px}
+#settings{flex:1;justify-content:space-evenly}
+#settings h3{font-size:13px}
+#settings .tools{margin-right:-4px;gap:5px}
+#settings .tools button{width:28px;min-width:28px;min-height:29px}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.options button{border:1px solid var(--line);padding:0 5px;min-height:40px;font-weight:550}
+.options button svg{width:25px;height:25px}
+.options.holes button{flex-direction:column;padding:10px;gap:5px}
+.options.holes svg{width:32px;height:32px}
+.parameter{display:grid;grid-template-columns:60px 1fr 58px;align-items:center;font-size:13px;gap:9px}
+.parameter .value{background:#f3f1fc;color:#52477c;font-size:13px;text-align:center;font-weight:600;line-height:30px;border-radius:7px;display:flex;align-items:center;gap:0;padding-right:6px}
+.value input{width:100%;min-width:0;appearance:textfield;background:none;border:none;text-align:center;padding:0}
+input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{appearance:none}
+#offset{--color:#f47ca1}
+#insight p,#settings p{font-size:13px;line-height:1.7;color:#635d84}
+.stats{border:0;padding:2px 0}
+.stats b{color:var(--accent)}
+#punchAction{min-height:41px}
+dialog{border:0;border-radius:22px;width:min(496px,94vw);max-width:94vw;max-height:90vh;max-height:90dvh;box-shadow:0 18px 95px #241e4b33;color:var(--ink);padding:0 22px 22px}
+dialog::backdrop{background:#21193f55;backdrop-filter:blur(3px)}
+dialog>.bar{position:sticky;top:0;z-index:2;background:#fff;padding:16px 0 10px}
+dialog h2{font-size:18px}
+dialog h3{margin-top:15px}
+dialog p{margin:7px 0 13px;color:#5b5578;line-height:1.75}
+dialog .big{width:100%;min-height:40px;margin-top:9px}
+.note{background:#f4f1ff;color:#554497;padding:12px 14px;border-radius:13px;font-size:13px;line-height:1.7;margin:9px 0}
+.note.ok{background:#e3fbf1;color:#1c7053}
+.note.warn{background:#fff2e8;color:#a34721}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.gallery button{display:flex;flex-direction:column;gap:6px;padding:10px 4px 6px;color:var(--soft);font-size:12px;border:1px solid var(--line);border-radius:13px}
+.gallery button.selected{border-color:#a287ed;background:#f1ecff;color:#6345d1}
+.gallery svg{height:66px;width:100%}
+#builder{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;max-width:min(325px,44vh);margin:14px auto}
+#builder button{aspect-ratio:1;min-height:0;padding:0;background:#f5f5fd;border:1px solid #dadaf1;border-radius:6px}
+#builder button.used{background:#c2b5fa;color:#44358a;border-color:#9780ed}
+.questions{display:grid;gap:9px}
+.questions button{justify-content:flex-start;gap:10px;white-space:normal;text-align:left;padding:8px 10px;border:1px solid var(--line)}
+.questions button span{padding:6px 9px;color:#6b4ad9;background:#efebff;border-radius:9px}
+.questions button .labicon{margin-left:auto}
+.question{font-weight:600;font-size:16px;color:#31274a}
+.qart{background:#f8f8fe;border-radius:12px;padding:9px 0}
+.qart svg{height:140px}
+#answers{margin:12px 0}
+#answers .correct{background:#e0faef;border-color:#96d4b8;color:#1b705e}
+#answers .wrong{background:#fff1e9;border-color:#ffc8aa;color:#ae4a30}
+#answers button:disabled{opacity:1}
+body.bigmode{overflow:hidden}
+.bigmode main{position:fixed;inset:0;width:100%;height:100%;max-height:none;z-index:5;background:#f5f5fd;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"board" "play";padding:10px;gap:8px}
+.bigmode aside,.bigmode #library{display:none}
+@media(hover:hover){
+ button:enabled:hover,#library button:enabled:hover,#displayBtns button:enabled:hover,#second:hover,.counter button:enabled:hover{background:#eae5ff;color:#5c40c6}
+ button.primary:hover{background:#5436bf;color:white}
+ #prompt:hover{background:#fff1d8}
+ #builder button:enabled:hover{border-color:#8e71e3}
+}
+
+@media(min-width:961px) and (max-height:790px){
+ :root{--gap:11px}
+ header{height:60px}
+ main{height:max(610px,calc(100dvh - 60px));padding:11px 15px 20px}
+ aside,aside:has(#settings:not([hidden])){gap:9px}
+ aside section{padding:11px 14px}
+ #adjacency,#settings,#insight,#blueprint{gap:9px}
+ #counts{padding-top:8px}
+ #faceInfo{gap:7px}
+ #prompt,#print{min-height:42px}
+ #board{padding:11px 14px 8px}
+ #transport{padding:9px 16px}
+ .scrub{margin-top:5px}
+ #library button svg{width:40px;height:40px}
+ .options.holes button{padding:6px}
+ #settings p,#insight p{font-size:12px}
+}
+@media(max-width:1140px){
+ .brand span,.top-actions span{display:none}
+ .brand{gap:6px}
+ nav.switch button{padding:0 12px}
+ main{--rail:83px;gap:11px;padding-left:12px;padding-right:12px}
+ #library button{font-size:12px}
+ #modelName small,#guide span{display:none}
+ #perspective button{padding:0 10px}
+ #modelName{font-size:16px}
+ #guide{width:32px}
+ #caption{gap:3px}
+ #hint{font-size:11.5px;padding-left:2px;gap:4px}
+}
+@media(max-width:960px){
+ header{padding:0 13px;height:58px}
+ .brand svg{width:37px;height:37px}
+ h1{font-size:18px}
+ .top-actions{gap:5px}
+ .top-actions button{padding:0 8px;min-height:34px}
+ .top-actions .icon{padding:0}
+ nav.switch button{padding:0 8px;font-size:13px;gap:4px}
+ main{max-width:760px;grid-template-columns:1fr;grid-template-areas:"rail" "board" "play" "side";grid-template-rows:auto minmax(312px,min(62vw,51dvh)) auto auto;padding:11px 12px 24px;max-height:none;height:auto}
+ #library{flex-direction:row;gap:4px;padding:5px}
+ #library button{gap:2px;min-height:63px;padding:4px 0}
+ #library button svg{width:36px;height:35px}
+ #board{padding:10px 14px}
+ #guide span{display:inline}
+ #guide{width:auto}
+ #transport{padding:9px 16px 10px}
+ .scrub{margin-top:6px}
+ aside{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ #blueprint,#settings{grid-column:1;grid-row:1/4}
+ #adjacency,#insight{grid-column:2;grid-row:1}
+ #prompt,#print{grid-column:2;min-height:45px}
+ aside section{padding:13px 15px}
+ #settings,#insight{gap:11px}
+ .bigmode main{max-width:100%}
+ #library button{max-height:90px}
+}
+@media(max-width:740px){
+ header{grid-template-columns:1fr auto;min-height:55px;height:auto;padding:5px 12px 7px;gap:3px}
+ nav.switch{grid-area:2/1/3/3}
+ nav.switch button{flex:1;min-height:31px;padding:0 3px}
+ .brand svg{width:34px;height:34px}
+ .top-actions button{min-height:31px}
+ .top-actions .icon{width:26px;min-width:26px}
+ .top-actions .labicon{width:16px}
+ main{grid-template-rows:auto clamp(327px,48dvh,462px) auto auto;padding:8px 9px 28px;gap:9px}
+ #board,#library,#transport,aside section{border-radius:15px}
+ #board{padding:7px 9px 6px}
+ #topline{min-height:34px;gap:4px}
+ #modelName{font-size:15px}
+ #perspective button{min-height:26px;padding:0 7px;font-size:12px}
+ #perspective{left:46%;padding:2px}
+ #displayBtns{gap:3px}
+ #displayBtns button,#guide{width:29px;min-height:29px;min-width:29px;padding:0}
+ #displayBtns svg{width:16px}
+ #guide span{display:none}
+ #hint{font-size:11.5px;line-height:1.35}
+ #second{padding:0 7px;font-size:11.5px;min-height:29px}
+ #stage{margin:0 -9px}
+ #library{gap:1px;padding:4px;border-radius:14px}
+ #library button{min-height:55px;padding:3px 0;gap:2px;font-size:11px;border-radius:10px}
+ #library button svg{width:31px;height:29px}
+ #transport{padding:8px 10px}
+ #transport .bar{gap:6px}
+ #progTitle{gap:5px;font-size:14px}
+ #read{font-size:13px;padding:2px 7px}
+ #timing button{font-size:12px;min-height:25px;padding:0 7px}
+ .scrub{gap:4px;margin-top:4px}
+ .scrub .icon{width:27px;min-width:27px}
+ #play{width:35px;min-width:35px;height:35px;min-height:35px}
+ #play svg{width:18px}
+ #ticks button{font-size:11px}
+ h2{font-size:15px;gap:6px}
+ h2 .labicon{width:17px}
+ aside,aside:has(#settings:not([hidden])){gap:9px}
+ aside section{padding:12px 14px}
+}
+@media(max-width:645px){
+ aside{display:flex;flex-direction:column}
+ #net{min-height:142px}
+ #blueprint{gap:8px}
+ #settings{gap:12px}
+ .options.holes{grid-template-columns:repeat(4,1fr)}
+ .options.holes button{padding:8px 2px;font-size:12px}
+ .options.holes button svg{width:26px;height:26px}
+ #settings p,#insight p{font-size:12px}
+ dialog{padding:0 15px 15px}
+ .gallery button{padding:8px 4px 6px}
+ .gallery svg{height:55px}
+ .value input{font-size:16px}
+}
+@media(max-width:400px){
+ #library button{font-size:10px}
+ #modelName{font-size:14px}
+ #perspective button{padding:0 5px}
+ #hint svg,#second svg{display:none}
+ .top-actions button{padding:0 6px}
+ #modelName small{display:none}
+ #guide,#displayBtns button{width:26px;min-width:26px}
+ #perspective{left:44%}
+ #perspective button{padding:0 4px}
+ nav.switch button{font-size:12px}
+}
+@media(max-width:355px){
+ .brand svg{width:29px}h1{font-size:16px}
+ #library button{font-size:10px;white-space:normal}
+ #perspective button{padding:0 3px;font-size:11px}
+ #topline h2{font-size:13px}
+ #displayBtns{gap:2px}
+ #displayBtns button,#guide{width:23px;min-width:23px}
+ #displayBtns svg{width:14px}
+ #progTitle .labicon{display:none}
+ .badgeLine{gap:4px}
+}
+@media(max-width:960px) and (max-height:520px) and (orientation:landscape){
+ .bigmode main{grid-template-columns:1fr;grid-template-rows:1fr auto}
+ .bigmode #transport>.bar{display:none}
+ .bigmode #transport{padding:2px 12px}
+ .bigmode #board{padding:4px 10px}
+ .bigmode main{padding:4px;gap:4px}
+ .bigmode #caption{display:none}
+}
+@media print{
+ @page{size:A4 portrait;margin:13mm}
+ html,body{background:white!important;color:#242136;overflow:visible!important}
+ body>*:not(#sheet){display:none!important}
+ #sheet{display:block!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ #sheet h1{font-size:19pt}
+ #sheet p{font-size:11pt;line-height:1.7;margin:4mm 0}
+ #sheet svg{display:block;width:176mm;height:181mm;margin:7mm auto}
+ #sheet .key{border-top:1px solid #aaa;padding-top:4mm;font-size:11pt}
+}
+
+.preview{height:min(40dvh,320px);padding:15px;background:#f9f9ff;border:1px solid var(--line);border-radius:14px}
+#demo{display:block;width:100%;height:auto}
+#observe{margin:6px 0 -3px}
+#result{margin-bottom:13px}
+#answers button{white-space:normal}
+@media(max-width:480px){
+ dialog .row button{font-size:12px;padding:0 5px;gap:4px}
+ dialog .row{gap:5px}
+}
+@media(max-width:350px){dialog .row svg{display:none}}
+
+#builder button.conflict{background:#ffc6c1;border-color:#d45361;position:relative}
+#builder button.conflict:after{content:"×";color:#ac263e;font-size:18px;font-weight:700}
+@media(max-width:645px) and (min-height:603px){
+ body:not(.bigmode) main{display:flex;flex-direction:column}
+ body:not(.bigmode) #board{height:clamp(306px,44dvh,430px);position:sticky;top:0;z-index:3;box-shadow:0 4px 12px #4e377512}
+ html{scroll-padding-top:clamp(312px,45dvh,440px)}
+}
+@media print{
+ #sheet article{position:relative;display:flex;flex-direction:column;justify-content:space-between;height:267mm;break-inside:avoid;break-after:page;page-break-after:always}
+ #sheet article:last-child{break-after:auto;page-break-after:auto}
+ #sheet .series{display:flex;align-items:center;gap:3mm;color:#64519e;font-size:11pt;font-weight:600;border-bottom:1px solid #d5cfee;padding-bottom:2mm}
+ #sheet .series svg{width:11mm;height:10mm;margin:0}
+ #sheet .series span{margin-left:auto;font-size:11pt;letter-spacing:.7mm}
+ #sheet article h1{font-size:23pt;margin-top:5mm;line-height:1.15}
+ #sheet article h1 span{font-size:11pt;color:#756aa8;margin-left:4mm;font-weight:500}
+ #sheet article p{margin:3mm 0 0;font-size:11pt;line-height:1.6}
+ #sheet article .template{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;position:relative}
+ #sheet article .template svg{position:absolute;width:98%;height:94%;margin:0}
+ #sheet article .experiment{border:1px solid #d8d1f0;border-radius:3mm;padding:4mm 5mm}
+ #sheet article .experiment p{display:flex;gap:5mm;font-size:10.7pt;margin:0}
+ #sheet article .experiment p+p{margin-top:3mm}
+ #sheet article .experiment b{color:#6042b4;white-space:nowrap}
+ #sheet article .line{display:inline-block;min-width:20mm;border-bottom:1px solid #777295}
+ #sheet article .legend{font-size:10pt;color:#635a7f;display:flex;align-items:center;gap:2mm;margin-top:3.5mm}
+ #sheet article .legend i{width:12mm;border-top:1.5pt solid #59516e}
+ #sheet article .legend i+i{border-top:1.5pt dashed #695da1;margin-left:5mm}
+ #sheet article .legend span{margin-left:auto}
+}
+
+/* 柱、锥、台同排比较，曲面用青色图标。 */
+@media(min-width:961px){
+ body[data-lab=space] main{--rail:162px}
+ #library[data-library=space]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:6px 3px}
+ #library[data-library=space] button{max-height:none}
+ #library[data-library=space] button svg{width:43px;height:43px}
+}
+@media(min-width:961px) and (max-width:1150px){
+ body[data-lab=space] main{--rail:138px}
+ #library[data-library=space]{padding:6px 4px}
+ #library[data-library=space] button svg{width:36px;height:36px}
+ #perspective button{padding:0 7px}
+ #board{padding-left:10px;padding-right:10px}
+}
+@media(max-width:960px){
+ #library[data-library=space]{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:1px}
+ #library[data-library=space] button{font-size:11px;white-space:nowrap}
+}
+@media(max-width:740px){
+ #library[data-library=space]{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,auto);grid-auto-flow:column;gap:2px}
+ #library[data-library=space] button{min-height:48px;padding:2px 0;gap:1px;border-radius:8px}
+ #library[data-library=space] button svg{width:28px;height:27px}
+ body[data-lab=space]:not(.bigmode) main{grid-template-rows:auto clamp(308px,43dvh,434px) auto auto}
+}
+@media(max-width:420px){
+ #library[data-library=space] button{font-size:11px}
+ #timing button{font-size:11.5px}
+ #net:has(.curve-net){min-height:175px}
+ #modelName.longName{max-width:95px;font-size:13px}
+}
+@media(max-width:360px){
+ #modelName{font-size:12px}
+ #timing button{font-size:11px;padding:0 4px}
+}
+.neighbors,.curveTags,#sidesBox{display:flex;align-items:center;gap:6px}
+.neighbors{flex:1;flex-wrap:wrap}
+.neighbors:has(button:nth-child(7)){display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.neighbors:has(button:nth-child(7)) .face{min-width:22px;font-size:12px;min-height:24px;height:24px}
+#sidesBox{border:1px solid var(--line);background:#ffffffed;min-height:36px;padding:2px 8px;border-radius:11px;font-size:13px;color:#565078;gap:9px;font-weight:600;min-width:0}
+#sidesBox label{white-space:nowrap}
+#sidesBox input{width:clamp(95px,12vw,176px);min-width:0;flex:1}
+#sidesBox .icon{color:var(--accent);background:#f0edfe;min-width:26px;width:26px;min-height:26px;border-radius:7px}
+#sidesBox output{min-width:21px;color:var(--accent);font-size:16px;text-align:center}
+#sidesBox button:not(:disabled):hover{background:#e1d9ff}
+@media(max-width:740px){
+ #sidesBox{padding:0 4px;gap:6px;font-size:12px;min-height:31px}
+ #sidesBox input{width:23vw}
+ #sidesBox .icon{width:23px;min-width:23px;min-height:24px}
+ #sidesBox output{min-width:17px;font-size:14px}
+}
+@media(max-width:560px){
+ #ticks.many button.omit{visibility:hidden}
+ #ticks.many button{font-size:10px}
+}
+.curve-net [data-face]:focus-visible>:first-child{stroke:#6346d0;stroke-width:.055}
+#dimensions{display:grid;gap:4px}
+#normalSize{padding:0 5px;min-height:26px;font-size:12px;color:var(--soft)}
+#normalSize:hover{color:var(--accent)}
+.dimRow{display:grid;grid-template-columns:50px minmax(0,1fr) 50px;align-items:center;gap:10px;font-size:13px}
+.dimRow input{height:26px}
+.dimRow output{display:block;text-align:center;background:#f3f1ff;color:#58429c;line-height:25px;font-weight:600;border-radius:7px}
+#dimr{--color:#39beaa}
+#adjacency.curved{gap:10px}
+.curveTags .piece{flex:1;min-height:31px;padding:0 4px;background:var(--tint);color:var(--dark);border-radius:8px;font-size:13px}
+.curveTags button.current{border:1px solid var(--dark)}
+.curveTags button:hover{box-shadow:inset 0 0 0 1px var(--dark)}
+.shapeFact{font-size:13px;min-height:22px;color:#5e5980}
+.shapeFact b{color:var(--accent);font-weight:650;margin:0 3px}
+.curved .stat b{font-size:19px}
+#net .curve-net{width:96%;height:94%;top:3%}
+@media(min-width:961px) and (max-height:790px){
+ #blueprint:has(.curve-net){gap:6px}
+ #adjacency.curved{gap:7px}
+ #dimensions{gap:2px}
+}
+@media(max-width:495px){
+ #netInfo{font-size:11.5px}
+}
+@media(max-width:365px){
+ #sidesBox{gap:3px;font-size:11px}
+ #second{padding:0 4px}
+}
+.bigmode #library[data-library=space]{display:none}
+#largeNet{min-height:27px;font-size:12px;gap:4px;padding:0 8px;border-radius:8px}
+#largeNet svg{width:14px;height:14px}
+dialog:has(.large-net){width:min(660px,94vw)}
+.large-net{height:min(64dvh,80vw,540px);padding:7px}
+.large-net+p{text-align:center;margin:11px 0 0;font-size:13px}
+@media(max-width:645px){
+ #net:has([data-face="8"]){min-height:215px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">
+  <svg viewBox="0 0 60 54" width="49" height="46" aria-hidden="true" fill="none" stroke="#383357" stroke-width="1.95" stroke-linejoin="round" stroke-linecap="round">
+   <ellipse cx="29" cy="49" rx="16" ry="2.6" stroke="none" fill="#e8e2fc"/>
+   <path d="M4 10 30 21 54 5 42 29 31 44 13 34Z" fill="#b8a5ff"/>
+   <path d="m4 10 27 34-18-10Z" fill="#d8cdff"/><path d="M30 21 54 5 33 31Z" fill="#f6eaff"/>
+   <path d="M13 34 43 18 50 31 31 44Z" fill="#9de9e0"/><path d="M43 18 44 7 57 16Z" fill="#ffc474"/>
+   <path d="m43 18 1-11-10 6-5 13Z" fill="#ffb4ca"/><circle cx="39.8" cy="13.3" r="1.35" fill="#383357" stroke="none"/>
+   <path d="M20 31 31 44l19-13" fill="#67c9d3"/><path d="m14 34 6-3 11 13" fill="#caeff9"/>
+   <path d="M24 3v7m-3.5-3.5h7" stroke="#966ae4"/><circle cx="10" cy="43" r="2" stroke="none" fill="#fdb064"/>
+  </svg><h1>折叠实验室</h1><span>折与展</span>
+ </div>
+ <nav class="switch" aria-label="实验模式">
+  <button data-mode="space"><svg class="labicon i-cube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7Zm-9 5 9 5 9-5m-9 5v10"/></svg>立体展开</button>
+  <button data-mode="paper"><svg class="labicon i-fold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v8l-8 8H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm8 18v-8h8M6 10l4-4m-1 6 3-3"/></svg>平面翻折</button>
+  <button data-mode="punch"><svg class="labicon i-hole" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5zM12 9c4 0 4 6 0 6s-4-6 0-6Z"/></svg>折纸打孔</button>
+ </nav>
+ <div class="top-actions">
+  <button id="quiz" class="primary"><svg class="labicon i-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v4c0 9-10 9-10 0zM7 6H3c0 5 2 6 5 6m9-6h4c0 5-2 6-5 6m-4 3v5m-4 1h8"/></svg><span>折叠</span>挑战</button>
+  <button id="save" class="outline" title="导出图片" aria-label="导出图片"><svg class="labicon i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>导出</span></button>
+  <button id="help" class="icon" title="操作说明" aria-label="操作说明"><svg class="labicon i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0zM9 9a3 3 0 1 1 5 2.2q-2 1.3-2 2.8M12 17h.01"/></svg></button>
+ </div>
+</header>
+<main>
+ <section class="card" id="library" aria-label="选择图形"></section>
+ <section class="card" id="board">
+  <div id="topline">
+   <h2 id="modelName"></h2>
+   <div class="switch" id="perspective"><button data-camera="auto">立体</button><button data-camera="top">俯视</button><button data-camera="front">正视</button></div>
+   <div id="displayBtns">
+    <button id="guide" aria-label="显示标记"><svg class="labicon i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12c5-10 15-10 20 0-5 10-15 10-20 0ZM9 12a3 3 0 1 1 6 0 3 3 0 1 1-6 0"/></svg><span>标记</span></button>
+    <button class="icon" id="reset" title="复位" aria-label="复位"><svg class="labicon i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v6h6M4.5 10a8.5 8.5 0 1 1 1 7"/></svg></button>
+    <button class="icon" id="fullscreen" title="放大画布" aria-label="放大画布"><svg class="labicon i-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+   </div>
+  </div>
+  <div id="stage"><canvas id="work" tabindex="0" aria-label="折叠实验画布"></canvas></div>
+  <div id="caption">
+   <div id="sidesBox" hidden><label for="sides">底面边数</label><button class="icon" id="fewer" aria-label="减少底面边数"><svg class="labicon i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><input id="sides" type="range" aria-label="底面边数" min="3" max="12" step="1"><button class="icon" id="more" aria-label="增加底面边数"><svg class="labicon i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button><output for="sides" id="numSides"></output></div>
+   <span id="hint"></span><button id="second"></button></div>
+  <div id="notice" role="status" aria-live="polite"></div>
+ </section>
+ <div id="transport" class="card">
+  <div class="bar">
+   <h2 id="progTitle"><svg class="labicon i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>折叠进度 <output for="progress" id="read"></output></h2>
+   <div class="switch" id="timing"><button data-timing="together">同步折</button><button data-timing="step">逐面折</button></div><span id="stageName"></span>
+  </div>
+  <div class="scrub">
+   <button id="play" class="primary" title="播放" aria-label="播放"><svg class="labicon i-play" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4 19 12 6 20Z"/></svg></button>
+   <button id="prev" class="icon" title="上一步" aria-label="上一步"><svg class="labicon i-prev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5v14M19 5 9 12l10 7z"/></svg></button>
+   <div id="track"><input type="range" min="0" max="1000" step="1" id="progress" aria-label="折叠进度"><div id="ticks"></div></div>
+   <button id="next" class="icon" title="下一步" aria-label="下一步"><svg class="labicon i-next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5v14M5 5l10 7-10 7z"/></svg></button>
+  </div>
+ </div>
+ <aside>
+  <section id="blueprint" class="card">
+   <div class="bar"><h2><svg class="labicon i-net" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h20v8H2zM8 8V2h7v20H8V8"/></svg>展开图</h2><div class="counter"><button class="icon" id="lastNet" title="上一个展开图" aria-label="上一个展开图"><svg class="labicon i-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span id="number"></span><button class="icon" id="nextNet" title="下一个展开图" aria-label="下一个展开图"><svg class="labicon i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div><button id="largeNet" class="soft" hidden><svg class="labicon i-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>放大</button></div>
+   <div id="net"></div>
+   <div class="row" id="netAction"><button id="allNets" class="soft"><svg class="labicon i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z"/></svg>全部 11 种</button><button id="custom" class="outline"><svg class="labicon i-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 15 11-11q2-2 4 0l1 1q1 2-1 4L8 20l-5 1ZM14 5l5 5"/></svg>自己拼</button></div>
+   <div id="dimensions" hidden></div>
+   <div id="netInfo" class="muted"></div>
+  </section>
+  <section id="adjacency" class="card">
+   <div class="bar"><h2><svg class="labicon i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg><span id="relationTitle">面的关系</span></h2><span id="relationHint" class="muted">折合后</span></div>
+   <div id="faceInfo"></div>
+   <div id="counts"></div>
+  </section>
+  <section id="settings" class="card" hidden></section>
+  <section id="insight" class="card" hidden></section>
+  <button class="card" id="prompt"><svg class="labicon i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17c0-3-4-3-4-8a7 7 0 1 1 14 0c0 5-4 5-4 8zM10 21h4m-2-4v-5m-2-2 2 2 2-2"/></svg><span></span><svg class="labicon i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+  <button id="print" class="card"><svg class="labicon i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8V3h12v5M6 17H3v-7q0-2 2-2h14q2 0 2 2v7h-3M6 14h12v7H6zM17 11h1"/></svg><span>打印展开图</span><svg class="labicon i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+  <small>石门中学伍岭教练 wuling.name</small>
+ </aside>
+</main>
+<dialog aria-labelledby="dialogTitle"><div class="bar"><h2 id="dialogTitle"></h2><button class="icon" aria-label="关闭" id="close"><svg class="labicon i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div><div id="contents"></div></dialog>
+<section id="sheet"></section>
+<script>
+(()=>{
+'use strict';
+// 展开图坐标和折叠运动。顶点遵循同一绕序，每个子面绕父面折后的实际棱旋转。
+const Nets=(()=>{
+  const types=[
+    {id:'cube',name:'正方体',V:8,E:12,F:6},
+    {id:'box',name:'长方体',V:8,E:12,F:6},
+    {id:'prism',name:'正三棱柱',V:6,E:9,F:5},
+    {id:'tetra',name:'正四面体',V:4,E:6,F:4},
+    {id:'pyramid',name:'正四棱锥',V:5,E:8,F:5},
+    {id:'octa',name:'正八面体',V:6,E:12,F:8},
+    {id:'frustum',name:'正五棱台',V:10,E:15,F:7}
+  ];
+  // 枚举 35 个自由六连方，按旋转、翻转去重，保留折后法向恰有六种的 11 个。
+  // 每组第一项为根面 A。
+  const nets=[
+    [[1,1],[0,1],[2,1],[3,1],[1,0],[1,2]],
+    [[1,1],[1,0],[0,1],[2,1],[3,1],[2,2]],
+    [[0,1],[0,0],[1,1],[2,1],[3,1],[0,2]],
+    [[1,1],[0,0],[0,1],[2,1],[3,1],[1,2]],
+    [[2,1],[0,0],[0,1],[1,1],[3,1],[2,2]],
+    [[1,1],[0,0],[0,1],[2,1],[3,1],[3,2]],
+    [[1,1],[0,0],[1,0],[2,1],[3,1],[1,2]],
+    [[2,1],[0,0],[1,0],[1,1],[3,1],[2,2]],
+    [[1,1],[0,0],[1,0],[2,1],[2,2],[3,2]],
+    [[1,1],[0,0],[0,1],[2,1],[2,2],[3,2]],
+    [[2,0],[0,0],[1,0],[2,1],[3,1],[4,1]]
+  ];
+  const meta=id=>types.find(t=>t.id===id);
+  const delta=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const unit=a=>{const l=Math.hypot(...a);return a.map(v=>v/l);};
+  const same=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])<1e-8;
+  const right=Math.PI/2, h=Math.sqrt(3)/2;
+  const rect=(x,y,w=1,d=1)=>[[x,y],[x+w,y],[x+w,y+d],[x,y+d]];
+  function center(faces){
+    const xs=faces.flat().map(p=>p[0]), ys=faces.flat().map(p=>p[1]);
+    const x=(Math.min(...xs)+Math.max(...xs))/2,y=(Math.min(...ys)+Math.max(...ys))/2;
+    return faces.map(f=>f.map(([u,v])=>[u-x,v-y,0]));
+  }
+
+  // 每个局部坐标系只经旋转和平移传到子面，不插值顶点或缩放棱长。
+  function pose(model,t){
+    const perHinge=Array.isArray(t) || ArrayBuffer.isView(t);
+    const limit=v=>Math.max(0,Math.min(1,Number(v)||0));
+    if(!perHinge) t=limit(t);
+    const {flat,root,hinges,angles}=model;
+    if(t===0 || (perHinge && !hinges.some((_,k)=>limit(t[k])))) return flat.map(f=>f.map(p=>p.slice()));
+    const points=[],basis=[];
+    points[root]=flat[root].map(p=>p.slice());
+    basis[root]=[[1,0,0],[0,1,0]];
+    for(let k=0;k<hinges.length;k++){
+      const {a,b,i,j}=hinges[k];
+      const origin=points[a][i], anchor=flat[a][i];
+      const axis=unit(delta(points[a][j],origin));
+      // 展开图的边按正向排列，外侧子面向 +z 合拢需要负的右手旋转角。
+      const progress=perHinge ? limit(t[k]) : t;
+      const phi=-angles[k]*progress, c=Math.cos(phi),s=Math.sin(phi);
+      basis[b]=basis[a].map(v=>{
+        const u=cross(axis,v),q=dot(axis,v)*(1-c);
+        return v.map((x,d)=>x*c+u[d]*s+axis[d]*q);
+      });
+      const [ex,ey]=basis[b];
+      points[b]=flat[b].map(([x,y])=>origin.map((v,d)=>v+(x-anchor[0])*ex[d]+(y-anchor[1])*ey[d]));
+    }
+    return points;
+  }
+  const normal=face=>unit(cross(delta(face[1],face[0]),delta(face[2],face[0])));
+
+  // 公共棱的两端必须反向匹配，单点接触不能充当铰链。
+  function create(id,faces,angle){
+    const flat=center(faces),adj=flat.map(()=>[]);
+    for(let a=0;a<flat.length;a++){
+      const f=flat[a];
+      for(let b=a+1;b<flat.length;b++){
+        const g=flat[b];
+        for(let i=0;i<f.length;i++){
+          const j=(i+1)%f.length;
+          for(let u=0;u<g.length;u++){
+            const v=(u+1)%g.length;
+            if(same(f[i],g[v])&&same(f[j],g[u])){
+              adj[a].push({a,b,i,j});
+              adj[b].push({a:b,b:a,i:u,j:v});
+            }
+          }
+        }
+      }
+    }
+    const queue=[0],seen=new Set(queue),hinges=[],angles=[];
+    for(const a of queue) for(const edge of adj[a]){
+      if(seen.has(edge.b)) continue;
+      seen.add(edge.b); queue.push(edge.b);
+      hinges.push(edge);
+      angles.push(typeof angle==='number'?angle:angle(edge));
+    }
+    if(seen.size!==flat.length) return {reason:'请让六个方格沿整条边连成一片，只碰到角不算相连。'};
+    if(adj.reduce((s,list)=>s+list.length,0)!==2*hinges.length)
+      return {reason:'四格围成了一个 2×2 方块，折叠时会互相牵制。试着把一格移到外侧。'};
+    const model={...meta(id),flat,hinges,angles,root:0};
+    const normals=pose(model,1).map(normal);
+    if(id==='cube'){
+      // 连通的方格树按 90° 翻折后，每个面都落在以 A 为底的同一个单位立方体上。
+      // 六个法向不同等价于六个面都被恰好覆盖一次。
+      for(let i=1;i<normals.length;i++)for(let j=0;j<i;j++){
+        if(dot(normals[i],normals[j])>1-1e-8)
+          return {conflict:[i,j],reason:'标红的两个面会重叠。试着移动一个末端方格。'};
+      }
+    }
+    model.opposite=normals.map(n=>normals.findIndex(q=>dot(n,q)<-1+1e-8));
+    return {ok:true,model,reason:''};
+  }
+  function cube(cells){
+    const x0=Math.min(...cells.map(p=>p[0])),y0=Math.min(...cells.map(p=>p[1]));
+    const result=create('cube',cells.map(([x,y])=>rect(x-x0,y-y0)),right);
+    if(result.ok) result.model.cells=cells.map(p=>p.slice());
+    return result.ok?result:{ok:false,reason:result.reason,model:null,conflict:result.conflict?.map(i=>cells[i])};
+  }
+  function custom(cells){
+    const fail=reason=>({ok:false,reason,model:null});
+    if(!Array.isArray(cells)||cells.length!==6) return fail('正方体有六个面，请恰好选六个方格。');
+    if(!Array.from(cells).every(p=>Array.isArray(p)&&p.length===2&&Number.isSafeInteger(p[0])&&Number.isSafeInteger(p[1])))
+      return fail('每个方格都需要两个整数坐标。');
+    if(new Set(cells.map(p=>p.join(','))).size!==6) return fail('同一位置只能放一个方格。');
+    if(cells.some(([x,y])=>Math.abs(x-cells[0][0])+Math.abs(y-cells[0][1])>5))
+      return fail('六个方格相距太远，请让它们沿整条边连成一片。');
+    const score=([x,y])=>cells.reduce((s,[u,v])=>s+Number(Math.abs(x-u)+Math.abs(y-v)===1),0);
+    const scores=cells.map(score),root=scores.indexOf(Math.max(...scores));
+    return cube([cells[root],...cells.filter((_,i)=>i!==root)]);
+  }
+
+  const defaults={prism:3,pyramid:4,frustum:5};
+  const suffix={prism:'棱柱',pyramid:'棱锥',frustum:'棱台'};
+  const numerals=['','','','三','四','五','六','七','八','九','十','十一','十二'];
+  function regular(id,n){
+    const pyramid=id==='pyramid';
+    let faces,angle;
+    // 沿用三棱柱的矩形带和四棱锥的等边三角形侧面。
+    if(id==='prism'&&n===3){
+      const L=1.6;
+      faces=[rect(0,0,1,L),rect(-1,0,1,L),rect(1,0,1,L),
+        [[0,0],[.5,-h],[1,0]], [[0,L],[1,L],[.5,L+h]]];
+      angle=e=>faces[e.b].length===3?right:2*Math.PI/3;
+    }else if(pyramid&&n===4){
+      faces=[rect(0,0),[[0,0],[.5,-h],[1,0]],[[1,0],[1+h,.5],[1,1]],
+        [[0,1],[1,1],[.5,1+h]], [[0,0],[0,1],[-h,.5]]];
+      angle=Math.acos(-1/Math.sqrt(3));
+    }else{
+      // 以大底为根。侧面展开在各底边外侧，均落在对应的圆心角扇区内。
+      const R=1.2,H=1.4,k=pyramid?0:id==='prism'?1:.55;
+      const half=Math.PI/n,apothem=R*Math.cos(half);
+      const inset=(1-k)*apothem,slant=Math.hypot(H,inset);
+      const tilt=right+Math.atan2(inset,H);
+      const base=Array.from({length:n},(_,i)=>{
+        const a=(2*i-1)*half;
+        return [R*Math.sin(a),-R*Math.cos(a)];
+      });
+      faces=[base];
+      for(let i=0;i<n;i++){
+        const a=base[i],b=base[(i+1)%n];
+        const mid=[Math.sin(2*i*half)*(apothem+slant),-Math.cos(2*i*half)*(apothem+slant)];
+        const end=sign=>mid.map((x,j)=>x+sign*k*(b[j]-a[j])/2);
+        faces.push(pyramid?[b,a,mid]:[b,a,end(-1),end(1)]);
+      }
+      if(!pyramid){
+        // 上底镜像接在第一块侧面的最外缘，整片位于所有侧面以外。
+        const cap=base.map(([x,y])=>[k*x,-apothem-slant-k*(y+apothem)]);
+        cap[0]=faces[1][2];cap[1]=faces[1][3];
+        faces.push(cap.reverse());
+      }
+      // 大底和上底平行，绕同向轴的两次折角之和恰为 π。
+      angle=e=>e.a===0?tilt:Math.PI-tilt;
+    }
+    const model=create(id,faces,angle).model;
+    const counts=pyramid?{V:n+1,E:2*n,F:n+1}:{V:2*n,E:3*n,F:n+2};
+    return {...model,...counts,n,name:'正'+numerals[n]+suffix[id]};
+  }
+
+  function make(id,index=0,n=defaults[id]){
+    if(id==='prism'||id==='pyramid'||id==='frustum')
+      return regular(id,Number.isInteger(n)&&n>=3&&n<=12?n:defaults[id]);
+    if(id==='cube'){
+      const n=Number.isInteger(index)&&index>=0&&index<nets.length?index:0;
+      const model=cube(nets[n]).model;
+      model.index=n;
+      return model;
+    }
+    let faces,angle;
+    if(id==='box'){
+      const a=1.6,b=1.1,c=.8;
+      faces=[rect(0,0,a,b),rect(-c,0,c,b),rect(a,0,c,b),rect(a+c,0,a,b),
+        rect(0,-c,a,c),rect(0,b,a,c)];
+      angle=right;
+    }else if(id==='tetra'){
+      faces=[[[0,0],[1,0],[.5,h]],[[0,0],[.5,-h],[1,0]],
+        [[1,0],[1.5,h],[.5,h]], [[0,0],[.5,h],[-.5,h]]];
+      angle=Math.acos(-1/3);
+    }else if(id==='octa'){
+      const down=x=>[[x,0],[x+1,0],[x+.5,h]];
+      const up=x=>[[x+1,0],[x+1.5,h],[x+.5,h]];
+      faces=[down(1),up(1),up(0),down(0),down(2),up(2),
+        [[1,0],[1.5,-h],[2,0]],[[1.5,h],[2.5,h],[2,2*h]]];
+      angle=Math.acos(1/3);
+    }else throw new Error('未知的多面体');
+    return create(id,faces,angle).model;
+  }
+  return {types,nets,make,pose,custom};
+})();
+
+
+// 可展曲面的等距卷合。坐标中 x 向右、y 向下，折合方向为 +z。
+const Curves=(()=>{
+  const types=[
+    {id:'cylinder',name:'圆柱'},
+    {id:'cone',name:'圆锥'},
+    {id:'truncated',name:'圆台'}
+  ];
+  const defaults={cylinder:2,cone:Math.sqrt(3),truncated:Math.sqrt(2)};
+  const clamp=v=>Math.max(0,Math.min(1,Number(v)||0));
+  const sinc=x=>Math.abs(x)<1e-6 ? 1-x*x/6 : Math.sin(x)/x;
+
+  function make(id,options={}){
+    const type=types.find(t=>t.id===id);
+    if(!type)throw new RangeError('未知的曲面立体');
+    const R=Number(options.R??1),h=Number(options.h??defaults[id]);
+    const r=id==='cone'?0:id==='cylinder'?R:Number(options.r??R/2);
+    if(!Number.isFinite(R)||!Number.isFinite(h)||R<=0||h<=0)
+      throw new RangeError('下底半径和高必须是正数');
+    if(id==='truncated'&&!(r>0&&r<R))throw new RangeError('上底半径必须大于零且小于下底半径');
+    const l=Math.hypot(R-r,h),a=(R-r)/l;
+    return {...type,curved:true,R,r,h,l,F:r?3:2,
+      angle:360*a,outerRadius:a?R/a:null,innerRadius:a?r/a:null,
+      lateralArea:Math.PI*(R+r)*l,
+      surfaceArea:Math.PI*((R+r)*l+R*R+r*r),
+      volume:Math.PI*h*(R*R+R*r+r*r)/3};
+  }
+
+  function pose(m,t,segments=96){
+    const {R,r,l,h}=m;
+    const per=Array.isArray(t)||ArrayBuffer.isView(t);
+    const curl=clamp(per?t[0]:t),bottom=clamp(per?t[1]:t),lid=clamp(per?t[2]:t);
+    const count=Number.isFinite(segments)?Math.max(3,Math.trunc(segments)):96;
+    const outer=[],inner=[],base=[],top=[];
+    // 对应终态方位角 s 的母线，卷合时绕临时轴转 k·s。半径 ρ 变为 ρ/k，
+    // 故弧长恒为 ρ·ds。k²=a²+c² 同时保证各条母线长度为 l，且垂直于圆弧。
+    const a=(R-r)/l,b=h/l,c=b*curl,k=curl===1?1:Math.hypot(a,c);
+    const beta=Math.PI/2+Math.atan2(R-r,h);
+    // 先在中间母线固定的局部坐标系中卷合，再将整体绕下底切线扶正。
+    // 倾角不超过下底的翻转角，动画中下底始终位于地面上方。
+    const lean=bottom*bottom*(2-bottom),tilt=beta*lean;
+    const ct=bottom===1?-a:Math.cos(tilt),st=bottom===1?b:Math.sin(tilt);
+    const by=l/2*(1-lean)-R*lean;
+    const ty=by-l*ct,tz=l*st;
+    const dy=c*st-a*ct,dz=a*st+c*ct;
+    // 两个底圆沿切点的 x 方向切线刚性翻转。接触点是采样的正中间。
+    const baseAngle=beta*bottom-tilt,topAngle=(Math.PI-beta)*lid+tilt;
+    const bY=R*Math.cos(baseAngle),bZ=R*Math.sin(baseAngle);
+    const tY=-r*Math.cos(topAngle),tZ=r*Math.sin(topAngle);
+    for(let i=0;i<=count;i++){
+      const s=2*Math.PI*(i/count-.5);
+      const sin=i===0||i===count?0:Math.sin(s),vers=2*Math.sin(s/2)**2;
+      // 正弦商写法在 k→0 时连续，包含圆柱刚开始卷曲、锥台近似圆柱的极限。
+      const x=curl===1?sin:s*sinc(k*s);
+      const w=curl===1?vers:.5*(s*sinc(k*s/2))**2;
+      const p=[R*x,by+R*w*dy,R*w*dz];
+      const q=[r*x,ty+r*w*dy,tz+r*w*dz];
+      outer.push(p);inner.push(q);
+      if(i===count)break;
+      base.push(curl===1&&bottom===1?p.slice():[R*sin,by+bY*vers,bZ*vers]);
+      if(r)top.push(curl===1&&bottom===1&&lid===1?q.slice():[r*sin,ty+tY*vers,tz+tZ*vers]);
+    }
+    return {outer,inner,base,top};
+  }
+  return {types,make,pose};
+})();
+
+
+/* 折纸打孔。原纸是边长 1 的正方形，左上角为原点，向右、向下为正。 */
+const Punch=(()=>{
+  const sq=(w,h)=>[[0,0],[w,0],[w,h],[0,h]];
+  const unit=sq(1,1), s=Math.SQRT1_2;
+  // n·p = h 为折轴，保留 n·p ≤ h 的半张。edge 是上一步纸面上的折线。
+  const left={n:[1,0],h:.5,edge:[[.5,0],[.5,1]],poly:sq(.5,1)};
+  const up={n:[0,1],h:.5,edge:[[0,.5],[.5,.5]],poly:sq(.5,.5)};
+  const defs={
+    cross:{name:'十字两折',folds:[left,up],size:.056,
+      demo:[[.134,.135,'star'],[.371,.172,'circle'],[.256,.400,'heart']]},
+    half:{name:'上下对折',folds:[{...up,edge:[[0,.5],[1,.5]],poly:sq(1,.5)}],size:.074,
+      demo:[[.195,.172,'heart'],[.49,.316,'star'],[.795,.18,'square']]},
+    eight:{name:'三折八层',folds:[left,up,{n:[0,1],h:.25,edge:[[0,.25],[.5,.25]],poly:sq(.5,.25)}],size:.042,
+      demo:[[.09,.084,'star'],[.255,.169,'heart'],[.41,.084,'circle']]},
+    diagonal:{name:'对角折',folds:[{n:[s,s],h:s,edge:[[1,0],[0,1]],poly:[[0,0],[1,0],[0,1]]}],size:.077,
+      demo:[[.181,.175,'star'],[.173,.583,'heart'],[.571,.182,'square']]}
+  };
+  const recipes=Object.entries(defs).map(([id,d])=>({id,name:d.name,steps:d.folds.length}));
+  const shapes=[{id:'circle',name:'圆形'},{id:'square',name:'正方形'},{id:'star',name:'星形'},{id:'heart',name:'心形'}];
+  const circle=[['M',.82,0]], star=[];
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4,b=a+Math.PI/4,k=4*Math.tan(Math.PI/16)/3;
+    circle.push(['C',.82*(Math.cos(a)-k*Math.sin(a)),.82*(Math.sin(a)+k*Math.cos(a)),
+      .82*(Math.cos(b)+k*Math.sin(b)),.82*(Math.sin(b)-k*Math.cos(b)),.82*Math.cos(b),.82*Math.sin(b)]);
+  }
+  for(let i=0;i<10;i++){
+    const t=i*Math.PI/5, r=i%2 ? .53 : 1.1;
+    star.push([i?'L':'M',Math.sin(t)*r,-Math.cos(t)*r]);
+  }
+  const patterns={
+    circle,
+    square:[['M',-.73,-.73],['L',.73,-.73],['L',.73,.73],['L',-.73,.73]],
+    star,
+    heart:[['M',0,.98],['C',-.18,.78,-.98,.2,-.98,-.25],
+      ['C',-.98,-.57,-.77,-.84,-.48,-.84],['C',-.25,-.84,-.1,-.72,0,-.55],
+      ['C',.1,-.72,.25,-.84,.48,-.84],['C',.77,-.84,.98,-.57,.98,-.25],
+      ['C',.98,.2,.18,.78,0,.98]]
+  };
+  const accents={circle:'#50bae9',square:'#2bc5a6',star:'#ffb735',heart:'#ff719e'};
+  function create(id='cross',demo=true){
+    const recipe=recipes.some(r=>r.id===id)?id:'cross';
+    return {recipe,holes:demo?defs[recipe].demo.map(([x,y,shape])=>({x,y,shape})):[]};
+  }
+  function info(state){
+    const layers=2**defs[state.recipe].folds.length, holes=state.holes.length;
+    return {layers,holes,total:layers*holes};
+  }
+  function path(state,shape){
+    const k=defs[state.recipe].size;
+    return patterns[shape].map(([cmd,...p])=>cmd+p.map(v=>+((v*k).toFixed(8))).join(' ')).join(' ')+' Z';
+  }
+
+  // 与 SVG matrix(a b c d x y) 相同。除了圆心，还要反射图形的两条基向量。
+  const M=(a=1,b=0,c=0,d=1,x=0,y=0)=>({a,b,c,d,x,y});
+  const point=(m,x,y)=>[m.x+m.a*x+m.c*y,m.y+m.b*x+m.d*y];
+  const product=(m,n)=>M(m.a*n.a+m.c*n.b,m.b*n.a+m.d*n.b,m.a*n.c+m.c*n.d,m.b*n.c+m.d*n.d,...point(m,n.x,n.y));
+  function reflect({n:[x,y],h}){
+    return M(1-2*x*x,-2*x*y,-2*x*y,1-2*y*y,2*h*x,2*h*y);
+  }
+  function copies(folds,first,end){
+    const result=[M()];
+    for(let i=end-1;i>=first;i--){
+      const r=reflect(folds[i]);
+      result.push(...result.map(m=>product(r,m)));
+    }
+    return result;
+  }
+  function unfold(state,first=0){
+    const {folds}=defs[state.recipe];
+    return copies(folds,first,folds.length).flatMap(m=>state.holes.map(({x,y,shape})=>{
+      const [u,v]=point(m,x,y);
+      return {...m,x:u,y:v,shape};
+    }));
+  }
+  function creases(state,first=0){
+    const {folds}=defs[state.recipe], lines=[];
+    for(let i=first;i<folds.length;i++){
+      for(const m of copies(folds,first,i)){
+        let [[x1,y1],[x2,y2]]=folds[i].edge.map(p=>point(m,...p));
+        if(x1>x2 || (x1===x2 && y1>y2)) [x1,y1,x2,y2]=[x2,y2,x1,y1];
+        // 相邻的半段合成整条虚线，打印时不重复画折线。
+        const old=lines.find(l=>l.step===i+1&&((l.x1===x1&&l.x2===x1&&x2===x1)||
+                                               (l.y1===y1&&l.y2===y1&&y2===y1)));
+        if(old){
+          old.x1=Math.min(old.x1,x1);old.y1=Math.min(old.y1,y1);
+          old.x2=Math.max(old.x2,x2);old.y2=Math.max(old.y2,y2);
+        }else lines.push({x1,y1,x2,y2,step:i+1});
+      }
+    }
+    return lines;
+  }
+
+  // 所有控制点均在半径 1.15 的圆内。逐边检查控制点的凸包，并保留纸桥。
+  function add(state,view,x,y,shape){
+    if(!view || view.recipe!==state.recipe || view.t<1) return '先把纸完全折好，再打孔';
+    if(typeof shape==='object' && shape) shape=shape.id;
+    if(!shapes.some(s=>s.id===shape)) return '请选择孔的形状';
+    const [u,v]=view.inverse(x,y);
+    if(!Number.isFinite(u+v)) return '请在纸面上点一下';
+    const {folds,size}=defs[state.recipe], polygon=folds[folds.length-1].poly;
+    for(let i=0;i<polygon.length;i++){
+      const [a,b]=polygon[i],[c,d]=polygon[(i+1)%polygon.length];
+      const distance=(x,y)=>((c-a)*(y-b)-(d-b)*(x-a))/Math.hypot(c-a,d-b);
+      if(distance(u,v)<0) return '请点在折好的纸面上';
+      for(const cmd of patterns[shape]) for(let j=1;j<cmd.length;j+=2){
+        if(distance(u+size*cmd[j],v+size*cmd[j+1])<size*.12) return '离纸边或折痕太近，往里移一点';
+      }
+    }
+    if(state.holes.some(h=>Math.hypot(u-h.x,v-h.y)<size*2.4)) return '离已有的孔太近，换个位置试试';
+    state.holes.push({x:u,y:v,shape});
+    return '';
+  }
+
+  function bounds(points){
+    const xx=points.map(p=>p[0]),yy=points.map(p=>p[1]);
+    const l=Math.min(...xx),r=Math.max(...xx),t=Math.min(...yy),b=Math.max(...yy);
+    return {cx:(l+r)/2,cy:(t+b)/2,w:r-l,h:b-t};
+  }
+  const mapped=(poly,m)=>poly.map(p=>point(m,...p));
+  function camera(state,t,w,h){
+    const {folds}=defs[state.recipe];
+    const stage=t*folds.length,i=Math.floor(stage),f=stage-i;
+    const flat=i?folds[i-1].poly:unit;
+    const fold=folds[i],poly=fold?fold.poly:flat;
+    const angle=f*Math.PI,cs=Math.cos(angle),sn=Math.sin(angle),mix=(1-cs)/2;
+    // 活动半张绕折线升起；相机只在折叠过程中略微倾斜，关键帧严格俯视。
+    const yaw=-.15*sn,pitch=.25*sn,sy=Math.sin(yaw),cy=Math.cos(yaw);
+    const sp=Math.sin(pitch),cp=Math.cos(pitch);
+    const base=M(cy,-sp*sy,0,cp);
+    let flap=base;
+    if(fold){
+      const {n:[x,y],h:d}=fold;
+      const dx=(1+cs)*cy*x-sn*sy,dy=(1+cs)*(cp*y-sp*sy*x)-sn*sp*cy;
+      flap=M(base.a-dx*x,base.b-dy*x,-dx*y,base.d-dy*y,d*dx,d*dy);
+    }
+    const extent=bounds(mapped(poly,base).concat(mapped(poly,flap)));
+    const style=Math.min(1.15,Math.min(w,h)/435);
+    const layers=2**i, thickness=2.15*style*layers*(1+mix);
+    const fit=b=>Math.min((w-49*style)/b.w,(h-57*style)/b.h);
+    const k=Math.min(fit(extent),1/((1-mix)/fit(bounds(flat))+mix/fit(bounds(poly))));
+    const frame=M(k,0,0,k,w/2-k*extent.cx-thickness*.24,h/2-k*extent.cy-thickness*.5);
+    const fixed=product(frame,base),moving=product(frame,flap);
+    return {recipe:state.recipe,t,w,h,i,f,k,sn,mix,style,thickness,layers,poly,flat,fold,fixed,moving,
+      map:(x,y)=>point(fixed,x,y),
+      inverse:(x,y)=>[(x-fixed.x)/k/base.a,((y-fixed.y)/k-base.b*(x-fixed.x)/k/base.a)/base.d]};
+  }
+
+  const paper=[
+    ['#f4efff','#ded1ff','#cec1fc'],['#fff9d8','#ffe7a5','#ffd980'],
+    ['#fff0f4','#ffd0e0','#ffbcd7'],['#e2fff6','#b9f2e3','#9ce5d8']
+  ];
+  function polygon(g,p){
+    g.moveTo(...p[0]);
+    for(let j=1;j<p.length;j++) g.lineTo(...p[j]);
+    g.closePath();
+  }
+  function punchPath(g,m,shape,size){
+    for(const cmd of patterns[shape]){
+      const p=j=>point(m,size*cmd[j],size*cmd[j+1]);
+      if(cmd[0]==='M') g.moveTo(...p(1));
+      else if(cmd[0]==='L') g.lineTo(...p(1));
+      else g.bezierCurveTo(...p(1),...p(3),...p(5));
+    }
+    g.closePath();
+  }
+  function edges(g,poly,depth,layers,style){
+    if(depth<.4) return;
+    const center=bounds(poly),dx=depth*.48,dy=depth;
+    for(let j=0;j<poly.length;j++){
+      const [x,y]=poly[j],[u,v]=poly[(j+1)%poly.length];
+      if(((u-x)*(center.cy-y)-(v-y)*(center.cx-x))*((u-x)*dy-(v-y)*dx)>=0) continue;
+      const a=q=>[x+q*dx,y+q*dy], b=q=>[u+q*dx,v+q*dy];
+      for(let k=layers;k>0;k--){
+        g.beginPath();
+        polygon(g,[a(k/layers),b(k/layers),b((k-1)/layers),a((k-1)/layers)]);
+        g.fillStyle=paper[(layers-k+1)%4][2];g.fill();
+        g.lineWidth=.85*style;g.strokeStyle='#8974bd';g.stroke();
+      }
+    }
+  }
+  function surface(g,state,v,m,poly,index,holes,lines,lifted=false){
+    const corners=mapped(poly,m),{style:z,k}=v;
+    const determinant=(m.a*m.d-m.b*m.c)/(k*k);
+    if(Math.abs(determinant)<.001) return;
+    const size=defs[state.recipe].size;
+    const cuts=holes.map(h=>({shape:h.shape,m:product(m,h)}));
+    const depth=lifted?2.15*z*v.layers*(1-v.mix):v.thickness;
+    const layers=lifted?v.layers:Math.round(v.layers*(1+v.mix));
+    edges(g,corners,depth,layers,z);
+    g.save();
+    g.beginPath();polygon(g,corners);
+    for(const p of cuts) punchPath(g,p.m,p.shape,size);
+    const fills=paper[index];
+    const tint=g.createLinearGradient(v.w*.32,0,v.w*.68,v.h);
+    tint.addColorStop(0,fills[0]);tint.addColorStop(.65,fills[1]);tint.addColorStop(1,fills[2]);
+    g.fillStyle=tint;
+    const dpr=Math.hypot(g.getTransform().a,g.getTransform().b)||1;
+    g.shadowColor='rgba(55,34,108,.21)';
+    g.shadowBlur=(lifted?8+v.sn*15:11)*z*dpr;
+    g.shadowOffsetY=(lifted?4+v.sn*13:6+depth*.6)*z*dpr;
+    g.fill('evenodd');
+    g.shadowColor='transparent'; g.shadowBlur=0; g.shadowOffsetY=0;
+    // 纸张与孔共用一个奇偶剪裁，悬空的孔能露出下方尚未对齐的纸面。
+    g.clip('evenodd');
+    g.lineWidth=6*z;g.strokeStyle='rgba(255,255,255,.75)';g.stroke();
+    const rim=Math.min(size*k*.27,7*z);
+    for(const p of cuts){
+      g.beginPath();punchPath(g,p.m,p.shape,size);
+      g.lineWidth=rim*1.85;g.strokeStyle=accents[p.shape];g.stroke();
+      g.lineWidth=2.8*z;g.strokeStyle='#564177';g.stroke();
+    }
+    for(const {x1,y1,x2,y2} of lines){
+      const a=point(m,x1,y1),b=point(m,x2,y2);
+      g.beginPath();g.moveTo(...a);g.lineTo(...b);
+      g.lineWidth=4*z;g.strokeStyle='rgba(255,255,255,.56)';g.stroke();
+      g.lineWidth=2.1*z;g.strokeStyle='#8062bb';g.setLineDash([7*z,6*z]);g.stroke();g.setLineDash([]);
+    }
+    g.restore();
+    g.beginPath();polygon(g,corners);
+    g.lineWidth=2.45*z;g.strokeStyle='#655091';g.stroke();
+  }
+
+  function foldGuide(g,v){
+    if(!v.fold) return;
+    const [a,b]=mapped(v.fold.edge,v.fixed),z=v.style;
+    const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);
+    const [nx,ny]=v.fold.n;
+    const r=Math.min(30*z,len*.13);
+    g.save();
+    g.translate((a[0]+b[0])/2,(a[1]+b[1])/2);
+    g.rotate(Math.atan2(ny,nx));
+    g.lineWidth=3.2*z;g.lineJoin='round';g.lineCap='round';
+    g.beginPath();g.moveTo(r,5*z);
+    g.bezierCurveTo(r*.67,-r*.78,-r*.75,-r*.78,-r,5*z);
+    g.lineTo(-r-5*z,-5*z);g.moveTo(-r,5*z);g.lineTo(-r+11*z,1*z);
+    g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=7*z;g.stroke();
+    g.strokeStyle='#7051ce';g.lineWidth=3.1*z;g.stroke();g.restore();
+  }
+
+  function punchGuide(g,state,v){
+    // 以所有孔形都可容纳的内缩距离，标出纸面上的安全角。
+    const corners=mapped(v.flat,v.fixed),z=v.style;
+    const margin=v.k*defs[state.recipe].size*1.27, arm=Math.min(14*z,margin*.38);
+    const toward=([x,y],[u,w])=>{const d=Math.hypot(u-x,w-y);return [(u-x)/d,(w-y)/d];};
+    g.beginPath();
+    corners.forEach((p,i)=>{
+      const n=corners.length,a=toward(p,corners[(i+n-1)%n]),b=toward(p,corners[(i+1)%n]);
+      const k=margin/Math.abs(a[0]*b[1]-a[1]*b[0]);
+      const x=p[0]+(a[0]+b[0])*k,y=p[1]+(a[1]+b[1])*k;
+      // 靠近已有孔时跳过角标，避免遮挡孔边。
+      if(state.holes.some(h=>{const [u,w]=v.map(h.x,h.y);return Math.hypot(x-u,y-w)<margin+arm;}))return;
+      g.moveTo(x+arm*a[0],y+arm*a[1]);g.lineTo(x,y);g.lineTo(x+arm*b[0],y+arm*b[1]);
+    });
+    g.lineWidth=2.5*z;g.strokeStyle='rgba(92,63,163,.55)';g.stroke();
+    if(!state.holes.length){
+      const x=corners.reduce((a,p)=>a+p[0],0)/corners.length;
+      const y=corners.reduce((a,p)=>a+p[1],0)/corners.length;
+      g.beginPath();g.arc(x,y,20*z,0,2*Math.PI);
+      g.fillStyle='rgba(255,255,255,.75)';g.fill();g.stroke();
+      g.beginPath();g.moveTo(x-8*z,y);g.lineTo(x+8*z,y);g.moveTo(x,y-8*z);g.lineTo(x,y+8*z);
+      g.strokeStyle='#7051ce';g.stroke();
+    }
+  }
+  function draw(g,state,t,{w,h,guide=true}){
+    const v=camera(state,Math.min(1,Math.max(0,t)),w,h);
+    g.save();
+    g.lineJoin='round';g.lineCap='round';g.setLineDash([]);
+    if(v.f<1e-9){
+      surface(g,state,v,v.fixed,v.flat,v.i,unfold(state,v.i),guide?creases(state,v.i):[]);
+      if(guide && v.fold) foldGuide(g,v);
+      if(guide && !v.fold) punchGuide(g,state,v);
+    }else{
+      const holes=unfold(state,v.i+1),lines=guide?creases(state,v.i+1):[];
+      surface(g,state,v,v.fixed,v.poly,v.i,holes,lines);
+      const m=v.moving,turn=m.a*m.d-m.b*m.c>0;
+      surface(g,state,v,m,v.poly,v.i+(turn?1:0),holes,lines,true);
+      if(guide){
+        const [a,b]=mapped(v.fold.edge,v.fixed);
+        g.beginPath();g.moveTo(...a);g.lineTo(...b);
+        g.strokeStyle='#fbf9ff';g.lineWidth=2*v.style;g.setLineDash([6*v.style,6*v.style]);g.stroke();
+      }
+    }
+    g.restore();
+    return v;
+  }
+  return {recipes,shapes,create,draw,add,info,creases,unfold,path};
+})();
+
+
+// 平面翻折。模型中 y 轴朝上，折痕写作 n·p = d，n 指向翻动一侧。
+const Paper = (() => {
+  const shapes = [
+    {id:'square',name:'正方形'}, {id:'rectangle',name:'长方形'},
+    {id:'triangle',name:'等边三角形'}, {id:'hexagon',name:'正六边形'}
+  ];
+  const presets = [
+    {id:'corner',name:'角折到中心'}, {id:'half',name:'左右对折'},
+    {id:'horizontal',name:'水平翻折'}, {id:'oblique',name:'斜向翻折'}
+  ];
+  const EPS=1e-9, RAD=Math.PI/180, H=Math.sqrt(3)/2;
+  const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
+  const V=(x,y)=>({x,y});
+  const sub=(a,b)=>V(a.x-b.x,a.y-b.y);
+  const shift=(p,v,k)=>V(p.x+k*v.x,p.y+k*v.y);
+  const mix=(a,b,q)=>shift(a,sub(b,a),q);
+  const mid=(a,b)=>mix(a,b,.5);
+  const dot=(a,b)=>a.x*b.x+a.y*b.y;
+  const cross=(a,b)=>a.x*b.y-a.y*b.x;
+  const norm=v=>Math.hypot(v.x,v.y);
+  const unit=v=>{const r=norm(v)||1;return V(v.x/r,v.y/r)};
+  const dist=(a,b)=>norm(sub(a,b));
+  const perp=p=>V(-p.y,p.x);
+  const direction=rad=>V(Math.cos(rad),Math.sin(rad));
+  const letter=i=>'ABCDEF'[i];
+  const ring=(arr,i)=>arr[(i+1)%arr.length];
+  const area=poly=>Math.abs(poly.reduce((s,p,i)=>s+cross(p,ring(poly,i)),0))/2;
+  function polygon(id){
+    if(id==='triangle')return [V(0,2*H/3),V(.5,-H/3),V(-.5,-H/3)];
+    if(id==='hexagon')return [V(-.5,H),V(.5,H),V(1,0),V(.5,-H),V(-.5,-H),V(-1,0)];
+    const a=id==='rectangle' ? .75 : .5;
+    return [V(-a,.5),V(a,.5),V(a,-.5),V(-a,-.5)];
+  }
+  function span(vertices,n){
+    const dots=vertices.map(p=>dot(n,p)),min=Math.min(...dots);
+    return {min,width:Math.max(...dots)-min};
+  }
+  // 从指定法向和折痕上的一点恢复滑块坐标。折痕方向每 180° 循环一次。
+  function through(state,normal,anchor){
+    if(norm(normal)<EPS)return;
+    const angle=((Math.atan2(-normal.x,normal.y)/RAD%180)+180)%180;
+    const n=perp(direction(angle*RAD)),{min,width}=span(polygon(state.id),n);
+    state.angle=angle;
+    state.offset=clamp((dot(anchor,n)-min)*100/width,1,99);
+    state.side=dot(n,normal)<0?-1:1;
+  }
+  function create(id='square',preset='corner'){
+    if(!shapes.some(s=>s.id===id))id='square';
+    const state={id,angle:90,offset:50,side:1,point:0};
+    if(preset==='horizontal')state.angle=0;
+    else if(preset==='oblique'){state.angle=18;state.offset=49;}
+    else if(preset!=='half'){
+      const a=polygon(id)[0];
+      through(state,a,mid(a,V(0,0)));
+    }
+    return state;
+  }
+  function set(state,key,value){
+    if(key==='preset')return Object.assign(state,create(state.id,value));
+    if(Number.isFinite(+value)){
+      if(key==='angle')state.angle=clamp(+value,0,180);
+      if(key==='offset')state.offset=clamp(+value,1,99);
+    }
+    return state;
+  }
+  function reverse(state){state.side*=-1;return state;}
+  // 凸多边形与半平面相交，分割点只加入一次，兼容折痕穿过顶点。
+  function clip(poly,score){
+    const out=[];
+    for(let i=0;i<poly.length;i++){
+      const a=poly[i],b=ring(poly,i),da=score(a),db=score(b);
+      if(da>=-EPS)out.push(a);
+      if((da>EPS&&db< -EPS)||(db>EPS&&da< -EPS))out.push(mix(a,b,da/(da-db)));
+    }
+    return out;
+  }
+  function geometry(state,t=1){
+    const vertices=polygon(state.id),u=direction(state.angle*RAD),base=perp(u);
+    const {min,width}=span(vertices,base),n=V(base.x*state.side,base.y*state.side);
+    const d=state.side*(min+width*state.offset/100),signed=p=>dot(n,p)-d;
+    const flap=clip(vertices,signed),rest=clip(vertices,p=>-signed(p));
+    const ends=flap.filter(p=>Math.abs(signed(p))<=EPS).sort((a,b)=>dot(sub(a,b),u));
+    const chord=[ends[0],ends[ends.length-1]];
+    let index=state.point;
+    if(!vertices[index]||signed(vertices[index])<EPS){
+      const distances=vertices.map(signed);
+      index=distances.indexOf(Math.max(...distances));
+    }
+    // 以折痕为旋转轴，正交投影的法向分量乘 cos θ，高度为 s·sin θ。
+    const phi=Math.PI*clamp(t,0,1),cos=Math.cos(phi),sin=Math.sin(phi);
+    const project=p=>({...shift(p,n,signed(p)*(cos-1)),z:signed(p)*sin});
+    const reflect=p=>shift(p,n,-2*signed(p));
+    const final=flap.map(reflect),moving=flap.map(project);
+    // 反射后翻片必在静止侧。原纸顶点为顺时针，每条边的右方都是内侧。
+    let overlap=final;
+    vertices.forEach((a,i)=>{
+      const line=sub(ring(vertices,i),a);
+      overlap=clip(overlap,p=>cross(sub(p,a),line));
+    });
+    return {vertices,u,n,d,width,chord,flap,rest,moving,final,overlap,index,
+      source:vertices[index],target:project(vertices[index]),destination:reflect(vertices[index])};
+  }
+  function info(state){
+    const g=geometry(state),total=area(g.vertices),foldArea=area(g.flap);
+    const overlapArea=Math.min(area(g.overlap),foldArea,total-foldArea);
+    const point=letter(g.index);
+    return {angle:state.angle,offset:state.offset,fold:100*foldArea/total,
+      overlap:100*overlapArea/total,point,target:point+'′',area:total,foldArea,overlapArea,
+      creaseLength:dist(...g.chord)};
+  }
+
+  // 按原纸和终态的并集适配画布，动画过程中保持镜头不动。
+  function fit(g,w,h){
+    const all=g.vertices.concat(g.final),xs=all.map(p=>p.x),ys=all.map(p=>p.y);
+    const l=Math.min(...xs),r=Math.max(...xs),b=Math.min(...ys),a=Math.max(...ys);
+    const pad=clamp(Math.min(w,h)*.1,24,32);
+    const scale=Math.max(1,Math.min((w-2*pad)/(r-l),(h-2*pad)/(a-b)));
+    return {scale,ox:(w-scale*(l+r))*.5,oy:(h+scale*(b+a))*.5};
+  }
+  const map=(f,p)=>V(f.ox+f.scale*p.x,f.oy-f.scale*p.y);
+  const inverse=(f,p)=>V((p.x-f.ox)/f.scale,(f.oy-p.y)/f.scale);
+  function makeView(state,g,t,w,h,drag){
+    const frame=drag?.frame||fit(g,w,h),toScreen=p=>map(frame,p);
+    const vertices=g.vertices.map(toScreen),chord=g.chord.map(toScreen);
+    const handles=chord.map((a,i)=>{
+      const near=vertices.some(p=>dist(p,a)<10),ext=near?17:11;
+      return shift(a,unit(sub(a,chord[1-i])),ext);
+    });
+    return {frame,vertices,chord,handles,source:vertices[g.index],target:toScreen(g.target),
+      state:{...state},g,w,h,t};
+  }
+  function hit(view,x,y){
+    if(!view)return null;
+    const {frame,vertices,chord,handles,target,g,state,t}=view;
+    const start=V(x,y),radius=view.w<550?16:13;
+    let best=null,bestDist=radius;
+    function candidate(kind,i,visible,anchor=visible){
+      const distance=dist(visible,start);
+      if(distance<bestDist){
+        bestDist=distance;
+        best={kind,i,bias:sub(start,anchor),start,frame,g,state};
+      }
+    }
+    handles.forEach((a,i)=>candidate('end',i,a,chord[i]));
+    vertices.forEach((a,i)=>candidate('vertex',i,a));
+    if(t>.98&&!vertices.some(a=>dist(a,target)<8))candidate('vertex',g.index,target);
+    if(best)return best;
+    const q=sub(chord[1],chord[0]),k=clamp(dot(sub(start,chord[0]),q)/dot(q,q),0,1);
+    if(dist(start,shift(chord[0],q,k))<radius*.78)return {kind:'line',start,frame,g,state};
+    return null;
+  }
+  function move(state,handle,x,y){
+    if(!handle||!Number.isFinite(x+y))return state;
+    const {kind,i,frame,g,start,bias,state:initial}=handle;
+    const now=V(x,y);
+    if(kind==='line'){
+      const delta=sub(inverse(frame,now),inverse(frame,start));
+      const shiftPct=100*dot(delta,g.n)*initial.side/g.width;
+      const value=initial.offset+shiftPct;
+      return set(state,'offset',Math.abs(value-50)*g.width*frame.scale<300?50:value);
+    }
+    const points=g.vertices,anchors=points.concat(points.map((a,j)=>mid(a,ring(points,j))),V(0,0));
+    let q=inverse(frame,sub(now,bias));
+    let best=8/frame.scale;
+    for(const p of anchors){
+      const d=dist(q,p);
+      if(d<best){best=d;q=p;}
+    }
+    if(kind==='vertex'){
+      const p=points[i];
+      if(dist(p,q)*frame.scale<3)return state;
+      // 点与目标点的垂直平分线就是折痕。
+      const next={...state,point:i};
+      through(next,sub(p,q),mid(p,q));
+      // 向纸外拖动时，垂直平分线可能与纸面无交点。此时不切换到别的顶点。
+      if(geometry(next).index===i)Object.assign(state,next);
+    }else if(kind==='end'){
+      const pivot=g.chord[1-i];
+      if(dist(q,pivot)*frame.scale<5)return state;
+      const v=perp(sub(q,pivot));
+      through(state,dot(v,g.n)<0?V(-v.x,-v.y):v,pivot);
+    }
+    return state;
+  }
+
+  function draw(ctx,state,t,{w,h,guide=true,drag=null}){
+    t=clamp(t,0,1);
+    const g=geometry(state,t),view=makeView(state,g,t,w,h,drag);
+    const {vertices,chord,handles,frame,source,target}=view;
+    const center=V(frame.ox,frame.oy),px=p=>map(frame,p);
+    const flap=g.moving.map(px),rest=g.rest.map(px),focus=g.index;
+    const arm=unit(sub(chord[1],chord[0])),normal=V(g.n.x,-g.n.y);
+    const small=Math.min(w,h)<350,weight=small?1.8:2.2;
+    const ink='#504889',violet='#7040cb',rose='#b6405a',accent='#6644df';
+    const device=Math.abs(ctx.getTransform?.()?.a)||1;
+    ctx.save();
+    ctx.lineJoin='round';ctx.lineCap='round';
+    function path(points,close=true){
+      ctx.beginPath();ctx.moveTo(points[0].x,points[0].y);
+      for(let i=1;i<points.length;i++)ctx.lineTo(points[i].x,points[i].y);
+      if(close)ctx.closePath();
+    }
+    function stroke(color,size=weight,dash=[]){
+      ctx.lineWidth=size;ctx.strokeStyle=color;ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([]);
+    }
+    function fill(color){ctx.fillStyle=color;ctx.fill();}
+    function line(points,...style){path(points,false);stroke(...style);}
+    function dotAt(p,r,color,outline,width){
+      ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);fill(color);
+      if(outline)stroke(outline,width);
+    }
+    function gradient(a,b,...colors){
+      const grad=ctx.createLinearGradient(a.x,a.y,b.x,b.y);
+      colors.forEach((c,i)=>grad.addColorStop(i/(colors.length-1),c));
+      return grad;
+    }
+    function cast(points,color,blur,y,shade){
+      ctx.save();
+      path(points);ctx.shadowColor=color;ctx.shadowOffsetY=device*y;ctx.shadowBlur=device*blur;
+      fill(shade);ctx.restore();
+    }
+    // 保留原纸轮廓，静止面与翻动面依次叠绘。
+    path(vertices);
+    fill('rgba(230,225,255,.35)');
+    stroke('rgba(112,92,179,.75)',1.65,[6,5]);
+    const front=gradient(V(.22*w,.15*h),V(.78*w,.9*h),'#e2e9ff','#c4eaff','#abeede');
+    cast(rest,'rgba(58,48,130,.16)',10,4,front);
+    path(rest);stroke(ink);
+    const elevation=Math.max(...g.moving.map(p=>p.z))*frame.scale;
+    const extent=Math.max(...g.flap.map(p=>dot(g.n,p)-g.d))*frame.scale;
+    const flipped=t>.5,away=flipped?-1:1;
+    if(elevation>.25){
+      // 离纸越高投影越软。保留高度方向的投影，90° 时也能辨认立起的纸片。
+      const shadow=g.moving.map((p,i)=>shift(flap[i],V(.17,.24),p.z*frame.scale));
+      cast(shadow,'rgba(48,40,111,.23)',Math.min(26,5+elevation*.085),2,'rgba(68,53,136,.12)');
+    }
+    if(Math.abs(t-.5)>.00001){
+      const long=shift(chord[0],normal,away*Math.max(1,extent*Math.abs(Math.cos(Math.PI*t))));
+      const back=gradient(chord[0],long,'#ffb19f','#ffc19f','#ffdaab');
+      cast(flap,'rgba(65,42,95,.19)',Math.min(15,5+elevation*.05),flipped?3:2,flipped?back:front);
+      // 轴附近的明暗随翻转变化，水平时恢复原色。
+      const shade=Math.sin(Math.PI*t);
+      path(flap);fill(gradient(chord[0],long,
+        'rgba(72,43,124,'+(.24*shade)+')','rgba(82,60,154,'+(.1*shade)+')',
+        'rgba(255,255,255,'+(.26*shade)+')'));
+      ctx.save();ctx.clip();
+      stroke('rgba(255,255,255,.45)',5);
+      if(guide&&t>=1-1e-6&&area(g.flap)-area(g.overlap)>EPS){
+        // 有部分翻片伸出纸面时，用虚线补全被遮住的纸边，显出实际重叠范围。
+        path(rest);fill('rgba(240,104,105,.17)');
+        stroke('rgba(89,62,124,.75)',1.6,[5,4]);
+      }
+      ctx.restore();
+      path(flap);
+      stroke(flipped?'#c65e5f':ink);
+    }else{
+      const along=flap.map(p=>dot(sub(p,chord[0]),arm));
+      line([shift(chord[0],arm,Math.min(...along)),shift(chord[0],arm,Math.max(...along))],'#cb6571',3.6);
+    }
+    // 最终态强调垂直平分关系。垂足可能落在折痕的延长线上。
+    const finalGuide=guide&&t>=1-1e-6;
+    const linkLength=dist(source,target),linkDir=unit(sub(target,source));
+    const foot=mid(source,target);
+    if(finalGuide&&linkLength>13){
+      const along=dot(sub(foot,handles[0]),arm),length=dist(...handles);
+      if(along<0||along>length){
+        const i=along<0?0:1;
+        line([handles[i],shift(foot,arm,i?8:-8)],'#a175dc',1.6,[4,4]);
+      }
+      line([source,target],'rgba(255,255,255,.78)',3.3);
+      line([source,target],violet,1.7,[5,4]);
+      if(linkLength>55){
+        for(const q of [.25,.75]){
+          const p=mix(source,target,q);
+          line([shift(p,arm,-4),shift(p,arm,4)],violet,2);
+        }
+        const sign=dist(foot,chord[0])<dist(foot,chord[1])?1:-1;
+        const side=shift(foot,arm,sign*(small?8:11)),len=small?8:11;
+        line([side,shift(side,linkDir,-len),shift(foot,linkDir,-len)],violet,1.8);
+      }
+      if(linkLength>38){
+        const tip=shift(target,linkDir,-7),tail=shift(tip,linkDir,-6);
+        line([shift(tail,arm,-3.3),tip,shift(tail,arm,3.3)],violet,2);
+      }
+    }
+    line(handles,'rgba(255,255,255,.9)',4.6);
+    line(handles,gradient(...handles,'#8944e6','#c139bb','#ec467e'),2.7,[8,5]);
+    const showTarget=t>.015&&linkLength>10;
+    const coincide=showTarget?vertices.findIndex(p=>dist(p,target)<5):-1;
+    vertices.forEach((p,i)=>{
+      if(i===coincide)return;
+      if(i===focus){
+        dotAt(p,9,'rgba(99,67,229,.16)');
+        dotAt(p,5.6,accent,'#fff',1.9);
+      }else dotAt(p,4.4,'#fff',ink,1.9);
+    });
+    if(showTarget){
+      dotAt(target,9,'rgba(252,96,107,.22)');
+      dotAt(target,5.8,'#f06562','#fff',2);
+    }
+    handles.forEach((p,i)=>{
+      const color=i?'#d83486':'#8543db';
+      dotAt(p,10,'#ffffffbe');
+      dotAt(p,7.3,'#fff',color,2.2);
+      dotAt(p,3.2,color);
+    });
+    if(guide){
+      // 优先在纸外标注，用少量候选位置避免与手柄、其他字母或画布边缘相撞。
+      ctx.font='700 '+(small?14:17)+'px system-ui, sans-serif';
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      const blocks=handles.map(p=>({...p,rx:10,ry:10}));
+      for(const p of vertices.concat(showTarget?[target]:[]))blocks.push({...p,rx:7,ry:7});
+      function label(p,name,heading,color){
+        const rx=ctx.measureText(name).width/2+2,ry=small?8:10;
+        let best,winner=Infinity;
+        const angle=Math.atan2(heading.y,heading.x);
+        for(const radius of [small?17:20,small?25:30,small?34:40]){
+          for(let j=0;j<16;j++){
+            const turn=(j%2?-1:1)*Math.ceil(j/2)*Math.PI/8;
+            const v=direction(angle+turn);
+            const q=shift(p,v,radius+Math.max(0,rx-9)*Math.abs(v.x));
+            let score=Math.abs(turn)*4+radius*.4;
+            if(q.x<rx+2||q.x>w-rx-2||q.y<ry+2||q.y>h-ry-2)score+=500;
+            for(const other of blocks){
+              const dx=rx+other.rx-Math.abs(other.x-q.x),dy=ry+other.ry-Math.abs(other.y-q.y);
+              if(dx>0&&dy>0)score+=20*Math.min(dx,dy);
+            }
+            if(score<winner){winner=score;best=q;}
+          }
+        }
+        const x=clamp(best.x,rx+2,w-rx-2),y=clamp(best.y,ry+2,h-ry-2);
+        blocks.push({x,y,rx:rx+2,ry:ry+2});
+        ctx.lineWidth=4;ctx.strokeStyle='rgba(255,255,255,.96)';ctx.fillStyle=color;
+        ctx.strokeText(name,x,y);ctx.fillText(name,x,y);
+      }
+      label(source,letter(focus),sub(source,center),accent);
+      if(showTarget&&t>.5){
+        const match=coincide>=0?'='+letter(coincide):'';
+        label(target,letter(focus)+'′'+match,coincide>=0?sub(target,center):linkDir,rose);
+      }
+      vertices.forEach((p,i)=>{
+        if(i!==focus&&(i!==coincide||t<=.5))label(p,letter(i),sub(p,center),'#3c365c');
+      });
+    }
+    ctx.restore();
+    return view;
+  }
+  return {shapes,presets,create,set,reverse,info,geometry,draw,hit,move};
+})();
+
+
+/* 纸模的三维投影。以每个面的平面递归切分，按观察方向从后向前绘制。 */
+const Space=(()=>{
+ const colors=['#b9a7ff','#ffaa97','#81decf','#ff9cc7','#ffda7b','#92caff','#accf87','#dfacfa','#80d7ee','#fec28f','#f296ac','#a4d68b','#8ca3f6','#ffcbe9'];
+ const inks=['#5b36b0','#a43829','#116657','#a22b5f','#924d08','#265899','#3e702d','#853aa4','#175477','#904811','#a83652','#3e6227','#313c93','#9b2874'];
+ const sub=(p,q)=>p.map((x,i)=>x-q[i]),dot=(p,q)=>p.reduce((s,x,i)=>s+x*q[i],0);
+ const cross=(p,q)=>[p[1]*q[2]-p[2]*q[1],p[2]*q[0]-p[0]*q[2],p[0]*q[1]-p[1]*q[0]];
+ const unit=v=>v.map(x=>x/Math.hypot(...v));
+ const normal=f=>unit(cross(sub(f[1],f[0]),sub(f[2],f[0])));
+ const mean=f=>f[0].map((_,k)=>f.reduce((s,p)=>s+p[k],0)/f.length);
+ const extents=pts=>[0,1].map(k=>[Math.min(...pts.map(p=>p[k])),Math.max(...pts.map(p=>p[k]))]);
+ function mix(hex,to,t){
+  const a=parseInt(hex.slice(1),16),b=parseInt(to.slice(1),16);
+  const v=[16,8,0].map(k=>Math.round(((a>>k)&255)*(1-t)+((b>>k)&255)*t));
+  return 'rgb('+v.join(',')+')'
+ }
+ function adjacent(model,i){
+  const faces=Nets.pose(model,1);
+  return faces.map((f,k)=>k!==i&&f.filter(p=>faces[i].some(q=>Math.hypot(...sub(p,q))<1e-6)).length>=2?k:-1).filter(k=>k>=0)
+ }
+ function order(nodes,result=[]){
+  if(!nodes.length)return result;
+  const root=nodes.shift(),n=root.n,s=n[2]<0?-1:1,behind=[],ahead=[],on=[root],eps=1e-6;
+  for(const item of nodes){
+   const dist=item.pts.map(p=>dot(n,sub(p,root.orig[0]))*s);
+   if(dist.every(x=>Math.abs(x)<eps))on.push(item);
+   else if(dist.every(x=>x<=eps))behind.push(item);
+   else if(dist.every(x=>x>=-eps))ahead.push(item);
+   else{
+    const front=[],back=[];
+    item.pts.forEach((p,i)=>{
+     const j=(i+1)%item.pts.length,d=dist[i],v=dist[j];
+     if(d>=-eps)front.push(p);
+     if(d<=eps)back.push(p);
+     if(d>eps&&v<-eps||d<-eps&&v>eps){
+      const r=p.map((x,k)=>x+(item.pts[j][k]-x)*d/(d-v));front.push(r);back.push(r)
+     }
+    });
+    behind.push({...item,pts:back});ahead.push({...item,pts:front})
+   }
+  }
+  order(behind,result);result.push(...on);order(ahead,result);return result
+ }
+ function poly(g,f){
+  g.beginPath();g.moveTo(f[0][0],f[0][1]);
+  for(let i=1;i<f.length;i++)g.lineTo(f[i][0],f[i][1]);
+  g.closePath()
+ }
+ function contains(f,x,y){
+  let k=false;
+  for(let i=0,j=f.length-1;i<f.length;j=i++){
+    const [u,v]=f[i],[a,b]=f[j];
+    if((v>y)!==(b>y)&&x<u+(y-v)*(a-u)/(b-v))k=!k
+  }
+  return k
+ }
+ function hit(view,x,y){
+  if(!view)return -1;
+  for(let j=view.length-1;j>=0;j--){
+    if(contains(view[j].pts,x,y))return view[j].i
+  }
+  return -1
+ }
+ function camera(s,t){
+  if(s.cam==='top')return [0,Math.PI/2];
+  if(s.cam==='front')return [0,0];
+  if(s.cam==='free')return [s.yaw,s.pitch];
+  if(s.model?.curved){
+   const f=Math.min(1,t/.74),u=f*f*(3-2*f);
+   return [-.61*u,Math.PI/2-(Math.PI/2-.49)*u]
+  }
+  const a=Math.min(1,t/.40),u=a*a*(3-2*a);
+  return [-.54*u,Math.PI/2+(1.07-Math.PI/2)*u-.44*Math.max(0,(t-.50)/.50)]
+ }
+ function draw(g,s,t,{w,h,guide=true,hover=-1}){
+  if(s.model.curved)return Roll.draw(g,s,t,{w,h,guide,hover});
+  const m=s.model,k=m.hinges.length,per=s.timing==='step';
+  const folded=Nets.pose(m,per?m.hinges.map((e,j)=>t*k-j):t);
+  const [az,el]=camera(s,t),a=Math.sin(az),b=Math.cos(az),c=Math.sin(el),d=Math.cos(el);
+  const transform=([x,y,z])=>[b*x-a*y,c*(a*x+b*y)-d*z,d*(a*x+b*y)+c*z];
+  const view=folded.map(f=>f.map(transform));
+  const [[x0,x1],[y0,y1]]=extents(view.flat()),pad=w<510?19:30;
+  const z=Math.min((w-2*pad)/(x1-x0||1),(h-2*pad)/(y1-y0||.01));
+  const xf=([x,y,v])=>[w/2+z*(x-(x0+x1)/2),h/2+z*(y-(y0+y1)/2),v*z];
+  const polys=view.map(f=>f.map(xf)),nodes=polys.map((pts,i)=>({i,n:normal(pts),pts,orig:pts}));
+  const sorted=order(nodes.filter(e=>Math.abs(e.n[2])>1e-5));
+  const u=w<500?.82:1,close=t>.999,selected=hover>=0?hover:s.active;
+  g.save();g.lineJoin='round';g.lineCap='round';
+  // 柔和地面影子，折痕与实棱分别着色。
+  if(t>.025&&Math.abs(c)>.01){
+    const ground=folded.flat().map(([x,y,z])=>xf(transform([x+.08*z,y+.12*z,0])));
+    const [[xl,xr],[yl,yr]]=extents(ground);
+    g.save();g.translate((xl+xr)/2,(yl+yr)/2+6);
+    g.scale(Math.max(5,(xr-xl)*.66),Math.max(5,(yr-yl)*.65));
+    const shadow=g.createRadialGradient(0,0,0,0,0,1);
+    shadow.addColorStop(0,'#50418149');shadow.addColorStop(.65,'#5b479121');shadow.addColorStop(1,'#5b479100');
+    g.fillStyle=shadow;g.fillRect(-1,-1,2,2);g.restore()
+  }
+  g.save();g.shadowOffsetY=6*u;g.shadowBlur=15*u*g.getTransform().a;g.shadowColor='#41327323';
+  g.fillStyle='#f3efff';g.beginPath();
+  for(const item of nodes){
+   const pts=item.n[2]>0?item.orig:[...item.orig].reverse();
+   g.moveTo(...pts[0].slice(0,2));for(const p of pts.slice(1))g.lineTo(p[0],p[1]);g.closePath()
+  }
+  g.fill();g.restore();
+  const shared=m.flat.map(()=>new Map());
+  m.hinges.forEach(({a,b,i},k)=>{
+    shared[a].set(i,k);
+    const j=m.flat[b].findIndex(p=>Math.hypot(...sub(m.flat[a][i],p))<1e-7);
+    shared[b].set((j+m.flat[b].length-1)%m.flat[b].length,k)
+  });
+  const details=nodes.map(({orig:f,n,i})=>{
+   const [[l,r],[top,bottom]]=extents(f);
+   const tone=colors[i],grad=g.createLinearGradient(l,top,r,bottom+1);
+   const light=.09+.115*Math.abs(n[2])+.04*n[1];
+   grad.addColorStop(0,mix(tone,'#ffffff',light+.26));
+   grad.addColorStop(.65,mix(tone,'#ffffff',light*.52));
+   grad.addColorStop(1,mix(tone,'#403569',.09-.055*Math.abs(n[2])));
+   return {grad,center:mean(f)}
+  });
+  for(const {orig,pts,i} of sorted){
+   const {grad}=details[i],picked=selected===i;
+   g.save();
+   poly(g,pts);g.fillStyle=grad;g.fill();g.lineWidth=1;g.strokeStyle=grad;g.stroke();
+   // 真实轮廓只画在原来的棱上，不给分割产生的新边描线。
+   if(pts!==orig){
+    const center=mean(pts);
+    poly(g,pts.map(p=>p.map((v,j)=>v+(v-center[j])*.001)));g.clip()
+   }
+   poly(g,orig);g.strokeStyle=picked?'#7950db':'#41415f';g.lineWidth=(picked?3.3:1.9)*u;g.stroke();
+   g.save();g.clip();g.lineWidth=(picked?8.7:5.5)*u;
+   g.strokeStyle=picked?'#ffffff99':'#ffffff73';g.stroke();g.restore();
+   if(!close){
+    for(const [j,idx] of shared[i]){
+     const P=orig[j],Q=orig[(j+1)%orig.length];
+     g.beginPath();g.moveTo(P[0],P[1]);g.lineTo(Q[0],Q[1]);
+     const active=per&&Math.floor(t*k)===idx;
+     g.strokeStyle=active?'#fff5f0':'#f7f5ff';g.lineWidth=u*(active?4.4:2.8);g.stroke();
+     g.setLineDash([u*6,u*5]);g.strokeStyle=active?'#f04975':'#6650a8';g.lineWidth=u*(active?2.8:1.9);g.stroke();g.setLineDash([])
+    }
+   }
+   g.restore()
+  }
+  if(sorted.length===0){
+   g.beginPath();g.moveTo(w/2-z*(x1-x0)/2,h/2);g.lineTo(w/2+z*(x1-x0)/2,h/2);g.strokeStyle='#6250a6';g.lineWidth=3;g.stroke()
+  }
+  if(guide)for(const {orig,i} of nodes){
+    const [x,y]=details[i].center;
+    if(hit(sorted,x,y)!==i)continue;
+    let room=Infinity;
+    orig.forEach(([X,Y],j)=>{
+      const [A,B]=orig[(j+1)%orig.length];
+      room=Math.min(room,Math.abs((A-X)*(y-Y)-(B-Y)*(x-X))/(Math.hypot(A-X,B-Y)||1))
+    });
+    const r=Math.min(17*u,room*.69);
+    if(r<8){
+     if(m.n>=7&&room>=5){
+      g.save();g.textBaseline='middle';g.textAlign='center';g.font='bold '+Math.round(Math.min(11,room*1.8))+'px system-ui,sans-serif';
+      g.lineWidth=2.6;g.strokeStyle='#ffffffdd';g.fillStyle=inks[i];
+      const letter=String.fromCharCode(65+i);
+      g.strokeText(letter,x,y);g.fillText(letter,x,y);g.restore()
+     }
+     continue
+    }
+    g.beginPath();g.arc(x,y,r,0,Math.PI*2);
+    const hot=i===selected;
+    g.fillStyle=hot?'#6241ca':'#ffffffed';g.strokeStyle=hot?'#ffffff':'#30225326';g.lineWidth=hot?2:1;
+    g.fill();g.stroke();
+    g.textBaseline='middle';g.textAlign='center';g.fillStyle=hot?'white':inks[i];
+    g.font='bold '+Math.round(r*1.12)+'px system-ui,sans-serif';
+    g.fillText(String.fromCharCode(65+i),x,y+.35)
+  }
+  g.restore();return sorted
+ }
+ // 纸样中的实线是剪切边，虚线只折不剪。
+ function blueprint(model,opts={}){
+  if(model.curved)return CurveNet.blueprint(model,opts);
+  const {active=-1,marks=true,print=false,small=false,buttons=false}=opts;
+  const [[l,r],[t,b]]=extents(model.flat.flat());
+  const w=r-l,h=b-t;
+  const margin=.075,wd=w+margin*2,ht=h+margin*2;
+  const size=small?.046:print?.011:.025;
+  const font=model.n>=10?.30:.336;
+  let html='<svg viewBox="'+[l-margin,t-margin,wd,ht].join(' ')+'" xmlns="http://www.w3.org/2000/svg" class="diagram" stroke-linejoin="round" aria-label="'+model.name+'展开图">';
+  const key=([x,y])=>x.toFixed(6)+'_'+y.toFixed(6);
+  const lines=new Map();
+  const content=model.flat.map((face,i)=>{
+    const [x,y]=mean(face);
+    const pts=face.map(([a,b])=>a+','+b).join(' ');
+    for(let j=0;j<face.length;j++){
+      const p=face[j],q=face[(j+1)%face.length],id=[key(p),key(q)].sort().join(':');
+      if(lines.has(id))lines.get(id).fold=true;
+      else lines.set(id,{p,q})
+    }
+    const label=String.fromCharCode(65+i),pick=i===active;
+    const action=buttons?' data-face="'+i+'" role="button" tabindex="0" aria-label="选择 '+label+' 面" aria-pressed="'+pick+'"':'';
+    const inset=face.map(([a,b])=>[(a-x)*.909+x,(b-y)*.909+y].join(',')).join(' ');
+    return '<g'+action+'><polygon points="'+pts+'" fill="'+mix(colors[i],'#ffffff',print?.6:.19)+'"/>'+
+      (pick?'<polygon points="'+inset+'" stroke="#6c45d5" stroke-width=".054" fill="none"/>':'')+
+      (marks?'<text x="'+x+'" y="'+(y+.113)+'" text-anchor="middle" fill="'+(print?'#322951':inks[i])+'" font-size="'+font+'" font-family="sans-serif" font-weight="700">'+label+'</text>':'')+'</g>'
+  });
+  html+=content.join('');
+  for(const {p,q,fold} of lines.values()){
+    html+='<path pointer-events="none" d="M'+p[0]+' '+p[1]+' L'+q[0]+' '+q[1]+'" stroke="'+(fold?'#645588':'#484463')+'" stroke-width="'+size+'" '+(fold?'stroke-dasharray=".081 .064"':'')+'/>'
+  }
+  return html+'</svg>'
+ }
+ return {draw,camera,colors,inks,blueprint,hit,adjacent,mix};
+})();
+
+
+/* 曲面纸样。只画真实剪切轮廓，圆周与侧面相切处没有折痕。 */
+const CurveNet=(()=>{
+  // 展平时以中央母线中点为原点，SVG 的 y 轴与 Curves.pose(m,0) 一致。
+  function layout(m){
+    const {R,r,l,outerRadius:outer,innerRadius:inner}=m;
+    const y=l/2;
+    if(m.id==='cylinder'){
+      const x=Math.PI*R;
+      return {x,top:-y-2*r,bottom:y+2*R,room:Math.min(x,y),
+        side:d=>'<rect x="'+(-x+d)+'" y="'+(-y+d)+'" width="'+(2*(x-d))+'" height="'+(l-2*d)+'"'};
+    }
+    const half=Math.PI*R/outer;
+    // 用弓高表示纵坐标，避免上、下底接近等大时两个大数相减。
+    const sag=(radius,t)=>2*radius*Math.sin(t/2)**2;
+    const x=outer*Math.sin(Math.min(half,Math.PI/2));
+    const top=Math.min(-y-2*r,y-sag(outer,half));
+    const room=Math.min(y,r>0?inner*Math.sin(Math.min(half,Math.PI/2)):y*Math.sin(half));
+    // 外弧从左到右经过下底切点，内弧反向。内框的两条母线平行内移 d。
+    function side(d){
+      function arc(radius,reverse){
+        const t=half-Math.asin(d/radius);
+        const u=radius*Math.sin(t), v=(reverse?d-y:y-d)-sag(radius,t);
+        const start=reverse?u:-u;
+        return (reverse?' L ':'M ')+start+' '+v+' A '+radius+' '+radius+
+          ' 0 '+(2*t>Math.PI?1:0)+' '+(reverse?1:0)+' '+(-start)+' '+v;
+      }
+      const back=r>0?arc(inner+d,true):' L 0 '+(-y+d/Math.sin(half));
+      return '<path d="'+arc(outer-d,false)+back+' Z"';
+    }
+    return {x,top,bottom:y+2*R,room,side};
+  }
+  function blueprint(model,opts={}){
+    const {active=-1,marks=true,print=false,small=false,buttons=false}=opts;
+    const {R,r,l}=model,{x,top,bottom,room,side}=layout(model);
+    // 统一缩放字与线宽，不改变纸样中侧面、底面各自的长度比例。
+    const u=Math.max(x*2,bottom-top)/4,margin=.075*u;
+    const box=[-x-margin,top-margin,2*(x+margin),bottom-top+2*margin];
+    const stroke=u*(small ? .046 : print ? .011 : .025);
+    const disc=(y,radius)=>({y,room:radius,shape:d=>'<circle cx="0" cy="'+y+'" r="'+(radius-d)+'"'});
+    const parts=[{y:0,shape:side,room},disc(l/2+R,R)];
+    if(r>0) parts.push(disc(-l/2-r,r));
+    let svg='<svg xmlns="http://www.w3.org/2000/svg" class="diagram curve-net" viewBox="'+box.join(' ')+
+      '" stroke-linejoin="round" aria-label="'+model.name+'展开图">';
+    parts.forEach(({y,shape,room},i)=>{
+      const letter=String.fromCharCode(65+i),picked=i===active;
+      const action=buttons?' data-face="'+i+'" role="button" tabindex="0" aria-label="选择 '+letter+' 面" aria-pressed="'+picked+'"':'';
+      const color=Space.mix(Space.colors[i],'#ffffff',print ? .6 : .19);
+      svg+='<g'+action+'>'+shape(0)+' fill="'+color+'" stroke="#484463" stroke-width="'+stroke+'"/>';
+      const scale=Math.min(u,3*room);
+      if(picked&&!print) svg+=shape(.063*scale)+' fill="none" stroke="#6c45d5" stroke-width="'+(.054*scale)+'" pointer-events="none"/>';
+      if(marks) svg+='<text x="0" y="'+(y+.113*scale)+'" text-anchor="middle" fill="'+(print?'#322951':Space.inks[i])+
+        '" font-size="'+(.336*scale)+'" font-family="sans-serif" font-weight="700" pointer-events="none">'+letter+'</text>';
+      svg+='</g>';
+    });
+    return svg+'</svg>';
+  }
+  return {blueprint};
+})();
+
+
+/* 卷合视图。把曲面按轮廓母线分成正反可见的连续区域，底面按所在轴向区间排序。 */
+const Roll=(()=>{
+ const N=180,pi=Math.PI;
+ const sub=(p,q)=>p.map((v,k)=>v-q[k]);
+ const unit=p=>{const d=Math.hypot(...p)||1;return p.map(x=>x/d)};
+ const cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a];
+ const center=f=>f[0].map((_,k)=>f.reduce((s,p)=>s+p[k],0)/f.length);
+ const mix=(p,q,t)=>p.map((v,i)=>v+(q[i]-v)*t);
+ const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+ function path(g,p,loop=true){
+  g.beginPath();g.moveTo(p[0][0],p[0][1]);
+  for(let i=1;i<p.length;i++)g.lineTo(p[i][0],p[i][1]);
+  if(loop)g.closePath()
+ }
+ function bounds(points){return [0,1].map(i=>[Math.min(...points.map(p=>p[i])),Math.max(...points.map(p=>p[i]))])}
+ function ramp(g,points){
+  const [[l,r],[top,bottom]]=bounds(points);
+  return g.createLinearGradient(l,top,r,bottom+.0001)
+ }
+ function draw(g,s,t,{w,h,guide=true,hover=-1}){
+  const m=s.model,progress=s.timing==='step'?Array.from({length:m.F},(_,i)=>cap(t*m.F-i)):t;
+  const {outer,inner,base,top}=Curves.pose(m,progress,N);
+  const curled=Array.isArray(progress)?progress[0]:t;
+  const [yaw,pitch]=Space.camera(s,t),a=Math.sin(yaw),b=Math.cos(yaw),c=Math.sin(pitch),d=Math.cos(pitch);
+  const project=([x,y,z])=>[b*x-a*y,c*(a*x+b*y)-d*z,d*(a*x+b*y)+c*z];
+  const all=[outer,inner,base,top].map(f=>f.map(project));
+  const [[l,r],[up,down]]=bounds(all.flat());
+  const mobile=w<500,pad=mobile?18:28,size=mobile?.81:1;
+  const scale=Math.min((w-2*pad)/Math.max(.001,r-l),(h-2*pad)/Math.max(.001,down-up));
+  const screen=([x,y,z])=>[w/2+(x-(l+r)/2)*scale,h/2+(y-(up+down)/2)*scale,z*scale];
+  const [o,q,bot,lid]=all.map(f=>f.map(screen));
+  const selected=hover<0?s.active:hover,view=[];
+  g.save();g.lineJoin='round';g.lineCap='round';
+  if(down-up<1e-6){
+   g.strokeStyle='#55429a';g.lineWidth=3;path(g,[[pad,h/2],[w-pad,h/2]],false);g.stroke();
+   g.restore();return view
+  }
+  const touch=N/2,radial=sub(o[0],o[touch]),tangent=sub(o[3*N/4],o[N/4]);
+  const above=cross(tangent,radial)[2]>=0;
+  const normals=Array.from({length:N},(_,i)=>unit(cross(sub(q[i],o[i]),sub(o[i+1],o[i]))));
+  // 法向指向纸张内侧。远侧在前绘制，近侧盖住远侧。
+  const runs=[];
+  normals.forEach((v,i)=>{
+   const near=v[2]<0;
+   if(!i||runs[runs.length-1].near!==near)runs.push({start:i,end:i+1,near});
+   else runs[runs.length-1].end=i+1
+  });
+  runs.sort((u,v)=>Number(u.near)-Number(v.near));
+  const groups=runs.map(({start,end,near})=>{
+   const bottom=o.slice(start,end+1),top=q.slice(start,end+1).reverse();
+   return {i:0,start,end,near,pts:bottom.concat(m.r?top:[top[0]])}
+  });
+  if(bot.length)groups[above?'unshift':'push']({i:1,pts:bot});
+  if(lid.length)groups[above?'push':'unshift']({i:2,pts:lid});
+  // 侧面上的明暗沿母线保持一致。锥形使用以投影锥尖为中心的角向渐变。
+  function light(start,end,near){
+   const source=unit([-.64,-.64,.51]);
+   const color=i=>{
+    const n=normals[i],power=dot(n,source)*(near?-1:1);
+    return Space.mix('#aa93f9',power>0?'#fffaff':'#533196',Math.abs(power)*(power>0?.61:.45))
+   };
+   const stops=[];let grad;
+   if(m.id!=='cylinder'&&g.createConicGradient){
+    const apex=mix(o[0],q[0],m.R/(m.R-m.r));
+    const angles=[];
+    for(let j=start;j<=end;j++){
+     const ang=Math.atan2(o[j][1]-apex[1],o[j][0]-apex[0]),last=angles.at(-1)??ang;
+     angles.push(ang+2*pi*Math.round((last-ang)/(2*pi)))
+    }
+    const lo=Math.min(...angles),hi=Math.max(...angles),origin=lo-(2*pi-hi+lo)/2;
+    grad=g.createConicGradient(origin,apex[0],apex[1]);
+    angles.forEach((v,j)=>stops.push([cap((v-origin)/(2*pi)),color(Math.min(start+j,end-1))]))
+   }else{
+    const v=sub(q[start],o[start]),dir=unit([v[1],-v[0]]);
+    const pos=o.slice(start,end+1).map(p=>dot(dir,p));
+    const lo=Math.min(...pos),hi=Math.max(...pos);
+    grad=g.createLinearGradient(lo*dir[0],lo*dir[1],hi*dir[0],hi*dir[1]);
+    pos.forEach((p,j)=>stops.push([cap((p-lo)/(hi-lo||1)),color(Math.min(start+j,end-1))]))
+   }
+   stops.sort((u,v)=>u[0]-v[0]).forEach(([v,k])=>grad.addColorStop(v,k));
+   return grad
+  }
+  g.save();
+  g.beginPath();
+  groups.forEach(({pts})=>{
+   const p=pts.reduce((s,v,i)=>{const e=pts[(i+1)%pts.length];return s+v[0]*e[1]-v[1]*e[0]},0)<0?[...pts].reverse():pts;
+   g.moveTo(p[0][0],p[0][1]);for(const v of p)g.lineTo(v[0],v[1]);g.closePath()
+  });
+  const ratio=g.getTransform().a;
+  g.fillStyle='#fcfaff';g.shadowColor='#3b2b642e';g.shadowBlur=15*ratio;g.shadowOffsetY=5*ratio;g.fill();g.restore();
+  for(const group of groups){
+   const {pts,i,start,end,near}=group;
+   const [x,y]=bounds(pts),edge=(i===selected?'#6945c9':'#45406a');
+   g.save();path(g,pts);
+   if(!i)g.fillStyle=light(start,end,near);
+   else{
+    const fill=ramp(g,pts);fill.addColorStop(0,Space.mix(Space.colors[i],'#ffffff',.61));fill.addColorStop(1,Space.colors[i]);g.fillStyle=fill
+   }
+   g.fill();
+   if(!i){
+    g.save();g.clip();const sheen=ramp(g,pts);
+    sheen.addColorStop(0,'#ffffff65');sheen.addColorStop(.6,'#ffffff0a');sheen.addColorStop(1,'#6249aa29');
+    g.fillStyle=sheen;g.fillRect(x[0],y[0],x[1]-x[0]+1,y[1]-y[0]+1);g.restore()
+   }
+   g.lineWidth=(i===selected?2.9:1.9)*size;g.strokeStyle=edge;
+   if(i||curled<.99999)g.stroke();
+   else{
+    path(g,o.slice(start,end+1),false);g.stroke();
+    if(m.r){path(g,q.slice(start,end+1),false);g.stroke()}
+    for(const j of [start,end]){
+     path(g,[o[j],q[j]],false);
+     if(j>0&&j<N)g.stroke();
+     else if(guide){
+      g.save();g.setLineDash([5,5]);g.lineWidth=1.6*size;g.strokeStyle='#543aa2';g.stroke();g.restore()
+     }
+    }
+   }
+   g.restore();view.push(group)
+  }
+  if(guide){
+   for(let i=0;i<m.F;i++){
+    const cand=[];
+    if(i)cand.push(center(i===1?bot:lid));
+    else for(const v of [.5,.37,.63,.22,.78]){
+     for(let j=0;j<=N;j+=3)cand.push(mix(o[j],q[j],v))
+    }
+    let best=-Infinity,at,rad;
+    for(const [x,y] of cand){
+     if(Space.hit(view,x,y)!==i)continue;
+     const desired=16.5*size;
+     let gap=0;
+     for(const test of [desired,desired*.78,desired*.59]){
+      if([0,1,2,3,4,5,6,7].every(a=>Space.hit(view,x+Math.cos(pi*a/4)*test,y+Math.sin(pi*a/4)*test)===i)){gap=test;break}
+     }
+     if(gap===0)continue;
+     const score=gap*22-Math.hypot(x-w/2,y-h/2);
+     if(score>best){best=score;at=[x,y];rad=gap}
+    }
+    if(!at)continue;
+    const [x,y]=at,chosen=i===selected;
+    g.beginPath();g.arc(x,y,rad,0,pi*2);g.fillStyle=chosen?'#6540c7':'#ffffffef';g.fill();
+    g.lineWidth=chosen?2:1;g.strokeStyle=chosen?'white':'#33265029';g.stroke();
+    g.font='700 '+Math.round(rad*1.12)+'px system-ui,sans-serif';g.fillStyle=chosen?'#fff':Space.inks[i];
+    g.textAlign='center';g.textBaseline='middle';g.fillText(name(i),x,y+.25)
+   }
+  }
+  g.restore();return view
+ }
+ return {draw}
+})();
+
+
+const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
+const cap=(v,lo=0,hi=1)=>Math.max(lo,Math.min(hi,v));
+const name=i=>String.fromCharCode(65+i),fmt=n=>String(+n.toFixed(1));
+const press=(el,on)=>el.setAttribute('aria-pressed',String(on));
+const roundType=id=>Curves.types.some(t=>t.id===id);
+const families={prism:'正棱柱',pyramid:'正棱锥',frustum:'正棱台'};
+const orderOfShapes=['cube','box','tetra','octa','prism','cylinder','pyramid','cone','frustum','truncated'];
+const library={space:orderOfShapes.map(id=>[...Nets.types,...Curves.types].find(v=>v.id===id)),paper:Paper.shapes,punch:Punch.recipes};
+const worlds={
+ space:{model:Nets.make('cube'),guide:true,active:0,t:.45,cam:'auto',timing:'together',dimensions:{},sides:undefined},
+ paper:{sheet:Paper.create(),guide:true,t:1,preset:'corner',past:[],future:[]},
+ punch:{sheet:Punch.create(),guide:true,t:1,shape:'star',past:[],future:[]}
+};
+let mode='space',s=worlds.space,view,hover=-1,drag=null,playing=null,raf=0,changeBase=null,noticeTimer;
+const isSpace=()=>mode==='space',isPaper=()=>mode==='paper',isPunch=()=>mode==='punch';
+const itemId=()=>isSpace()?s.model.id:isPaper()?s.sheet.id:s.sheet.recipe;
+const item=()=>isSpace()?s.model:library[mode].find(o=>o.id===itemId());
+const rounded=()=>isSpace()&&s.model.curved;
+const canvas=$('#work'),ctx=canvas.getContext('2d');
+const pictures={
+ cube:['M4 13 22 4 40 13 22 22Z','M4 13 22 22V41L4 31Z','M22 22 40 13V31L22 41Z'],
+ box:['M2 13 16 6 42 15 28 23Z','M2 13 28 23V37L2 27Z','M28 23 42 15V29L28 37Z'],
+ prism:['M3 12 15 4 34 6 41 15 23 21Z','M3 12 23 21V41L3 32Z','M23 21 41 15V35L23 41Z'],
+ frustum:['M10 11 18 6 30 7 34 13 22 17Z','M10 11 22 17V40L3 32Z','M22 17 34 13 41 33 22 40Z'],
+ cylinder:['M5 11C5 1 39 1 39 11V33C39 43 5 43 5 33Z','M5 11C5 21 39 21 39 11V33C39 43 5 43 5 33Z'],
+ cone:['M22 4 4 32C2 43 42 43 40 32Z','M22 4 40 32Q40 38 27 40Z'],
+ truncated:['M11 10C11 3 33 3 33 10L40 32C40 42 4 42 4 32Z','M11 10C11 17 33 17 33 10L40 32C40 42 4 42 4 32Z'],
+ tetra:['M4 33 22 4 28 39Z','M22 4 40 29 28 39Z'],
+ pyramid:['M2 30 23 4 17 40Z','M17 40 23 4 42 31Z'],
+ octa:['M4 23 23 3 17 27Z','M17 27 23 3 40 20Z','M4 23 17 27 22 42Z','M17 27 40 20 22 42Z'],
+ square:['M5 5H39V39H5Z'],rectangle:['M2 9H42V35H2Z'],triangle:['M2 39 22 4 42 39Z'],hexagon:['M2 22 12 5 32 5 42 22 32 39 12 39Z'],
+ half:['M4 4H40V40H4Z','M4 22H40V40H4Z'],cross:['M4 4H40V40H4Z','M4 4H22V22H4Z','M22 4V40M4 22H40'],
+ eight:['M4 4H40V40H4Z','M4 4H22V13H4Z','M4 13H40M4 22H40M4 31H40M22 4V40'],
+ diagonal:['M4 4H40V40H4Z','M4 4H40L4 40Z']
+};
+function illustration(id){
+ const fill=roundType(id)?['#dcfaf7','#a0e4dd','#6acec2']:isPunch()?['#e7e4ff','#ffb7bd','none']:isPaper()?['#b4e9f1']:['#f0eaff','#d8cdff','#b29af4','#a691ee'];
+ const body=pictures[id].map((d,i)=>'<path d="'+d+'" fill="'+fill[i]+'"/>').join('');
+ return '<svg viewBox="0 0 44 44" fill="none" stroke="'+(roundType(id)?'#2b7176':isPaper()?'#34637a':'#59468e')+'" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true">'+body+'</svg>'
+}
+function updateLibrary(){
+ const lib=$('#library');
+ if(lib.dataset.library!==mode){
+  lib.dataset.library=mode;document.body.dataset.lab=mode;
+  lib.innerHTML=library[mode].map(o=>'<button data-item="'+o.id+'">'+illustration(o.id)+(families[o.id]||o.name)+'</button>').join('')
+ }
+ all('[data-item]').forEach(el=>press(el,el.dataset.item===itemId()));
+ all('[data-mode]').forEach(el=>press(el,el.dataset.mode===mode));
+ canvas.dataset.kind=mode;canvas.setAttribute('aria-label',item().name+'折叠实验画布');
+ $('#modelName').innerHTML=item().name+(isSpace()?'<small>'+(rounded()?'曲面立体':s.model.F+' 个面')+'</small>':'');
+ $('#perspective').hidden=!isSpace();$('#timing').hidden=!isSpace();
+ $('#blueprint').hidden=!isSpace();$('#adjacency').hidden=!isSpace();
+ $('#settings').hidden=isSpace();$('#insight').hidden=isSpace();
+ $('#print span').textContent=isSpace()?'打印展开图':isPaper()?'打印折痕图':'打印打孔图';
+ $('#sidesBox').hidden=!isSpace()||!s.model.n;
+ $('#hint').hidden=isSpace()&&!!s.model.n;
+ if(isSpace()&&s.model.n)syncSides();
+ $('#reset').title=isSpace()?'复位视角':'恢复初始设置';
+ $('#prompt span').textContent=rounded()?({cylinder:'长方形的长边为什么是 2πR？',cone:'扇形的圆心角怎么算？',truncated:'圆环扇形的两条弧有多长？'})[itemId()]:isSpace()?(s.model.id==='cube'?'六个方格能折成正方体吗？':'哪些边折起后会重合？'):isPaper()?'怎样把一个点折到另一个点？':'为什么一个孔会变成好几个？'
+}
+function updateGuide(){
+ const btn=$('#guide');
+ btn.innerHTML=(s.guide?'<svg class="labicon i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12c5-10 15-10 20 0-5 10-15 10-20 0ZM9 12a3 3 0 1 1 6 0 3 3 0 1 1-6 0"/></svg>':'<svg class="labicon i-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M3 9l-1 3q4 8 13 6M8 6q9-3 14 6l-2 3"/></svg>')+'<span>标记</span>';
+ btn.title=s.guide?'隐藏标记':'显示标记';press(btn,s.guide)
+}
+function tag(i,on=false){
+ return '<button data-select="'+i+'" aria-label="选择 '+name(i)+' 面" class="face'+(on?' chosen':'')+'" style="--tint:'+Space.mix(Space.colors[i],'#ffffff',.62)+';--dark:'+Space.inks[i]+'">'+name(i)+'</button>'
+}
+function stat(title,value){return '<div class="stat"><b>'+value+'</b>'+title+'</div>'}
+function updateSpace(){
+ const m=s.model,cube=m.id==='cube';
+ $('.counter').hidden=!cube;$('#largeNet').hidden=cube;
+ $('#number').textContent=m.index===undefined?'自绘':String(m.index+1).padStart(2,'0')+' / 11';
+ $('#net').innerHTML=Space.blueprint(m,{active:s.active,buttons:true});
+ $('#netAction').hidden=!cube;$('#netInfo').hidden=cube||!!m.curved;
+ $('#dimensions').hidden=!m.curved;
+ $('#adjacency').classList.toggle('curved',!!m.curved);
+ $('#relationTitle').textContent=m.curved?'侧面展开':'面的关系';
+ $('#relationHint').textContent=m.curved?'下底半径 R = 1':'折合后';
+ $('[data-timing=together]').textContent=m.curved?'同步卷合':'同步折';
+ $('[data-timing=step]').textContent=m.curved?'分步卷合':'逐面折';
+ $('#netInfo').textContent=m.n?m.n+' 个侧面都是'+({prism:'长方形',pyramid:'等腰三角形',frustum:'等腰梯形'})[m.id]+'。点击色块选面。':'实线剪开，虚线翻折。点击色块选面。';
+ if(m.curved){updateCurve()}else{
+ const opp=m.opposite[s.active],neighbors=Space.adjacent(m,s.active);
+ $('#faceInfo').innerHTML='<div class="badgeLine"><span>选中面</span>'+tag(s.active,true)+'<strong>'+(opp>=0?'的对面是':'没有平行的对面')+'</strong>'+(opp>=0?tag(opp):'')+'</div>'+
+  '<div class="badgeLine"><span>相邻面</span><div class="neighbors">'+neighbors.map(n=>tag(n)).join('')+'</div></div>';
+ $('#counts').innerHTML=stat('顶点',m.V)+stat('棱',m.E)+stat('面',m.F);
+ }
+ all('[data-timing]').forEach(el=>press(el,el.dataset.timing===s.timing));
+ updateCam()
+}
+function updateCam(){
+ all('[data-camera]').forEach(el=>press(el,el.dataset.camera===s.cam||(s.cam==='free'&&el.dataset.camera==='auto')));
+ $('#second').innerHTML='<svg class="labicon i-orbit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12c0-12 14-12 14 0s-14 12-14 0ZM5 9c-5 1-5 5 3 6 12 2 19-4 11-6m-9 3-2 3 2 3"/></svg>'+(s.cam==='free'?'视角复位':'转到背面')
+}
+function setCam(cam){s.cam=cam;hover=-1;updateCam();progress();redraw()}
+function rangeInput(el,v){
+ el.value=v;el.style.setProperty('--p',(el.value-el.min)/(el.max-el.min)*100+'%')
+}
+function param(key,text,min,max,suffix){
+ return '<div class="parameter"><label for="'+key+'">'+text+'</label><input type="range" id="'+key+'" min="'+min+'" max="'+max+'" step=".1" data-param="'+key+'"><div class="value"><input type="number" aria-label="'+text+'数值" step=".1" min="'+min+'" max="'+max+'" data-num="'+key+'">'+suffix+'</div></div>'
+}
+function settings(){
+ const top='<div class="bar"><h2><svg class="labicon i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3m6 0h9M3 17h9m6 0h3M12 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>'+(isPaper()?'调整折痕':'选择孔形')+'</h2><div class="tools"><button class="icon" id="undo" title="撤销" aria-label="撤销"><svg class="labicon i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5 3 11l6 6M4 11h10a6 6 0 0 1 6 6v2"/></svg></button><button class="icon" id="redo" title="重做" aria-label="重做"><svg class="labicon i-redo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 6 6-6 6m5-6H10a6 6 0 0 0-6 6v2"/></svg></button></div></div>';
+ if(isPaper()){
+  $('#settings').innerHTML=top+
+   '<div class="options">'+Paper.presets.map(o=>'<button data-preset="'+o.id+'">'+o.name+'</button>').join('')+'</div>'+
+   param('angle','折痕角度',0,180,'°')+param('offset','折痕位置',1,99,'%')+
+   '<button class="outline" id="reverse"><svg class="labicon i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h18l-5-5m5 13H3l5 5"/></svg>换另一边折</button>';
+  $('#insight').innerHTML='<h2><svg class="labicon i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v16h18M6 15C10 15 9 6 14 6s3 6 7 6"/></svg>完全翻折后</h2><div class="stats"></div><p></p>';
+  $('#second').innerHTML='<svg class="labicon i-focus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6m0 6v6h-6M9 21H3v-6M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0Z"/></svg>折到中心'
+ }else{
+  $('#settings').innerHTML=top+
+   '<div class="options holes">'+Punch.shapes.map((o,i)=>'<button data-hole="'+o.id+'"><svg viewBox="-.086 -.086 .172 .172" aria-hidden="true"><path fill="'+['#9374ea','#4abad2','#ffb643','#f77fa6'][i]+'" d="'+Punch.path({recipe:'half'},o.id)+'"/></svg>'+o.name+'</button>').join('')+'</div>'+
+   '<div class="row"><button class="outline" id="clear"><svg class="labicon i-bin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18m-16 0 1 15h12l1-15M9 6V3h6v3m-5 4v7m4-7v7"/></svg>清空</button><button class="outline" id="sample"><svg class="labicon i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2 4 14h7l-1 8 10-12h-7z"/></svg>示例图案</button></div><button class="primary" id="punchAction"></button>';
+  $('#insight').innerHTML='<div class="bar"><h2><svg class="labicon i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>展开预测</h2><button id="reveal" class="soft"></button></div><div class="stats"></div><p></p>';
+ }
+ observations()
+}
+function observations(){
+ $('#undo').disabled=!s.past.length;$('#redo').disabled=!s.future.length;
+ if(isPaper()){
+  const info=Paper.info(s.sheet);
+  for(const k of ['angle','offset']){
+    rangeInput($('#'+k),+fmt(info[k]));const num=$('[data-num="'+k+'"]');
+    if(document.activeElement!==num)num.value=fmt(info[k])
+  }
+  all('[data-preset]').forEach(el=>press(el,el.dataset.preset===s.preset));
+  $('.stats').innerHTML=stat('翻动面积占比',fmt(info.fold)+'%')+stat('重叠面积占比',fmt(info.overlap)+'%');
+  $('#insight p').textContent='以整张纸为 100%。'+(info.overlap+.001<info.fold?'有一部分伸出了原纸的边缘。':'翻动的部分完全落在原纸上。')+'折痕垂直平分 '+info.point+info.target+'。'
+ }else{
+  all('[data-hole]').forEach(el=>press(el,el.dataset.hole===s.shape));
+  const {layers,holes,total}=Punch.info(s.sheet);
+  const reveal=s.revealed||s.t===0;
+  $('#reveal').textContent=reveal?'隐藏答案':'看答案';$('#reveal').disabled=s.t===0;
+  $('.stats').innerHTML=stat('折好层数',layers)+stat('打孔次数',holes)+stat('展开孔数',reveal?total:'?');
+  $('#insight p').textContent=reveal?'每次打穿 '+layers+' 层，展开后共有 '+layers+' × '+holes+' = '+total+' 个孔。':'每次打穿所有纸层。猜一猜，展开后会有多少个孔？';
+  $('#clear').disabled=holes===0;
+  $('#second').innerHTML='<svg class="labicon i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5 3 11l6 6M4 11h10a6 6 0 0 1 6 6v2"/></svg>撤销打孔';$('#second').disabled=!s.past.length;
+  $('#punchAction').innerHTML=s.t>=1?'<svg class="labicon i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>展开看结果':'<svg class="labicon i-fold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v8l-8 8H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm8 18v-8h8M6 10l4-4m-1 6 3-3"/></svg>折回去打孔'
+ }
+}
+const steps=()=>isPunch()?item().steps:isSpace()&&s.timing==='step'?(rounded()?s.model.F:s.model.hinges.length):4;
+function track(){
+ const k=steps();
+ $('#ticks').classList.toggle('many',k>7);
+ $('#ticks').innerHTML=Array.from({length:k+1},(_,j)=>{
+   let label=rounded()&&s.timing==='step'?['展开','卷侧面','合下底','合上底'][j]:!j?'展开':j===k?(rounded()?'卷好':'折好'):isPunch()?'第 '+j+' 折':isSpace()&&s.timing==='step'?j:isPaper()?45*j+'°':j*25+'%';
+   return '<button class="'+(k>7&&j>0&&j<k&&(j%2||j===k-1)?'omit':'')+'" style="left:'+j/k*100+'%" data-position="'+j+'" title="'+label+'">'+label+'</button>'
+ }).join('')
+}
+function progress(){
+ rangeInput($('#progress'),Math.round(s.t*1000));
+ $('#read').value=isPaper()?fmt(s.t*180)+'°':Math.round(s.t*100)+'%';
+ $('#stageName').textContent=isPaper()?s.t===1?'完全翻折':s.t===0?'平铺':'正在翻折':isPunch()?s.t===1?'可以打孔':s.t===0?'完全展开':'第 '+Math.ceil(s.t*steps())+' 折':'';
+ $('#prev').disabled=s.t<=0;$('#next').disabled=s.t>=1;
+ all('[data-position]').forEach(b=>press(b,Math.abs(s.t*steps()-Number(b.dataset.position))<.001));
+ let hint;
+ if(isSpace())hint=s.t===0&&s.cam==='front'?'平铺时从正面只看到一条线':rounded()?'拖动旋转，点选侧面或底面':'拖动旋转，点选一个面查看关系';
+ else if(isPaper())hint='拖顶点找落点，拖虚线或端点改折痕';
+ else hint=s.t===1?'点纸面打孔，避开边缘和已有的孔':'拖进度条，观察每一层的孔';
+ if($('#hint').textContent!==hint)$('#hint').innerHTML=(isSpace()?'<svg class="labicon i-orbit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12c0-12 14-12 14 0s-14 12-14 0ZM5 9c-5 1-5 5 3 6 12 2 19-4 11-6m-9 3-2 3 2 3"/></svg>':'<svg class="labicon i-touch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 12V5a2 2 0 0 1 4 0v7-3c0-2 4-2 4 1v2-1c0-2 4-2 4 1v3c0 3-2 6-5 6h-3c-2 0-3-1-4-2l-4-5c-1-2 1-4 4-2l2 2"/></svg>')+hint
+}
+function paint(g,opts){
+ g.save();
+ const result=isSpace()?Space.draw(g,s,s.t,opts):isPaper()?Paper.draw(g,s.sheet,s.t,opts):Punch.draw(g,s.sheet,s.t,opts);
+ g.restore();return result
+}
+function redraw(){
+ const r=canvas.getBoundingClientRect(),w=r.width,h=r.height;if(w<10||h<10)return;
+ const ratio=Math.min(2.5,Math.max(1.5,devicePixelRatio||1));
+ if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){
+  canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio)
+ }
+ ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w+1,h+1);
+ view=paint(ctx,{w,h,guide:s.guide,hover,drag:drag?.handle})
+}
+function refresh(){
+ $('#second').disabled=false;
+ updateLibrary();updateGuide();if(isSpace())updateSpace();else settings();
+ track();progress();redraw()
+}
+function setProgress(t){
+ const old=s.t;
+ s.t=cap(t);
+ if(isPunch()&&(s.t===1||old===1||old===0||s.t===0))observations();
+ progress();redraw()
+}
+function playLabel(){
+ const btn=$('#play');
+ btn.innerHTML=playing?'<svg class="labicon i-pause" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5h3v14H6ZM15 5h3v14h-3Z"/></svg>':'<svg class="labicon i-play" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4 19 12 6 20Z"/></svg>';btn.title=playing?'暂停':'播放';btn.setAttribute('aria-label',btn.title)
+}
+function stop(){
+ if(!playing)return;
+ cancelAnimationFrame(raf);playing=null;playLabel()
+}
+function animate(target,duration){
+ stop();hover=-1;
+ if(target===s.t)return;
+ const from=s.t;
+ const ms=duration||Math.max(440,Math.abs(target-from)*(isPunch()?item().steps*1250:isSpace()&&s.timing==='step'?steps()*850:2600));
+ playing={target,from};playLabel();
+ const start=performance.now();
+ function tick(now){
+   const q=cap((now-start)/ms);
+   setProgress(q>=1?target:from+(target-from)*(.5-.5*Math.cos(q*Math.PI)));
+   if(q>=1){stop();return}
+   raf=requestAnimationFrame(tick)
+ }
+ raf=requestAnimationFrame(tick)
+}
+function play(){
+ if(playing){s.resume=playing.target;stop();return}
+ const goal=s.resume??(s.t>=1?0:1);
+ s.resume=null;animate(goal===s.t?1-goal:goal)
+}
+function jump(t){stop();s.resume=null;setProgress(t)}
+function step(dir){
+ const k=steps(),u=s.t*k;
+ const p=(dir<0?Math.ceil(u-1e-5)-1:Math.floor(u+1e-5)+1)/k;
+ s.resume=null;animate(cap(p),430)
+}
+function notice(txt){
+ const n=$('#notice');clearTimeout(noticeTimer);n.textContent=txt;n.classList.toggle('show',!!txt);
+ if(txt)noticeTimer=setTimeout(()=>n.classList.remove('show'),2300)
+}
+
+function switchTo(next){
+ if(drag)return;
+ stop();notice('');changeBase=null;hover=-1;
+ mode=next;s=worlds[next];s.resume=null;refresh()
+}
+function useModel(model,preview=false){
+ stop();hover=-1;s.resume=null;if(s.model.id==='cube')s.lastCube=s.model;
+ s.model=model;s.active=0;s.cam='auto';
+ if(preview)s.t=0;
+ refresh();if(preview)animate(1,3200)
+}
+function selectFace(i){
+ if(!isSpace()||i<0||i>=s.model.F)return;
+ if($('dialog[open] .large-net'))closeModal();
+ hover=-1;s.active=i;updateSpace();redraw()
+}
+function loadItem(id){
+ if(id===itemId())return;
+ stop();notice('');s.resume=null;
+ if(isSpace()){
+  const next=roundType(id)?Curves.make(id,s.dimensions[id]):id==='cube'&&s.lastCube?s.lastCube:Nets.make(id,0,s.sides);
+  useModel(next);return
+ }
+ if(isPaper()){s.sheet=Paper.create(id);s.preset='corner'}
+ else{
+  s.sheets??={};
+  s.sheets[s.sheet.recipe]=s.sheet;
+  s.sheet=s.sheets[id]||Punch.create(id);s.revealed=false
+ }
+ s.t=1;s.past=[];s.future=[];refresh()
+}
+function snap(){return JSON.stringify({sheet:s.sheet,preset:s.preset})}
+function commit(previous){
+ if(!previous||snap()===previous)return;
+ s.past.push(previous);s.future=[];if(s.past.length>100)s.past.shift()
+}
+function historyMove(prev){
+ const stack=prev?s.past:s.future,other=prev?s.future:s.past;
+ if(!stack.length)return;
+ stop();s.resume=null;other.push(snap());Object.assign(s,JSON.parse(stack.pop()));s.t=1;s.revealed=false;
+ observations();progress();redraw()
+}
+function edit(fn){
+ stop();s.resume=null;
+ const before=snap();fn();commit(before);
+ s.t=1;s.revealed=false;observations();progress();redraw()
+}
+function preset(id){
+ edit(()=>{Paper.set(s.sheet,'preset',id);s.preset=id})
+}
+function point(ev){
+ const r=canvas.getBoundingClientRect();return [ev.clientX-r.left,ev.clientY-r.top]
+}
+function down(ev){
+ if(!ev.isPrimary||drag||ev.button!==0)return;
+ ev.preventDefault();canvas.focus({preventScroll:true});
+ const [x,y]=point(ev);
+ const id=ev.pointerId;
+ if(isPunch()){
+   if(s.t!==1){notice('先把纸折好，再在纸面上打孔');return}
+   edit(()=>{const msg=Punch.add(s.sheet,view,x,y,s.shape);notice(msg)});return
+ }
+ if(isSpace()){
+  const [yaw,pitch]=Space.camera(s,s.t);drag={id,x,y,yaw,pitch,face:Space.hit(view,x,y)}
+ }else{
+  const handle=Paper.hit(view,x,y);if(!handle)return;
+  drag={id,x,y,handle,before:snap(),t:s.t}
+ }
+ stop();s.resume=null;canvas.classList.add('isDrag');canvas.setPointerCapture(id)
+}
+function motion(ev){
+ const [x,y]=point(ev);
+ if(!drag){
+   if(isSpace()&&ev.pointerType==='mouse'&&!playing){
+    const f=Space.hit(view,x,y);
+    if(hover!==f){hover=f;redraw()}
+   }
+   return
+ }
+ if(drag.id!==ev.pointerId)return;
+ const dx=x-drag.x,dy=y-drag.y;
+ if(!drag.moved&&Math.hypot(dx,dy)<3)return;
+ drag.moved=true;
+ if(isSpace()){
+   hover=-1;s.cam='free';s.yaw=drag.yaw-dx*.009;s.pitch=cap(drag.pitch+dy*.009,-Math.PI/2,Math.PI/2);
+   updateCam()
+ }else{
+   if(drag.handle.kind==='vertex')s.t=1;
+   Paper.move(s.sheet,drag.handle,x,y);s.preset=null;observations();progress()
+ }
+ redraw()
+}
+function up(ev){
+ if(drag?.id!==ev.pointerId)return;
+ canvas.classList.remove('isDrag');const d=drag;drag=null;
+ if(isSpace()){
+   if(!d.moved&&d.face>=0&&ev.type==='pointerup')selectFace(d.face)
+ }else{
+   if(ev.type==='pointercancel'){Object.assign(s,JSON.parse(d.before));s.t=d.t}
+   else commit(d.before);
+   observations();progress()
+ }
+ redraw()
+}
+function fullscreen(){
+ const open=document.body.classList.toggle('bigmode');
+ $('#fullscreen').innerHTML=open?'<svg class="labicon i-collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3v6H3m12-6v6h6m0 6h-6v6m-6 0v-6H3"/></svg>':'<svg class="labicon i-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>';
+ $('#fullscreen').setAttribute('aria-label',$('#fullscreen').title=open?'还原画布':'放大画布');
+ redraw()
+}
+function bind(){
+ const on=(q,f)=>$(q).addEventListener('click',()=>{if(!drag)f()});
+ on('#prev',()=>step(-1));on('#next',()=>step(1));on('#play',play);
+ on('#guide',()=>{s.guide=!s.guide;updateGuide();redraw()});
+ on('#reset',()=>{
+  if(isSpace())setCam('auto');else if(isPaper())preset('corner');else edit(()=>s.sheet=Punch.create(itemId()))
+ });
+ on('#fullscreen',fullscreen);
+ on('#largeNet',()=>modal('<svg class="labicon i-net" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h20v8H2zM8 8V2h7v20H8V8"/></svg>'+s.model.name+'展开图','<div class="preview large-net">'+Space.blueprint(s.model,{active:s.active,buttons:true})+'</div><p>点选一个面，回到模型中查看它的位置。</p>'));
+ on('#fewer',()=>setSides(s.model.n-1));on('#more',()=>setSides(s.model.n+1));
+ $('#sides').oninput=ev=>setSides(+ev.target.value);
+ $('#dimensions').addEventListener('input',ev=>{if(ev.target.dataset.dim)resizeShape(ev.target.dataset.dim,+ev.target.value)});
+ $('#dimensions').addEventListener('click',ev=>{if(ev.target.closest('#normalSize'))resizeShape()});
+ on('#lastNet',()=>useModel(Nets.make('cube',((s.model.index??0)+10)%11)));
+ on('#nextNet',()=>useModel(Nets.make('cube',((s.model.index??-1)+1)%11)));
+ on('#second',()=>{
+   if(isSpace()){
+    if(s.cam==='free')setCam('auto');
+    else{
+      const [az,el]=Space.camera(s,s.t);s.yaw=az+Math.PI;s.pitch=-el;setCam('free')
+    }
+   }else if(isPaper())preset('corner');else historyMove(true)
+ });
+ on('#close',closeModal);on('#help',help);on('#save',exportImage);on('#quiz',quiz);
+ on('#allNets',netLibrary);on('#custom',()=>editor(false));on('#print',printView);on('#prompt',concept);
+ $('dialog').addEventListener('click',ev=>{
+   if(ev.target!==$('dialog'))return;
+   const r=ev.target.getBoundingClientRect();
+   if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)closeModal()
+ });
+ document.addEventListener('click',ev=>{
+  const el=ev.target.closest('button,[data-face]');if(!el||el.disabled||drag)return;
+  const d=el.dataset;
+  if(d.mode)switchTo(d.mode);
+  else if(d.item)loadItem(d.item);
+  else if(d.camera)setCam(d.camera);
+  else if(d.timing){stop();s.timing=d.timing;updateSpace();track();progress();redraw()}
+  else if('position' in d)jump(+d.position/steps());
+  else if('face' in d||'select' in d)selectFace(+(d.face??d.select));
+  else if(d.preset)preset(d.preset);
+  else if(d.hole){s.shape=d.hole;observations();if(s.t<1)animate(1)}
+  else if(el.id==='reverse')edit(()=>{Paper.reverse(s.sheet);s.preset=null});
+  else if(el.id==='undo'||el.id==='redo')historyMove(el.id==='undo');
+  else if(el.id==='clear')edit(()=>s.sheet.holes=[]);
+  else if(el.id==='sample')edit(()=>s.sheet=Punch.create(itemId()));
+  else if(el.id==='reveal'){s.revealed=!s.revealed;observations()}
+  else if(el.id==='punchAction'){s.resume=null;animate(s.t===1?0:1)}
+  else if(el.closest('#contents'))activity(el)
+ });
+ $('#progress').oninput=ev=>jump(+ev.target.value/1000);
+ $('#settings').addEventListener('input',ev=>{
+   const el=ev.target,key=el.dataset.param;if(!key)return;
+   if(!changeBase)changeBase=snap();
+   stop();Paper.set(s.sheet,key,+el.value);s.preset=null;s.t=1;observations();progress();redraw()
+ });
+ $('#settings').addEventListener('change',ev=>{
+  const el=ev.target,key=el.dataset.num;
+  if(key){
+   if(el.value!=='')edit(()=>{Paper.set(s.sheet,key,+el.value);s.preset=null});
+   el.value=fmt(s.sheet[key])
+  }
+  if(changeBase){commit(changeBase);changeBase=null;observations()}
+ });
+ canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove',motion);
+ canvas.addEventListener('pointerleave',()=>{if(!drag&&hover!==-1){hover=-1;redraw()}});
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,up);
+ document.addEventListener('keydown',ev=>{
+  if(drag)return;
+  const k=ev.key;
+  if($('dialog').open){
+   if((k==='Enter'||k===' ')&&ev.target.matches('.large-net [data-face]')){ev.preventDefault();selectFace(+ev.target.dataset.face)}
+   return
+  }
+  if(ev.target.tagName==='INPUT'){if(k==='Enter')ev.target.blur();return}
+  if(k==='Escape'&&document.body.classList.contains('bigmode'))fullscreen();
+  else if((k==='Enter'||k===' ')&&ev.target.hasAttribute('data-face')){ev.preventDefault();selectFace(+ev.target.dataset.face)}
+  else if((ev.ctrlKey||ev.metaKey)&&k.toLowerCase()==='z'&&!isSpace()){ev.preventDefault();historyMove(!ev.shiftKey)}
+  else if(k===' '&&ev.target.tagName!=='BUTTON'){ev.preventDefault();play()}
+  else if(['ArrowLeft','ArrowRight'].includes(k)){ev.preventDefault();step(k==='ArrowLeft'?-1:1)}
+ });
+ new ResizeObserver(redraw).observe($('#stage'))
+}
+function start(){bind();refresh();$('dialog').addEventListener('close',()=>cancelAnimationFrame(experiment))}
+
+function syncSides(){
+ const n=s.model.n;$('#numSides').value=n;
+ rangeInput($('#sides'),n);$('#fewer').disabled=n<=3;$('#more').disabled=n>=12
+}
+function setSides(n){
+ if(!isSpace()||!s.model.n||drag)return;
+ stop();s.resume=null;hover=-1;
+ s.sides=cap(Math.round(n),3,12);
+ const m=Nets.make(s.model.id,0,s.sides);
+ // 保持已选底面或侧面。三棱柱的展开方式不同，D、E 是底面。
+ const strip=o=>o.id==='prism'&&o.n===3;
+ const which=strip(s.model)?[1,2,3,0,4][s.active]:s.active;
+ const lid=m.id!=='pyramid'&&which===s.model.F-1;
+ const idx=lid?m.F-1:which<=m.n?which:0;
+ s.active=strip(m)?[3,0,1,2,4][idx]:idx;
+ s.model=m;refresh()
+}
+const precise=n=>String(+n.toFixed(2));
+const exactHeight=h=>h===Math.sqrt(2)?'√2':h===Math.sqrt(3)?'√3':precise(h);
+function resizeShape(key,value){
+ if(!rounded()||drag)return;
+ stop();s.resume=null;
+ const id=s.model.id;
+ s.dimensions[id]=key?{...s.dimensions[id],[key]:value}:{};
+ s.model=Curves.make(id,s.dimensions[id]);hover=-1;updateSpace();redraw()
+}
+function curveMeasure(m){
+ const cylinder=m.id==='cylinder';
+ return {side:cylinder?'长方形':m.r?'圆环扇形':'扇形',
+   circumference:2*Math.PI*m.R,
+   area:m.lateralArea,
+   letters:['侧面',m.r?'下底':'底面','上底']}
+}
+function updateCurve(){
+ const m=s.model,holder=$('#dimensions'),data=curveMeasure(m);
+ if(holder.dataset.type!==m.id){
+  holder.dataset.type=m.id;
+  const measure=(key,label,min,max,step)=>'<div class="dimRow"><label for="dim'+key+'">'+label+'</label><input type="range" id="dim'+key+'" min="'+min+'" max="'+max+'" step="'+step+'" data-dim="'+key+'"><output for="dim'+key+'" id="val'+key+'"></output></div>';
+  holder.innerHTML='<div class="bar"><h3>调整尺寸</h3><button id="normalSize"><svg class="labicon i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v6h6M4.5 10a8.5 8.5 0 1 1 1 7"/></svg>默认</button></div>'+
+   measure('h','高 h',1,m.id==='cylinder'?4:3,.01)+(m.id==='truncated'?measure('r','上底 r',.25,.8,.05):'')
+ }
+ all('[data-dim]').forEach(sl=>{
+  const k=sl.dataset.dim;
+  $('#val'+k).value=k==='h'?exactHeight(m.h):precise(m.r);
+  rangeInput(sl,m[k])
+ });
+ $('#faceInfo').innerHTML='<div class="curveTags">'+data.letters.slice(0,m.F).map((text,i)=>'<button data-select="'+i+'" class="piece'+(s.active===i?' current':'')+'" style="--tint:'+Space.mix(Space.colors[i],'#ffffff',.66)+';--dark:'+Space.inks[i]+'">'+name(i)+' '+text+'</button>').join('')+'</div><div class="shapeFact">'+(s.active===0?'侧面展开是<b>'+data.side+'</b>':data.letters[s.active]+'是圆，半径 <b>'+precise(s.active===1?m.R:m.r)+'</b>，周长约 <b>'+precise(2*Math.PI*(s.active===1?m.R:m.r))+'</b>')+'</div>';
+ $('#counts').innerHTML=stat('母线长',precise(m.l))+(m.id==='cylinder'?stat('底面周长',precise(data.circumference)):stat('圆心角',fmt(m.angle)+'°'))+stat('侧面积',precise(data.area))
+}
+
+
+function modal(title,html){
+ stop();
+ $('#dialogTitle').innerHTML=title;$('#contents').innerHTML=html;
+ const d=$('dialog');if(!d.open)d.showModal();d.scrollTop=0
+}
+function closeModal(){cancelAnimationFrame(experiment);$('dialog').close()}
+function help(){
+ modal('<svg class="labicon i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0zM9 9a3 3 0 1 1 5 2.2q-2 1.3-2 2.8M12 17h.01"/></svg>折叠实验指南',
+ '<h3>立体展开</h3><p>拖动模型看背面。点击模型或右侧展开图上的面，查看折好后哪些面共用一条棱。选择「逐面折」，用上一步、下一步观察每条折痕。正棱柱、正棱锥、正棱台可调底面边数。圆柱、圆锥和圆台可调高度，点「分步卷合」可以先卷侧面，再合底面。</p>'+
+ '<h3>平面翻折</h3><p>拖动顶点指定落点。拖虚线平移折痕，拖两端的圆点改变方向。「折痕位置」按纸张在垂直于折痕方向上的宽度计算。角度从水平向右逆时针量起。</p>'+
+ '<h3>折纸打孔</h3><p>把进度拉到最右，选好孔形再点纸面。孔要避开纸边、折痕和已有的孔。点击「展开看结果」观察图案怎样成双出现。</p>'+
+ '<div class="note">用空格键播放或暂停，方向键逐步观察。可以导出当前画面，也可以打开打印预览制作纸样。</div>')
+}
+function netLibrary(){
+ modal('<svg class="labicon i-net" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h20v8H2zM8 8V2h7v20H8V8"/></svg>正方体的 11 种展开图','<p>旋转或翻面后能重合的，算作同一种。点一个图案，看看它怎样折成正方体。</p><div class="gallery">'+Nets.nets.map((_,i)=>'<button data-net="'+i+'" class="'+(i===s.model.index?'selected':'')+'">'+Space.blueprint(Nets.make('cube',i),{small:true,marks:false})+'第 '+(i+1)+' 种</button>').join('')+'<button id="newNet"><svg class="labicon i-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 15 11-11q2-2 4 0l1 1q1 2-1 4L8 20l-5 1ZM14 5l5 5"/></svg>自己拼</button></div>'+(s.mine?'<button id="mine" class="big soft"><svg class="labicon i-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4q0-1 1-1h10q1 0 1 1v17l-6-4-6 4ZM9 9h6m-3-3v6"/></svg>打开上次拼好的图</button>':''))
+}
+let drawn=[],drawUndo=[];
+function editor(copy){
+ drawn=[];drawUndo=[];
+ modal('<svg class="labicon i-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 15 11-11q2-2 4 0l1 1q1 2-1 4L8 20l-5 1ZM14 5l5 5"/></svg>拼一个正方体展开图','<p>选 6 个方格，边和边连起来。再点一次可以取消。</p><div class="bar"><h3 id="chosen"></h3><div class="tools"><button id="editBack"><svg class="labicon i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5 3 11l6 6M4 11h10a6 6 0 0 1 6 6v2"/></svg>撤销</button><button id="empty"><svg class="labicon i-bin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18m-16 0 1 15h12l1-15M9 6V3h6v3m-5 4v7m4-7v7"/></svg>清空</button></div></div>'+
+ '<div id="builder">'+Array.from({length:36},(_,i)=>'<button data-cell="'+i+'" aria-label="第 '+(1+Math.floor(i/6))+' 行第 '+(i%6+1)+' 列"></button>').join('')+'</div><div class="note" id="verdict" role="status"></div><div class="row"><button id="copyNet" class="outline">用当前图起步</button><button id="foldMine" class="primary"><svg class="labicon i-play" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4 19 12 6 20Z"/></svg>折起来看看</button></div>');
+ if(copy)copyNet();else validate()
+}
+function copyNet(){
+ const cells=s.model.cells;
+ const xs=cells.map(p=>p[0]),ys=cells.map(p=>p[1]);
+ const a=Math.floor((5-Math.min(...xs)-Math.max(...xs))/2),b=Math.floor((5-Math.min(...ys)-Math.max(...ys))/2);
+ drawUndo.push(drawn.slice());drawn=cells.map(([x,y])=>x+a+6*(y+b));validate()
+}
+function testNet(){return Nets.custom(drawn.map(j=>[j%6,Math.floor(j/6)]))}
+function validate(){
+ all('[data-cell]').forEach((el,i)=>{const selected=drawn.includes(i);press(el,selected);el.classList.toggle('used',selected)});
+ const r=testNet(),d=$('#verdict');
+ all('[data-cell]').forEach(b=>b.classList.remove('conflict'));
+ if(r.conflict)for(const [x,y] of r.conflict)$('[data-cell="'+(x+y*6)+'"]').classList.add('conflict');
+ $('#chosen').textContent='已选 '+drawn.length+' / 6';
+ $('#editBack').disabled=!drawUndo.length;$('#empty').disabled=!drawn.length;
+ $('#foldMine').disabled=!r.ok;
+ d.className='note '+(r.ok?'ok':drawn.length===6?'warn':'');
+ d.textContent=r.ok?'六个面都能对上，试着折起来吧！':drawn.length===6?r.reason:'还需要 '+(6-drawn.length)+' 个方格。试着给每个面找到一个对面。'
+}
+function activity(el){
+ const d=el.dataset;
+ if('net' in d){closeModal();useModel(Nets.make('cube',+d.net),true)}
+ if(el.id==='newNet')editor(false);
+ if('cell' in d){
+  const j=+d.cell;
+  if(drawn.length===6&&!drawn.includes(j)){$('#verdict').textContent='已经有 6 个方格了，先点掉一个再换位置。';return}
+  drawUndo.push(drawn.slice());
+  if(drawn.includes(j))drawn.splice(drawn.indexOf(j),1);else drawn.push(j);
+  validate()
+ }
+ if(el.id==='empty'){drawUndo.push(drawn.slice());drawn=[];validate()}
+ if(el.id==='copyNet')copyNet();
+ if(el.id==='editBack'){drawn=drawUndo.pop();validate()}
+ if(el.id==='foldMine'){const r=testNet();if(r.ok){closeModal();s.mine=r.model;useModel(r.model,true)}}
+ if(el.id==='mine'){closeModal();useModel(s.mine,true)}
+ if(el.id==='doPrint'){closeModal();window.print()}
+ if(el.id==='pack'||el.id==='extraPack'){printingPack=true;el.id==='pack'?pack():extraPack();closeModal();window.print()}
+ if('task' in d)question(+d.task);
+ if('answer' in d)answer(+d.answer);
+ if(el.id==='backQuiz')quiz();
+ if(el.id==='demonstrate')demonstrate()
+}
+
+function concept(){
+ if(rounded())return explainCurve(s.model);
+ if(isSpace()){
+  if(s.model.id==='cube'){
+   modal('<svg class="labicon i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17c0-3-4-3-4-8a7 7 0 1 1 14 0c0 5-4 5-4 8zM10 21h4m-2-4v-5m-2-2 2 2 2-2"/></svg>六个方格就够了吗？','<p>正方体有 6 个面。沿边连起来的 6 个正方形，有些折好后会盖到同一个面上。</p><h3>试试这两个排法</h3><p>先拼成长长的一排，把它绕一圈。第 5 格会回到第 1 格的位置。再把两端的方格挪到中间一格的上、下两边，看看有什么不同。</p><div class="note">只算形状，把旋转或翻面后重合的算在一起，正方体共有 11 种展开图。</div><button class="big primary" id="newNet"><svg class="labicon i-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 15 11-11q2-2 4 0l1 1q1 2-1 4L8 20l-5 1ZM14 5l5 5"/></svg>动手拼一拼</button>')
+  }else{
+   const m=s.model;
+   modal('<svg class="labicon i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17c0-3-4-3-4-8a7 7 0 1 1 14 0c0 5-4 5-4 8zM10 21h4m-2-4v-5m-2-2 2 2 2-2"/></svg>折好后，边去了哪里？','<p>'+m.name+'的展开图有 '+m.F+' 个面。'+m.hinges.length+' 条虚线是折痕，这些边一直连着。</p><p>外轮廓上还有 '+(2*(m.E-m.hinges.length))+' 段边。折起来以后，它们两两相遇，合成 '+(m.E-m.hinges.length)+' 条棱。</p><div class="note">共 '+m.hinges.length+' + '+(m.E-m.hinges.length)+' = '+m.E+' 条棱。试试「逐面折」，观察最后合拢的两条边。</div>')
+  }
+ }else if(isPaper()){
+  const v=Paper.info(s.sheet);
+  modal('<svg class="labicon i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17c0-3-4-3-4-8a7 7 0 1 1 14 0c0 5-4 5-4 8zM10 21h4m-2-4v-5m-2-2 2 2 2-2"/></svg>折痕藏在哪里？','<p>拖动顶点 '+v.point+' 到你想让它到达的位置 '+v.target+'。试着先猜折痕会在哪里。</p><h3>把两个点连起来</h3><p>沿折痕翻转后，两点重合。折痕经过连线的中点，而且和连线垂直。满足这两个条件的直线叫作垂直平分线。</p><div class="note">把纸完全翻折，打开「标记」。直角符号表示垂直，两段相同的短刻线表示等长。</div>')
+ }else{
+  modal('<svg class="labicon i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17c0-3-4-3-4-8a7 7 0 1 1 14 0c0 5-4 5-4 8zM10 21h4m-2-4v-5m-2-2 2 2 2-2"/></svg>小孔怎样成双出现？','<p>每次把整叠纸对折，层数就会翻倍。打开一层，一个孔会在折痕另一边留下镜像。仔细观察心形，它的方向也会跟着变。</p><p>这里的孔都打在纸面内部，避开了折痕、边缘和其他孔。</p><div class="note">只打一次孔，选「三折八层」。试着每展开一折就停下来数一数。</div>')
+ }
+}
+function sketch(sheet,kind){
+ const svg=(box,body)=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+box+'" class="diagram" stroke-linejoin="round">'+body+'</svg>';
+ if(kind==='space')return Space.blueprint(sheet,{print:true});
+ if(kind==='paper'){
+  const data=Paper.geometry(sheet,1),pts=data.vertices;
+  const lim=(k,f)=>f(...pts.map(p=>p[k]));
+  const [l,r,t,b]=[lim('x',Math.min),lim('x',Math.max),-lim('y',Math.max),-lim('y',Math.min)];
+  const point=p=>[p.x,-p.y].join(','),fill='<polygon fill="#d7eaff" stroke="#434566" stroke-width=".006" points="'+pts.map(point).join(' ')+'"/>';
+  const flap='<polygon fill="#ffceb1" points="'+data.flap.map(point).join(' ')+'"/>';
+  const chord='<path fill="none" stroke="#7540a8" stroke-width=".007" stroke-dasharray=".028 .019" d="M'+data.chord.map(point).join('L')+'"/>';
+  const letters=pts.map((p,i)=>'<text x="'+.84*p.x+'" y="'+(-.84*p.y+.018)+'" fill="#403466" font-size=".061" text-anchor="middle">'+name(i)+'</text>').join('');
+  return svg([l-.18,t-.18,r-l+.36,b-t+.36].join(' '),fill+flap+fill.replace('#d7eaff','none')+chord+letters)
+ }
+ const front='<rect width="1" height="1" fill="#f4efff" stroke="#2d2946" stroke-width=".004"/>';
+ const creases=Punch.creases(sheet).map(l=>'<line stroke="#6546ad" stroke-width=".0032" stroke-dasharray=".014 .01" x1="'+l.x1+'" y1="'+l.y1+'" x2="'+l.x2+'" y2="'+l.y2+'"/>').join('');
+ const holes=Punch.unfold(sheet).map(p=>'<path d="'+Punch.path(sheet,p.shape)+'" transform="matrix('+[p.a,p.b,p.c,p.d,p.x,p.y].join(' ')+')" stroke="#6f5480" fill="#fff" stroke-width=".003"/>').join('');
+ return svg('-.04 -.04 1.08 1.08',front+creases+holes)
+}
+let printingPack=false;
+function sheetContents(){
+ const title=item().name+(isSpace()?'展开图':isPaper()?'折痕图':'打孔图');
+ const svg=sketch(isSpace()?s.model:s.sheet,mode);
+ const instructions=rounded()?joinInstructions(s.model):isSpace()?'沿外侧实线剪下整个图形，沿内部虚线翻折。让字母朝外，把相遇的边用胶带连接。':isPaper()?'沿实线剪下纸片，把橙色部分沿虚线翻折。想一想，点 '+Paper.info(s.sheet).point+' 会落在哪里？':'沿正方形外框剪下。对照屏幕逐步折好，按图案的位置打孔，再把纸展开，看看孔的位置和方向。';
+ $('#sheet').innerHTML='<h1>'+title+'</h1><p>'+instructions+'</p>'+svg+'<div class="key">折叠实验室　·　折与展　　　'+(rounded()?'实线剪开，侧面卷合':'实线为轮廓，虚线为折痕')+'</div>';
+ return {title,svg,instructions}
+}
+window.addEventListener('beforeprint',()=>{if(!printingPack)sheetContents()});
+window.addEventListener('afterprint',()=>{printingPack=false});
+function printView(){
+ printingPack=false;
+ const {title,svg,instructions}=sheetContents();
+ modal('<svg class="labicon i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8V3h12v5M6 17H3v-7q0-2 2-2h14q2 0 2 2v7h-3M6 14h12v7H6zM17 11h1"/></svg>'+title,'<div class="preview">'+svg+'</div><p>'+instructions+'</p><button class="big primary" id="doPrint"><svg class="labicon i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8V3h12v5M6 17H3v-7q0-2 2-2h14q2 0 2 2v7h-3M6 14h12v7H6zM17 11h1"/></svg>打印本页或存为 PDF</button><button class="big outline" id="pack"><svg class="labicon i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>打印基础纸样（8 页）</button><button class="big outline" id="extraPack"><svg class="labicon i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>打印柱、锥、台纸样（6 页）</button>')
+}
+function exportImage(){
+ stop();hover=-1;
+ const img=document.createElement('canvas'),g=img.getContext('2d');
+ const w=1060,h=710;img.width=w*2;img.height=(h+144)*2;g.scale(2,2);
+ g.fillStyle='white';g.fillRect(0,0,w,h+144);g.fillStyle='#312c56';g.font='bold 25px sans-serif';g.fillText('折叠实验室 · '+item().name,38,48);
+ g.textAlign='right';g.fillStyle='#684cb7';g.font='bold 20px sans-serif';
+ g.fillText(isPaper()?'翻折 '+fmt(s.t*180)+'°':'折叠进度 '+Math.round(s.t*100)+'%',w-38,48);
+ g.save();g.translate(0,77);g.fillStyle='#f7f7ff';g.fillRect(0,0,w,h);
+ paint(g,{w,h,guide:s.guide});g.restore();g.fillStyle='#615a7d';g.font='17px sans-serif';g.textAlign='left';
+ let text='';
+ if(rounded())text='侧面展开为'+curveMeasure(s.model).side+'　下底半径 1　'+(s.model.id==='truncated'?'上底半径 '+precise(s.model.r)+'　':'')+'高 '+exactHeight(s.model.h)+'　母线长约 '+precise(s.model.l)+'　侧面积约 '+precise(s.model.lateralArea);
+ else if(isSpace())text=s.model.V+' 个顶点　'+s.model.E+' 条棱　'+s.model.F+' 个面';
+ else if(isPaper()){
+  const a=Paper.info(s.sheet);text='折痕角度 '+fmt(a.angle)+'°　完全翻折后重叠面积占原纸的 '+fmt(a.overlap)+'%'
+ }else text='折好后有 '+Punch.info(s.sheet).layers+' 层　打孔 '+s.sheet.holes.length+' 次';
+ g.fillText(text,38,h+119);
+ const link=document.createElement('a');link.download='折叠实验室-'+item().name+'.png';link.href=img.toDataURL('image/png');link.click()
+}
+const lessons=[
+ ['隔着一面','把这张展开图折好，哪个面与 A 相对？',['B 面','D 面','E 面','F 面'],1,'B、C、E、F 都和 A 共用一条棱。D 隔着 C 翻过来，恰好盖在 A 的对面。','cube'],
+ ['寻找邻居','这次换一种排法。下面哪一对折好后共用一条棱？',['A 和 E','B 和 F','C 和 D','C 和 F'],3,'折好后，A 和 E、B 和 F、C 和 D 各是一对相对的面。C 和 F 共用一条棱。','net'],
+ ['能不能折成立方体','六个方格排成这样的长方形，能折成正方体吗？',['可以','不可以'],1,'四格围在同一个点周围时，四个直角正好铺平。正方体的一个顶点只容得下三个直角。需要移动方格。','invalid'],
+ ['从一角到中心','把正方形的 A 角折到中心，翻动的三角形占整张纸的多少？',['1/2','1/4','1/8','1/16'],2,'折痕连接两条边的中点。翻起的直角三角形两条直角边都是原边长的一半，面积占 ½ × ½ × ½ = ⅛。','corner'],
+ ['看不见的折痕','把正方形的 A 点折到 B 点，折痕与线段 AB 有什么关系？',['平行','只经过 A','垂直平分','与 AB 重合'],2,'折痕上的每一点，到 A 和 B 的距离都相等。折痕垂直于 AB，并经过 AB 的中点。','half'],
+ ['镜像的心','纸沿水平线对折一次，在折好的纸上打出一颗心。展开后，另一颗心的尖朝哪边？',['向左','向上','向下','向右'],1,'打开水平折痕，上下方向交换。两颗心的尖都朝向折痕。','heart'],
+ ['十字两折','把纸左右对折，再上下对折，打 3 个孔。每个孔都避开边缘、折痕和其他孔。展开后有几个孔？',['3 个','6 个','9 个','12 个'],3,'一折变成两层，两折变成四层。每次打孔穿过四层，所以 3 × 4 = 12。','cross'],
+ ['逐层打开','正方形纸对折三次，打 2 个孔。先打开一折，能看到几个孔？',['2 个','4 个','8 个','16 个'],1,'每打开一折，看得见的孔数就翻一倍。只开一折是 4 个，全部打开才有 16 个。','eight']
+];
+let exercise=0,experiment=0;
+const solved=new Set();
+function quiz(){
+ cancelAnimationFrame(experiment);
+ modal('<svg class="labicon i-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v4c0 9-10 9-10 0zM7 6H3c0 5 2 6 5 6m9-6h4c0 5-2 6-5 6m-4 3v5m-4 1h8"/></svg>折叠挑战　'+solved.size+' / '+lessons.length,'<p>先猜一猜，再拖动进度条验证。这里的练习不会改变实验台上的作品。</p><div class="questions">'+lessons.map(([title],i)=>'<button data-task="'+i+'"><span>'+(solved.has(i)?'<svg class="labicon i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>':'0'+(i+1))+'</span>'+title+'<svg class="labicon i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>').join('')+'</div>')
+}
+function question(i){
+ cancelAnimationFrame(experiment);exercise=i;
+ const [title,ask,answers,correct,desc,id]=lessons[i];
+ modal('<svg class="labicon i-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v4c0 9-10 9-10 0zM7 6H3c0 5 2 6 5 6m9-6h4c0 5-2 6-5 6m-4 3v5m-4 1h8"/></svg>'+(i+1)+' / '+lessons.length+'　'+title,
+  '<div class="qart" id="qarea"><canvas id="demo" width="860" height="388"></canvas></div><input type="range" id="observe" hidden min="0" max="1000" aria-label="演示折叠进度">'+
+  '<p class="question">'+ask+'</p><div class="options" id="answers">'+answers.map((a,j)=>'<button data-answer="'+j+'">'+a+'</button>').join('')+'</div>'+
+  '<div class="note" role="status" id="result" hidden></div><div class="row"><button class="outline" id="backQuiz"><svg class="labicon i-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>题目列表</button><button id="demonstrate" class="soft" hidden><svg class="labicon i-play" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4 19 12 6 20Z"/></svg>验证</button><button id="advance" data-task="'+((i+1)%lessons.length)+'" class="primary" hidden>下一题<svg class="labicon i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>');
+ if(id==='invalid'){
+  $('#qarea').innerHTML='<svg viewBox="0 0 310 170">'+Array.from({length:6},(_,i)=>'<rect width="69" height="69" fill="'+Space.colors[i]+'" stroke="#473e72" stroke-width="1.6" x="'+(51+i%3*69)+'" y="'+(16+Math.floor(i/3)*69)+'"/>').join('')+'</svg>';
+ }else{
+  const t=i>=5?1:0;
+  displayProblem(t);$('#observe').oninput=ev=>{cancelAnimationFrame(experiment);displayProblem(+ev.target.value/1000)}
+ }
+}
+function displayProblem(t){
+ const id=lessons[exercise][5],c=$('#demo');if(!c)return;
+ const g=c.getContext('2d'),opts={w:430,h:194,guide:true};
+ g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,430,194);
+ if(id==='cube'||id==='net')Space.draw(g,{model:Nets.make('cube',id==='net'?1:0),cam:'auto',active:-1},t,opts);
+ else if(id==='corner'||id==='half'){
+  const sheet=Paper.create('square',id);
+  if(id==='half'&&Paper.info(sheet).point!=='A')Paper.reverse(sheet);
+  Paper.draw(g,sheet,t,opts)
+ }else{
+  const a=Punch.create(id==='heart'?'half':id);
+  if(id==='heart')a.holes=[{x:.5,y:.25,shape:'heart'}];
+  if(id==='eight')a.holes.pop();
+  Punch.draw(g,a,t,{...opts,guide:false})
+ }
+ rangeInput($('#observe'),t*1000)
+}
+function answer(index){
+ const [,,choices,correct,why,id]=lessons[exercise],win=index===correct;
+ const b=$('[data-answer="'+index+'"]');
+ b.classList.add(win?'correct':'wrong');b.disabled=true;
+ const result=$('#result');result.hidden=false;result.className='note '+(win?'ok':'warn');
+ result.textContent=win?'答对了！'+why:'再想一想。'+(id==='invalid'?'数一数图中有几个角围在一个点上。':'可以点「验证」看一遍，再选一次。');
+ if(win){
+  solved.add(exercise);all('[data-answer]').forEach(el=>el.disabled=true);
+  if(exercise+1<lessons.length)$('#advance').hidden=false;
+  else if(solved.size===lessons.length)result.textContent+=' 你完成了全部 8 题！'
+ }
+ $('#demonstrate').hidden=id==='invalid'
+}
+function demonstrate(){
+ cancelAnimationFrame(experiment);$('#observe').hidden=false;
+ const init=performance.now(),reverse=exercise>=5;
+ const duration=exercise===7?1600:2500;
+ function draw(now){
+   const f=cap((now-init)/duration);
+   displayProblem(reverse?1-f*(exercise===7?1/3:1):f);
+   if(f<1)experiment=requestAnimationFrame(draw)
+ }
+ experiment=requestAnimationFrame(draw)
+}
+
+function pack(){
+ const queries=[
+  ['以 A 面为底，哪一个面在最上面？','以 A 面为底，先折起周围的四个面，再合上最后一个面。'],
+  ['B 面与哪一个面大小相同、位置相对？','沿虚线折起，找出其余两组相对的面，比较它们的长和宽。'],
+  ['两个三角形会共用一条棱吗？','先把三个长方形围成一圈，观察两个三角形分别封住哪个开口。'],
+  ['A 面的三条边分别与哪些面相连？','以 A 面为底，将另外三个面的尖角在空中合到同一个点。'],
+  ['有几个三角形的尖角会在塔尖相遇？','折好后，比较塔尖和底面任意一个顶点，数数各有几条棱相交。'],
+  ['折好后有几个面与 A 面共用一条棱？','先折连着 A 面的三条虚线，再沿其余折痕合拢。找出与 A 面平行的面。'],
+  ['把 A 角折到中心后，重叠部分占原纸的几分之几？','展开纸片，找出折痕的两个端点。用手比一比，它们把所在的边分成了几段。'],
+  ['全打开后能看到几个孔？','每次只展开一折，记录孔数的变化。换个位置再打一孔，看看新孔出现在哪里。']
+ ];
+ const cards=Nets.types.filter(o=>o.id!=='frustum').map(o=>({title:o.name,icon:'立体展开',svg:sketch(Nets.make(o.id),'space'),
+   instruction:'沿外轮廓剪下整个图形，保留虚线相连的边。让字母朝外，沿虚线折起，用胶带接合相遇的边。'}));
+ const square='<rect width="1" height="1" stroke="#3c3955" stroke-width=".004" fill="none"/>';
+ const text=(x,y,a)=>'<text x="'+x+'" y="'+y+'" font-size=".035" fill="#473876" font-family="sans-serif" text-anchor="middle">'+a+'</text>';
+ const paper='<svg viewBox="-.052 -.052 1.104 1.104" xmlns="http://www.w3.org/2000/svg">';
+ const guide='<path d="M.5 0V1M0 .5H1" stroke="#6355a5" stroke-dasharray=".019 .015" fill="none" stroke-width=".003"/>';
+ cards.push({title:'把一角折到中心',icon:'平面翻折',instruction:'沿实线剪出正方形。把 A 点对准中心的小圆点，压出折痕。先不要展开，摸一摸哪一部分有两层。',
+  svg:paper+'<path d="M0 0H.5L0 .5Z" fill="#ffe0ca"/><path d="M0 .5L.5 0" fill="none" stroke="#be4a6a" stroke-width=".003" stroke-dasharray=".018 .013"/>'+square+
+   text(.046,.062,'A')+text(.954,.062,'B')+text(.954,.962,'C')+text(.046,.962,'D')+
+   '<circle cx=".5" cy=".5" r=".008" fill="#6d4dd2"/>'+text(.5,.55,'中心')+'</svg>'});
+ cards.push({title:'一孔变几孔',icon:'折纸打孔',instruction:'剪下正方形，印刷面朝上。按图示向后折两次，用打孔器在小圆圈处打穿整叠纸。',
+  svg:paper+'<rect width=".5" height=".5" fill="#f3edff"/>'+square+guide+
+   '<circle cx=".052" cy=".186" r=".021" fill="white" stroke="#9a4979" stroke-width=".003"/>'+text(.16,.198,'打孔处')+
+   text(.75,.27,'① 向后折到左边')+text(.25,.76,'② 向后折到上边')+'</svg>'});
+ renderPack(cards,queries,'动手纸样')
+}
+function renderPack(cards,queries,series){
+ const logo=$('.brand svg').outerHTML;
+ $('#sheet').innerHTML=cards.map((a,i)=>'<article><div><div class="series">'+logo+'折叠实验室　·　'+series+'<span>0'+(i+1)+' / 0'+cards.length+'</span></div><h1>'+a.title+'<span>'+a.icon+'</span></h1><p>'+a.instruction+'</p></div><div class="template">'+a.svg+'</div><div class="experiment"><p><b>先猜一猜</b><span>'+queries[i][0]+'  <i class="line"></i></span></p><p><b>动手验证</b><span>'+queries[i][1]+'</span></p></div><div class="legend"><i></i>实线剪开'+(a.curved?'　　侧面卷合，底面另贴':'<i></i>虚线翻折')+'<span>姓名　　　　　　　　　</span></div></article>').join('')
+}
+
+function explainCurve(m){
+ const data=curveMeasure(m),cylinder=m.id==='cylinder',cone=m.id==='cone';
+ const format=x=>String(+x.toFixed(3));
+ const p='<p>这次的下底半径 R = 1，高 h = '+exactHeight(m.h)+(m.id==='truncated'?'，上底半径 r = '+precise(m.r):'')+'。</p>';
+ let principle='',calculation='';
+ if(cylinder){
+  principle='沿着与轴平行的一条母线剪开，侧面可以铺成长方形。绕底面的一边展开后刚好等于底面周长，另一边和圆柱的高一样长。';
+  calculation='底面周长 2πR ≈ '+format(data.circumference)+'<br>侧面积 2πRh ≈ '+format(m.lateralArea)
+ }else if(cone){
+  principle='扇形的半径是从锥尖连到底面圆周的母线长 l。扇形弧长等于底面周长 2πR，所以它占整个圆的 R / l。';
+  calculation='母线长 l = √(R² + h²) ≈ '+format(m.l)+'<br>圆心角 360° × R / l ≈ '+format(m.angle)+'°<br>侧面积 πRl ≈ '+format(m.lateralArea)
+ }else{
+  principle='把侧面铺平，得到一个圆环扇形。外弧绕下底一周，内弧绕上底一周。两条弧共用一个圆心角，两条弧之间沿半径方向的距离就是母线长 l。';
+  calculation='外弧长 2πR ≈ '+format(data.circumference)+'，内弧长 2πr ≈ '+format(2*Math.PI*m.r)+'<br>母线长 l = √((R − r)² + h²) ≈ '+format(m.l)+'<br>圆心角 360° × (R − r) / l ≈ '+format(m.angle)+'°<br>侧面积 π(R + r)l ≈ '+format(m.lateralArea)
+ }
+ const task=cylinder?'增加高度，哪些边的长度没变？':cone?'点「默认」把高恢复为 √3，看看侧面能不能刚好展开成半圆。':'保持高度不变，慢慢增大上底半径，看看侧面越来越像什么。';
+ modal('<svg class="labicon i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17c0-3-4-3-4-8a7 7 0 1 1 14 0c0 5-4 5-4 8zM10 21h4m-2-4v-5m-2-2 2 2 2-2"/></svg>'+m.name+'的侧面为什么是'+data.side+'？','<p>'+principle+'</p>'+p+'<div class="note">'+calculation+'</div><h3>试一试</h3><p>'+task+'</p>')
+}
+function joinInstructions(m){
+ return m.id==='cone'?'把扇形和底圆分别剪下。将扇形的两条直边对齐，用胶带接成圆锥，再把 B 圆贴在底部。':
+ m.id==='cylinder'?'分别剪下长方形和两个圆。把 A 的左、右两边对齐粘成圆筒，再把 B、C 两个圆贴在两端。':
+ '分别剪下 A、B、C。将 A 的两条直边对齐，用胶带接成圆台。大圆 B 贴在下端，小圆 C 贴在上端。'
+}
+function extraPack(){
+ const queries=[
+  ['正六棱柱有几个长方形侧面？','把 B 到 G 面沿虚线折起，再合上 H 面。沿底面数一圈，检查每一条边。'],
+  ['A 的哪一条边和 B 的周长相等？','用一根线绕 B 量一周，再沿着 A 的上边比一比。'],
+  ['哪几个顶点会折到同一个地方？','以 A 为底面，先将 B、C 折起，再把其余的三角形靠拢，找到锥尖。'],
+  ['这个半圆的半径是底圆半径的几倍？','用纸条比一比半圆弧和底圆周长，再比较直边长度与底圆半径。'],
+  ['上底和下底的大小一样吗？','将五个梯形的腰两两对齐。看一看短底接哪一面，长底又接哪一面。'],
+  ['内弧应该对准哪一个圆？','先绕小圆比一比内弧的长度，再绕大圆比一比外弧的长度。']
+ ];
+ const models=[Nets.make('prism',0,6),Curves.make('cylinder'),Nets.make('pyramid',0,5),Curves.make('cone'),Nets.make('frustum',0,5),Curves.make('truncated')];
+ const cards=models.map((m,i)=>({title:m.name,icon:['柱体','锥体','台体'][Math.floor(i/2)],curved:m.curved,svg:sketch(m,'space'),
+  instruction:m.curved?joinInstructions(m):'沿外侧实线剪下整片纸样，内部虚线不要剪开。让字母朝外，沿虚线折起，用胶带接合相遇的边。'}));
+ renderPack(cards,queries,'柱、锥、台')
+}
+
+start();
+})();
+</script>
+</body>
+</html>
