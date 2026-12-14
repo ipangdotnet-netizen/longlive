@@ -1,0 +1,2317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="author" content="石门中学伍岭教练 wuling.name">
+<title>旋转实验室 · 点与角</title>
+<style>
+:root{--ink:#203750;--slate:#52677b;--jade:#087b74;--line:#cfdfdf;--gold:#ffd269;--cream:#fffefa;--radius:21px;font:15px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body,h1,h2,h3,p{margin:0}
+body{min-height:100vh;background-color:#f8f4ea;background-image:linear-gradient(#a4926a16 1px,transparent 1px),linear-gradient(90deg,#a4926a16 1px,transparent 1px);background-size:26px 26px}
+button,input{font:inherit;color:inherit}
+button,label,input{cursor:pointer;touch-action:manipulation}
+button{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;background:none;padding:0;font-weight:620;font-size:14px;white-space:nowrap;transition:background .14s,color .14s,border-color .14s}
+button:not(:disabled):active{transform:translateY(1px)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #209b97;outline-offset:2px}
+.icon{flex:none;width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+.app{width:min(96%,1280px);margin:auto;padding:0 10px max(16px,env(safe-area-inset-bottom))}
+.topbar,.brand,nav,.seg,.between,h2,.options,.options label,.zoom,#coach{display:flex;align-items:center}
+.between,.topbar{justify-content:space-between}
+.topbar{padding:10px 2px;min-height:clamp(78px,10.6vh,102px);gap:12px}
+.brand{gap:11px}
+.logo{width:62px;filter:drop-shadow(0 3px 0 #33244f1a)}
+h1{font-size:clamp(26px,2.45vw,34px);font-weight:850;white-space:nowrap;letter-spacing:.018em}
+.tagline{font-size:16px;font-weight:750;letter-spacing:.14em;padding:2px 4px;transform:rotate(-4deg);position:relative}
+.tagline:before{content:'';z-index:-1;position:absolute;inset:36% 0 1px -3px;background:var(--gold);clip-path:polygon(3% 11%,100% 0,97% 96%,0 85%)}
+nav{gap:19px}
+.seg{background:#ebf3f2;border-radius:12px;padding:4px;gap:2px}
+.seg button{min-height:37px;padding:0 14px;flex:1;border-radius:9px;color:var(--slate)}
+.seg button[aria-pressed=true],#nextBtn,#okBtn{background:var(--jade);color:white;box-shadow:0 2px 3px #39238520}
+.modes{background:#fffef8;border:1.6px solid var(--ink);box-shadow:0 2px 0 #24233e28}
+.modes button{min-height:38px;padding:0 18px}
+.modes button[aria-pressed=true]{background:var(--ink)}
+#helpBtn{min-height:40px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(358px,30vw,400px);gap:20px;align-items:start}
+.card{background:var(--cream);border:1.7px solid var(--ink);border-radius:var(--radius);box-shadow:0 4px 0 #29284a24,0 12px 22px -17px #4f452b45;min-width:0}
+.bench{padding:14px 16px 0;overflow:hidden;position:sticky;top:8px}
+.toolbar{margin-bottom:13px}
+.foot-tools{min-height:63px;gap:10px}
+.options{gap:22px}
+.options label{gap:7px;font-weight:550;font-size:14px;min-height:38px}
+.options input{margin:0;width:17px;height:17px;accent-color:var(--jade)}
+#resetBtn{background:#e3f4ef;color:#096d66;border-radius:10px;padding:0 13px;min-height:37px}
+#coach{gap:11px;margin:0 -16px;padding:4px 18px 4px 13px;min-height:65px;line-height:1.6;font-size:14px;border-top:1px solid #ebdfba;background:#fff4d5;color:#604719}
+#coach strong{margin-right:11px;color:#714507;white-space:nowrap}
+footer{font-size:11px;color:#777b85;text-align:center;line-height:16px;margin:12px 0 0}
+#progress{color:var(--jade);font-size:13px;font-weight:650}
+#hintBtn,#nextBtn,#okBtn{padding:0 13px;border-radius:9px;min-height:35px}
+#hintBtn{color:#5945be}
+#toast{position:fixed;bottom:max(25px,env(safe-area-inset-bottom));left:50%;transform:translate(-50%,10px);opacity:0;pointer-events:none;z-index:10;padding:10px 16px;border-radius:10px;background:#272641;color:white;font-size:14px;max-width:92%;width:max-content;transition:opacity .2s,transform .2s}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+dialog{border:2px solid var(--ink);border-radius:20px;padding:20px 22px;width:min(94%,470px);max-height:88svh;color:var(--ink);background:var(--cream)}
+dialog::backdrop{background:#131b3c69}
+#closeSheet{height:34px;width:34px;background:#eff0f7;border-radius:9px}
+#sheetContent{line-height:1.75;font-size:14px}
+#okBtn{width:100%;min-height:40px}
+.figure-wrap,.tools,.board-info,#legend,.direction,.ctl,.point-row,#trackBtns,#numbers,.nudge,.nudge>div,.number,#facts,.metrics,.zoom{display:flex;align-items:center}
+.figure-wrap{position:relative;width:205px;max-width:49%;height:40px}
+#shapeIcon{width:31px;height:31px;position:absolute;left:8px;pointer-events:none}
+select{appearance:none;-webkit-appearance:none;background:#f7faf9;border:1px solid #c5d7d7;border-radius:10px;width:100%;height:100%;padding:0 29px 0 46px;font:inherit;font-weight:690;color:inherit;text-align:left;text-align-last:left;cursor:pointer}
+select:disabled{opacity:1;-webkit-text-fill-color:currentColor;cursor:default}
+select:disabled+svg{display:none}
+optgroup,option{text-align:left;font-size:15px}
+option{font-weight:450}
+.figure-wrap .icon{position:absolute;right:10px;pointer-events:none;width:16px}
+.tools{gap:10px}
+.tools button{min-height:39px}
+.primary{background:var(--jade);color:white;padding:0 15px;border-radius:10px;box-shadow:0 2px 0 #0b504e}
+#playBtn{min-width:118px}
+#playBtn .icon{fill:currentColor;stroke-width:1.2;width:17px}
+.stage{position:relative;border-radius:15px;background:linear-gradient(#fcfeff,#f4fafc);overflow:hidden;isolation:isolate}
+.stage:after{content:"";position:absolute;inset:0;pointer-events:none;border:1px solid #c2d6df;border-radius:inherit}
+#board{display:block;width:100%;height:clamp(365px,min(100svh - 305px,46vw),586px);user-select:none;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none}
+#board:focus-visible{outline-offset:-4px}
+#board text{pointer-events:none;font-family:inherit;font-weight:660;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round}
+#board [data-handle]{cursor:grab}
+#board .selectable{cursor:pointer}
+#board.dragging,#board.dragging *{cursor:grabbing}
+#legend,#liveTag,.zoom,#unit{position:absolute;display:flex;background:#fffffff5;border:1px solid #d7e3e8;border-radius:9px;align-items:center;padding:7px 11px;line-height:1.3;font-size:13px;font-weight:610;top:13px;pointer-events:none}
+#legend{left:13px;gap:14px}
+#legend span{display:flex;align-items:center;gap:6px}
+#legend span:before{content:'';width:11px;height:11px;border-radius:3px;background:#ffcd69;border:1.5px solid #b0601e}
+#legend #afterName:before{background:#61d6c1;border-color:#087772}
+#legend #targetName:before{background:#ede8ff;border:1.5px dashed #7754cc}
+#liveTag{right:13px;color:#056c6b;background:#e1f7f2;border-color:#bce5dc}
+#unit{gap:7px;top:auto;left:13px;bottom:13px;color:var(--slate);font-size:12px;font-weight:550}
+#unit i{width:12px;height:12px;border:1px solid #7e98aa;border-radius:1px;background:#f3f9fd}
+.zoom{top:auto;bottom:12px;right:12px;pointer-events:auto;gap:1px;padding:2px;box-shadow:0 2px 5px #4232650c}
+.zoom button{width:33px;height:31px;border-radius:7px}
+#undoBtn{height:36px;color:var(--slate)}
+.mascot{width:53px;height:53px;flex:none}
+.panel{display:grid;gap:16px;min-width:0}
+.controls,.records{padding:17px 19px}
+h2{font-size:18px;gap:7px}
+h2 .icon{color:var(--jade);width:22px}
+h3,.param label{font-size:15px;font-weight:700}
+em{color:#cc403e;font-style:normal}
+.tabs button{font-size:15px;min-height:39px}
+.direction{gap:10px;margin-top:14px}
+.direction button,#anchors button,#angles button,#counts button,#numbers button,#trackBtns button,.nudge button,.ctl button{border:1px solid var(--line);background:white;min-height:35px;border-radius:9px;font-weight:580}
+.direction button{flex:1;min-height:38px}
+.direction button[aria-pressed=true],#anchors button[aria-pressed=true],#angles button[aria-pressed=true],#counts button[aria-pressed=true],#trackBtns button[aria-pressed=true]{border-color:#259c8d;color:#086961;background:#dff6ef;font-weight:720}
+.param{margin:15px 0 9px}
+.number{color:var(--jade);font-weight:740;border-radius:9px;border:1px solid #badcd7;background:#f0fbf8;padding-right:10px;font-size:19px}
+#exact{width:57px;height:32px;text-align:right;background:none;cursor:text;border:none;appearance:textfield;-moz-appearance:textfield;padding:0 3px 0 4px}
+#exact::-webkit-inner-spin-button,#exact::-webkit-outer-spin-button{-webkit-appearance:none}
+.ctl{gap:12px}
+.ctl button{width:34px;min-height:32px;background:#f5f8f9}
+#stepValue{font-size:17px;color:var(--jade);font-weight:730;line-height:34px}
+input[type=range]{margin:0;min-width:0;flex:1;appearance:none;-webkit-appearance:none;height:32px;background:transparent;--bar:linear-gradient(to right,#109085 var(--fill),#e1ebee var(--fill))}
+input[type=range]::-webkit-slider-runnable-track{height:7px;background:var(--bar);border-radius:8px}
+input[type=range]::-moz-range-track{height:7px;background:var(--bar);border-radius:8px}
+input[type=range]::-webkit-slider-thumb{width:22px;height:22px;background:#fff;border:5px solid #087b74;box-shadow:0 1px 3px #17374344;border-radius:50%;margin-top:-7.5px;-webkit-appearance:none}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;background:#fff;border:5px solid #087b74;border-radius:50%}
+#angles,#counts,#anchors{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}
+#angles button,#counts button{font-size:13px}
+#centers{border-top:1px dashed var(--line);margin-top:16px}
+#centerStatus,#whyBtn{font-size:13px;color:var(--slate)}
+#anchors{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#anchors button{font-size:13px;gap:4px;min-height:38px}
+#anchors .icon{width:17px}
+#whyBtn{color:var(--jade);min-height:25px;gap:4px}
+.point-row{gap:10px;margin-top:12px;font-size:13px;font-weight:600;color:var(--slate)}
+.point-row span{white-space:nowrap}
+#trackBtns{gap:5px;flex-wrap:wrap}
+#trackBtns button{width:30px;min-height:28px;border-radius:7px;font-size:13px}
+#trackBtns.many{display:grid;grid-template-columns:repeat(5,1fr);max-width:100%}#trackBtns.many.twelve{grid-template-columns:repeat(6,1fr)}#trackBtns.many button{width:30px}
+.metrics{margin:13px 0 10px;gap:9px;align-items:stretch}
+.metrics>div{flex:1;background:#e4f6f1;border-radius:12px;padding:11px 6px 10px;text-align:center;color:#05665e;font-weight:570;font-size:13px}
+.metrics>div+div{background:#fff2d5;color:#925109}
+.metrics strong{display:block;font-size:23px;line-height:1.25;margin-top:4px}
+.metrics small{font-size:13px;font-weight:580}
+#facts{font-size:13px;line-height:1.55;gap:10px;justify-content:space-between;color:#495f72}
+#facts b{color:var(--ink);font-weight:670}
+#coordinates{font-size:12px;color:#425a70;line-height:1.7;margin-top:7px;padding-top:7px;border-top:1px dashed var(--line);overflow-wrap:anywhere}
+#chapters{margin:12px 0 10px}
+#chapters button{padding:0;min-height:32px;font-size:13px}
+#numbers{gap:7px;margin-bottom:13px}
+#numbers button{flex:1;min-height:32px}
+#numbers button.passed{color:#076755;background:#e1f6ed;border-color:#aedccd}
+#numbers button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+#qName{font-size:17px}
+#qText,#qHint{line-height:1.55;font-size:14px;margin-top:5px}
+#qHint{font-size:13px;margin-top:9px;background:#f4f0ff;color:#5b42a8;padding:8px 11px;border-radius:9px}
+#qActions{margin-top:15px;border-top:1px dashed var(--line);padding-top:12px}
+#qActions .between{gap:8px}
+#status{font-size:13px;line-height:1.45;font-weight:600;color:var(--slate)}
+#status.ok{color:var(--jade)}
+.nudge{justify-content:space-between;margin:16px 0 3px;font-size:14px}
+.nudge>div{gap:7px}
+.nudge button{width:44px;font-size:18px}
+.nudge b{color:#bb4343}
+#coach.win{background:#e2f8ed;border-color:#b1ddcd;color:#195747}
+#coach.win strong{color:#00654e}
+@media(min-width:1121px){#trackBtns.many button{width:33px}}
+@media(max-width:350px),(orientation:landscape) and (max-height:530px) and (min-width:701px){#trackBtns.many button{width:26px}}
+
+#hintBtn{background:#f0ebff}
+#sheetContent p{margin:12px 0}
+#sheetContent b{color:var(--jade)}
+@media(hover:hover){
+ button:not(:disabled):not([aria-pressed=true]):not(.primary):hover,select:not(:disabled):hover{background:#ecf8f5!important;color:#095e5a!important;border-color:#62afa8!important}
+ .primary:hover{filter:brightness(1.09)}
+ #board [data-handle]:hover{filter:brightness(1.03)}
+}
+@media(max-width:1120px){
+ .layout{gap:14px;grid-template-columns:minmax(0,1fr) 344px}
+ .options{gap:13px}.options label{gap:5px}
+ .controls,.records{padding:15px}
+ .app{width:98%}
+ .bench{padding:12px 12px 0}#coach{margin:0 -12px;padding:5px 12px;gap:7px;font-size:13px}
+}
+@media(max-width:960px){
+ .options{gap:9px}.options label{font-size:13px}
+ #undoBtn span{display:none}
+ .figure-wrap{width:180px}
+ .tools{gap:7px}
+}
+@media(max-width:880px){
+ .layout{display:flex;flex-direction:column;gap:13px;align-items:stretch}
+ .bench{position:relative;top:0}
+ .topbar{min-height:68px;gap:8px}
+ .modes button{min-height:33px;padding:0 10px}
+ .logo{width:51px}.brand{gap:6px}nav{gap:10px}
+ .panel{grid-template-columns:1fr 1fr;gap:13px;align-items:start}
+ .controls,.records{padding:14px}
+ .foot-tools{min-height:49px}
+ #board{height:clamp(300px,48vw,410px)}
+ #coach{min-height:51px}
+ .mascot{width:41px;height:41px}
+ .options{gap:20px}
+ #undoBtn span{display:inline}
+ #helpBtn span{display:none}
+ #helpBtn{min-width:32px;font-size:17px}
+}
+@media(max-width:710px){
+ .app{width:100%;max-width:575px}
+ .topbar{padding:7px 0;min-height:59px}
+ .tagline{display:none}
+ .panel{display:flex;flex-direction:column;align-items:stretch}
+ .modes button{font-size:13px;padding:0 9px;min-height:32px}
+ .modes svg{display:none}
+ .brand{gap:3px}h1{font-size:22px}.logo{width:41px}
+ .card{border-radius:17px}
+ .toolbar{margin-bottom:9px}
+ #board{height:clamp(240px,68vw,355px)}
+ #legend,#liveTag,#unit{font-size:11px;padding:5px 7px;border-radius:7px;top:7px}
+ #legend{left:7px;gap:8px}#legend span{gap:4px}#legend span:before{width:8px;height:8px}
+ #liveTag{right:7px}#unit{top:auto;bottom:7px;left:7px;font-size:10px}#unit i{width:9px;height:9px}
+ .zoom{bottom:7px;right:7px}.zoom button{width:29px;height:26px}
+ .options{gap:13px}
+ #coach{font-size:13px;line-height:1.5;min-height:51px}
+ #coach strong{margin-right:6px}
+ .ctl{gap:13px}
+ .direction{margin-top:10px}.param{margin:11px 0 7px}
+ #centers{margin-top:12px}
+ #angles,#counts,#anchors{margin-top:7px}
+ .tabs button{min-height:35px;font-size:14px}
+ .records,.controls{padding:12px 14px}
+ #trackBtns button{width:31px;min-height:31px}
+ .tools button,#resetBtn{min-height:36px;padding:0 11px}
+}
+@media(max-width:500px){
+ .app{padding:0 9px 14px}.topbar{min-height:56px}
+ h1{font-size:20px}.logo{width:36px}nav{gap:6px}
+ .modes{padding:3px}.modes button{font-size:12px;padding:0 7px}
+ .figure-wrap{height:36px;width:46%}
+ #shapeIcon{width:24px;left:6px}
+ select{font-size:14px;padding:0 20px 0 34px}.figure-wrap .icon{right:6px;width:14px}
+ .tools{gap:6px}
+ #resetBtn span,#undoBtn span{display:none}
+ #resetBtn{width:36px;padding:0}
+ #playBtn{min-width:104px;font-size:13px}
+ .options{flex:1;justify-content:space-between;gap:0}
+ .options label{font-size:12px;gap:4px}
+ .options input{width:15px;height:15px}
+ .bench{padding:10px 10px 0}
+ #coach{margin:0 -10px;padding:5px 9px}
+ .foot-tools{gap:13px;min-height:44px}
+ .layout,.panel{gap:11px}
+ #undoBtn{width:24px}
+}
+@media(max-width:370px){
+ .logo{width:30px}h1{font-size:17px}.brand{gap:1px}nav{gap:2px}
+ .modes button{padding:0 4px}.topbar{gap:3px}
+ .tools button{padding:0 8px}#playBtn{min-width:90px;gap:3px}
+ #shapeIcon{width:21px;left:4px}select{font-size:13px;padding-left:27px}
+ .foot-tools{gap:7px}.options label{gap:2px}.options input{width:13px;height:13px}
+ #coach{font-size:12px;gap:4px}.mascot{width:33px}
+ #anchors .icon{display:none}#anchors button{font-size:12px}
+ .tabs button{padding:0 7px}
+ .nudge button{width:36px}
+ .records,.controls{padding:11px}
+ #legend{gap:4px}#legend,#liveTag{font-size:10px;padding:5px}
+}
+@media(orientation:landscape) and (max-height:530px) and (min-width:701px){
+ .app{max-width:100%;width:100%}.layout{display:grid;grid-template-columns:minmax(0,1fr) 295px;gap:10px;align-items:start}
+ .panel{display:flex;flex-direction:column;align-items:stretch}.bench{position:sticky;top:3px;padding:9px 10px 0}
+ .topbar{min-height:48px;padding:4px 0}.logo{width:40px}h1{font-size:22px}
+ .toolbar{margin-bottom:7px}.figure-wrap{width:43%;height:34px}select{font-size:14px;padding-left:36px}#shapeIcon{width:24px}
+ #resetBtn span,#undoBtn span,#anchors .icon{display:none}
+ #board{height:clamp(195px,100svh - 160px,340px)}
+ #legend,#liveTag,#unit{font-size:11px;padding:4px 7px;top:7px}#unit{top:auto;bottom:7px}
+ .zoom{bottom:7px}.zoom button{height:25px;width:28px}
+ .foot-tools{min-height:40px}.options{gap:10px}.options input{width:14px;height:14px}
+ #coach{margin:0 -10px;min-height:44px;font-size:12px;padding:3px 9px}.mascot{width:34px;height:34px}
+ .tabs button{padding:0 8px;font-size:14px;min-height:33px}
+ .controls,.records{padding:11px}
+ .param,.direction,#centers{margin-top:9px}
+ #anchors,#angles,#counts{gap:4px;margin-top:5px}
+ #anchors button,#angles button,#counts button{font-size:12px;min-height:32px}
+ .nudge button{width:36px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* 绕轴旋转 */
+#solidIcon{width:31px;height:31px;position:absolute;left:8px;pointer-events:none}
+#solidReset{background:#e3f4ef;color:#096d66;border-radius:10px;padding:0 13px;min-height:37px}
+#solidPlay{min-width:118px}#solidPlay .icon{fill:currentColor;stroke-width:1.2;width:17px}
+#solidShapeWrap{width:190px}
+#secretShape,.camera,.camZoom,.spinBar,.sCoach,.viewLabel,#sMascot,.dimBox,#dimensions,#pairRow,#sGo{display:flex;align-items:center}
+#secretShape{gap:7px}
+#twin{display:grid;grid-template-columns:43% 57%;height:clamp(332px,min(100svh - 351px,40vw),540px);background:#f6fbfc}
+#leftView,#rightView{min-width:0;position:relative;overflow:hidden}
+#leftView{border-right:1px solid #bfd2d9;background:linear-gradient(#fcfeff,#f4fafc)}
+#rightView{background:radial-gradient(ellipse at 50% 39%,#fff 5%,#f4fcfa 58%,#e2f2ef 100%)}
+#joinArrow{position:absolute;z-index:3;top:50%;left:43%;transform:translate(-50%,-50%);display:grid;place-items:center;width:29px;height:29px;background:white;border:1px solid #c0d6da;color:var(--jade);border-radius:50%;pointer-events:none;box-shadow:0 2px 6px #23345112}
+#joinArrow .icon{width:18px;stroke-width:2.4}
+#flat,#space{display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;outline-offset:-4px}
+#flat text{paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round;text-anchor:middle;dominant-baseline:central;pointer-events:none;font-weight:650}
+#flat [data-grip],#space{cursor:grab}
+#space{filter:drop-shadow(0 8px 6px #17555219)}
+#flat.active *,#space.active{cursor:grabbing}
+.viewLabel,.viewNote,.camera{position:absolute;z-index:1;pointer-events:none}
+.viewLabel,.camera,.camZoom{padding:3px;background:#fffffff5;border:1px solid #d3e2e6;border-radius:9px;line-height:1.35}
+.viewLabel{left:12px;top:12px;padding:6px 10px;font-size:13px;font-weight:670;gap:6px}
+.viewLabel i{height:11px;width:11px;border-radius:3px;background:#ffcd69;border:1px solid #b0601e}
+#rightView .viewLabel i{border-radius:50%;background:#61d6c1;border-color:#087772}
+.viewNote{bottom:12px;font-size:12px;font-weight:550;color:#4b6779;left:50%;transform:translateX(-50%);white-space:nowrap;background:#ffffffea;border:1px solid #d7e3e8;border-radius:8px;padding:4px 9px}
+.camera{right:11px;top:11px;pointer-events:auto}
+.camera button,.camZoom button{border-radius:6px;font-size:12px;height:25px;min-width:30px;color:#284259}
+.camera #fromTop{padding:0 5px;gap:4px}
+.camera button[aria-pressed=true]{background:#dcf6ed;color:#066f64}
+#homeCam{margin-left:4px}
+.mystery{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:13px;color:#506c83;background:radial-gradient(#fff,#ebf5f8);z-index:2;font-size:14px;font-weight:600}
+.mystery span{display:grid;place-items:center;width:86px;height:86px;border-radius:50%;border:2px dashed #8ca9bb;font-size:44px;color:#55768a;background:#fff;transform:rotate(8deg)}
+.spinBar{padding-top:8px;gap:13px}
+.spinBar .number{flex:none;align-self:flex-start;margin-top:6px;font-size:17px;padding-right:7px}
+#spinNum{height:32px;width:52px;font:inherit;background:transparent;border:0;appearance:textfield;text-align:right;cursor:text}
+#spinNum::-webkit-inner-spin-button,#spinNum::-webkit-outer-spin-button,.dimBox input::-webkit-inner-spin-button,.dimBox input::-webkit-outer-spin-button{-webkit-appearance:none}
+#toStart{align-self:flex-start;width:33px;min-height:33px;background:#eff5f6;border-radius:9px}
+.spinTrack{flex:1;min-width:0}
+#sweep{width:100%;display:block}
+#marks{display:flex;justify-content:space-between;margin:-6px -7px 0}
+#marks button{font-size:13px;font-weight:550;color:var(--slate);padding:0 3px;min-height:25px;min-width:36px;border-radius:6px}
+#marks button[aria-pressed=true]{background:#e0f7f0;color:#076f62;font-weight:740}
+.solidTools{min-height:52px;gap:10px}
+.camZoom{padding:2px}
+.sCoach{gap:11px;margin:0 -16px;padding:5px 16px 5px 13px;min-height:62px;line-height:1.55;font-size:14px;border-top:1px solid #ebdfba;background:#fff4d5;color:#604719}
+.sCoach strong{margin-right:10px;color:#714507;white-space:nowrap}
+.sControls{padding:17px 19px}
+#predict,#solidWhy,#savePair,#trySolid{font-size:13px;color:var(--jade);gap:4px}
+#predict,#trySolid{min-height:31px;padding:0 10px;background:#e4f6f1;border-radius:9px}
+#axisChoices{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}
+#axisChoices button,#sNumbers button,#sChoices button{border:1px solid var(--line);background:white;border-radius:9px;font-size:13px;min-height:36px;font-weight:590}
+#axisChoices button[aria-pressed=true],#sNumbers button[aria-pressed=true]{border-color:#259c8d;color:#086961;background:#dff6ef;font-weight:710}
+#axisChoices.two{grid-template-columns:repeat(2,1fr)}
+.sParam{margin:12px 0 3px}
+.sParam label{font-size:14px;font-weight:650}
+.sParam output{font-size:13px;color:var(--slate);font-weight:560}
+#dimensions{border-top:1px dashed var(--line);margin-top:13px;padding-top:13px;gap:8px;justify-content:flex-start;font-size:13px;flex-wrap:wrap}
+.dimBox{font-weight:610;gap:5px;flex:1;white-space:nowrap}
+.dimBox input{width:44px;flex:1;max-width:74px;min-width:28px;border:1px solid #cbdede;border-radius:8px;background:#f7fcfb;appearance:textfield;color:#076d66;padding:4px 2px;text-align:center;min-height:33px;font-size:16px;cursor:text}
+.dimBox small{font-weight:460;color:var(--slate);font-size:12px}
+#solidWhy{min-height:25px}
+#sMetrics strong{font-size:21px;overflow-wrap:anywhere}
+#sMetrics small{white-space:nowrap}
+#sMetrics .dec{margin-top:4px;display:block;font-weight:500;font-size:12px}
+#sFacts,#pairRow,#pairHistory{font-size:13px;color:#475e73;line-height:1.6;overflow-wrap:anywhere}
+#sFacts{min-height:23px}
+#sFacts b{color:#213d57}
+#pairRow{margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);gap:8px}
+#savePair{min-height:28px}
+#pairHistory{margin-top:7px;border-radius:9px;padding:7px 10px;background:#eef6fa;color:#334f67}
+#pairHistory button{font-size:12px;color:var(--jade)}
+.topic{margin-bottom:13px}.topic button{font-size:13px;min-height:33px;padding:0 6px}
+#sScore{font-size:13px;color:var(--jade);font-weight:650}
+#sNumbers{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:11px 0 13px}
+#sNumbers button{min-height:30px}
+#sNumbers button.passed{background:#eaf8f1;color:#09766c}
+#sNumbers button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+#sQName{font-size:17px}
+#sAsk,#sResult{font-size:14px;line-height:1.6;margin-top:6px}
+#sChoices{display:grid;gap:7px;margin:13px 0 0}
+#sChoices button{padding:6px 10px;text-align:left;justify-content:flex-start;white-space:normal;min-height:37px;font-size:14px;gap:10px}
+#sChoices button i{font-style:normal;font-size:13px;color:var(--slate)}
+#sChoices button:disabled{opacity:.75}
+#sChoices button.good{background:#e2f7ee;border-color:#73bea9;color:#076357;opacity:1}
+#sChoices button.bad{background:#fff2df;border-color:#e5bb76;color:#89550c;opacity:1}
+#sResult{background:#edf7fa;padding:9px 11px;border-radius:9px;font-size:13px;margin-top:11px}
+#sGo{margin-top:12px}
+#nextSolid{min-height:34px}
+#solidLab.asking .spinBar{opacity:.66}
+#solidLab.asking #joinArrow{display:none}
+#solidLab.asking #leftView,#solidLab.asking #rightView{isolation:isolate}
+#solidLab.asking .spinBar *{cursor:default}
+@media(max-width:1120px){
+ .sControls{padding:15px}
+ .sCoach{margin:0 -12px;padding:5px 11px;gap:7px;font-size:13px}
+ .camera span{display:none}#joinArrow{display:none}
+ .viewLabel{font-size:12px;left:8px;top:8px;padding:6px 8px}
+ .camera{right:8px;top:8px}
+ .viewNote{font-size:11px;bottom:9px}
+}
+@media(max-width:960px){
+ .modes button{padding:0 10px}
+ #sMetrics strong{font-size:19px}
+ .tagline{font-size:14px}
+}
+@media(max-width:880px){
+ #twin{height:clamp(294px,47vw,396px)}
+ #sCoach{min-height:50px}
+ .solidTools{min-height:46px}
+ .sControls{padding:14px}
+ .camera span{display:inline}
+ #solidLab.quiz .panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ #solidLab.quiz.asking .panel{grid-template-columns:1fr}
+ .tagline{display:none}
+}
+@media(max-width:710px){
+ #solidLab.quiz .panel{display:flex}
+ #solidLab .toolbar{gap:8px}
+ #twin{height:clamp(232px,65vw,320px);grid-template-columns:44% 56%}
+ #joinArrow{display:none}
+ #joinArrow .icon{width:13px}
+ .camera{right:5px;top:6px;padding:1px}
+ .camera button{height:25px;min-width:26px}
+ .camera span,.wideNav{display:none}
+ #fromTop{padding:0!important}#homeCam{margin-left:1px}
+ .viewLabel{top:6px;left:5px;padding:5px 6px;gap:4px;font-size:11px}
+ .viewLabel i{width:8px;height:8px}
+ .viewNote{font-size:10px;bottom:7px;padding:3px 5px;letter-spacing:-.15px}
+ .spinBar{gap:8px;padding-top:6px}
+ .spinBar .number{font-size:16px;margin-top:4px;padding-right:4px}
+ #spinNum{width:40px;height:29px}
+ #marks button{font-size:11px;min-width:31px;min-height:23px}
+ #toStart{width:29px;min-height:31px}
+ .camZoom button{min-width:26px;height:22px}
+ .solidTools{min-height:42px}
+ #sCoach{line-height:1.5}
+ #sLead{margin-right:5px}
+ .sParam{margin-top:10px}
+ #sMetrics strong{font-size:21px;overflow-wrap:anywhere}
+ #axisChoices{margin-top:10px}
+ #dimensions{margin-top:9px;padding-top:10px}
+ .mystery{font-size:12px;gap:9px}
+ .mystery span{width:56px;height:56px;font-size:30px}
+}
+@media(max-width:500px){
+ .modes button{padding:0 6px}
+ #solidShapeWrap{width:46%}
+ #solidIcon{width:25px;left:6px}
+ #solidReset span{display:none}#solidReset{width:36px;padding:0}
+ #solidPlay{min-width:103px;font-size:13px}
+ .sCoach{margin:0 -10px;padding:5px 9px}
+ .sControls{padding:12px 14px}
+ .sControls .ctl button{min-height:31px}
+}
+@media(max-width:375px){
+ .modes button{padding:0 4px;font-size:11px}#rightView .viewLabel i{display:none}
+ #solidIcon{width:21px;left:4px}
+ #solidPlay{min-width:90px;gap:3px}
+ .solidTools{gap:6px}.solidTools .options label{gap:2px}
+ .camZoom button{min-width:23px}
+ .camera button{min-width:23px}
+ .viewLabel{font-size:10px}
+ #sMetrics strong{font-size:19px}
+ .sControls{padding:11px}
+ #sCoach{font-size:12px}
+}
+@media(orientation:landscape) and (max-height:530px) and (min-width:701px){
+ #twin{height:clamp(185px,100svh - 196px,305px)}
+ #solidLab .panel{display:flex!important}
+ .camera span,#solidReset span{display:none}
+ .modes button{min-height:31px}
+ .sControls{padding:11px}
+ #solidLab .spinBar{padding-top:2px}
+ #solidLab .toolbar{margin-bottom:6px}
+ .sCoach{min-height:43px;margin:0 -10px;font-size:12px;padding:3px 9px}
+ .solidTools{min-height:35px}
+ .sParam{margin-top:6px}
+ .viewLabel{font-size:11px}
+ #dimensions{margin-top:8px;padding-top:8px}
+ .viewNote{bottom:5px}
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 66 62" aria-hidden="true" stroke="#203750" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+        <g transform="translate(32 31) rotate(-14)">
+          <path d="M0 0L-19-12Q-6-28 8-27L12-9Z" fill="#ffd065"/>
+          <path d="M0 0L12-19Q28-6 27 8L9 12Z" fill="#f58c72"/>
+          <path d="M0 0L19 12Q6 28-8 27L-12 9Z" fill="#b5a0ee"/>
+          <path d="M0 0L-12 19Q-28 6-27-8L-9-12Z" fill="#55ccbb"/>
+          <circle r="11.6" fill="#fff8e9"/>
+          <path d="M-4-2v1m8-1v1m-7 4q3 4 6 0" stroke-width="2.4" fill="none"/>
+        </g>
+        <path d="M49 5q9 5 11 15l-5-3m5 3 2-6" fill="none"/>
+      </svg>
+      <h1>旋转实验室</h1><span class="tagline">点与角</span>
+    </div>
+    <nav aria-label="实验模式">
+      <div class="seg modes"><button id="freeBtn" aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8a10 10 0 0 1 16-2l2 3M21 3v6h-6M4 20V10l14 10Z"/></svg> <span>平面<span class="wideNav">旋转</span></span></button><button id="solidBtn" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5M12 12v10"/></svg> 旋转体</button><button id="challengeBtn" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 21V3q4-2 7 0t7 0v11q-4 2-7 0t-7 0"/></svg> <span>闯关<span class="wideNav">挑战</span></span></button></div>
+      <button id="helpBtn" aria-label="怎么玩"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 2.8q-1 .2-1 2.2M12 17h.01"/></svg> <span>怎么玩</span></button>
+    </nav>
+  </header>
+    <main class="layout" id="solidLab" hidden>
+    <section class="bench card" aria-label="旋转体实验画板">
+      <div class="toolbar between">
+        <div class="figure-wrap" id="solidShapeWrap">
+          <svg viewBox="-18 -18 36 36" id="solidIcon" aria-hidden="true"></svg>
+          <select id="solidKind" aria-label="选择平面图形">
+            <option value="rect">长方形</option><option value="tri">直角三角形</option>
+            <option value="trap">直角梯形</option><option value="semi">半圆面</option><option value="disk">圆面</option>
+          </select><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg>
+        </div>
+        <strong id="secretShape" hidden><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 2.8q-1 .2-1 2.2M12 17h.01"/></svg> 猜猜原图</strong>
+        <div class="tools">
+          <button id="solidReset" title="重置实验" aria-label="重置实验"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg> <span>重置</span></button>
+          <button id="solidPlay" class="primary"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4Q5 2 7 3L21 11Q22 12 21 13L7 21Q5 22 5 20Z"/></svg> <span>播放成形</span></button>
+        </div>
+      </div>
+      <div id="twin" class="stage">
+        <div id="leftView">
+          <div class="viewLabel"><i></i>平面图形</div>
+          <svg id="flat" role="application" tabindex="0" aria-label="平面图。拖红色轴线平移，拖圆形把手转动。左右键移轴，上下键调倾角。"></svg>
+          <div class="viewNote" id="viewNote">拖动红轴或圆形把手</div>
+          <div class="mystery" id="flatMask" hidden><span>?</span>原图是什么？</div>
+        </div>
+        <div id="rightView">
+          <canvas id="space" tabindex="0" role="application" aria-label="旋转体。拖动或按方向键改变观察角度。"></canvas>
+          <div class="viewLabel"><i></i><span id="solidName">旋转体</span></div>
+          <div class="camera">
+            <button id="fromTop" title="沿轴观察" aria-label="沿轴观察"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M4 7h16v14H4ZM8 2h8M12 2v5"/></svg> <span>沿轴看</span></button>
+            <button id="homeCam" aria-label="恢复立体视角" title="恢复立体视角"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5M12 12v10"/></svg></button>
+          </div>
+          <div class="viewNote">拖动立体换视角</div>
+          <div class="mystery" id="spaceMask" hidden><span>?</span>转完会是什么样？</div>
+        </div>
+        <div id="joinArrow" aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></div>
+      </div>
+      <div class="spinBar">
+        <button id="toStart" aria-label="回到零度" title="回到起点"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5v14m14-14-10 7 10 7Z"/></svg></button>
+        <div class="spinTrack">
+          <input type="range" id="sweep" min="0" max="360" step="1" value="360" aria-label="转过角度">
+          <div id="marks"><button data-sweep="0">0°</button><button data-sweep="90">90°</button><button data-sweep="180">180°</button><button data-sweep="270">270°</button><button data-sweep="360">360°</button></div>
+        </div>
+        <div class="number"><input type="number" min="0" max="360" id="spinNum" value="360" aria-label="输入转过的角度" inputmode="numeric">°</div>
+      </div>
+      <div class="between solidTools">
+        <div class="options">
+          <label><input id="sAxis" type="checkbox" checked>转轴</label>
+          <label><input id="sWire" type="checkbox">经纬线</label>
+          <label><input id="sGrid" type="checkbox" checked>网格</label>
+          <label><input id="sDims" type="checkbox" checked>尺寸</label>
+        </div>
+        <div class="camZoom"><button id="less3" aria-label="缩小立体"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 12h14"/></svg></button><button id="fit3" aria-label="复原缩放"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5M12 10a2 2 0 1 1 0 4 2 2 0 1 1 0-4"/></svg></button><button id="more3" aria-label="放大立体"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 12h14M12 5v14"/></svg></button></div>
+      </div>
+      <div class="sCoach" id="sCoach"><div id="sMascot"></div><div><strong id="sLead"></strong><span id="sTip"></span></div></div>
+    </section>
+    <aside class="panel">
+      <section class="card sControls" id="sControls">
+        <div class="between"><h2><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v20M8 5l4-3 4 3M6 10c-9 5 9 9 15 4q2-2-2-4M6 11v4l-4-1"/></svg> 旋转轴</h2><button id="predict"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 21V3q4-2 7 0t7 0v11q-4 2-7 0t-7 0"/></svg> 先猜再转</button></div>
+        <div id="axisChoices" role="group" aria-label="选择旋转轴"></div>
+        <div class="between sParam"><label for="offset">平移转轴</label><output id="offsetVal"></output></div>
+        <div class="ctl">
+          <button data-axis-step="-0.5" aria-label="减小轴偏移"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 12h14"/></svg></button>
+          <input type="range" id="offset" min="-6" max="6" step=".1">
+          <button data-axis-step="0.5" aria-label="增大轴偏移"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 12h14M12 5v14"/></svg></button>
+        </div>
+        <div class="between sParam"><label for="tilt">转轴倾角</label><output id="tiltVal"></output></div>
+        <div class="ctl">
+          <button data-tilt-step="-1" aria-label="减小倾角"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 12h14"/></svg></button>
+          <input type="range" id="tilt" min="-90" max="90" step="1">
+          <button data-tilt-step="1" aria-label="增大倾角"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 12h14M12 5v14"/></svg></button>
+        </div>
+        <div id="dimensions"></div>
+      </section>
+      <section class="card sControls" id="sQuiz" hidden>
+        <div class="seg topic"><button data-topic="flat">平面旋转 · 20</button><button data-topic="solid" aria-pressed="true">旋转体 · 12</button></div>
+        <div class="between"><h2><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 21V3q4-2 7 0t7 0v11q-4 2-7 0t-7 0"/></svg> 先猜再转</h2><span id="sScore"></span></div>
+        <div id="sNumbers"></div>
+        <h3 id="sQName"></h3><p id="sAsk"></p>
+        <div id="sChoices"></div>
+        <div id="sResult" aria-live="polite" hidden></div>
+        <div class="between" id="sGo" hidden><button id="trySolid"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M9 3h6M10 3v7L4 20q-.3 1 1 1h14q1.3 0 1-1l-6-10V3M8 14q2-1 4 0t4 0"/></svg> 自己试试</button><button id="nextSolid" class="primary">下一题 →</button></div>
+      </section>
+      <div class="recordBlock">
+        <section class="card records" id="sRecord">
+          <div class="between"><h2><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 5h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM8 2v5m8-5v5m-8 5h8m-8 4h5"/></svg> 实验记录</h2><button id="solidWhy"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 2.8q-1 .2-1 2.2M12 17h.01"/></svg> 看原理</button></div>
+          <div class="metrics" id="sMetrics"></div>
+          <div id="sFacts"></div>
+          <div class="between" id="pairRow"><span id="pairText"></span><button id="savePair"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 3h8l-1 7 4 4v1H5v-1l4-4ZM12 15v7"/></svg> 记下这组</button></div>
+          <div id="pairHistory" hidden></div>
+        </section>
+        <footer>石门中学伍岭教练 wuling.name</footer>
+      </div>
+    </aside>
+  </main>
+
+  <main class="layout" id="flatLab" hidden>
+    <section class="bench card" aria-label="旋转画板">
+      <div class="toolbar between">
+        <div class="figure-wrap" id="shapeWrap">
+          <svg viewBox="-18 -18 36 36" id="shapeIcon" aria-hidden="true"></svg>
+          <select id="figure" aria-label="选择图形"></select><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg>
+        </div>
+        <div class="tools">
+          <button id="resetBtn" title="恢复初始设置" aria-label="重置"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg> <span>重置</span></button>
+          <button id="playBtn" class="primary"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4Q5 2 7 3L21 11Q22 12 21 13L7 21Q5 22 5 20Z"/></svg> <span>播放旋转</span></button>
+        </div>
+      </div>
+      <div class="stage" id="stage">
+        <svg xmlns="http://www.w3.org/2000/svg" id="board" tabindex="0" role="application" aria-label="旋转画板。拖动红色中心点，或用方向键移动它。可用角度滑块精确转动。">
+          <g id="gridLayer"></g><g id="scene"></g>
+        </svg>
+        <div id="legend"><span id="beforeName">原图</span><span id="afterName">旋转后</span><span id="targetName" hidden>目标</span></div>
+        <div id="liveTag"></div>
+        <div class="board-info"><span id="unit"><i></i>1 格 = 1 cm</span>
+          <div class="zoom">
+            <button id="zoomOut" title="缩小" aria-label="缩小"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 12h14"/></svg></button>
+            <button id="fitBtn" title="完整显示图形" aria-label="完整显示图形"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5M12 10a2 2 0 1 1 0 4 2 2 0 1 1 0-4"/></svg></button>
+            <button id="zoomIn" title="放大" aria-label="放大"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 12h14M12 5v14"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="foot-tools between">
+        <div class="options">
+          <label><input type="checkbox" id="orbit" checked>轨迹</label>
+          <label><input type="checkbox" id="radii" checked>连线</label>
+          <label><input type="checkbox" id="letters" checked>标号</label>
+          <label><input type="checkbox" id="grid" checked>网格</label>
+          <label><input type="checkbox" id="axes">坐标</label>
+        </div>
+        <button id="undoBtn" aria-label="撤销上一步" title="撤销上一步" disabled><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 5 3 12l7 7M3 12h11q7 0 7 7"/></svg> <span>撤销</span></button>
+      </div>
+      <div id="coach">
+        <svg class="mascot" viewBox="0 0 60 60" aria-hidden="true" stroke="#253850" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M16 19q14-14 28 0l8 20q-22 21-44 0Z" fill="#ffca5b"/>
+          <path d="M15 21q14-13 30 0l-3 18q-12 13-24 0Z" fill="#fffae9"/>
+          <g fill="none"><path d="M24 28v2m12-2v2m-9 5q3 4 6 0" stroke-width="2.7"/><path d="M12 32Q5 31 4 25m43 6q7 1 8-7"/></g>
+          <path d="M25 12l3-7 10 7" fill="#4fcebb"/>
+          <path d="M21 33h3m12 0h3" stroke="#fc9682" stroke-width="3"/><path d="M45 6v8m-4-4h8M9 12v5m-2.5-2.5h5" stroke="#e39923"/>
+        </svg>
+        <div><strong id="coachTitle">动手试试</strong><span id="tip"></span></div>
+      </div>
+    </section>
+    <aside class="panel">
+      <section class="card controls">
+        <div class="seg tabs" id="tabs" role="group" aria-label="玩法">
+          <button id="singleBtn" aria-pressed="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8a10 10 0 0 1 16-2l2 3M21 3v6h-6M4 20V10l14 10Z"/></svg> 单次旋转</button>
+          <button id="flowerBtn" aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 9C4-1 20-1 12 9ZM15 12C25 4 25 20 15 12ZM12 15C4 25 20 25 12 15ZM9 12C-1 4-1 20 9 12ZM12 12h.1"/></svg> 旋转拼花</button>
+        </div>
+        <div id="quests" hidden>
+          <div class="seg topic"><button data-topic="flat" aria-pressed="true">平面旋转 · 20</button><button data-topic="solid">旋转体 · 12</button></div>
+          <div class="between"><h2><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 21V3q4-2 7 0t7 0v11q-4 2-7 0t-7 0"/></svg> 小挑战</h2><span id="progress"></span></div>
+          <div id="chapters" class="seg" role="group" aria-label="选择主题"></div>
+          <div id="numbers" role="group" aria-label="关卡"></div>
+          <h3 id="qName"></h3><p id="qText"></p>
+        </div>
+        <div id="knobs">
+          <div class="row direction" id="direction">
+            <button data-dir="1" aria-pressed="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8M12 7v5l4 2"/></svg> 逆时针</button><button data-dir="-1" aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 4v6h-6M21 10a9 9 0 1 0-2 8M12 7v5l4 2"/></svg> 顺时针</button>
+          </div>
+          <div id="angleBox">
+            <div class="between param"><label for="angle" id="angleLabel">旋转角度</label><div class="number"><input id="exact" aria-label="输入旋转角度" type="number" inputmode="numeric" min="0" max="360" value="90"><span>°</span></div></div>
+            <div class="ctl"><button id="minus" aria-label="减小一度"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 12h14"/></svg></button><input id="angle" type="range" min="0" max="360" step="1" value="90"><button id="plus" aria-label="增大一度"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 12h14M12 5v14"/></svg></button></div>
+            <div id="angles" role="group" aria-label="常用角度"></div>
+          </div>
+          <div id="piecesBox" hidden>
+            <div class="between param"><label for="pieces" id="countLabel">一圈的图案数</label><output id="stepValue"></output></div>
+            <div class="ctl"><button id="fewer" aria-label="减少一片"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 12h14"/></svg></button><input id="pieces" type="range" min="2" max="16" step="1" value="8"><button id="more" aria-label="增加一片"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 12h14M12 5v14"/></svg></button></div>
+            <div id="counts" role="group" aria-label="图案数"></div>
+          </div>
+          <div id="centers">
+            <div class="between param"><h3>旋转中心 <em>O</em></h3><span id="centerStatus"></span></div>
+            <div id="anchors"><button data-pos="outer"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 16H8V3ZM5 19a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg> 图形外</button><button data-pos="vertex"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 15V3l17 16H8M7 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg> 顶点 A</button><button data-pos="inner"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 1 1 0-18M12 10a2 2 0 1 1 0 4 2 2 0 1 1 0-4"/></svg> 图形中心</button></div>
+          </div>
+          <div class="nudge" id="nudge" hidden>
+            <span>移动 <b>O</b></span>
+            <div><button data-move="-1,0" aria-label="左移 1 cm">←</button><button data-move="0,1" aria-label="上移 1 cm">↑</button><button data-move="0,-1" aria-label="下移 1 cm">↓</button><button data-move="1,0" aria-label="右移 1 cm">→</button></div>
+          </div>
+        </div>
+        <div id="qActions" hidden><div class="between"><div id="status" role="status"></div><button id="hintBtn"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M9 17c0-4-4-3.8-4-9a7 7 0 1 1 14 0c0 5.2-4 5-4 9ZM10 21h4M12 17v-5l-2-2m2 2 2-2"/></svg> 给我提示</button><button class="primary" id="nextBtn" hidden>下一关 →</button></div><p id="qHint" hidden></p></div>
+      </section>
+      <div class="recordBlock">
+        <section class="card records" id="recordCard">
+          <div class="between"><h2><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 5h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM8 2v5m8-5v5m-8 5h8m-8 4h5"/></svg> 实验记录</h2><button id="whyBtn"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 2.8q-1 .2-1 2.2M12 17h.01"/></svg> 看原理</button></div>
+          <div class="point-row" id="pointRow"><span>追踪点</span><div id="trackBtns" role="group" aria-label="选择追踪点"></div></div>
+          <div class="metrics" id="metrics"></div>
+          <div id="facts"></div>
+          <div id="coordinates" hidden></div>
+        </section>
+        <footer>石门中学伍岭教练 wuling.name</footer>
+      </div>
+    </aside>
+  </main>
+</div>
+<dialog id="sheet" aria-labelledby="sheetTitle">
+  <div class="between"><h2 id="sheetTitle"></h2><button id="closeSheet" aria-label="关闭"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
+  <div id="sheetContent"></div>
+  <button id="okBtn" class="primary">知道了</button>
+</dialog>
+<div id="toast" role="status"></div>
+<script id="math">
+// 数学坐标以右为正 x，以上为正 y。正角沿逆时针方向。
+const Geo=(()=>{
+  const rad=d=>d*Math.PI/180,deg=r=>r*180/Math.PI;
+  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  const angle=(p,o)=>deg(Math.atan2(p.y-o.y,p.x-o.x));
+  const wrap=d=>((d%360)+360)%360;
+  function turn(p,o,d){
+    const a=rad(d), c=Math.cos(a),s=Math.sin(a),x=p.x-o.x,y=p.y-o.y;
+    return {x:o.x+x*c-y*s,y:o.y+x*s+y*c};
+  }
+  function area(points){
+    return Math.abs(points.reduce((n,a,i)=>{
+      const b=points[(i+1)%points.length];return n+a.x*b.y-b.x*a.y;
+    },0))/2;
+  }
+  const perimeter=points=>points.reduce((n,p,i)=>n+distance(p,points[(i+1)%points.length]),0);
+  const arcLength=(p,o,d)=>distance(p,o)*Math.abs(rad(d));
+  // 判断轮廓重合，允许从任意顶点起步，并允许相反的绕行次序。
+  function matches(a,b,tol=1e-6){
+    const n=a.length;
+    if(n!==b.length||!n)return false;
+    return b.some((q,j)=>distance(a[0],q)<=tol&&[1,-1].some(dir=>
+      a.every((p,i)=>distance(p,b[(j+dir*i+n)%n])<=tol)));
+  }
+  function symmetry(points,o){
+    if(points.length<2)return 360;
+    const p=points.reduce((a,b)=>distance(a,o)>distance(b,o)?a:b);
+    let best=360;
+    for(const q of points){
+      if(Math.abs(distance(q,o)-distance(p,o))>1e-7)continue;
+      const d=wrap(angle(q,o)-angle(p,o));
+      if(d>1e-7&&d<best&&matches(points.map(v=>turn(v,o,d)),points))best=d;
+    }
+    return best;
+  }
+  return {turn,distance,angle,rad,deg,wrap,area,perimeter,arcLength,matches,symmetry};
+})();
+
+</script>
+<script>
+(()=>{
+  'use strict';
+  const G=Geo, $=id=>document.getElementById(id),all=s=>Array.from(document.querySelectorAll(s));
+  const P=(x=0,y=0)=>({x,y});
+  const list=(...pairs)=>pairs.map(([x,y])=>P(x,y));
+  const plus=(a,b)=>P(a.x+b.x,a.y+b.y),minus=(a,b)=>P(a.x-b.x,a.y-b.y);
+  const mul=(a,k)=>P(a.x*k,a.y*k), snap=p=>P(Math.round(p.x),Math.round(p.y));
+  const clamp=(n,l,h)=>Math.max(l,Math.min(h,n));
+  const near=(x,y)=>Math.abs(x-y)<1e-6;
+  const at=(a,b)=>G.distance(a,b)<1e-6;
+  const fmt=(n,d=2)=>String(Number(n.toFixed(d)));
+  const measured=(n,d=2)=>(near(n,Number(n.toFixed(d)))?'':'≈')+fmt(n,d);
+  const coord=p=>'('+fmt(p.x)+', '+fmt(p.y)+')';
+  const xy=(o,r,d)=>plus(o,P(r*Math.cos(G.rad(d)),r*Math.sin(G.rad(d))));
+  const letter=i=>String.fromCharCode(65+i);
+  function centerOf(ps){
+    let a=0,c=P();
+    ps.forEach((p,i)=>{
+      const q=ps[(i+1)%ps.length],k=p.x*q.y-q.x*p.y;
+      a+=k;c=plus(c,mul(plus(p,q),k));
+    });
+    return Math.abs(a)<1e-9?ps[0]:mul(c,1/(3*a));
+  }
+  const regular=(n,r=2.5,phase=90,ratio=1)=>Array.from({length:n},(_,i)=>
+    xy(P(),i%2?r*ratio:r,phase-i*360/n));
+  const shapes={
+    triangle:['直角三角形',list([0,0],[4,0],[0,3])],
+    equi:['等边三角形',regular(3,2.4)],
+    iso:['等腰三角形',list([-2,0],[2,0],[0,4])],
+    square:['正方形',list([-2,-2],[2,-2],[2,2],[-2,2])],
+    rectangle:['长方形',list([-3,-1.5],[3,-1.5],[3,1.5],[-3,1.5])],
+    rhombus:['菱形',list([0,2],[3,0],[0,-2],[-3,0])],
+    trapezoid:['等腰梯形',list([-3,-1],[3,-1],[1,2],[-1,2])],
+    pentagon:['正五边形',regular(5)],
+    hexagon:['正六边形',regular(6,2.6,0)],
+    star:['五角星',regular(10,3,90,Math.cos(2*Math.PI/5)/Math.cos(Math.PI/5))],
+    cross:['十字形',list([-1,3],[1,3],[1,1],[3,1],[3,-1],[1,-1],[1,-3],[-1,-3],[-1,-1],[-3,-1],[-3,1],[-1,1])],
+    corner:['L 形',list([-2,2],[0,2],[0,0],[2,0],[2,-2],[-2,-2])],
+    arrow:['箭头',list([3,0],[.5,2],[.5,1],[-3,1],[-3,-1],[.5,-1],[.5,-2])],
+    kite:['风筝',list([0,5],[1.35,3.15],[0,0],[-1.35,3.15])],
+    sail:['风车叶',list([0,0],[0,4.5],[2.5,3],[1.5,1.5])],
+    petal:['花瓣',list([0,5],[.98,4.1],[1.07,2.9],[0,0],[-1.07,2.9],[-.98,4.1])]
+  };
+  const groups=[['三角形',['triangle','equi','iso']],['四边形',['square','rectangle','rhombus','trapezoid']],['多边形',['pentagon','hexagon','star','cross','corner']],['拼花素材',['arrow','kite','sail','petal']]];
+  function create(kind,extra={}){
+    return {kind,ps:shapes[kind][1].map(p=>({...p})),o:P(),a:90,d:1,n:8,index:0,...extra};
+  }
+  const place=(kind,offset)=>shapes[kind][1].map(v=>plus(v,offset));
+  function single(kind='triangle'){
+    return create(kind,{ps:place(kind,kind==='triangle'?P(3,3):['kite','sail','petal'].includes(kind)?P(3,1):P(4,3))});
+  }
+  function flower(kind='petal'){
+    const f=create(kind,{n:8,a:45,index:kind==='sail'?1:0});
+    if(!['petal','sail','kite'].includes(kind)){
+      const y=Math.min(...f.ps.map(v=>v.y)),c=centerOf(f.ps);
+      f.ps=f.ps.map(p=>plus(p,P(-c.x,.7-y)));
+    }
+    return f;
+  }
+  const stroke={old:'#af590d',fresh:'#087772',goal:'#7754cc',center:'#dc4a49'};
+  const petals=['#ffb646','#f78964','#f282a3','#ad90e4','#708ee9','#43b7d4','#38b9a0','#9bc85c','#d8c343','#f49e66','#be92c7','#73c7b6'];
+  const configs={single:single(),flower:flower()};
+  let tab='single',s=configs.single,level=-1,clue=false,drag=null,play=null,profile=null,attempt=false;
+  const freeOpts={orbit:true,radii:true,letters:true,grid:true,axes:false};
+  let opts=freeOpts;
+  const current=()=>level<0?null:levels[level];
+  const isPattern=()=>level<0?tab==='flower':current().theme==='flower';
+  const isSym=()=>level>=0&&current().theme==='sym';
+  const hasAngle=()=>level<0?!isPattern():current().input==='angle';
+  const canPivot=()=>level<0||current().input==='pivot';
+  const canShift=()=>level<0;
+  const canSelect=()=>level<0&&!isPattern();
+  const track=()=>s.ps[s.index];
+  const turnAll=(pts,o,d)=>pts.map(p=>G.turn(p,o,d));
+  const turned=(angle=s.d*s.a)=>turnAll(s.ps,s.o,angle);
+  const turnWord=d=>d===1?'逆时针':'顺时针';
+
+  const storageKey='wuling.rotation.done.v1',done=new Set();
+  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const readableAngle=a=>measured(a,1)+'°';
+  function activeAngle(){return play?play.now:s.d*s.a}
+  const nameOf=()=>shapes[s.kind][0];
+  const text=(id,val)=>{const n=$(id);if(n.textContent!==String(val))n.textContent=val};
+  const show=(id,v)=>{$(id).hidden=!v};
+  const press=(b,v)=>b.setAttribute('aria-pressed',String(!!v));
+  choiceSetup();
+  function choiceSetup(){
+    $('figure').innerHTML=groups.map(([name,keys])=>'<optgroup label="'+name+'">'+keys.map(k=>'<option value="'+k+'">'+shapes[k][0]+'</option>').join('')+'</optgroup>').join('');
+  }
+
+  // 关卡使用精确的几何关系判定，保留方向不同、终点相同的多种解法。
+  const titles=['方向','中心','轨迹','对称','拼花'], levels=[];
+  function orient(kind,a,dir,title,desc,hint,win){
+    const init=single(kind);init.a=0;
+    const target=turnAll(init.ps,init.o,a);
+    levels.push({theme:'angle',input:'angle',init,target,title,desc,hint,win,
+      ok:()=>G.matches(turned(),target)&&(!dir||s.d===dir)});
+  }
+  orient('triangle',90,1,'向左转一转','让三角形绕 O 逆时针转，恰好盖住紫色虚线框。','从正右方转到正上方，刚好是四分之一圈。','四分之一圈就是 90°，每个顶点都转过了相同的角度。');
+  orient('arrow',-90,-1,'箭头指向哪儿','沿顺时针方向旋转箭头，让它对准紫色目标。','想象钟表上的指针从 3 走到 6。','顺时针转 90°，向右的箭头就朝下了。');
+  orient('corner',180,0,'翻到对面','让 L 形落进紫色虚线框，顺时针、逆时针都可以。','看看 A 和目标中对应的顶点，它们的中点在哪里？','转半圈时，两点的连线经过 O，两个方向的结果相同。');
+  orient('sail',90,-1,'同一站，另一条路','目标在逆时针 90° 的位置。这次只许顺时针转，能到达吗？','一整圈有 360°，顺时针要走完剩下的部分。','顺时针 270° 和逆时针 90° 到达同一位置，前者的弧长是后者的 3 倍。');
+  function findO(kind,offset,o,start,a,title,hint,win){
+    const init=create(kind,{ps:place(kind,offset),o:start,a:Math.abs(a),d:Math.sign(a)});
+    const target=turnAll(init.ps,o,a);
+    levels.push({theme:'pivot',input:'pivot',init,target,title,hint,win,
+      desc:'固定'+turnWord(init.d)+' '+init.a+'°。移动红点 O，使绿色图形与紫色虚线框重合。',
+      ok:()=>G.matches(turned(),target)});
+  }
+  findO('triangle',P(-3,-1),P(-1,0),P(1,-1),180,'找回中点','找到两个直角顶点。把 O 放在它们连线的正中间。','半圈旋转中，每一对对应点的中点都是 O。');
+  findO('arrow',P(1,2),P(-1,-1),P(2,0),180,'两支箭的秘密','先找两个箭尖，再找它们的中点。','无论选哪一对对应点，它们都能帮我们找到同一个中心。');
+  findO('triangle',P(3,-1),P(1,-1),P(0,1),90,'直角拐弯','从两个直角顶点各画一条线到 O，这两条线要一样长，还要互相垂直。','OA 和 OA′ 一样长，夹角恰好是 90°。');
+  findO('corner',P(2,1),P(-1,1),P(0,-1),-90,'寻找拐角的圆心','盯住 L 形凹进去的那个角，想象它沿四分之一圆到达目标。','凹进去的角和凸出来的角都绕同一个点转动。');
+  function trace(init,input,title,desc,hint,win,ok){
+    levels.push({theme:'track',init,input,title,desc,hint,win,ok});
+  }
+  trace(single(),'pivot','谁能一动不动','让三角形转 90°，但让点 A 留在原地。试试移动 O。','哪个点到旋转中心的距离是 0？','当 A 和 O 重合时，A 就是旋转中心，轨迹长度为 0。',()=>at(track(),s.o));
+  trace(create('triangle',{ps:place('triangle',P(1,1)),a:360}),'pivot','画一个小圆','移动 O，让点 A 转一整圈，画出半径为 2 cm 的圆。','看看左下角的比例。把 O 放在 A 的正上方或正左方，距离保持 2 cm。','只要 OA 是 2 cm 就能成功，换个方向还能再找到一个中心。',()=>near(G.distance(track(),s.o),2));
+  trace(create('triangle',{ps:place('triangle',P(2,0)),a:30}),'angle','走一样远','半径 1 cm 的点走了半圈。A 的半径是 2 cm，要转多少度才能走一样远？','半径变为原来的 2 倍，要走相同的弧长，角度就要减半。','半径 2 cm 的四分之一圈和半径 1 cm 的半圈，弧长都是 π cm。',()=>near(G.arcLength(track(),s.o,s.a),Math.PI));
+  trace(create('triangle',{ps:place('triangle',P(3,0)),a:180}),'angle','回到出发点','让 A 沿着圆弧走完一整圈。回到起点时，它走了多少厘米？','终点与起点重合，走过的路却大于 0。把滑块推到尽头。','A 回到了起点，走过的弧长却是 6π cm，约为 18.85 cm。',()=>s.a===360);
+  for(const [kind,title,hint] of [
+    ['rectangle','长边遇见长边','长边需要回到长边的位置，短边也要回到短边的位置。'],
+    ['square','四个角换座位','让一个角移到相邻的角，看看四条边能不能同时重合。'],
+    ['equi','三个角轮流来','一圈平均分成三份，每一份是多少度？'],
+    ['star','闪闪五角星','只看最外面的五个尖角，找出从一个尖角转到下一个尖角的角度。']]){
+    const init=create(kind,{a:15}),angle=G.symmetry(init.ps,init.o);
+    levels.push({theme:'sym',input:'angle',init,title,hint,
+      desc:'绕中心 O 旋转'+shapes[kind][0]+'，使轮廓与原图重合。求最小的大于 0° 的旋转角。',
+      win:'每转 '+fmt(angle)+'°，轮廓就重合一次。一圈里能重合 '+Math.round(360/angle)+' 次。',ok:()=>near(s.a,angle)});
+  }
+  for(const [kind,input,n,title] of [['sail','angle',4,'四叶风车'],['kite','count',6,'风筝围成圈'],['petal','angle',8,'八瓣花开'],['petal','count',12,'十二时辰']]){
+    const angle=360/n,init=flower(kind);
+    init.n=input==='angle'?n:3;init.a=input==='count'?angle:20;
+    if(n===12)init.ps=init.ps.map(v=>P(v.x*.61,v.y));
+    levels.push({theme:'flower',input,init,title,
+      desc:input==='angle'?'把 '+n+' 片图案均匀排成一圈。逆时针转到相邻的下一片，每次转多少度？':'每次转 '+angle+'°，转满一圈回到原图。算上原图，一共排了几片？',
+      hint:'从最后一片回到第一片也要转一次。图案数 × 每次转角 = 360°。',
+      win:n+' × '+angle+'° = 360°，相邻两片之间的转角都一样大。',
+      ok:()=>near(s.a*s.n,360)});
+  }
+  try {
+    const ids=JSON.parse(localStorage.getItem(storageKey)||'[]');
+    if(Array.isArray(ids))ids.forEach(i=>{if(Number.isInteger(i)&&levels[i])done.add(i)});
+  }catch{}
+  const saveDone=()=>{try{localStorage.setItem(storageKey,JSON.stringify([...done]))}catch{}};
+  const clone=obj=>JSON.parse(JSON.stringify(obj));
+
+  const board=$('board'), red=stroke.center;
+  let zoom=1,lastGrid='',small=false;
+  const pix=p=>P(profile.x+p.x*profile.k,profile.y-p.y*profile.k);
+  const world=p=>P((p.x-profile.x)/profile.k,(profile.y-p.y)/profile.k);
+  const str=p=>fmt(p.x)+','+fmt(p.y),pts=ps=>ps.map(str).join(' ');
+  function bounds(ps){
+    const xs=ps.map(p=>p.x),ys=ps.map(p=>p.y);
+    return [Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)];
+  }
+  function fitView(){
+    const w=board.clientWidth,h=board.clientHeight;
+    if(!w||!h)return;
+    small=w<510||h<325;
+    const padX=small?25:42,top=small?47:66,bot=small?43:61;
+    const cloud=[s.o,...s.ps,...turned(),...(current()?.target||[])];
+    if(isPattern()){
+      const r=Math.max(...s.ps.map(v=>G.distance(v,s.o)));
+      cloud.push(plus(s.o,P(r,r)),minus(s.o,P(r,r)));
+    }else{
+      const sweep=play?s.ps:opts.orbit&&!isSym()?[track()]:[];
+      for(let d=0;d<s.a;d+=4)cloud.push(...turnAll(sweep,s.o,d*s.d));
+    }
+    const [l,r,b,t]=bounds(cloud);
+    const k=zoom*Math.min((w-2*padX)/Math.max(3,r-l),(h-top-bot)/Math.max(3,t-b));
+    // 滑动调角时保留已显示的范围，仅在图形即将出界时移动视野。
+    if(slider&&zoom===1&&profile&&profile.w===w&&profile.h===h){
+      const scale=Math.min(k,profile.k),c=pix(s.o);
+      profile={w,h,k:scale,
+        x:clamp(c.x-s.o.x*scale,padX-l*scale,w-padX-r*scale),
+        y:clamp(c.y+s.o.y*scale,top+t*scale,h-bot+b*scale)};
+    }else profile={w,h,k,x:w/2-(l+r)/2*k,y:(h+top-bot)/2+(t+b)/2*k};
+  }
+  function grid(){
+    const {w,h,k,x,y}=profile,key=[w,h,k,x,y,opts.grid,opts.axes].join('|');
+    if(key===lastGrid)return;
+    lastGrid=key;
+    const inc=k>=7?1:Math.ceil(7/k),every=inc*Math.ceil(39/(k*inc)),fs=small?10:11;
+    let fine='',heavy='',labels='',axes='';
+    if(opts.grid||opts.axes){
+      for(let i=Math.ceil(-x/k/inc)*inc;i<=(w-x)/k;i+=inc){
+        const u=fmt(x+k*i);
+        if(opts.grid){const d='M'+u+' 0V'+h;if(i%(5*inc))fine+=d;else heavy+=d}
+        if(opts.axes&&i%every===0&&i&&u>15&&u<w-22)labels+=label(P(+u,clamp(y+14,18,h-16)),i,'#637e8e',fs);
+      }
+      for(let j=Math.ceil((y-h)/k/inc)*inc;j<=y/k;j+=inc){
+        const v=fmt(y-k*j);
+        if(opts.grid){const d='M0 '+v+'H'+w;if(j%(5*inc))fine+=d;else heavy+=d}
+        if(opts.axes&&j%every===0&&j&&v>22&&v<h-20)labels+=label(P(clamp(x-15,19,w-24),+v),j,'#637e8e',fs);
+      }
+      if(opts.axes){
+        if(y>=0&&y<=h)axes+='<path d="M0 '+y+'H'+(w-6)+'l-6-3m6 3-6 3"/>';
+        if(x>=0&&x<=w)axes+='<path d="M'+x+' '+h+'V6l-3 6m3-6 3 6"/>';
+        if(x>15&&x<w-20&&y>15&&y<h-20)labels+=label(P(x-13,y+14),'0','#587589',fs);
+      }
+    }
+    $('gridLayer').innerHTML='<path d="'+fine+'" stroke="#dce9ee" stroke-width="1"/><path d="'+heavy+'" stroke="#c6dae3" stroke-width="1.15"/><g stroke="#7c9cae" stroke-width="1.45" fill="none">'+axes+'</g>'+labels;
+    show('unit',opts.grid);$('unit').lastChild.textContent='1 格 = '+inc+' cm';
+  }
+  function label(p,word,color,size=14){
+    return `<text x="${p.x}" y="${p.y}" fill="${color}" font-size="${size}">${word}</text>`;
+  }
+  function poly(ps,fill,color,alpha=1,attr='',width=small?2.1:2.7){
+    return `<polygon points="${pts(ps)}" fill="${fill}" fill-opacity="${alpha}" stroke="${color}" stroke-width="${width}" stroke-linejoin="round" ${attr}/>`;
+  }
+  function circle(p,r,fill,stroke='none',w=0,more=''){
+    return `<circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${w}" ${more}/>`;
+  }
+  function path(d,color,w,more='',fill='none'){
+    return `<path d="${d}" fill="${fill}" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`;
+  }
+  let angleMark;
+  function guides(a,origin,first,pattern){
+    let g='';
+    const r=G.distance(origin,first),u=G.angle(first,origin),extent=Math.abs(a);
+    if(r<4)return '';
+    const pt=(radius,d)=>xy(origin,radius,u-d);
+    if(opts.radii){
+      g+=path('M'+str(first)+'L'+str(origin)+' '+str(pt(r,a)),'#395f81',1.8,'stroke-dasharray="6 5"');
+    }
+    if(extent<.02)return g;
+    function arc(rad,from,to){
+      const n=Math.ceil(Math.abs(to-from)/90);
+      let d='M'+str(pt(rad,from));
+      for(let i=1;i<=n;i++)d+='A'+rad+' '+rad+' 0 0 '+(to>from?0:1)+' '+str(pt(rad,from+(to-from)*i/n));
+      return d;
+    }
+    const color='#305f9c';
+    if(opts.orbit){
+      g+=path(arc(r,0,a),color,small?2:2.5);
+      if(r*G.rad(extent)>28){
+        const m=a*.55,head=pt(r,m),d=u-m-90*Math.sign(a),len=small?8:10;
+        g+=poly([xy(head,len*.65,d),xy(head,len*.68,d+142),xy(head,len*.68,d-142)],color,color,1,'',1.5);
+      }
+    }
+    if(opts.radii&&!pattern&&r>32){
+      const rad=Math.min(r*.48,small?23:34);
+      g+=path(arc(rad,0,a)+'L'+str(origin)+'Z',color,1.2,'fill-opacity=".13"',color);
+      if(extent>=31&&r>=(small?53:80)&&(!small||s.ps.length<=7)){
+        const pos=pt(rad+(small?13:18),a/2);angleMark=pos;
+        g+=label(pos,fmt(extent,0)+'°',color,small?11:14);
+      }
+    }
+    return g;
+  }
+  function vertices(original,rotated,origin){
+    const size=small?12:15,gap=small?14:19,pattern=isPattern(),same=G.matches(original,rotated,.01);
+    const dots=[],positions=[origin,...original,...rotated],placed=[];
+    if(angleMark)placed.push({...angleMark,len:size*1.45});
+    const dense=original.length>7||(small&&original.length>5)||(small&&current()?.target&&original.length>3);
+    let out='';
+    for(const [ps,isNew] of [[original,false],[rotated,true]]){
+      const c=centerOf(ps);
+      ps.forEach((p,i)=>{
+        const active=i===s.index;
+        if(pattern&&!active)return;
+        if(!opts.letters&&!active&&!canSelect())return;
+        if(isNew&&same&&!active)return;
+        const co=isNew?stroke.fresh:stroke.old;
+        const attr=(isNew?hasAngle():canShift())?'data-handle="'+(isNew?'rotated':'original')+'"':'';
+        const collisions=dots.find(q=>G.distance(p,q.p)<5);
+        const isPivot=G.distance(origin,p)<6;
+        if((opts.letters||active)&&(!isNew||!same||active)&&!isPivot){
+          const radius=active?(small?4.8:6.2):dense?(small?2.3:3.3):(small?3.1:4.2);
+          if(active)out+=circle(p,radius+3,'white',co,1.1);
+          out+=circle(p,radius,co,'white',1.8);
+        }
+        if(canSelect()&&!isPivot)out+=circle(p,small?12:10,'transparent','none',0,attr+' data-idx="'+i+'" class="selectable"');
+        if(!opts.letters||(dense&&!active))return;
+        if(collisions){
+          if(active||collisions.active)collisions.word+=' / '+letter(i)+(isNew?'′':'');
+          return;
+        }
+        const word=letter(i)+(isNew?'′':'');
+        dots.push({p,word,color:co,active,angle:G.angle(p,c)});
+      });
+    }
+    const coincident=dots.find(q=>G.distance(origin,q.p)<6);
+    if(coincident){
+      coincident.word='O · '+coincident.word;coincident.color=red;coincident.active=true;
+    }else if(opts.letters)dots.unshift({p:origin,word:'O',color:red,active:true,angle:90});
+    const {w,h}=profile;
+    for(const q of dots.sort((a,b)=>Number(b.active)-Number(a.active))){
+      const len=q.word.length*size*.31;
+      let pos,score=-Infinity;
+      for(const delta of [0,30,-30,60,-60,90,-90,120,-120,180]){
+        const p=xy(q.p,gap+(q.word.length>2?7:0)+(q.color===red?3:0),q.angle+delta);
+        p.x=clamp(p.x,len+5,w-len-5);p.y=clamp(p.y,11,h-11);
+        let weight=-Math.abs(delta)*.05;
+        if(positions.some(v=>G.distance(p,v)<size))weight-=40;
+        if(opts.radii&&q.active&&q.color!==red){
+          const ray=minus(origin,q.p),u=minus(p,q.p);
+          const rr=Math.max(1,G.distance(q.p,origin)),along=(ray.x*u.x+ray.y*u.y)/rr;
+          if(along>0&&Math.abs(ray.x*u.y-ray.y*u.x)/rr<(size*.66+len*.5))weight-=13;
+          if(opts.orbit&&Math.abs(along)<size*.64)weight-=10;
+        }
+        if(placed.some(v=>Math.abs(v.x-p.x)<len+v.len+3&&Math.abs(v.y-p.y)<size+2))weight-=50;
+        if((p.y<(small?38:53)||p.y>h-(small?42:52))&&(p.x<(small?127:165)||p.x>w-(small?110:143)))weight-=30;
+        if(weight>score){pos=p;score=weight}
+        if(!delta&&weight===0)break;
+      }
+      placed.push({...pos,len});
+      out+=label(pos,q.word,q.color,size+(q.active?1:0));
+    }
+    return out;
+  }
+  function paint(fit=true){
+    if($('flatLab').hidden)return;
+    if(fit||!profile)fitView();
+    if(!profile)return;
+    grid();
+    const o=pix(s.o),original=s.ps.map(pix),pattern=isPattern(),target=current()?.target;
+    const angle=activeAngle(),sym=isSym();
+    angleMark=null;
+    let svg='',rot=turned(angle).map(pix);
+    const moveAttr=canShift()?'data-handle="original"':'';
+    const rotAttr=hasAngle()?'data-handle="rotated"':'';
+    const short=small?'':'每次 ';
+    text('liveTag',pattern?short+readableAngle(s.a)+' × '+s.n:turnWord(s.d)+' '+fmt(Math.abs(angle),0)+'°');
+    if(pattern){
+      const copies=play?Math.min(s.n-1,Math.floor(play.steps)):s.n-1;
+      if(opts.orbit)svg+=circle(o,G.distance(o,original[s.index]),'none','#678fae',1.4,'stroke-dasharray="5 5"');
+      for(let i=copies;i>0;i--){
+        const p=turned(s.d*s.a*i).map(pix);
+        svg+=poly(p,petals[i%petals.length],'#354964',.86,i===1?rotAttr:'',small?1.6:2.2);
+      }
+      if(play&&play.steps>copies){
+        svg+=poly(turned(s.d*s.a*play.steps).map(pix),petals[(copies+1)%petals.length],'#354964',.72,'',2);
+      }
+      svg+=poly(original,petals[0],stroke.old,.96,moveAttr);
+      if(copies||play)svg+='<g pointer-events="none">'+guides(angle,o,original[s.index],true)+'</g>';
+    }else{
+      if(target)svg+=poly(target.map(pix),'#cdbdff','none',.23);
+      svg+=poly(original,'#ffce63',stroke.old,.68,moveAttr);
+      svg+=poly(rot,'#53d6bd',stroke.fresh,.61,rotAttr);
+      if(target&&(!current().ok()||play))svg+=poly(target.map(pix),'none',stroke.goal,1,'pointer-events="none" stroke-dasharray="8 6"',2.3);
+      if(!sym)svg+='<g pointer-events="none">'+guides(angle,o,original[s.index],false)+'</g>';
+    }
+    if(!sym)svg+=vertices(original,rot,o);
+    if(sym&&opts.letters)svg+=label(plus(o,P(-16,15)),'O',red,14);
+    const free=canPivot(),r=small?7:8.5;
+    svg+='<g '+(free?'data-handle="pivot"':'')+'>'+circle(o,r+6,'#e8564933')+circle(o,r,red,'white',2.5)+circle(o,2.3,'white')+(free?circle(o,small?17:15,'transparent'):'')+'</g>';
+    $('scene').innerHTML=svg;
+  }
+
+  const undoStack=[];
+  let lastQ=levels.findIndex((q,i)=>!done.has(i)),slider=null,toastTimer;
+  if(lastQ<0)lastQ=0;
+  function toast(msg){
+    text('toast',msg);$('toast').classList.add('show');
+    clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2200);
+  }
+  const put=(id,html)=>{if($(id)._last!==html){$(id).innerHTML=html;$(id)._last=html}};
+  const metric=(caption,val,unit='')=>'<div>'+caption+'<strong>'+val+(unit?' <small>'+unit+'</small>':'')+'</strong></div>';
+  function record(){
+    const a=activeAngle(),p=track(),t=G.turn(p,s.o,a),r=G.distance(p,s.o),l=letter(s.index);
+    const pattern=isPattern();
+    const info=isSym()?metric('当前角度',fmt(Math.abs(a),0)+'°')+metric('轮廓重合',G.matches(turned(a),s.ps)?'是':'否'):
+      pattern?metric('每次转角',readableAngle(s.a))+metric('图案数量',s.n,'片'):
+      metric('O'+l+' = O'+l+'′',measured(r),'cm')+metric(l+' 的轨迹弧长',measured(G.arcLength(p,s.o,a)),'cm');
+    put('metrics',info);
+    let facts;
+    if(pattern){
+      const total=s.n*s.a;
+      facts='<span>一圈的角度</span><b>'+s.n+' × '+readableAngle(s.a)+' = '+fmt(total)+'°</b>';
+      if(readableAngle(s.a).startsWith('≈'))facts='<span>平均分成 '+s.n+' 份</span><b>360° ÷ '+s.n+' '+readableAngle(s.a)+'</b>';
+      if(!near(total,360))facts='<span>转回起点需 360°</span><b>'+s.n+' × '+fmt(s.a)+'° = '+fmt(total)+'°</b>';
+    }else{
+      facts='<span>面积 <b>'+measured(G.area(s.ps))+' cm²</b></span><span>周长 <b>'+measured(G.perimeter(s.ps))+' cm</b></span>';
+    }
+    put('facts',facts);
+    show('coordinates',opts.axes);
+    if(opts.axes)text('coordinates','O '+coord(s.o)+(isSym()?'':'　'+l+' '+coord(p)+'　'+l+'′ '+coord(t)));
+  }
+  function outerOrigin(){
+    const base=(isPattern()?flower:single)(s.kind);
+    return minus(s.ps[0],base.ps[0]);
+  }
+  function anchor(key){return key==='vertex'?track():key==='inner'?centerOf(s.ps):outerOrigin()}
+  function coach(win){
+    let title='动手试试',tip='拖动绿色图形改变角度，拖红点 O 移动中心。点一下顶点，看看它走过的弧线。';
+    const q=current(),l=letter(s.index);
+    if(q){
+      title=win?'过关啦！':'第 '+(level+1)+' 关';
+      tip=win?q.win:q.input==='pivot'?'拖动红点 O，或用方向键每次移动 1 cm。':q.input==='count'?'试着改变图案的数量，想一想最后一片怎样转回第一片。':isSym()?'观察两种颜色的边，找到它们第一次完全重合的位置。':'可以拖动角度滑块，也可以在数字框中直接输入。';
+    }else if(isPattern()){
+      title='拼花秘诀';tip='从一片转到相邻的下一片，转角总是相同。试试拖动橙色原图，或改变一圈的图案数。';
+    }else if(at(track(),s.o)){
+      title='谁没动？';tip=l+' 和 O 重合了。试着转一圈，再追踪另一个点，看看它们走过的路有多长。';
+    }else if(near(s.a,360)){
+      title='绕了一圈';tip='起点和终点重合了，'+l+' 走过的弧长正好等于这个圆的周长。';
+    }else if(!s.a){
+      title='准备出发';tip='现在旋转了 0°。慢慢增大角度，观察哪些量变了，哪些量保持不变。';
+    }else if(at(s.o,centerOf(s.ps))){
+      const min=G.symmetry(s.ps,s.o);
+      title='找找对称';tip=min<360?(G.matches(turned(),s.ps)?'两幅图的轮廓重合了！试试看，有没有更小的正角度也能做到？':'旋转多少度，轮廓会第一次与原图完全重合？'):'试试转半圈，再转一整圈，原来的轮廓什么时候能重合？';
+    }else if(s.a===180){
+      title='转过半圈';tip='观察 '+l+'、O 和 '+l+'′ 的位置。它们在同一条直线上吗？谁是中点？';
+    }else if(s.index){
+      title='换个点看';tip='现在追踪 '+l+'。转过相同的角度时，离 O 越远的点，走过的弧就越长。';
+    }
+    text('coachTitle',title);text('tip',tip);$('coach').classList.toggle('win',!!win);
+  }
+  function feedback(commit){
+    const q=current();
+    if(!q){coach(false);return}
+    const group=Math.floor(level/4),ok=q.ok();
+    if(commit&&ok&&!done.has(level)){done.add(level);saveDone()}
+    const win=ok&&done.has(level);
+    text('progress','已完成 '+done.size+' / '+levels.length);
+    all('#chapters button').forEach((b,i)=>press(b,i===group));
+    all('#numbers button').forEach((b,i)=>{
+      const n=i+group*4,pass=done.has(n);
+      b.textContent=(pass?'✓ ':'')+(n+1);b.dataset.level=n;
+      b.setAttribute('aria-label','第 '+(n+1)+' 关'+(pass?'，已完成':''));
+      b.classList.toggle('passed',pass);press(b,n===level);
+    });
+    text('qName',(level+1)+' · '+q.title);text('qText',q.desc);
+    show('nextBtn',win);show('hintBtn',!win);
+    text('nextBtn',level<levels.length-1?'下一关 →':done.size===levels.length?'回到实验':'继续闯关 →');
+    show('qHint',!win&&clue);text('qHint',q.hint);
+    $('hintBtn').lastChild.textContent=clue?' 收起提示':' 给我提示';
+    let msg=attempt?'再试一次，观察图形的变化。':'调一调，答对会自动过关。';
+    if(win)msg=done.size===levels.length?'20 关全完成啦！':'答对了！';
+    else if(ok)msg='松手检查答案。';
+    else if(q.theme==='angle'&&G.matches(turned(),q.target))msg='位置对了，再检查旋转方向。';
+    else if(isSym()&&G.matches(turned(),s.ps))msg=s.a?'重合了，还有更小的正角度。':'角度需要大于 0°。';
+    else if(isPattern()&&attempt)msg=s.a*s.n<360?'还没排满一圈。':'超过一整圈了。';
+    text('status',msg);$('status').classList.toggle('ok',win);
+    coach(win);
+  }
+  function thumbnail(){
+    const [l,r,b,t]=bounds(s.ps),scale=28/Math.max(r-l,t-b);
+    const points=s.ps.map(p=>P((p.x-(l+r)/2)*scale,((b+t)/2-p.y)*scale));
+    put('shapeIcon',poly(points,'#ffcf68','#293c53',1,'',2.2));
+  }
+  const preview=$('playBtn').querySelector('path').getAttribute('d');
+  function playUI(){
+    const running=play&&!play.paused;
+    $('playBtn').querySelector('path').setAttribute('d',running?'M5 4h4v16H5ZM15 4h4v16h-4Z':preview);
+    $('playBtn').querySelector('span').textContent=play?(running?'暂停旋转':'继续旋转'):'播放旋转';
+    $('playBtn').disabled=s.a===0;
+  }
+  function controls(){
+    const free=level<0,pattern=isPattern(),l=letter(s.index);
+    press($('freeBtn'),free);press($('challengeBtn'),!free);
+    press($('singleBtn'),!pattern);press($('flowerBtn'),pattern);
+    show('tabs',free);show('quests',!free);show('qActions',!free);
+    show('angleBox',hasAngle());show('piecesBox',pattern&&!hasAngle());
+    show('centers',free);show('nudge',!free&&canPivot());
+    show('direction',free||current().theme==='angle');
+    show('targetName',!!current()?.target);show('afterName',!pattern);
+    text('beforeName',pattern?'起始图案':'原图');
+    $('figure').disabled=!free;$('figure').value=s.kind;
+    thumbnail();
+    for(const key of Object.keys(opts)){
+      $(key).checked=opts[key];$(key).disabled=isSym()&&['orbit','radii'].includes(key);
+    }
+    $('angle').value=s.a;$('pieces').value=s.n;
+    $('angle').style.setProperty('--fill',s.a/3.6+'%');
+    $('pieces').style.setProperty('--fill',(s.n-2)/14*100+'%');
+    if(document.activeElement!==$('exact'))$('exact').value=fmt(s.a);
+    text('angleLabel',pattern?'每次旋转角度':'旋转角度');
+    text('stepValue',s.n+' 片 · 每次 '+readableAngle(s.a));
+    $('minus').disabled=s.a<=0;$('plus').disabled=s.a>=360;
+    $('fewer').disabled=s.n<=2;$('more').disabled=s.n>=16;
+    all('[data-dir]').forEach(b=>press(b,+b.dataset.dir===s.d));
+    all('[data-angle]').forEach(b=>press(b,+b.dataset.angle===s.a));
+    all('[data-count]').forEach(b=>press(b,+b.dataset.count===s.n));
+    text('centerStatus','O '+coord(s.o));
+    all('[data-pos]').forEach(b=>{
+      press(b,at(s.o,anchor(b.dataset.pos)));
+      if(b.dataset.pos==='vertex')b.lastChild.textContent=' 顶点 '+l;
+      if(b.dataset.pos==='outer')b.lastChild.textContent=pattern?' 初始位置':' 图形外';
+    });
+    show('pointRow',canSelect());
+    if(canSelect()){
+      put('trackBtns',s.ps.map((p,i)=>'<button data-point="'+i+'">'+letter(i)+'</button>').join(''));
+      $('trackBtns').classList.toggle('many',s.ps.length>7);
+      $('trackBtns').classList.toggle('twelve',s.ps.length===12);
+      all('[data-point]').forEach(b=>press(b,+b.dataset.point===s.index));
+    }
+    $('undoBtn').disabled=!undoStack.length;
+    $('zoomIn').disabled=zoom>=2.5;$('zoomOut').disabled=zoom<=.5;
+    playUI();
+  }
+  function render(fit=true,commit=true){
+    controls();feedback(commit);paint(fit);record();
+  }
+  function sheet(why){
+    text('sheetTitle',why?'旋转中的数学':'怎么玩');
+    const l=letter(s.index);
+    const lines=why?[
+      ['旋转三要素','先定中心 O，再选顺时针或逆时针，最后决定转多少度。所有点都绕同一个中心转过相同的角度。'],
+      ['什么保持不变？','每个点到 O 的距离不变，所以 O'+l+' = O'+l+'′。图形的边长和角度不变，周长和面积也保持不变。'],
+      ['弧线有多长？','弧长 = 2π × 半径 × 旋转角度 ÷ 360°。半径越大，相同角度下走过的路越长。用直尺连接起点与终点，量到的是弦长。'],
+      ['旋转对称','绕一个点转过大于 0°、小于 360° 的角，轮廓能与原图重合，这个图形就具有旋转对称性。'],
+      ['拼出一圈','把一整圈平均分成 n 份，每次转 360° ÷ n。例如每次转 45°，一圈就有 8 片。']
+    ]:[
+      ['选图形','左上角可选 16 种图形。拖橙色原图平移，拖绿色图形旋转。两图重叠时，先用角度滑块分开。'],
+      ['移动中心','拖红色的 O，或选“顶点”“图形中心”等位置。点一下画板后也能用方向键移动 O，每次移动 1 cm。'],
+      ['观察轨迹','点选顶点，或在实验记录中切换追踪点。顶点密集时只显示所选点的标号。A′ 读作“A 撇”，表示旋转后的 A。打开坐标，向右是 x 正方向，向上是 y 正方向。'],
+      ['精确转动','拖动滑块、点常用角度，或输入 0 到 360 的整数。点“播放旋转”看过程，播放中可以暂停。'],
+      ['旋转拼花','换一种图案或片数，看看怎样围成一圈。橙色是第一片，也算在总数里。'],
+      ['闯关挑战','5 个主题共 20 关，可以任选。遇到难题点“给我提示”。如果浏览器允许，进度会保存在本机。']
+    ];
+    put('sheetContent',lines.map(([k,v])=>'<p><b>'+k+'</b>　'+v+'</p>').join(''));
+    $('sheet').showModal();$('sheet').scrollTop=0;
+  }
+
+  const click=(id,fn)=>$(id).addEventListener('click',fn);
+  const onButtons=(query,key,fn)=>all(query).forEach(b=>b.addEventListener('click',()=>fn(b.dataset[key])));
+  const remember=old=>{
+    if(JSON.stringify(s)===JSON.stringify(old))return;
+    undoStack.push(old);if(undoStack.length>60)undoStack.shift();attempt=true;
+  };
+  function stop(){
+    if(play)cancelAnimationFrame(play.frame);
+    play=null;
+  }
+  function settle(){
+    stop();
+    if(slider){remember(slider);slider=null}
+    if(drag){
+      const id=drag.id;
+      remember(drag.before);drag=null;board.classList.remove('dragging');
+      if(board.hasPointerCapture(id))board.releasePointerCapture(id);
+    }
+  }
+  function change(fn){
+    settle();const before=clone(s);fn();remember(before);render();
+  }
+  function undo(){
+    settle();if(!undoStack.length)return;
+    Object.assign(s,undoStack.pop());render();
+  }
+  function enter(i=-1,mode=tab){
+    settle();undoStack.length=0;
+    level=i;tab=mode;zoom=1;attempt=false;clue=false;
+    opts=level<0?freeOpts:{...freeOpts,orbit:!isSym(),radii:!isSym(),letters:true,grid:true};
+    if(level<0)s=configs[tab];
+    else{lastQ=i;s=clone(levels[i].init)}
+    render();
+  }
+  function selectFigure(kind,reset=false){
+    change(()=>{
+      const next=isPattern()?flower(kind):single(kind);
+      if(!reset){next.d=s.d;next.a=s.a;next.n=s.n}
+      Object.assign(s,next);zoom=1;
+    });
+  }
+  function setA(a){s.a=clamp(Math.round(a),0,360)}
+  function setN(n){s.n=clamp(n,2,16);if(level<0)s.a=360/s.n}
+  function shiftO(dx,dy){
+    if(!canPivot())return;
+    change(()=>{s.o=plus(s.o,P(dx,dy))});
+  }
+  function range(id,fn){
+    const el=$(id);
+    el.addEventListener('input',()=>{
+      if(!slider){settle();slider=clone(s)}
+      fn(+el.value);render(true,false);
+    });
+    const end=()=>{if(slider){remember(slider);slider=null;render()}};
+    el.addEventListener('change',end);el.addEventListener('blur',end);
+    el.addEventListener('pointercancel',end);
+  }
+  function togglePlay(){
+    if(!s.a)return;
+    if(play){
+      if(!play.paused){play.paused=true;cancelAnimationFrame(play.frame);playUI();return}
+      play.paused=false;play.prev=null;
+    }else{
+      settle();
+      const duration=isPattern()?Math.min(5400,650+s.n*295):850+s.a*9;
+      play={now:0,steps:0,paused:false,elapsed:0,prev:null,duration:reduce.matches?Math.min(duration,1100):duration};
+      paint();record();
+    }
+    playUI();play.frame=requestAnimationFrame(frame);
+  }
+  function frame(t){
+    if(!play||play.paused)return;
+    play.elapsed+=play.prev===null?0:Math.min(60,t-play.prev);play.prev=t;
+    const f=Math.min(1,play.elapsed/play.duration);
+    const progress=reduce.matches?Math.floor(f*8)/8:f;
+    play.steps=progress*(s.n-1);
+    play.now=s.a*s.d*(isPattern()?Math.min(1,play.steps):progress);
+    if(f>=1){play=null;render(false);return}
+    paint(false);record();
+    play.frame=requestAnimationFrame(frame);
+  }
+  function local(e){
+    const box=board.getBoundingClientRect();return P(e.clientX-box.left,e.clientY-box.top);
+  }
+  board.addEventListener('pointerdown',e=>{
+    if(drag||!e.isPrimary||e.button!==0)return;
+    const node=e.target.closest('[data-handle],[data-idx]');
+    if(!node)return;
+    const type=node.dataset.handle;
+    if(play){
+      if(hasAngle()&&!isPattern())setA(Math.abs(play.now));
+      stop();render(false,false);
+    }
+    const start=local(e),v=world(start);
+    drag={id:e.pointerId,start,v,type,idx:node.dataset.idx,before:clone(s),last:G.angle(v,s.o),total:s.a*s.d,moved:false};
+    board.setPointerCapture(e.pointerId);
+  });
+  board.addEventListener('pointermove',e=>{
+    if(!drag||e.pointerId!==drag.id)return;
+    const {before,type}=drag,pos=local(e);
+    if(!drag.moved&&G.distance(pos,drag.start)<4)return;
+    drag.moved=true;
+    board.classList.add('dragging');
+    const {w,h}=profile;
+    pos.x=clamp(pos.x,5,w-5);pos.y=clamp(pos.y,5,h-5);
+    const v=world(pos),delta=minus(v,drag.v);
+    if(type==='pivot'&&canPivot()){
+      const next=plus(before.o,delta);
+      const closest=[...s.ps,centerOf(s.ps)].find(q=>G.distance(q,next)*profile.k<10);
+      s.o=level<0&&closest?{...closest}:snap(next);
+    }else if(type==='original'&&canShift()){
+      const move=snap(delta);s.ps=before.ps.map(p=>plus(p,move));
+    }else if(type==='rotated'&&hasAngle()){
+      if(G.distance(pos,pix(s.o))<10)return;
+      const here=G.angle(v,s.o),diff=G.wrap(here-drag.last+180)-180;
+      drag.last=here;drag.total+=diff;
+      let a=drag.total;
+      if(level<0||current().theme==='angle'){
+        if(Math.abs(a)>360)a%=360;
+        if(Math.abs(a)>.5)s.d=Math.sign(a);
+        a=Math.abs(a);
+      }else{
+        a*=s.d;
+        if(a<0||a>360)a=G.wrap(a);
+      }
+      const nearest=Math.round(a/15)*15;
+      setA(Math.abs(a-nearest)<=2?nearest:a);
+    }
+    render(false,false);
+  });
+  function endDrag(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    const {before,idx,moved}=drag;
+    drag=null;board.classList.remove('dragging');
+    if(e.type==='pointercancel')Object.assign(s,before);
+    else{
+      if(!moved&&idx!==undefined&&canSelect())s.index=Number(idx);
+      remember(before);
+    }
+    render();
+  }
+  ['pointerup','pointercancel','lostpointercapture'].forEach(event=>board.addEventListener(event,endDrag));
+  board.addEventListener('keydown',e=>{
+    const dir={ArrowUp:[0,1],ArrowDown:[0,-1],ArrowRight:[1,0],ArrowLeft:[-1,0]}[e.key];
+    if(dir&&canPivot()){e.preventDefault();shiftO(...dir)}
+  });
+  document.addEventListener('keydown',e=>{
+    if($('flatLab').hidden||e.target.matches('input,select')||$('sheet').open)return;
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!e.shiftKey){
+      e.preventDefault();undo();
+    }
+  });
+  $('angles').innerHTML=[30,45,60,90,120,180].map(a=>'<button data-angle="'+a+'">'+a+'°</button>').join('');
+  $('counts').innerHTML=[3,4,5,6,8,12].map(n=>'<button data-count="'+n+'">'+n+' 片</button>').join('');
+  $('chapters').innerHTML=titles.map((k,i)=>'<button data-chapter="'+i+'">'+k+'</button>').join('');
+  $('numbers').innerHTML='<button></button>'.repeat(4);
+  click('singleBtn',()=>{if(tab!=='single')enter(-1,'single')});
+  click('flowerBtn',()=>{if(tab!=='flower')enter(-1,'flower')});
+  onButtons('#chapters button','chapter',v=>{
+    const first=Number(v)*4;
+    const start=[first,first+1,first+2,first+3].find(i=>!done.has(i));enter(start??first);
+  });
+  click('numbers',e=>{
+    const n=e.target.closest('[data-level]');if(n)enter(+n.dataset.level);
+  });
+  click('nextBtn',()=>{
+    const i=level<levels.length-1?level+1:levels.findIndex((q,i)=>!done.has(i));
+    if(i<0)go('plane');else enter(i);
+  });
+  click('hintBtn',()=>{clue=!clue;feedback(false)});
+  $('figure').addEventListener('change',e=>selectFigure(e.target.value));
+  click('resetBtn',()=>{
+    settle();zoom=1;
+    if(level>=0)enter(level);else selectFigure(s.kind,true);
+  });
+  click('playBtn',togglePlay);
+  click('undoBtn',undo);
+  for(const key of Object.keys(opts))$(key).addEventListener('change',e=>{
+    opts[key]=e.target.checked;paint(!drag);record();
+  });
+  click('zoomIn',()=>{zoom=Math.min(zoom*1.2,2.5);paint();controls()});
+  click('zoomOut',()=>{zoom=Math.max(zoom/1.2,.5);paint();controls()});
+  click('fitBtn',()=>{zoom=1;paint();controls()});
+  onButtons('[data-dir]','dir',v=>change(()=>{s.d=+v}));
+  onButtons('[data-pos]','pos',v=>change(()=>{s.o={...anchor(v)}}));
+  onButtons('[data-angle]','angle',v=>change(()=>setA(+v)));
+  onButtons('[data-count]','count',v=>change(()=>setN(+v)));
+  onButtons('[data-move]','move',v=>shiftO(...v.split(',').map(Number)));
+  click('trackBtns',e=>{
+    const n=e.target.closest('[data-point]');if(n)change(()=>{s.index=+n.dataset.point});
+  });
+  range('angle',setA);range('pieces',setN);
+  click('minus',()=>change(()=>setA(s.a-1)));click('plus',()=>change(()=>setA(s.a+1)));
+  click('fewer',()=>change(()=>setN(s.n-1)));click('more',()=>change(()=>setN(s.n+1)));
+  const exact=$('exact');
+  function exactChange(){
+    const a=exact.valueAsNumber;
+    if(Number.isFinite(a)){
+      if(a<0||a>360||a%1!==0)toast('角度取 0 到 360 之间的整数');
+      if(a!==s.a)change(()=>setA(a));
+    }
+    exact.value=s.a;
+  }
+  exact.addEventListener('change',exactChange);
+  exact.addEventListener('blur',()=>{exact.value=s.a});
+  exact.addEventListener('keydown',e=>{
+    if(e.key==='Enter'){exactChange();exact.blur()}
+    if(e.key==='Escape'){exact.value=s.a;exact.blur()}
+  });
+  click('whyBtn',()=>sheet(true));
+  for(const id of ['okBtn','closeSheet'])click(id,()=>$('sheet').close());
+  $('sheet').addEventListener('click',e=>{
+    if(e.target!==$('sheet'))return;
+    const r=$('sheet').getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('sheet').close();
+  });
+  if('ResizeObserver' in window)new ResizeObserver(()=>paint()).observe(board);
+  window.addEventListener('resize',()=>paint());
+
+// 绕轴旋转的扫掠体。用轴向高度 z 和带符号的半径 r 切分凸多边形。
+// 两侧扫过的角区可能重叠。先取每个角区的径向并集，再计算体积和露出的表面。
+const Rev=(()=>{
+  const tau=2*Math.PI,eps=1e-9,rad=d=>d*Math.PI/180;
+  function sections(poly,deg,offset){
+    const co=Math.cos(rad(deg)),si=Math.sin(rad(deg));
+    const pp=poly.map(p=>({z:p.y*co-p.x*si,r:p.x*co+p.y*si-offset}));
+    const zs=pp.map(p=>p.z).sort((a,b)=>a-b).filter((x,i,v)=>!i||x-v[i-1]>eps);
+    const spans=zs.map(z=>({z,l:Infinity,r:-Infinity}));
+    for(let i=0;i<pp.length;i++){
+      const a=pp[i],b=pp[(i+1)%pp.length];
+      const low=Math.min(a.z,b.z),high=Math.max(a.z,b.z);
+      if(high-low<eps)continue;
+      for(const s of spans){
+        if(s.z<low-eps||s.z>high+eps)continue;
+        const r=a.r+(b.r-a.r)*Math.min(1,Math.max(0,(s.z-a.z)/(b.z-a.z)));
+        s.l=Math.min(s.l,r);s.r=Math.max(s.r,r);
+      }
+    }
+    const rows=[];
+    for(let i=1;i<spans.length;i++){
+      const a=spans[i-1],b=spans[i],div=[0,1];
+      for(const [u,v] of [[a.l,b.l],[a.r,b.r],[a.l+a.r,b.l+b.r]]){
+        if(u*v<0)div.push(u/(u-v));
+      }
+      div.sort((x,y)=>x-y);
+      const interp=t=>({z:a.z+(b.z-a.z)*t,l:a.l+(b.l-a.l)*t,r:a.r+(b.r-a.r)*t});
+      for(let j=1;j<div.length;j++){
+        if(div[j]-div[j-1]<eps)continue;
+        const p=interp(div[j-1]),q=interp(div[j]);
+        rows.push({p,q});
+      }
+    }
+    return {pp,rows,z0:zs[0],z1:zs.at(-1),rMax:Math.max(...pp.map(v=>Math.abs(v.r)))};
+  }
+  // 1 对应法向量正侧，2 对应负侧，3 是两侧在同一方向扫过的并集。
+  function interval(p,mask){
+    if(mask===1)return [Math.max(0,p.l),Math.max(0,p.r)];
+    if(mask===2)return [Math.max(0,-p.r),Math.max(0,-p.l)];
+    if(mask===3)return [Math.max(0,p.l,-p.r),Math.max(-p.l,p.r)];
+    return [0,0];
+  }
+  function sweepGeometry(profile,degrees){
+    const a=rad(degrees),events=[0,a,Math.PI,(a+Math.PI)%tau,tau].sort((x,y)=>x-y);
+    const bands=[],cuts=[];
+    let volume=0,area=0;
+    function add(x,y,mask){
+      if(y-x<eps)return;
+      if(bands.length&&bands.at(-1).mask===mask){bands.at(-1).b=y;return}
+      bands.push({a:x,b:y,mask,rows:[]});
+    }
+    for(let j=1;j<events.length;j++){
+      const mid=(events[j]+events[j-1])/2;
+      add(events[j-1],events[j],(mid<a?1:0)|((mid+Math.PI)%tau<a?2:0));
+    }
+    for(const band of bands){
+      const da=band.b-band.a;
+      for(const cell of profile.rows){
+        const {p,q}=cell,dz=q.z-p.z;
+        const [l0,r0]=interval(p,band.mask),[l1,r1]=interval(q,band.mask);
+        band.rows.push({z0:p.z,z1:q.z,l0,r0,l1,r1});
+        if(r0-l0+r1-l1<eps)continue;
+        const disk=(u,v)=>u*u+u*v+v*v;
+        volume+=da*dz*(disk(r0,r1)-disk(l0,l1))/6;
+        area+=da*((r0+r1)*Math.hypot(dz,r1-r0)+(l0+l1)*Math.hypot(dz,l1-l0))/2;
+        if(p===profile.rows[0].p)area+=da*(r0*r0-l0*l0)/2;
+        if(q===profile.rows.at(-1).q)area+=da*(r1*r1-l1*l1)/2;
+      }
+    }
+    // 相邻角区公共的切面在内部，只有两侧覆盖不同的部分才会露出来。
+    function expose(phi,u,v,sign){
+      const {z0,z1,l0,l1,r0,r1}=u;
+      function cut(a,b,c,d){
+        if(b-a+d-c<eps)return;
+        area+=(b-a+d-c)*(z1-z0)/2;
+        cuts.push({a:phi,z0,z1,l0:a,r0:b,l1:c,r1:d,sign});
+      }
+      if(r0-l0+r1-l1<eps)return;
+      if(v.r0-v.l0+v.r1-v.l1<eps){cut(l0,r0,l1,r1);return}
+      cut(l0,Math.max(l0,Math.min(r0,v.l0)),l1,Math.max(l1,Math.min(r1,v.l1)));
+      cut(Math.min(r0,Math.max(l0,v.r0)),r0,Math.min(r1,Math.max(l1,v.r1)),r1);
+    }
+    for(let j=0;j<bands.length;j++){
+      const b=bands[j],prev=bands[(j+bands.length-1)%bands.length];
+      if(prev.mask===b.mask)continue;
+      b.rows.forEach((r,i)=>{expose(b.a,r,prev.rows[i],-1);expose(b.a,prev.rows[i],r,1)});
+    }
+    return {bands:bands.filter(b=>b.mask),cuts,area,volume};
+  }
+  function prepare(poly,deg,offset){
+    const profile=sections(poly,deg,offset),full=sweepGeometry(profile,360);
+    return sweep=>({...profile,...(sweep===360?full:sweepGeometry(profile,sweep)),fullVolume:full.volume,fullArea:full.area});
+  }
+  return {prepare,build:(poly,deg,offset,sweep)=>prepare(poly,deg,offset)(sweep)};
+})();
+
+// 用正交投影和深度缓冲绘制真实的旋转曲面。仅依赖 Canvas，断网也能转动视角。
+function makeViewer(canvas){
+  const ctx=canvas.getContext('2d'),tau=Math.PI*2;
+  let depth,rgba,group,frame,W,H;
+  function begin(w,h){
+    if(W!==w||H!==h){
+      W=canvas.width=w;H=canvas.height=h;
+      frame=ctx.createImageData(w,h);rgba=new Uint32Array(frame.data.buffer);
+      depth=new Float32Array(w*h);group=new Uint16Array(w*h);
+    }
+    depth.fill(-1e6);group.fill(0);rgba.fill(0);
+  }
+  function tri(a,b,c,id){
+    let x0=Math.max(0,Math.floor(Math.min(a.x,b.x,c.x))),x1=Math.min(W-1,Math.ceil(Math.max(a.x,b.x,c.x)));
+    let y0=Math.max(0,Math.floor(Math.min(a.y,b.y,c.y))),y1=Math.min(H-1,Math.ceil(Math.max(a.y,b.y,c.y)));
+    const x=b.x-a.x,y=b.y-a.y,u=c.x-a.x,v=c.y-a.y,m=x*v-y*u;
+    if(Math.abs(m)<1e-8)return;
+    const du=v/m,dv=-y/m,db=b.z-a.z,dc=c.z-a.z,br=b.r-a.r,bg=b.g-a.g,bb=b.b-a.b,cr=c.r-a.r,cg=c.g-a.g,cb=c.b-a.b;
+    for(let j=y0;j<=y1;j++){
+      let p=((x0-a.x)*v-(j-a.y)*u)/m,q=((j-a.y)*x-(x0-a.x)*y)/m;
+      for(let i=x0,k=W*j+x0;i<=x1;i++,k++,p+=du,q+=dv){
+        if(p<-.00001||q<-.00001||p+q>1.00001)continue;
+        const z=a.z+p*db+q*dc;
+        if(depth[k]>z)continue;
+        depth[k]=z;group[k]=id;
+        rgba[k]=0xff000000|((a.b+p*bb+q*cb)<<16)|((a.g+p*bg+q*cg)<<8)|(a.r+p*br+q*cr)|0;
+      }
+    }
+  }
+  const quad=(a,b,c,d,id)=>{tri(a,b,c,id);tri(a,c,d,id)};
+  const colors=[[11,91,105,99,224,201],[9,76,90,77,182,172],[67,162,166,158,244,218],[203,110,28,255,220,116],[221,123,26,255,233,158]];
+  function light(n,style){
+    const x=n.x,y=-n.y,z=n.z;
+    const lit=.24+.76*Math.max(0,-.43*x+.69*y+.58*z);
+    const spec=Math.pow(Math.max(0,-.34*x+.36*y+.868*z),22)*.34;
+    const base=colors[style];
+    const channel=i=>Math.min(255,(base[i]+(base[i+3]-base[i])*lit)*(1-spec)+253*spec);
+    return {r:channel(0),g:channel(1),b:channel(2)};
+  }
+  return function draw(g,state,fast=false){
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    if(w<2||h<2)return;
+    const scale=Math.min(fast?1.2:2.35,Math.max(fast?1:2,window.devicePixelRatio||1),Math.sqrt((fast?310000:1100000)/(w*h)));
+    begin(Math.round(w*scale),Math.round(h*scale));
+    const rad=Math.PI/180,A=state.deg*rad,ca=Math.cos(A),sa=Math.sin(A),p=state.pitch*rad,cp=Math.cos(p),sp=Math.sin(p),yaw=state.yaw*rad;
+    const narrow=w<270||h<300,top=(narrow?43:60)*scale,bottom=(narrow?40:56)*scale;
+    function project(x,y,z){
+      const v=y*cp-z*sp;
+      return {x:x*ca-v*sa,y:-x*sa-v*ca,z:y*sp+z*cp};
+    }
+    const axis=project(0,1,0),ax=Math.hypot(ca,sp*sa),ay=Math.hypot(sa,sp*ca);
+    let xl=Infinity,xr=-Infinity,yt=Infinity,yb=-Infinity;
+    for(const v of g.pp){
+      const x=axis.x*v.z,y=axis.y*v.z,r=Math.abs(v.r);
+      xl=Math.min(xl,x-r*ax);xr=Math.max(xr,x+r*ax);yt=Math.min(yt,y-r*ay);yb=Math.max(yb,y+r*ay);
+    }
+    const k=Math.max(.01,Math.min((W-scale*(narrow?30:54))/Math.max(.01,xr-xl),(H-top-bottom)/Math.max(.01,yb-yt)))*state.zoom;
+    const cx=W/2-k*(xl+xr)/2,cy=(H+top-bottom)/2-k*(yb+yt)/2;
+    const coords=phi=>({x:Math.cos(yaw-phi),z:Math.sin(yaw-phi)});
+    const vert=(n,r,h,color)=>{
+      const v=project(n.x*r,h,n.z*r);
+      v.x=v.x*k+cx;v.y=v.y*k+cy;v.z*=k;
+      if(color){v.r=color.r;v.g=color.g;v.b=color.b}return v;
+    };
+    const pos=(phi,r,t)=>vert(coords(phi),r,t);
+    const wire=[];
+    const dot=(a,b)=>a.r*b.r+a.h*b.h;
+    for(const band of g.bands){
+      const rows=band.rows,N=Math.max(1,Math.ceil((band.b-band.a)*(fast?12:24)));
+      const angles=Array.from({length:N+1},(_,i)=>coords(band.a+(band.b-band.a)*i/N));
+      for(const inner of [false,true]){
+        const key=inner?'l':'r',sign=inner?-1:1;
+        const normals=rows.map(r=>{
+          const u=r.z1-r.z0,v=r[key+'1']-r[key+'0'],m=Math.hypot(u,v);
+          return {r:sign*u/m,h:-sign*v/m};
+        });
+        function at(i,j){
+          const a=normals[i],b=normals[j];
+          if(!b||dot(a,b)<.94)return a;
+          const u=a.r+b.r,v=a.h+b.h,m=Math.hypot(u,v);
+          return {r:u/m,h:v/m};
+        }
+        let id=inner&&!g.torus?100:10;
+        for(let i=0;i<rows.length;i++){
+          const row=rows[i],{z0,z1,l0,r0,l1,r1}=row;
+          if(i&&dot(normals[i-1],normals[i])<.94)id++;
+          if(r0+r1-l0-l1<1e-8)continue;
+          const r=inner?l0:r0,s=inner?l1:r1;
+          if(r+s<1e-8)continue;
+          const low=at(i,i-1),high=at(i,i+1);
+          let a,b;
+          for(const n of angles){
+            const shade=v=>light(project(v.r*n.x,v.h,v.r*n.z),inner&&!g.torus?1:0);
+            const c=vert(n,r,z0,shade(low)),d=vert(n,s,z1,low===high?c:shade(high));
+            if(a)quad(a,b,d,c,id);a=c;b=d;
+          }
+          if(state.wire){
+            for(let j=0;j<16;j++){
+              const phi=tau*j/16;
+              if(phi>=band.a-1e-8&&phi<=band.b+1e-8)wire.push([pos(phi,r,z0),pos(phi,s,z1)]);
+            }
+            const step=(g.z1-g.z0)/8;
+            for(let j=1;j<8;j++){
+              const z=g.z0+j*step;
+              if(z<=z0||z>z1)continue;
+              const radius=r+(s-r)*(z-z0)/(z1-z0);
+              for(let j=1;j<angles.length;j++)wire.push([vert(angles[j-1],radius,z),vert(angles[j],radius,z)]);
+            }
+          }
+        }
+      }
+      for(const top of [0,1]){
+        const row=top?rows.at(-1):rows[0],z=row['z'+top],l=row['l'+top],r=row['r'+top];
+        if(r-l<1e-8)continue;
+        const color=light(project(0,top?1:-1,0),2);
+        let a,b;
+        for(const n of angles){
+          const c=vert(n,l,z,color),d=vert(n,r,z,color);
+          if(a)quad(a,b,d,c,2+top);
+          a=c;b=d;
+        }
+      }
+    }
+    for(const c of g.cuts){
+      const n=coords(c.a),f=project(n.z*c.sign,0,-n.x*c.sign);
+      const color=light(f,c.sign===1?3:4);
+      quad(vert(n,c.l0,c.z0,color),vert(n,c.r0,c.z0,color),vert(n,c.r1,c.z1,color),vert(n,c.l1,c.z1,color),c.sign===1?4:5);
+    }
+    if(state.sweep===0){
+      const n=coords(0),color=light(project(n.z,0,-n.x),3),ps=g.pp.map(p=>vert(n,p.r,p.z,color));
+      for(let j=2;j<ps.length;j++)tri(ps[0],ps[j-1],ps[j],4);
+    }
+    // 只描可见轮廓、棱和切面，背面不会透出。
+    for(let y=1;y<H-1;y++){
+      for(let x=1,i=y*W+1;x<W-1;x++,i++){
+        const id=group[i];
+        if(!id)continue;
+        if(group[i-1]!==id||group[i+1]!==id||group[i+W]!==id||group[i-W]!==id||
+          depth[i]-Math.min(depth[i+1],depth[i-1],depth[i-W],depth[i+W])>scale*10){
+          rgba[i]=(id===4||id===5)?0xff1c60a9:0xff674b13;
+        }
+      }
+    }
+    ctx.putImageData(frame,0,0);
+    function segment(a,b,color,width,hidden=false){
+      const N=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)));
+      ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=width*scale;let prev=false;
+      for(let j=0;j<=N;j++){
+        const u=j/N,x=a.x+(b.x-a.x)*u,y=a.y+(b.y-a.y)*u,z=a.z+(b.z-a.z)*u;
+        const inView=(x>=0&&y>=0&&x<W&&y<H);
+        const seen=inView&&z>=depth[Math.round(y)*W+Math.round(x)]-2*scale;
+        if(inView&&(seen||hidden)){if(prev)ctx.lineTo(x,y);else ctx.moveTo(x,y);prev=true}else prev=false;
+      }
+      ctx.stroke();
+    }
+    for(const [a,b] of wire)segment(a,b,'#1446617a',.8);
+    if(state.axis){
+      const pad=(narrow?10:18)*scale/k/Math.max(.5,cp);
+      const a=pos(0,0,g.z0-pad),b=pos(0,0,g.z1+pad);
+      ctx.setLineDash([4*scale,4*scale]);segment(a,b,'#c5323bb0',1.55,true);
+      ctx.setLineDash([]);segment(a,b,'#db4341',2.4);
+      for(const v of [a,b]){
+        ctx.beginPath();ctx.arc(v.x,v.y,3.5*scale,0,tau);
+        ctx.fillStyle='#dc4241';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=scale;ctx.stroke();
+      }
+    }
+  };
+}
+
+// 正向题看平面猜立体，反向题看立体找原图或旋转轴。答案下标从 0 开始。
+const solidQuests = [
+  {
+    name:'第一圈',kind:'rect',preset:'long',sweep:360,reverse:false,
+    ask:'长方形绕左边转一圈，会扫出什么立体？',
+    choices:['圆锥','圆柱','球'],answer:1,
+    why:'从上到下，每一条水平线段都扫出同样大的圆面。把这些圆面叠起来，就得到圆柱。'
+  },
+  {
+    name:'顶点去哪了',kind:'tri',preset:'long',sweep:360,reverse:false,
+    ask:'直角三角形绕竖直的直角边转一圈，会得到什么？',
+    choices:['圆台','圆柱','圆锥'],answer:2,
+    why:'底边扫出一个圆面，越往上圆面越小。最上面的顶点就在轴上，转动时留在原地，形成锥尖。'
+  },
+  {
+    name:'猜猜原图',kind:'trap',preset:'long',sweep:360,reverse:true,
+    ask:'把一个图形绕它的左边转一圈，得到了图中的立体。原图可能是哪一个？',
+    choices:['直角梯形','长方形','直角三角形'],answer:0,
+    why:'看上下两个圆面，半径分别是 2 cm 和 4 cm。它们正好是直角梯形的上底和下底。'
+  },
+  {
+    name:'只转四分之一圈',kind:'rect',preset:'long',sweep:90,reverse:false,
+    ask:'长方形绕左边转 90°，扫出的体积是转一整圈的多少？',
+    choices:['一半','三分之一','四分之一'],answer:2,
+    why:'连续转四次 90°，四块一样大的立体刚好拼成一个圆柱，彼此没有重叠的体积。'
+  },
+  {
+    name:'半圈够不够',kind:'rect',preset:'center',sweep:180,reverse:false,
+    ask:'把轴移到长方形的竖直中线上。只转 180°，能扫出什么？',
+    choices:['半个圆柱','完整圆柱','空心圆柱'],answer:1,
+    why:'轴两侧各有半个长方形。它们各扫出半个圆柱，刚好拼成半径 2 cm 的完整圆柱。'
+  },
+  {
+    name:'同一个球',kind:'semi',preset:'diameter',sweep:360,reverse:false,
+    ask:'半圆面绕直径转一圈得到一个球。换成同半径的整圆面，绕直径最少转多少度就能得到同样的球？',
+    choices:['180°','90°','360°'],answer:0,
+    why:'把整圆面看成直径两侧的两个半圆面。转半圈时，它们各扫出半个球，合起来刚好是整个球。'
+  },
+  {
+    name:'找出那条边',kind:'tri',preset:'hyp',sweep:360,reverse:true,
+    ask:'直角三角形绕哪条边转一圈，才会得到图中这个两头尖的立体？',
+    choices:['长直角边','斜边','短直角边'],answer:1,
+    why:'从直角顶点向斜边作高，就把原图分成了两个小直角三角形。绕斜边转一圈，它们扫出的两个圆锥共用一个底面。'
+  },
+  {
+    name:'甜甜圈的小孔',kind:'disk',preset:'outside',sweep:360,reverse:false,
+    ask:'圆面半径是 2 cm，圆心离轴 4 cm。转一圈后，沿轴看，中间小孔的直径是多少？',
+    choices:['4 cm','2 cm','8 cm'],answer:0,
+    why:'离轴最近的点到轴的距离是 4 − 2 = 2 cm。这是小孔的半径，直径是它的两倍。'
+  },
+  {
+    name:'藏起来的轴',kind:'rect',preset:'outside',sweep:360,reverse:true,
+    ask:'长方形绕一条竖直的轴转一圈，得到了图中的立体。轴在哪里？',
+    choices:['在竖直中线上','与左边重合','在长方形外'],answer:2,
+    why:'沿轴看，圆柱中间有一个贯通的孔。长方形离轴最近的边也相隔 2 cm，所以轴在图形外。'
+  },
+  {
+    name:'哪一个更大',kind:'rect',preset:'short',sweep:360,reverse:false,
+    ask:'同一个 4 cm × 6 cm 的长方形，分别绕长边和短边转一圈。哪次得到的圆柱体积更大？',
+    choices:['绕长边','一样大','绕短边'],answer:2,
+    why:'绕长边时体积是 π × 4² × 6 = 96π cm³，绕短边时是 π × 6² × 4 = 144π cm³。底面半径要乘两次！'
+  },
+  {
+    name:'圆锥装多少',kind:'tri',preset:'short',sweep:360,reverse:false,
+    ask:'两条直角边分别长 4 cm 和 6 cm。绕 4 cm 的边转一圈，圆锥的体积是多少？',
+    choices:['48π cm³','32π cm³','144π cm³'],answer:0,
+    why:'轴上的边是高，另一条直角边是底面半径。圆锥的体积是同底等高圆柱的三分之一，即 π × 6² × 4 ÷ 3 = 48π cm³。'
+  },
+  {
+    name:'挖掉中间一块',kind:'rect',preset:'outside',sweep:360,reverse:false,
+    ask:'长方形宽 4 cm、高 6 cm，轴在左边外侧 2 cm 处。转一圈，扫出的体积是多少？',
+    choices:['96π cm³','192π cm³','216π cm³'],answer:1,
+    why:'外半径是 2 + 4 = 6 cm，内半径是 2 cm。从大圆柱里减去中间的小圆柱，体积是 π × (6² − 2²) × 6 = 192π cm³。'
+  }
+];
+
+// 旋转体实验与原来的平面实验分别保存状态。
+const lab3=(()=>{
+  const flat=$('flat'),canvas=$('space'),viewer=makeViewer(canvas);
+  const names={rect:'长方形',tri:'直角三角形',trap:'直角梯形',semi:'半圆面',disk:'圆面'};
+  const camera=()=>({pitch:24,yaw:32,zoom:1});
+  const fresh=(kind='rect')=>({kind,w:4,h:6,top:2,r:kind==='disk'?2:3,deg:0,off:-2,sweep:360,
+    ...camera(),grid:true,dims:true,axis:true,wire:false});
+  let free=fresh(),v=free,vis=false,quiz=-1,guessed=-1,pin=null,rotate=null,gesture=null;
+  let cacheKey='',makeGeo,geo,points,flatView,drawLater=0,lastDim='',lastAngle;
+  const storage='wuling.rotation.solid.v1';
+  let passed=new Set();
+  try{passed=new Set(JSON.parse(localStorage.getItem(storage)||'[]').filter(i=>Number.isInteger(i)&&solidQuests[i]))}catch{}
+  const firstQuiz=()=>solidQuests.findIndex((_,i)=>!passed.has(i));
+  let savedQ=Math.max(0,firstQuiz());
+  const q=()=>solidQuests[quiz],locked=()=>quiz>=0&&guessed===-1;
+  const circular=()=>v.kind==='disk'||v.kind==='semi';
+  const close=(a,b)=>Math.abs(a-b)<.000001;
+  const deg=d=>d*Math.PI/180;
+  function shape(){
+    const x=v.w/2,y=v.h/2;
+    if(v.kind==='rect')return list([-x,-y],[x,-y],[x,y],[-x,y]);
+    if(v.kind==='tri')return list([-x,-y],[x,-y],[-x,y]);
+    if(v.kind==='trap')return list([-x,-y],[x,-y],[v.top-x,y],[-x,y]);
+    const disk=v.kind==='disk';
+    return Array.from({length:disk?160:81},(_,i)=>xy(P(),v.r,-90+360*i/160));
+  }
+  function presets(){
+    const x=v.w/2,y=v.h/2,hyp=G.deg(Math.atan2(v.w,v.h));
+    const edge=v.w===v.h||v.kind==='trap'?['左边','底边']:v.h>v.w?['长边','短边']:['短边','长边'];
+    const basic={long:[edge[0],0,-x],short:[edge[1],90,-y],center:['竖直中线',0,0],outside:['图形外',0,-x-2]};
+    if(v.kind==='rect')return {...basic,diagonal:['对角线',-hyp,0],cross:['水平中线',90,0]};
+    if(v.kind==='tri')return {...basic,hyp:['斜边',hyp,0],side:['过右顶点',0,x]};
+    if(v.kind==='trap')return {...basic,slope:['斜腰',G.deg(Math.atan2(v.w-v.top,v.h)),v.top/2*Math.cos(Math.atan2(v.w-v.top,v.h))],cross:['水平中线',90,0]};
+    if(v.kind==='semi')return {diameter:['直径',0,0],mid:['水平半径',90,0],tangent:['相切',0,v.r],outside:['图形外',0,-2]};
+    return {outside:['圆外',0,-v.r-2],center:['直径',0,0],tangent:['相切',0,-v.r],inside:['圆内',0,-v.r/2]};
+  }
+  function applyPreset(key){
+    const entry=presets()[key]||Object.values(presets())[0];
+    v.deg=entry[1];v.off=entry[2];
+  }
+  function presetKey(){
+    return Object.keys(presets()).find(key=>{
+      const [,d,o]=presets()[key];return close(v.deg,d)&&close(v.off,o)||close(Math.abs(v.deg-d),180)&&close(v.off,-o);
+    });
+  }
+  function resetCamera(){
+    Object.assign(v,camera());
+    if(v.kind==='disk'&&Math.abs(v.off)>v.r)v.pitch=46;
+    if(v.kind==='rect'&&presetKey()==='outside')v.pitch=62;
+    if(v.kind==='tri'&&presetKey()==='hyp')v.pitch=13;
+  }
+  const axisName=()=>presets()[presetKey()]?.[0]||'自定轴';
+  const maxOff=()=>circular()?v.r+3:Math.ceil(Math.hypot(v.w,v.h)/2)+2;
+  function build(){
+    const key=[v.kind,v.w,v.h,v.r,v.top,v.deg,v.off].join('/');
+    if(key!==cacheKey){
+      cacheKey=key;points=shape();makeGeo=Rev.prepare(points,v.deg,v.off);lastAngle=null;
+      const box=bounds(points),k=27/Math.max(box[1]-box[0],box[3]-box[2]);
+      put('solidIcon',poly(points.map(p=>P(k*(p.x-(box[1]+box[0])/2),-k*p.y)),'#ffcf68','#293c53',1,'',2.2));
+    }
+    if(lastAngle===v.sweep)return;
+    geo=makeGeo(v.sweep);lastAngle=v.sweep;
+    // 圆弧的标准情形直接用精确公式。自定轴的圆弧由细分弦段近似。
+    const r=v.r,t=Math.abs(v.off),pi=Math.PI,sphere=v.kind==='disk'&&close(t,0);
+    if(sphere||v.kind==='semi'&&close(t,0)&&close(v.deg,0)){
+      const f=Math.min(1,v.sweep/(sphere?180:360));
+      geo.fullVolume=4*pi*r**3/3;geo.fullArea=4*pi*r*r;
+      geo.volume=geo.fullVolume*f;geo.area=geo.fullArea*f+(f>0&&f<1?(sphere?2:1)*pi*r*r:0);
+      geo.exact=true;
+    }else if(v.kind==='disk'&&t>=r-1e-9){
+      const f=v.sweep/360;
+      geo.fullVolume=2*pi*pi*r*r*t;geo.fullArea=4*pi*pi*r*t;
+      geo.volume=geo.fullVolume*f;geo.area=geo.fullArea*f+(f>0&&f<1?2*pi*r*r:0);
+      geo.torus=true;geo.exact=true;
+    }
+  }
+  function modelName(){
+    const key=presetKey(),full=close(geo.volume,geo.fullVolume);
+    if(v.sweep===0)return '起始平面';
+    if(!full)return '部分旋转体';
+    if(v.kind==='rect'&&(close(v.deg,0)||close(Math.abs(v.deg),90)))return Math.abs(v.off)>(close(v.deg,0)?v.w:v.h)/2+1e-7?'空心圆柱':'圆柱';
+    if(v.kind==='tri'){
+      if(key==='hyp')return '双圆锥';
+      if(key==='long'||key==='short')return '圆锥';
+    }
+    if(v.kind==='trap'&&key==='long')return '圆台';
+    if(v.kind==='semi'&&key==='diameter'||v.kind==='disk'&&close(v.off,0))return '球';
+    if(v.kind==='semi'&&key==='mid')return '半球';
+    if(v.kind==='disk'&&Math.abs(v.off)>v.r+1e-7)return '圆环体';
+    return '旋转体';
+  }
+  const rounded=n=>fmt(n,2);
+  function pretty(n,isVolume){
+    if(!n)return '0';
+    if(circular()&&!geo.exact)return '≈'+rounded(n);
+    const pow=geo.torus&&(isVolume||v.sweep===360)?2:1;
+    const val=n/Math.PI**pow;
+    return close(val,+val.toFixed(2))?(close(val,1)?'':rounded(val))+(pow===2?'π²':'π'):'≈'+rounded(n);
+  }
+  function readouts(){
+    const name=modelName(),r=geo.rMax,h=geo.z1-geo.z0;
+    text('solidName',locked()?'观察立体':name);
+    function card(title,value,unit,vol){
+      const num=!vol&&!v.sweep?'—':pretty(value,vol);
+      return '<div>'+title+'<strong>'+num+(num==='—'?'':' <small>'+unit+'</small>')+'</strong>'+
+        (num.includes('π')?'<span class="dec">≈ '+rounded(value)+' '+unit+'</span>':'')+'</div>';
+    }
+    put('sMetrics',card('扫过的体积',geo.volume,'cm³',true)+card('表面积',geo.area,'cm²',false));
+    let facts='轴向长度 <b>'+measured(h)+' cm</b>　最大半径 <b>'+measured(r)+' cm</b>';
+    if(name==='圆柱'||name==='圆锥')facts='底面半径 <b>'+rounded(r)+' cm</b>　高 <b>'+rounded(h)+' cm</b>';
+    if(name==='空心圆柱')facts='外半径 <b>'+rounded(r)+'</b>　内半径 <b>'+rounded(r-(close(v.deg,0)?v.w:v.h))+'</b>　高 <b>'+rounded(h)+' cm</b>';
+    if(name==='圆台')facts='上底半径 <b>'+v.top+'</b>　下底半径 <b>'+v.w+'</b>　高 <b>'+v.h+' cm</b>';
+    if(name==='圆环体')facts='圆心到轴 <b>'+rounded(Math.abs(v.off))+' cm</b>　小圆半径 <b>'+v.r+' cm</b>';
+    if(name==='球'||name==='半球')facts='球的半径 <b>'+v.r+' cm</b>';
+    if(!v.sweep)facts='只显示起始平面，还没有扫出立体。';
+    if(circular()&&!geo.exact&&v.sweep)facts='曲面数据为近似值，按细分截面计算。';
+    put('sFacts',facts);
+    text('pairText','转满一圈　'+pretty(geo.fullVolume,true)+' cm³');
+    show('savePair',quiz<0&&v.sweep>0);
+    show('pairHistory',!!pin&&quiz<0);
+    if(pin&&quiz<0){
+      const diff=geo.volume-pin.volume;
+      const pi=pin.num.endsWith('π')&&pretty(geo.volume,true).endsWith('π');
+      const difference=pi?fmt(Math.abs(diff)/Math.PI)+'π':measured(Math.abs(diff));
+      put('pairHistory','<div class="between"><b>'+pin.desc+'</b><button id="clearPair">移除</button></div>已记下 '+pin.num+' cm³ · '+(close(diff,0)?'两次体积相同':'这次'+(diff>0?'多 ':'少 ')+difference+' cm³'));
+    }
+    let lead='动手试试',msg='拖动左图的红轴，观察右图。把轴移到图形外面，中间会出现什么？';
+    const key=presetKey();
+    if(quiz>=0){
+      lead='第 '+(quiz+1)+' 题';msg=locked()?(q().reverse?'转动右图，从不同角度观察立体，再推测它的原图和转轴。':'先在脑海里转一转，选出答案后再播放成形过程。'):'两幅图已揭开。拖动进度条慢慢回看，或点“自己试试”换一条轴。';
+    }else if(!v.sweep){lead='准备出发';msg='先猜猜转一圈会得到什么，再按“播放成形”。'}
+    else if(v.kind==='rect'&&['long','short'].includes(key)){
+      lead='先想一想';msg='同一个长方形，绕'+(v.w===v.h?'左边和底边':'长边和短边')+'转，体积一样吗？记下这组，再换一条轴比较。';
+    }else if(name==='空心圆柱'||name==='圆环体'){
+      lead='找找小孔';msg='点立体右上角的方框沿轴看，找找中间的孔。让红轴靠近图形，孔会怎样变化？';
+    }else if(v.kind==='rect'&&['center','cross'].includes(key)||v.kind==='disk'&&close(v.off,0)){
+      lead='半圈够吗？';msg='比较 180° 和 360° 的体积。转轴两侧的图形各扫过半圈，合起来已经扫满整个立体。';
+    }else if(v.kind==='tri'&&key==='hyp'){
+      lead='观察斜边';msg='直角顶点转出一个圆。这个圆把立体分成了两个共底的圆锥。';
+    }else if(v.kind==='tri'&&(key==='long'||key==='short')){
+      lead='试着换轴';msg='直角边能转出圆锥。换成斜边当转轴，会出现几个尖顶？';
+    }else if(v.kind==='semi'&&key==='diameter'){
+      lead='想一想';msg='半圆面绕直径转一圈，能得到一个球。同半径的整圆面绕直径要转多少度？';
+    }else if(v.kind==='trap'&&key==='long'){
+      lead='找找两个底';msg='上底和下底各自转出了一个圆。改变上底的长度，看看圆台怎样变化。';
+    }else if(!close(geo.volume,geo.fullVolume)){
+      lead='观察切面';msg='橙色是露出的切面，青绿色是扫出的曲面。把进度条拉到 360°，看切面去了哪里。';
+    }
+    if(quiz<0&&pin&&close(geo.volume,pin.volume)&&!rotate){
+      lead='已记下';msg='换一条转轴或改一改图形尺寸，实验记录会对比两次的体积。';
+    }
+    text('sLead',lead);text('sTip',msg);
+  }
+  function dimensions(){
+    if(lastDim===v.kind)return;
+    lastDim=v.kind;
+    let def=circular()?[['r','半径']]:v.kind==='trap'?[['w','下底'],['top','上底'],['h','高']]:[['w',v.kind==='rect'?'宽':'底'],['h','高']];
+    $('dimensions').innerHTML=def.map(([key,title])=>'<label class="dimBox">'+title+'<input type="number" min="1" max="'+(circular()?5:10)+'" value="'+v[key]+'" inputmode="decimal" data-size="'+key+'" aria-label="'+title+'，单位厘米"><small>cm</small></label>').join('');
+  }
+  const fillBar=(id,val)=>{
+    const el=$(id);el.value=val;el.style.setProperty('--fill',100*(+el.value-el.min)/(el.max-el.min)+'%');
+  };
+  function sliders(){
+    const hidden=locked(),reverse=hidden&&q().reverse;
+    $('solidKind').value=v.kind;$('solidKind').disabled=quiz>=0;
+    show('solidShapeWrap',!reverse);show('secretShape',reverse);
+    show('flatMask',reverse);show('spaceMask',hidden&&!reverse);
+    $('flat').style.visibility=reverse?'hidden':'';
+    $('space').style.visibility=hidden&&!reverse?'hidden':'';
+    $('solidLab').classList.toggle('asking',hidden);
+    $('solidLab').classList.toggle('quiz',quiz>=0);
+    show('sControls',quiz<0);show('sQuiz',quiz>=0);show('sRecord',!hidden);
+    show('solidReset',quiz<0);show('solidPlay',!hidden);
+    $('solidPlay').querySelector('span').textContent=rotate&&!rotate.paused?'暂停成形':rotate?'继续成形':'播放成形';
+    $('solidPlay').querySelector('path').setAttribute('d',rotate&&!rotate.paused?'M5 4h4v16H5ZM15 4h4v16h-4Z':preview);
+    press($('fromTop'),v.pitch===90);
+    for(const [id,k] of [['sAxis','axis'],['sWire','wire'],['sGrid','grid'],['sDims','dims']])$(id).checked=v[k];
+    $('less3').disabled=v.zoom<=.6;$('more3').disabled=v.zoom>=2;
+    $('sweep').disabled=$('toStart').disabled=$('spinNum').disabled=hidden;
+    fillBar('sweep',v.sweep);
+    if(document.activeElement!==$('spinNum'))$('spinNum').value=v.sweep;
+    all('[data-sweep]').forEach(b=>{press(b,+b.dataset.sweep===v.sweep);b.disabled=hidden});
+    if(quiz>=0)return;
+    dimensions();
+    for(const el of all('[data-size]'))el.value=v[el.dataset.size];
+    const keys=Object.entries(presets());
+    put('axisChoices',keys.map(([k,a])=>'<button data-preset="'+k+'">'+a[0]+'</button>').join(''));
+    $('axisChoices').classList.toggle('two',keys.length===4);
+    const key=presetKey();all('[data-preset]').forEach(b=>press(b,b.dataset.preset===key));
+    $('offset').min=-maxOff();$('offset').max=maxOff();
+    fillBar('offset',v.off);fillBar('tilt',v.deg);
+    text('offsetVal',close(v.off,0)?'经过基准点':measured(v.off)+' cm');
+    text('tiltVal',close(v.deg,0)?'竖直 · 0°':close(Math.abs(v.deg),90)?'水平 · '+v.deg+'°':measured(v.deg,1)+'°');
+  }
+  function drawFlat(){
+    const w=flat.clientWidth,h=flat.clientHeight;if(!w||!h)return;
+    const compact=w<230||h<280,fs=compact?11:14;
+    const cs=Math.cos(deg(v.deg)),sn=Math.sin(deg(v.deg)),n=P(cs,sn),u=P(-sn,cs);
+    const foot=mul(n,v.off);
+    const [x0,x1,y0,y1]=bounds([...points,foot]);
+    const padx=compact?25:44,pady=compact?(h<215?51:56):78;
+    const k=Math.max(1,Math.min((w-padx*2)/Math.max(3,x1-x0),(h-2*pady)/Math.max(3,y1-y0)));
+    const view={k,x:w/2-k*(x0+x1)/2,y:h/2+k*(y0+y1)/2};
+    if(!gesture||gesture.type==='camera')flatView=view;
+    const {x,y,k:unit}=flatView;
+    const pt=p=>P(x+p.x*unit,y-p.y*unit),o=pt(foot);
+    let html='';
+    if(v.grid){
+      let d='',step=unit<6?unit*2:unit;
+      for(let i=x%step;i<w;i+=step)d+='M'+i+' 0V'+h;
+      for(let i=y%step;i<h;i+=step)d+='M0 '+i+'H'+w;
+      html+=path(d,'#d8e7ed',1);
+    }
+    html+=poly(points.map(pt),'#ffce63','#a8560d',.77,quiz<0?'data-grip="shape"':'',compact?2:2.5);
+    const tag=(p,str,color='#884d13')=>label(P(clamp(p.x,17,w-17),clamp(p.y,compact?36:54,h-(compact?34:52))),str,color,fs);
+    let captions="";
+    if(v.dims){
+      if(circular()){
+        const a=pt(P()),b=pt(P(v.r,0));
+        html+=path('M'+str(a)+'L'+str(b),'#a56319',1.5,'stroke-dasharray="4 3" pointer-events="none"');
+        captions+=tag(plus(mul(plus(a,b),.5),P(1,-fs)),'r = '+v.r);
+      }else{
+        const dx=v.w*unit/2,dy=v.h*unit/2,margin=compact?12:19;
+        const down=close(v.deg,90)&&close(v.off,-v.h/2);
+        const left=close(v.deg,0)&&close(v.off,-v.w/2);
+        captions+=tag(P(x,y+dy+margin+(down?3:0)),v.w+' cm');
+        if(v.off<=0&&v.kind==='rect')captions+=tag(P(x+dx+margin,y),v.h+' cm');
+        else captions+=tag(P(x-dx-margin,y-(left?fs:0)),v.h+' cm');
+        if(v.kind==='trap')captions+=tag(P(x-dx+Math.max(v.top*unit/2,left?(compact?29:34):0),y-dy-margin),v.top+' cm');
+      }
+    }
+    const moved=Math.abs(v.off)>1e-5,base=pt(P());
+    if(moved){
+      html+=path('M'+str(base)+'L'+str(o),'#7a6960',1.4,'stroke-dasharray="4 4" pointer-events="none"');
+      const atFoot=plus(o,mul(plus(mul(P(n.x,-n.y),-Math.sign(v.off)),P(u.x,-u.y)),7));
+      if(Math.abs(v.off)*unit>14)html+=path('M'+str(plus(o,mul(P(u.x,-u.y),7)))+'L'+str(atFoot)+' '+str(minus(o,mul(P(n.x,-n.y),7*Math.sign(v.off)))),'#85564a',1.2,'pointer-events="none"');
+    }
+    html+=circle(base,compact?2.7:3.5,'#946437','#fff',1.2,'pointer-events="none"');
+    // 在图框内求轴线端点，保留手指可抓取的空间。
+    let t0=-1e5,t1=1e5;
+    const dir=P(u.x,-u.y);
+    for(const [c,d,a,b] of [[o.x,dir.x,compact?14:22,w-(compact?15:23)],[o.y,dir.y,compact?43:64,h-(compact?41:60)]]){
+      if(Math.abs(d)<1e-7)continue;
+      const lo=(a-c)/d,hi=(b-c)/d;
+      t0=Math.max(t0,Math.min(lo,hi));t1=Math.min(t1,Math.max(lo,hi));
+    }
+    if(t0>t1){t0=-16;t1=16}
+    const a=plus(o,mul(dir,t0)),b=plus(o,mul(dir,t1));
+    const line='M'+str(a)+'L'+str(b),color='#d83f43';
+    html+=path(line,'#fff',4.5)+path(line,color,compact?2.4:3);
+    html+=captions+circle(a,compact?4:5,color,'white',1.5);
+    if(quiz<0){
+      html+=path(line,'transparent',compact?22:26,'data-grip="move"');
+      const knob=compact?8:10;
+      html+='<g data-grip="tilt">'+circle(b,knob+2,'#fff',color,1.2)+circle(b,knob,color)+
+        '<g transform="translate('+str(b)+') scale('+(compact?.72:.88)+')">'+path('M-5 0a5 5 0 1 1 2 4M-5 -4V0h4','white',1.7)+'</g>'+
+        circle(b,compact?14:16,'transparent')+'</g>';
+    }else html+=circle(b,4,color,'white',1.5);
+    if(!compact&&v.kind!=='trap'){
+      let side=b.x<w/2?1:-1;
+      if(b.y<58&&b.x<120)side=1;
+      html+=tag(plus(b,P(side*36,1)),'转轴',color);
+    }
+    flat.innerHTML=html;
+    text('viewNote',quiz>=0?(locked()&&q().reverse?'待揭晓':axisName()+' · '+q().sweep+'°'):compact?'拖红线移轴 · 拖圆点转轴':'拖动红线平移 · 拖动圆形把手转向');
+  }
+  function renderAll(fast=false){
+    if(!vis)return;
+    build();sliders();readouts();drawFlat();viewer(geo,v,fast);
+  }
+  function later(){
+    if(drawLater)return;
+    drawLater=requestAnimationFrame(()=>{drawLater=0;renderAll(true)});
+  }
+  function stopMotion(){
+    if(rotate)cancelAnimationFrame(rotate.id);
+    rotate=null;
+  }
+  function pause(){
+    if(!rotate)return;
+    rotate.paused=true;cancelAnimationFrame(rotate.id);sliders();
+  }
+  function step(t){
+    if(!rotate||rotate.paused||!vis)return;
+    const a=rotate;
+    a.elapsed+=a.prev==null?0:Math.min(80,t-a.prev);a.prev=t;
+    const f=Math.min(1,a.elapsed/a.duration);
+    v.sweep=Math.round(a.goal*(reduce.matches?Math.floor(f*12)/12:f));
+    if(f>=1){rotate=null;renderAll();return}
+    build();viewer(geo,v,true);readouts();
+    fillBar('sweep',v.sweep);$('spinNum').value=v.sweep;
+    all('[data-sweep]').forEach(b=>press(b,+b.dataset.sweep===v.sweep));
+    a.id=requestAnimationFrame(step);
+  }
+  function animate(){
+    if(locked())return;
+    if(rotate&&!rotate.paused){pause();return}
+    if(!rotate){
+      const goal=quiz>=0?q().sweep:v.sweep||360;
+      rotate={prev:null,goal,elapsed:0,duration:reduce.matches?1500:900+goal*7.5};
+      v.sweep=0;
+    }
+    rotate.paused=false;rotate.prev=null;sliders();rotate.id=requestAnimationFrame(step);
+  }
+  function update(fn,fast=false){
+    stopMotion();fn();if(fast)later();else renderAll();
+  }
+  function setOffset(off){v.off=clamp(Math.round(off*10)/10,-maxOff(),maxOff())}
+  function setTilt(angle){v.deg=clamp(Math.round(angle),-90,90)}
+  function setSweep(angle){v.sweep=clamp(Math.round(angle),0,360)}
+  function screenPoint(node,e){
+    const box=node.getBoundingClientRect();return P(e.clientX-box.left,e.clientY-box.top);
+  }
+  function startPointer(e){
+    if(gesture||!e.isPrimary||e.button!==0)return;
+    const node=e.currentTarget,type=node===canvas?'camera':e.target.closest('[data-grip]')?.dataset.grip;
+    if(!type||type!=='camera'&&quiz>=0)return;
+    if(type!=='camera')stopMotion();
+    const start=screenPoint(node,e),n=P(Math.cos(deg(v.deg)),Math.sin(deg(v.deg)));
+    gesture={id:e.pointerId,node,type,start,n,foot:mul(n,v.off),before:{...v},view:{...flatView}};
+    node.classList.add('active');node.setPointerCapture(e.pointerId);
+  }
+  function movePointer(e){
+    if(!gesture||gesture.id!==e.pointerId)return;
+    const {node,type,start,n,foot,before}=gesture,p=screenPoint(node,e),dx=p.x-start.x,dy=p.y-start.y;
+    if(type==='camera'){
+      v.pitch=clamp(before.pitch+dy*.5,-90,90);v.yaw=before.yaw+dx*.6;
+    }else if(type==='tilt'){
+      const xx=(p.x-flatView.x)/flatView.k-foot.x,yy=(flatView.y-p.y)/flatView.k-foot.y;
+      if(Math.hypot(xx,yy)*flatView.k<9)return;
+      let a=G.deg(Math.atan2(-xx,yy));
+      if(a>90)a-=180;if(a< -90)a+=180;
+      setTilt(a);
+      v.off=foot.x*Math.cos(deg(v.deg))+foot.y*Math.sin(deg(v.deg));
+    }else{
+      if(type==='shape'){
+        flatView.x=gesture.view.x+dx;
+        flatView.y=gesture.view.y+dy;
+      }
+      const off=before.off+(dx*n.x-dy*n.y)/flatView.k*(type==='shape'?-1:1);
+      setOffset(off);
+      const snaps=[0,...points.map(a=>a.x*n.x+a.y*n.y)].sort((a,b)=>Math.abs(a-off)-Math.abs(b-off));
+      if(Math.abs(snaps[0]-off)<Math.min(.23,5/flatView.k))v.off=snaps[0];
+    }
+    later();
+  }
+  function endPointer(e){
+    if(!gesture||e.pointerId!==gesture.id)return;
+    if(e.type==='pointercancel')Object.assign(v,gesture.before);
+    gesture.node.classList.remove('active');gesture=null;
+    if(drawLater){cancelAnimationFrame(drawLater);drawLater=0}
+    renderAll();
+  }
+  for(const node of [canvas,flat]){
+    node.addEventListener('pointerdown',startPointer);
+    node.addEventListener('pointermove',movePointer);
+    for(const ev of ['pointerup','lostpointercapture','pointercancel'])node.addEventListener(ev,endPointer);
+    node.addEventListener('keydown',e=>{
+      const key={ArrowUp:[0,1],ArrowDown:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(!key)return;
+      e.preventDefault();
+      if(node===canvas){
+        v.yaw+=key[0]*10;v.pitch=clamp(v.pitch+key[1]*10,-90,90);renderAll();
+      }else if(quiz<0)update(()=>key[0]?setOffset(v.off+key[0]*.5):setTilt(v.deg+key[1]));
+    });
+  }
+  function chooseShape(){
+    const kind=$('solidKind').value;
+    update(()=>{
+      const {grid,dims,axis,wire}=v;
+      free=v={...fresh(kind),grid,dims,axis,wire};applyPreset();resetCamera();
+    });
+  }
+  $('solidKind').addEventListener('change',chooseShape);
+  click('solidReset',()=>update(()=>{v=free=fresh(v.kind);applyPreset();resetCamera();pin=null}));
+  click('solidPlay',animate);
+  click('axisChoices',e=>{
+    const el=e.target.closest('[data-preset]');if(!el)return;
+    update(()=>{applyPreset(el.dataset.preset);resetCamera()});
+  });
+  click('toStart',()=>update(()=>setSweep(0)));
+  onButtons('[data-sweep]','sweep',value=>update(()=>setSweep(+value)));
+  onButtons('[data-axis-step]','axisStep',value=>update(()=>setOffset(v.off+Number(value))));
+  onButtons('[data-tilt-step]','tiltStep',value=>update(()=>setTilt(v.deg+Number(value))));
+  for(const [id,fn] of [['sweep',setSweep],['offset',setOffset],['tilt',setTilt]]){
+    const el=$(id);
+    el.addEventListener('input',()=>{const num=+el.value;update(()=>fn(num),true)});
+    el.addEventListener('change',()=>{if(drawLater){cancelAnimationFrame(drawLater);drawLater=0}renderAll()});
+  }
+  function onNumeric(el){
+    el.addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
+  }
+  onNumeric($('spinNum'));onNumeric($('dimensions'));
+  $('spinNum').addEventListener('change',e=>{
+    if(Number.isFinite(e.target.valueAsNumber))update(()=>setSweep(e.target.valueAsNumber));e.target.value=v.sweep;
+  });
+  $('dimensions').addEventListener('change',e=>{
+    const key=e.target.dataset.size;if(!key)return;
+    update(()=>{
+      const n=e.target.valueAsNumber,preset=presetKey();
+      const min=v.kind==='trap'&&key==='w'?1.5:1,max=key==='top'?v.w-.5:circular()?5:10;
+      if(Number.isFinite(n)){
+        v[key]=clamp(Math.round(n*10)/10,min,max);
+        if(!close(v[key],n))toast('尺寸已调整为 '+v[key]+' cm');
+        if(v.kind==='trap')v.top=Math.min(v.top,v.w-.5);
+      }
+      if(preset)applyPreset(preset);else setOffset(v.off);
+    });
+  });
+  for(const [id,key] of [['sAxis','axis'],['sWire','wire'],['sDims','dims'],['sGrid','grid']]){
+    $(id).addEventListener('change',e=>{v[key]=e.target.checked;renderAll()});
+  }
+  click('fromTop',()=>{v.pitch=v.pitch===90?24:90;v.zoom=1;renderAll()});
+  click('homeCam',()=>{resetCamera();renderAll()});
+  click('less3',()=>{v.zoom=Math.max(.6,v.zoom/1.2);renderAll()});
+  click('more3',()=>{v.zoom=Math.min(2,v.zoom*1.2);renderAll()});
+  click('fit3',()=>{v.zoom=1;renderAll()});
+  click('savePair',()=>{
+    pin={desc:names[v.kind]+' · '+(circular()?'r='+v.r:v.kind==='trap'?v.top+'/'+v.w+'×'+v.h:v.w+'×'+v.h)+' · '+axisName()+' · '+v.sweep+'°',num:pretty(geo.volume,true),volume:geo.volume};
+    readouts();
+  });
+  click('pairHistory',e=>{if(e.target.id==='clearPair'){pin=null;readouts()}});
+  $('sMascot').appendChild(document.querySelector('#coach .mascot').cloneNode(true));
+  function quizText(){
+    const now=q();
+    put('sNumbers',solidQuests.map((q,i)=>'<button data-q="'+i+'" aria-label="第 '+(i+1)+' 题'+(passed.has(i)?'，已答对':'')+'" aria-pressed="'+(i===quiz)+'" class="'+(passed.has(i)?'passed':'')+'">'+(passed.has(i)?'✓ ':'')+(i+1)+'</button>').join(''));
+    text('sScore','已答对 '+passed.size+' / '+solidQuests.length);
+    text('sQName',(quiz+1)+' · '+now.name);text('sAsk',now.ask);
+    put('sChoices',now.choices.map((choice,i)=>{
+      const style=locked()?'':i===now.answer?'good':guessed===i?'bad':'';
+      const prefix=style==='good'?'✓':style==='bad'?'×':letter(i);
+      return '<button data-answer="'+i+'" class="'+style+'" '+(locked()?'':'disabled')+'><i>'+prefix+'</i>'+choice+'</button>';
+    }).join(''));
+    show('sResult',!locked());show('sGo',!locked());
+    text('sResult',locked()?'':(guessed===now.answer?'答对了！':'再看一看。')+now.why);
+    text('nextSolid',quiz!==solidQuests.length-1?'下一题 →':firstQuiz()<0?'回到实验':'再试错题 →');
+  }
+  function open(index=-1){
+    stopMotion();vis=true;quiz=index;guessed=-1;
+    if(index<0)v=free;
+    else{
+      savedQ=quiz;
+      const now=q();v=fresh(now.kind);applyPreset(now.preset);v.sweep=now.sweep;
+      resetCamera();
+      quizText();
+    }
+    renderAll();
+  }
+  function hide(){
+    stopMotion();vis=false;
+    if(gesture){gesture.node.classList.remove('active');gesture=null}
+    if(drawLater){cancelAnimationFrame(drawLater);drawLater=0}
+  }
+  click('predict',()=>go('quiz3'));
+  click('sNumbers',e=>{
+    const b=e.target.closest('[data-q]');if(b)open(+b.dataset.q);
+  });
+  click('sChoices',e=>{
+    const b=e.target.closest('[data-answer]');if(!b||!locked())return;
+    guessed=+b.dataset.answer;
+    if(guessed===q().answer){
+      passed.add(quiz);try{localStorage.setItem(storage,JSON.stringify([...passed]))}catch{}
+    }
+    quizText();renderAll();
+    if(!reduce.matches&&$('solidLab').getBoundingClientRect().top>=-75)animate();
+  });
+  click('nextSolid',()=>{
+    const i=quiz<solidQuests.length-1?quiz+1:firstQuiz();
+    if(i<0)go('solid');else open(i);
+  });
+  click('trySolid',()=>{stopMotion();free={...v,sweep:q().sweep};go('solid')});
+  function explain(why){
+    pause();
+    const lines=why?[
+      ['转动的是一块面','想象一张硬纸片绕直线转动。纸片上每个点都画出一段圆弧，半径是这个点到轴的垂直距离。纸片扫过的空间组成旋转体。'],
+      ['长方形与圆柱','绕一条边转一圈，轴上的边是高 h，另一条边是底面半径 r。体积为 πr²h，表面积为 2πr² + 2πrh。把轴移到外面，得到空心圆柱。'],
+      ['直角三角形与圆锥','绕一条直角边转一圈，体积为 πr²h ÷ 3。若绕斜边转，能得到两个共底的圆锥。'],
+      ['球与圆环','半圆面绕直径转一周得到球，体积为 4πr³ ÷ 3。整圆面绕外面的轴转一周得到圆环体，圆心到轴的距离决定环的大小。'],
+      ['转一半，体积也一半吗？','轴在图形一侧时，体积随角度成正比。轴穿过图形时，两侧扫过的空间可能重叠，同一部分只计一次。表面积包括露在外面的切面和孔壁。'],
+      ['数值说明','图上长度单位为厘米。体积用 cm³，面积用 cm²。斜轴等一般情形按垂直于轴的截面计算，非标准圆弧用细分弦段近似。≈ 表示近似值。']
+    ]:[
+      ['先预测','选一个平面图形和一条旋转轴，想想转动后会得到什么。点“先猜再转”可以先答题，再验证。'],
+      ['移动或倾斜转轴','拖红线平移，拖红色圆形把手改变倾角。也可以用滑块细调。图中的小点是基准点，位于外框中心，半圆面取圆心。'],
+      ['看成形过程','播放会从 0° 转到所选角度，停在 0° 时会播放一整圈。想看哪一步就拖进度条，也可以暂停。'],
+      ['换个角度观察','在右图上下左右拖动，或用方向键转动视角。点右上角的方框图标沿轴看，点立方体恢复视角。'],
+      ['对比两次实验','点“记下这组”保存当前体积，换一条轴再比较。点尺寸数字可以改长宽，每次可调整到 0.1 cm。'],
+      ['平面旋转','顶部“平面旋转”保留了单次旋转和旋转拼花。闯关中可切换两组题，答对进度保存在本机浏览器。']
+    ];
+    text('sheetTitle',why?'旋转体的秘密':'旋转体怎么玩');
+    put('sheetContent',lines.map(([title,desc])=>'<p><b>'+title+'</b>　'+desc+'</p>').join(''));
+    $('sheet').showModal();$('sheet').scrollTop=0;
+  }
+  click('solidWhy',()=>explain(true));
+  if('ResizeObserver' in window)new ResizeObserver(()=>{if(vis)renderAll()}).observe(canvas);
+  else window.addEventListener('resize',()=>renderAll());
+  return {open,hide,explain,get saved(){return savedQ}};
+})();
+
+let screenMode='';
+function go(mode){
+  if(mode===screenMode)return;
+  screenMode=mode;settle();lab3.hide();
+  const flat=mode==='plane'||mode==='quiz2';
+  show('flatLab',flat);show('solidLab',!flat);
+  if(flat)enter(mode==='plane'?-1:lastQ);
+  else lab3.open(mode==='solid'?-1:lab3.saved);
+  press($('freeBtn'),mode==='plane');press($('solidBtn'),mode==='solid');
+  press($('challengeBtn'),mode.startsWith('quiz'));
+  if(window.scrollY>20)window.scrollTo(0,0);
+}
+click('freeBtn',()=>go('plane'));
+click('solidBtn',()=>go('solid'));
+click('challengeBtn',()=>go($('solidLab').hidden?'quiz2':'quiz3'));
+click('helpBtn',()=>$('solidLab').hidden?sheet(false):lab3.explain(false));
+onButtons('[data-topic]','topic',topic=>go(topic==='flat'?'quiz2':'quiz3'));
+go(location.hash==='#plane'?'plane':'solid');
+
+})();
+</script>
+</body>
+</html>
