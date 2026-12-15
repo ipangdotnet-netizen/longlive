@@ -1,0 +1,2387 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="author" content="石门中学伍岭教练 wuling.name">
+<title>弹跳实验室 · 大珠小珠落玉盘</title>
+<style>
+:root{--ink:#203750;--slate:#52677b;--jade:#087b74;--line:#cfdfdf;--gold:#ffd269;--cream:#fffefa;--radius:21px;font:15px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body,h1,h2,h3,p{margin:0}
+body{min-height:100vh;background-color:#f8f4ea;background-image:linear-gradient(#a4926a16 1px,transparent 1px),linear-gradient(90deg,#a4926a16 1px,transparent 1px);background-size:26px 26px}
+button,input{font:inherit;color:inherit}
+button,label,input{cursor:pointer;touch-action:manipulation}
+button{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;background:none;padding:0;font-weight:620;font-size:14px;white-space:nowrap;transition:background .14s,color .14s,border-color .14s}
+button:not(:disabled):active{transform:translateY(1px)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #209b97;outline-offset:2px}
+.icon{flex:none;width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+.app{width:min(96%,1280px);margin:auto;padding:0 10px max(16px,env(safe-area-inset-bottom))}
+.topbar,.brand,nav,.seg,.between,h2,#coach{display:flex;align-items:center}
+.between,.topbar{justify-content:space-between}
+.topbar{padding:10px 2px;min-height:clamp(78px,10.6vh,102px);gap:12px}
+.brand{gap:11px}
+.logo{width:62px;filter:drop-shadow(0 3px 0 #33244f1a)}
+h1{font-size:clamp(26px,2.45vw,34px);font-weight:850;white-space:nowrap;letter-spacing:.018em}
+.tagline{font-size:16px;font-weight:750;letter-spacing:.14em;padding:2px 4px;transform:rotate(-4deg);position:relative}
+.tagline:before{content:'';z-index:-1;position:absolute;inset:36% 0 1px -3px;background:var(--gold);clip-path:polygon(3% 11%,100% 0,97% 96%,0 85%)}
+nav{gap:19px}
+.seg{background:#ebf3f2;border-radius:12px;padding:4px;gap:2px}
+.seg button{min-height:37px;padding:0 14px;flex:1;border-radius:9px;color:var(--slate)}
+.seg button[aria-pressed=true]{background:var(--jade);color:white;box-shadow:0 2px 3px #39238520}
+.modes{background:#fffef8;border:1.6px solid var(--ink);box-shadow:0 2px 0 #24233e28}
+.modes button{min-height:38px;padding:0 18px}
+.modes button[aria-pressed=true]{background:var(--ink)}
+#helpBtn{min-height:40px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(358px,30vw,400px);gap:20px;align-items:start}
+.card{background:var(--cream);border:1.7px solid var(--ink);border-radius:var(--radius);box-shadow:0 4px 0 #29284a24,0 12px 22px -17px #4f452b45;min-width:0}
+.bench{padding:14px 16px 0;overflow:hidden;position:sticky;top:8px}
+.toolbar{margin-bottom:13px}
+#coach{gap:11px;margin:0 -16px;padding:4px 18px 4px 13px;min-height:65px;line-height:1.6;font-size:14px;border-top:1px solid #ebdfba;background:#fff4d5;color:#604719}
+#coach strong{margin-right:11px;color:#714507;white-space:nowrap}
+footer{font-size:11px;color:#777b85;text-align:center;line-height:16px;margin:12px 0 0}
+
+#toast{position:fixed;bottom:max(25px,env(safe-area-inset-bottom));left:50%;transform:translate(-50%,10px);opacity:0;pointer-events:none;z-index:10;padding:10px 16px;border-radius:10px;background:#272641;color:white;font-size:14px;max-width:92%;width:max-content;transition:opacity .2s,transform .2s}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+dialog{border:2px solid var(--ink);border-radius:20px;padding:20px 22px;width:min(94%,470px);max-height:88svh;color:var(--ink);background:var(--cream)}
+dialog::backdrop{background:#131b3c69}
+#closeSheet{height:34px;width:34px;background:#eff0f7;border-radius:9px}
+#sheetContent{line-height:1.75;font-size:14px}
+#okBtn{width:100%;min-height:40px}
+:root{--coral:#cf542e;--ink:#20394a;--jade:#08786e;--soft:#e2f5ee;--line:#d1e2e0}
+h2{gap:7px;font-size:18px}h2 .icon{color:var(--jade);width:22px}
+h3{font-size:15px;margin:0}
+button{min-width:0}
+.logo{width:65px}
+.tagline{font-size:15px;letter-spacing:.06em;white-space:nowrap}
+.tagline:before{transform:rotate(1deg)}
+.modes button{padding:0 15px}
+nav{gap:17px}
+.tools,.setLabel,.grav label,.control,.musicStats,.opt,#preGuess,#timeNow,#inspect{display:flex;align-items:center}
+.tools{gap:10px}
+.primary{min-height:39px;color:white;border-radius:10px;background:var(--jade);padding:0 17px;box-shadow:0 2px 0 #0a5251;font-size:15px}
+#play{min-width:125px}
+#play .icon{width:17px;fill:currentColor;stroke-width:1.2}
+#rewind,#sound{background:#e5f4f0;min-height:39px;border-radius:10px;color:#11675f;padding:0 13px}
+#sound{width:40px;padding:0}
+#sound[aria-pressed=false]{background:#f1f3f5;color:#68798c}
+.tempo{border:1px solid var(--line);padding:3px;gap:3px;background:#f4f8f7;border-radius:10px}
+.tempo button{min-height:31px;font-size:15px;padding:0 8px;min-width:44px;border-radius:7px}
+.tempo button[aria-pressed=true]{background:var(--ink)}
+#stageBox{position:relative;border-radius:14px;overflow:hidden;isolation:isolate}
+#stageBox:after{content:"";position:absolute;inset:0;border:1px solid #b6d5d3;border-radius:inherit;pointer-events:none}
+#stage{display:block;width:100%;height:clamp(350px,min(100svh - 382px,43vw),552px);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#stage text,#plot text{pointer-events:none;font-variant-numeric:tabular-nums;font-family:inherit}
+#stage [data-bead]{cursor:ns-resize;touch-action:none;outline:none}
+#stage [data-bead] .focusRing{opacity:0}
+#stage [data-bead]:focus-visible .focusRing{opacity:1}
+#stage.dragging,#stage.dragging *{cursor:grabbing}
+#stage.disabled [data-bead]{cursor:default}
+#history{padding:6px 1px 12px}
+.clockrow{min-height:39px;margin:0 0 5px}
+#timeNow{gap:6px;color:#1c4955;font-weight:650}
+#timeNow output{font-size:17px}
+#timeNow span{font-size:13px}
+#timeNow #dragHint{font-size:12px;color:#536b7c;line-height:1.25;font-weight:480;padding-left:12px;margin-left:7px;border-left:1px solid #bdd2d4}
+@media(max-width:570px){#timeNow #dragHint{display:none}}
+#timeNow .icon{font-size:14px;color:#54818a}
+#inspect{gap:10px}
+#inspect button{min-height:32px;color:var(--slate);font-size:13px;gap:4px;border-radius:8px;padding:0 9px;border:1px solid #d7e4e3}
+#inspect .icon{width:16px}
+#graphBox{position:relative;isolation:isolate}
+#plot{width:100%;display:block;height:clamp(78px,11svh,109px);border-radius:10px;background:#f6faf9;box-shadow:inset 0 0 0 1px #d7e5e5}
+#scrub{position:absolute;left:0;top:0;height:100%;width:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:none}
+#graphBox:focus-within{outline:2px solid #36a99e;outline-offset:1px;border-radius:10px}
+.mascot{width:53px;height:53px;flex:none}
+#preGuess{margin:14px 0;min-height:67px;padding:12px 15px;gap:9px;background:#edf7f5;color:#15635b;font-weight:590;border-radius:11px;line-height:1.55}
+#preGuess .icon{width:25px;height:25px}
+.panel{display:grid;gap:15px;min-width:0}
+.inset{padding:15px 18px}
+.textBtn{min-height:26px;font-size:13px;color:var(--jade);gap:4px}
+.textBtn .icon{width:16px}
+.choices{display:grid;gap:6px;margin-top:12px;grid-template-columns:repeat(4,1fr)}
+.choices button,#answers button{border:1px solid var(--line);background:white;min-height:35px;border-radius:9px;font-size:13px;font-weight:560}
+.choices button[aria-pressed=true]{border-color:#21967e;color:#066a60;background:#dff6ef;font-weight:680}
+.big{--tone:#ce522b;--slider:#df6940;--tint:#fff1e7;--lit:#ffa56e;--base:#ce4023}
+.small{--tone:#05756d;--slider:#149d90;--tint:#e1f6ef;--lit:#59dbce;--base:#006961}
+.pearlset{margin:13px 0 0}
+.pearlset+.pearlset,.grav{border-top:1px dashed var(--line);padding-top:10px;margin-top:10px}
+.setLabel{gap:7px;min-height:24px}
+.setLabel h3{color:var(--tone);font-size:15px}
+.setLabel button{gap:3px;color:var(--tone);font-size:12px;border-radius:7px;padding:0 7px;min-height:23px;background:var(--tint);margin-left:auto}
+.setLabel .icon{width:14px}
+.orb{display:inline-block;flex:none;height:18px;width:18px;border-radius:50%;background:radial-gradient(circle at 32% 26%,white 0 7%,var(--lit) 17%,var(--base) 76%,var(--lit) 107%);box-shadow:inset 0 -1.5px 1px #fff5bc85,inset 0 0 0 1px #12352c18}
+.small .orb{width:15px;height:15px;margin:1px 1.5px}
+.control{gap:11px;min-height:33px;font-size:13px}
+.control label{font-weight:560;width:56px;white-space:nowrap}
+.control output{min-width:60px;font-weight:670;color:var(--tone,var(--jade));font-size:14px;text-align:right}
+input[type=range]{appearance:none;-webkit-appearance:none;margin:0;height:30px;min-width:0;flex:1;background:transparent;--bar:linear-gradient(to right,var(--slider,var(--jade)) var(--fill),#e2ebec var(--fill))}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--bar);border-radius:6px}
+input[type=range]::-moz-range-track{height:6px;background:var(--bar);border-radius:6px}
+input[type=range]::-webkit-slider-thumb{width:19px;height:19px;border:4px solid var(--slider,var(--jade));border-radius:50%;background:white;box-shadow:0 1px 3px #17374344;-webkit-appearance:none;margin-top:-6.5px}
+input[type=range]::-moz-range-thumb{width:11px;height:11px;background:white;border:4px solid var(--slider,var(--jade));border-radius:50%}
+.grav{font-size:14px;gap:7px}
+.grav label{gap:4px;font-weight:650}
+.grav label .icon{color:var(--jade);width:17px}
+.dropdown{position:relative}
+select{font:inherit;font-weight:560;color:var(--ink);border:1px solid var(--line);background:#f6faf9;text-align:left;text-align-last:left;min-height:33px;padding:0 31px 0 11px;border-radius:8px;cursor:pointer;appearance:none;-webkit-appearance:none}
+option{text-align:left}
+.dropdown .icon{width:15px;right:10px;top:50%;transform:translateY(-50%);position:absolute;pointer-events:none}
+table{table-layout:fixed;width:100%;border-collapse:collapse;font-size:13px;line-height:1.3;margin-top:10px}
+td,th{padding:5px 2px;text-align:center;font-weight:650}
+td:first-child,th:first-child{text-align:left;padding-left:7px;color:#4a6376;font-weight:530}
+th{background:var(--tint,#f0f6f6);color:var(--tone);font-weight:690}
+th:first-child{border-radius:8px 0 0 8px}th:last-child{border-radius:0 8px 8px 0}
+th .orb,th.small .orb{margin:0 6px 0 0;width:14px;height:14px;vertical-align:-2px}th.small .orb{width:12px;height:12px;vertical-align:-1px}
+td{font-feature-settings:"tnum";white-space:nowrap}
+td small{font-size:11px;font-weight:500}
+tr+tr td{border-top:1px solid #e8eeed}
+#result{min-height:31px;display:flex;align-items:center;justify-content:center;padding:6px 9px;margin-top:5px;background:#eff8f5;color:#126258;border-radius:8px;font-size:12px;line-height:1.5;text-align:center}
+#pieces{grid-template-columns:repeat(3,1fr)}
+.musicLabel{margin:17px 0 10px}
+.musicLabel small{font-size:12px;color:var(--slate)}
+#score{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:14px}
+#score button{padding:6px 0;min-height:49px;flex-direction:column;gap:3px;border-radius:10px;color:var(--c);border:1px solid var(--bd);background:var(--bg)}
+#score b{font-size:16px}
+#score small{font-size:12px;font-weight:530}
+#score button.ring{box-shadow:inset 0 0 0 2px var(--c)}
+.musicTools{border-top:1px dashed var(--line);margin-top:10px;padding-top:10px}
+.opt{gap:6px;font-size:13px;font-weight:550}
+.opt input{width:16px;height:16px;margin:0;accent-color:var(--jade)}
+.musicStats{gap:9px;margin:12px 0}
+.musicStats div{flex:1;padding:12px 5px;text-align:center;border-radius:10px;background:#fff2de;color:#90511a;font-size:13px}
+.musicStats div+div{background:#e6f6ef;color:#06685c}
+.musicStats strong{display:block;font-size:22px;margin-top:4px}
+#notesPlayed{font-size:13px;color:var(--slate);line-height:1.6}
+#progress{font-size:13px;color:var(--jade);font-weight:650}
+#topics{margin-top:12px}
+#topics button{padding:0 6px;font-size:13px;min-height:34px}
+#numbers{margin:9px 0 13px}
+#numbers button.passed{background:#e4f8ed;color:#056957}
+#numbers button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+#qTitle{font-size:17px}
+#question,#feedback{font-size:14px;line-height:1.6;margin:6px 0 11px}
+#answers{display:grid;gap:7px}
+#answers button{justify-content:start;text-align:left;white-space:normal;padding:7px 10px;font-size:14px;min-height:37px;gap:10px}
+#answers i{font-style:normal;font-size:13px;color:var(--slate)}
+#answers button:disabled{opacity:.75}
+#answers .correct{background:#e2f7ee;border-color:#73bea9;color:#076357;opacity:1}
+#answers .wrong{background:#fff2df;border-color:#efbe78;color:#89550c;opacity:1}
+#feedback{font-size:13px;margin-top:11px;background:#f0f7fa;border-radius:10px;padding:9px 11px}
+#next{font-size:14px;min-height:34px}
+#sheetContent p{margin:12px 0}
+#sheetContent b{color:var(--jade)}
+#sheetContent .formula{padding:8px 12px;border-radius:8px;color:#1b655f;background:#e5f6ef}
+@media(hover:hover){
+ button:not(:disabled):not([aria-pressed=true]):not(.primary):hover,select:hover{filter:brightness(.96)}
+ .textBtn:hover{text-decoration:underline}
+ .primary:hover{filter:brightness(1.09)}
+}
+@media(min-width:1130px) and (max-height:815px){
+ .inset{padding:13px 16px}
+ .choices{margin-top:10px}
+ .pearlset{margin-top:10px}
+ .pearlset+.pearlset,.grav{padding-top:8px;margin-top:8px}
+ .control{min-height:31px}
+ td,th{padding:4px 2px}
+}
+@media(max-width:1120px){
+ .app{width:98%}.layout{gap:15px;grid-template-columns:minmax(0,1fr) 347px}
+ .bench{padding:12px 12px 0}#coach{margin:0 -12px;padding:5px 12px;gap:7px;font-size:13px}
+ .panel{gap:13px}.inset{padding:14px}
+ .modes button{padding:0 10px}.tagline{font-size:13px}.brand{gap:6px}
+ .pearlset,.pearlset+.pearlset,.grav{margin-top:8px}
+ .pearlset+.pearlset,.grav{padding-top:8px}
+ td,th{padding:4px 2px}
+ .choices{gap:5px}.choices button{font-size:13px}
+}
+@media(max-width:966px){
+ .tagline{display:none}.tools{gap:7px}
+ .tempo button{min-width:36px;font-size:14px}
+ #play{min-width:113px;padding:0 10px}
+}
+@media(max-width:880px){
+ .layout{display:flex;flex-direction:column;align-items:stretch;gap:13px}
+ .app{max-width:800px}.topbar{min-height:65px}
+ .bench{position:relative;top:auto}
+ .panel{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+ .logo{width:50px}.brand{gap:5px}nav{gap:9px}
+ .modes button{min-height:33px}
+ #stage{height:clamp(305px,49vw,390px)}
+ #plot{height:76px}
+ #coach{min-height:51px}
+ .mascot{width:40px;height:40px}
+ #helpBtn span{display:none}#helpBtn{font-size:16px;min-width:30px}
+}
+@media(max-width:714px){
+ .app{max-width:560px;padding:0 9px 16px;width:100%}
+ .panel{display:flex;flex-direction:column;align-items:stretch}
+ .topbar{padding:9px 0;min-height:62px;flex-wrap:wrap;gap:7px}
+ .brand{gap:4px}h1{font-size:22px}.logo{width:41px}
+ .modes button{font-size:13px;padding:0 8px}
+ .modes .icon{display:none}
+ .card{border-radius:17px}
+ .toolbar{margin-bottom:9px}
+ .bench{padding:10px 10px 0}
+ #stageBox{border-radius:11px}
+ #stage{height:clamp(250px,69vw,346px)}
+ #coach{margin:0 -10px;padding:5px 10px;gap:6px;font-size:13px;line-height:1.5;min-height:50px}
+ #coach strong{margin-right:6px}
+ #history{padding:4px 0 9px}
+ #plot{height:70px}
+ .clockrow{min-height:34px;margin-bottom:3px}
+ #timeNow output{font-size:15px}
+ #inspect{gap:6px}#inspect button{padding:0 7px;font-size:12px;min-height:28px}
+ .tools{gap:6px}
+ #rewind span{display:none}
+ #rewind,#sound{width:34px;padding:0;min-height:35px}
+ .primary{font-size:14px;min-height:35px}
+ #play{min-width:107px}
+ .tempo{padding:2px;gap:1px}
+ .tempo button{min-height:29px;min-width:34px;padding:0 5px}
+ .layout,.panel{gap:11px}
+ .choices button{font-size:13px;min-height:35px}
+ .inset{padding:12px 14px}
+ #preGuess{min-height:39px;margin:8px 0;padding:8px 10px;font-size:13px}
+ .control{min-height:34px}
+ #qTitle{font-size:16px}
+}
+@media(max-width:460px){
+ .topbar{gap:6px;flex-wrap:nowrap}nav{gap:4px}.brand{gap:2px}
+ .logo{width:33px}h1{font-size:18px}
+ .modes{padding:3px;gap:1px}.modes button{font-size:12px;padding:0 5px;min-height:31px}
+ #helpBtn{min-width:26px}
+}
+@media(max-width:370px){
+ .app{padding:0 7px 10px}
+ .brand{gap:1px}h1{font-size:16px}.logo{width:27px}
+ .modes button{font-size:11px;padding:0 3px}
+ #helpBtn{min-width:22px;font-size:15px}
+ .topbar{gap:3px;min-height:54px}
+ .tools{gap:4px}.tempo button{min-width:29px;font-size:13px}
+ #play{min-width:93px;padding:0 7px;font-size:13px;gap:3px}
+ #coach{font-size:12px;gap:4px}
+ .mascot{width:33px}
+ .inset{padding:11px}
+ .choices{gap:4px}.choices button{font-size:12px}
+ #topics button{font-size:12px;padding:0 4px}
+ #timeNow{gap:3px}
+ #inspect .icon{display:none}
+}
+@media(orientation:landscape) and (max-height:530px) and (min-width:701px){
+ .app{width:100%;max-width:100%}.layout{display:grid;grid-template-columns:minmax(0,1fr) 299px;gap:10px;align-items:start}
+ .panel{display:flex;flex-direction:column;align-items:stretch}
+ .bench{position:sticky;top:2px;padding:8px 10px 0}
+ .topbar{min-height:48px;padding:4px 0}.logo{width:40px}h1{font-size:21px}
+ #stage{height:clamp(188px,100svh - 192px,335px)}
+ #plot{height:55px}#history{padding:1px 0 5px}
+ #coach{margin:0 -10px;min-height:40px;font-size:12px;padding:3px 9px}
+ .toolbar{margin-bottom:5px}
+ #rewind span{display:none}
+ #rewind,#sound{width:34px;padding:0;min-height:34px}
+ .primary{min-height:35px}.tempo button{min-height:27px;min-width:30px}
+ .clockrow{min-height:31px;margin-bottom:2px}
+ .mascot{height:32px;width:32px}
+ .inset{padding:10px}.choices button,#topics button{font-size:12px;padding:0 3px}
+ .control{min-height:28px}.pearlset+.pearlset,.grav{margin-top:5px;padding-top:6px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#labTabs{display:flex;align-items:center;margin:-6px 0 12px;border-bottom:1px solid var(--line);gap:12px}
+#labTabs button{min-height:40px;color:var(--slate);padding:0 15px 4px;margin-bottom:-1px;border-bottom:3px solid transparent}
+#labTabs button[aria-pressed=true]{color:var(--jade);border-color:var(--jade)}
+.labActive #stage{touch-action:none;cursor:crosshair;height:clamp(344px,min(100svh - 323px,47vw),566px)}
+.labActive #stage :is(#ruler,#guides,#effects,#carry,#beads){display:none}
+#stage :is([data-jar],[data-ball],[data-aim]){cursor:grab}
+#labStrip{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:7px 3px}
+#labMessage{font-size:14px;font-weight:570;color:#265760;line-height:1.55}
+#labReplay{flex:none}
+.arrangements{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:13px 0 17px}
+.arrangements button{border:1px solid var(--line);border-radius:10px;flex-direction:column;padding:8px 2px;font-size:13px;font-weight:600;gap:4px}
+.arrangements button[aria-pressed=true]{background:#e5f9f0;border-color:#48ad99;color:#046a5f}
+.arrangements svg{width:93%;max-width:66px;fill:#f2835c;stroke:#b24b28;stroke-width:.9}
+.arrangements circle:nth-child(2n){fill:#54d4b7;stroke:#0c7c74}
+.arrangements circle:nth-child(3){fill:#ffce64;stroke:#bb7e18}
+.arrangements circle:nth-child(4){fill:#8ba7f9;stroke:#566eb7}
+.arrangements circle:nth-child(5){fill:#e687b4;stroke:#b85388}
+.subHead small,#labFacts{font-size:12px;color:var(--slate)}
+#ballSize,#mustHit{margin:9px 0 11px}
+#ballSize button,#mustHit button{min-height:31px;font-size:13px;padding:0 5px}
+#tossPanel .subHead{margin-top:14px}
+#tossPanel output{min-width:68px;font-size:13px}
+#tossPanel .control{min-height:42px}
+.checkRow{border-top:1px dashed var(--line);padding:14px 0 2px;margin-top:13px}
+#labStats strong{font-size:19px}
+#labStats div:nth-child(3){color:#435799;background:#edf3ff}
+#labFacts{font-size:13px;line-height:1.6}
+#trackNav{display:grid;grid-template-columns:35px minmax(0,1fr) 35px;gap:7px;margin:13px 0 4px}
+#trackNav button{border:1px solid var(--line);color:var(--jade);background:#f4f9f7;border-radius:9px}
+#trackNav .icon{width:17px}
+#trackSelect{min-height:36px;font-size:15px;width:100%}
+.trackInfo{font-size:12px;color:var(--slate)}
+#restoreSong{font-size:12px}
+.musicLabel{margin:10px 0 7px}
+#segments{display:flex;gap:6px}
+#segments button{width:30px;min-height:28px;border-radius:7px;background:#edf4f4;color:#486367}
+#segments button[aria-pressed=true]{background:var(--jade);color:white}
+#playOrder{font-size:13px}
+.soundRow{margin-top:6px;gap:14px}
+.soundRow h3{font-size:14px}
+#instruments{flex:1;padding:3px}
+#instruments button{min-height:28px;font-size:13px;padding:0 7px}
+#composer .control output{min-width:62px}
+#composer .control{gap:9px}
+@media(min-width:881px) and (max-height:815px){
+ .bench:not(.labActive):has(#settings) #stage{height:clamp(315px,min(100svh - 428px,43vw),520px)}
+ #score{margin-bottom:8px}
+}
+@media(max-width:970px){#labTabs{gap:5px}#labTabs button{padding:0 9px 4px}}
+@media(max-width:880px){.labActive #stage{height:clamp(298px,56vw,426px)}}
+@media(max-width:714px){
+ #labTabs{margin:-4px 0 9px}
+ #labTabs button{font-size:13px;min-height:35px;flex:1;gap:4px;padding:0 0 4px}
+ .labActive #stage{height:clamp(242px,73vw,340px)}
+ #labMessage{font-size:12px}
+ #labStrip{padding:6px 0;min-height:41px}
+ #labReplay{font-size:12px}
+ #tossPanel .control{min-height:36px}
+}
+@media(max-width:370px){
+ #labTabs button{font-size:12px}#labTabs button .icon{width:15px}
+ .arrangements button,.opt{font-size:12px}.subHead small{font-size:11px}
+ .arrangements{gap:4px}
+}
+@media(orientation:landscape) and (max-height:530px) and (min-width:701px){
+ #labTabs{margin:0 0 5px}#labTabs button{min-height:29px;font-size:13px}
+ .labActive #stage{height:clamp(166px,100svh - 224px,291px)}
+ .bench:not(.labActive):has(#settings) #stage{height:clamp(150px,100svh - 235px,270px)}
+ #labStrip{min-height:32px;padding:3px 0}#labMessage,.arrangements button,.opt{font-size:12px}
+ .arrangements{gap:4px}
+ #tossPanel .control{min-height:29px}
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <div class="brand">
+    <svg class="logo" aria-hidden="true" viewBox="0 0 70 64" stroke="#203750" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="rotate(-8 33 31)">
+        <path d="M7 42Q8 58 34 58T63 42" fill="#56c9b0"/>
+        <ellipse cx="35" cy="42" rx="28" ry="6" fill="#aff3d8"/>
+        <path d="M16 50q19 8 37-1" fill="none" stroke="#ffdf85"/>
+        <circle cx="26" cy="25" r="16" fill="#ff9971"/><circle cx="51" cy="33" r="9" fill="#ffd968"/>
+        <path d="M17 20q2-4 6-5m24 15 2-2" stroke="#fff9e6" fill="none" stroke-width="3.8"/>
+        <path d="M21 25v2m11-2v2m-9 5q4 4 7 0M45 12l10-3v10" fill="none"/>
+        <ellipse cx="52" cy="20" rx="3" ry="2" fill="#203750"/>
+      </g>
+      <path d="M6 24V14m-4 5h8m48 0h8m-4-4v8" stroke="#c58521"/>
+    </svg>
+    <h1>弹跳实验室</h1><span class="tagline">大珠小珠落玉盘</span>
+  </div>
+  <nav><div class="seg modes" role="group" aria-label="玩法">
+    <button data-mode="free" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M9 3h6M10 3v7L4 20q-.3 1 1 1h14q1.3 0 1-1l-6-10V3M8 14q2-1 4 0t4 0"/></svg> <span>自由实验</span></button>
+    <button data-mode="music" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M9 17V5l12-2v12M9 17a3.4 3 0 1 1-6.8 0 3.4 3 0 1 1 6.8 0M21 15a3.4 3 0 1 1-6.8 0 3.4 3 0 1 1 6.8 0M9 9l12-2"/></svg> <span>玉盘乐坊</span></button>
+    <button data-mode="quiz" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 21V3q4-2 7 0t7 0v11q-4 2-7 0t-7 0"/></svg> <span>闯关挑战</span></button>
+  </div>
+  <button id="helpBtn" aria-label="怎么玩"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 2.8q-1 .2-1 2.2M12 17h.01"/></svg> <span>怎么玩</span></button></nav>
+</header>
+<main class="layout">
+ <section class="card bench">
+  <div id="labTabs" role="group" aria-label="自由实验玩法">
+    <button data-lab="rain" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M3 16q9 10 18 0M3 16q9 3 18 0M11 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0M19 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0"/></svg> 随手撒珠</button>
+    <button data-lab="toss"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M8 8h11v2l-2 1c0 2 4 3 3 7q0 3-3 3h-7q-3 0-3-3c-1-4 3-5 3-7l-2-1ZM3 12V9q1-8 8-6l3 1m-4 2 4-2-1-3"/></svg> 弹跳投壶</button>
+    <button data-lab="duet"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M3 20h18M7 12v4m10-2v2m-6-9a4 4 0 1 1-8 0 4 4 0 1 1 8 0m9 2a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg> 双珠对比</button>
+  </div>
+  <div class="toolbar between">
+    <div class="tools">
+      <button class="primary" id="play"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 4Q5 2 7 3L21 11Q22 12 21 13L7 21Q5 22 5 20Z"/></svg> <span>同时松手</span></button>
+      <button id="rewind" title="回到起点" aria-label="回到起点"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg> <span>回到起点</span></button>
+    </div>
+    <div class="tools">
+      <div class="seg tempo" role="group" aria-label="播放速度">
+        <button data-rate=".25">¼×</button><button data-rate=".5">½×</button><button data-rate="1" aria-pressed="true">1×</button>
+      </div>
+      <button id="sound" aria-label="碰盘声" aria-pressed="true" title="开启或关闭碰盘声"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M3 9h4l5-4v14l-5-4H3ZM16 9q3 3 0 6m3-9q6 6 0 12"/></svg></button>
+    </div>
+  </div>
+  <div id="stageBox">
+    <svg id="stage" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="玉盘与珠子，拖动珠子上下调节高度">
+<defs>
+  <linearGradient id="heaven" x2="0" y2="1">
+    <stop stop-color="#e2f4f4"/><stop offset=".5" stop-color="#fffdf2"/><stop offset=".82" stop-color="#fff4dc"/><stop offset="1" stop-color="#e8f6f3"/>
+  </linearGradient>
+  <linearGradient id="farHill" x2="0" y2="1">
+    <stop stop-color="#9ac8c5"/><stop offset="1" stop-color="#e0f0e7"/>
+  </linearGradient>
+  <linearGradient id="nearHill" x2="0" y2="1">
+    <stop stop-color="#77b2ae"/><stop offset="1" stop-color="#c3ded4"/>
+  </linearGradient>
+  <linearGradient id="morning" x2="0" y2="1">
+    <stop stop-color="#ffd089"/><stop offset=".9" stop-color="#ffeacc"/>
+  </linearGradient>
+  <linearGradient id="water" x2="0" y2="1">
+    <stop stop-color="#b9d9d2"/><stop offset=".48" stop-color="#dcf0eb"/><stop offset="1" stop-color="#eaf5ef"/>
+  </linearGradient>
+  <radialGradient id="groundShadow">
+    <stop stop-color="#175854" stop-opacity=".45"/><stop offset=".7" stop-color="#407c71" stop-opacity=".18"/><stop offset="1" stop-color="#47776b" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="jadeEdge" x2="1" y2=".1">
+    <stop stop-color="#4eada0"/><stop offset=".08" stop-color="#179d8d"/><stop offset=".23" stop-color="#5ac4ae"/>
+    <stop offset=".37" stop-color="#94e6c4"/><stop offset=".63" stop-color="#3cb09b"/><stop offset=".9" stop-color="#127769"/><stop offset="1" stop-color="#75cbb7"/>
+  </linearGradient>
+  <linearGradient id="jadeShade" x1="0" x2="0" y1="0" y2="1">
+    <stop stop-color="#194c48" stop-opacity="0"/><stop offset=".48" stop-color="#176c65" stop-opacity=".05"/><stop offset="1" stop-color="#094f50" stop-opacity=".72"/>
+  </linearGradient>
+  <linearGradient id="jadeFace" x1="0" x2=".08" y1="0" y2="1">
+    <stop stop-color="#41ae9f"/><stop offset=".16" stop-color="#7dd1ba"/><stop offset=".5" stop-color="#bbf0d6"/><stop offset=".8" stop-color="#a2e4cc"/><stop offset="1" stop-color="#e2ffdc"/>
+  </linearGradient>
+  <linearGradient id="jadeLip">
+    <stop stop-color="#e9ffdc"/><stop offset=".2" stop-color="#91dfc4"/><stop offset=".44" stop-color="#fdffed"/><stop offset=".8" stop-color="#71d8bf"/><stop offset=".96" stop-color="#b8f9d8"/>
+  </linearGradient>
+  <linearGradient id="goldLine">
+    <stop stop-color="#a97730"/><stop offset=".2" stop-color="#f5d174"/><stop offset=".36" stop-color="#fff1b5"/><stop offset=".7" stop-color="#e4b555"/><stop offset=".92" stop-color="#ffeb9c"/><stop offset="1" stop-color="#be9143"/>
+  </linearGradient>
+  <radialGradient id="shine" cx=".32" cy=".2" r=".8">
+    <stop stop-color="#fff" stop-opacity=".6"/><stop offset=".43" stop-color="#fff" stop-opacity="0"/><stop offset=".84" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fffbde" stop-opacity=".52"/>
+  </radialGradient>
+  <g id="dish">
+    <ellipse cy="84" rx="359" ry="28" fill="url(#groundShadow)"/>
+    <path d="M-191 67L-181 84Q-172 96 0 96T181 84L191 67Z" fill="url(#jadeEdge)" stroke="#29786e" stroke-width="2"/>
+    <path d="M-183 81C-157 94 155 94 183 81" fill="none" stroke="#14594e" stroke-width="3"/>
+    <path id="bowlSide" d="M-396 0C-364 58-234 83 0 83S364 58 396 0Z" fill="url(#jadeEdge)" stroke="#22695f" stroke-width="2.5"/>
+    <path d="M-396 0C-364 58-234 83 0 83S364 58 396 0Z" fill="url(#jadeShade)"/>
+    <path d="M-383 13C-342 62 344 62 383 13" stroke="#155f5b" fill="none" stroke-width="6" opacity=".72"/>
+    <path d="M-375 22C-306 68 306 68 375 22" stroke="url(#goldLine)" fill="none" stroke-width="3"/>
+    <path d="M-325 43C-200 87 229 83 325 43" fill="none" stroke="#99efd3" stroke-width="2" opacity=".6"/>
+    <path d="M-305 42Q-211 60-84 67Q-214 66-305 42Z" fill="#efffcb" opacity=".45"/>
+    <g fill="none" stroke="#f8df90" stroke-width="1.6" opacity=".85">
+      <path d="M-107 62Q-64 61-48 63t-3 5h-21m34-4q13 0 22 4M107 62Q64 61 48 63t3 5h21m-34-4q-13 0-22 4"/>
+      <path d="M0 55q5 5 5 8q6-4 11-3q-3 7-16 11q-13-4-16-11q5-1 11 3q0-3 5-8Z"/>
+    </g>
+    <ellipse rx="397" ry="39" fill="url(#jadeLip)" stroke="#337669" stroke-width="2.4"/>
+    <ellipse rx="393" ry="37" fill="none" stroke="url(#goldLine)" stroke-width="2.8"/>
+    <ellipse rx="370" ry="30" fill="url(#jadeFace)" stroke="#429688" stroke-width="1.5"/>
+    <ellipse cy="6" rx="318" ry="17" fill="none" stroke="#98d7bb" stroke-width="2"/>
+    <ellipse cy="7" rx="312" ry="15" fill="none" stroke="#f4ffe5" stroke-width="2" opacity=".7"/>
+    <path d="M-366 5Q-339 23-191 27M-154 29L-70 31M165-32Q319-27 368-14" stroke="#ffffec" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M-342-17Q-302-25-225-26L-240-22Q-304-21-342-17Z" fill="white"/>
+  </g>
+  <g id="gloss">
+    <circle r="98" fill="url(#shine)"/>
+    <ellipse cx="-38" cy="-50" rx="30" ry="16.5" transform="rotate(-33 -38 -50)" fill="#fff" opacity=".94"/>
+    <circle cx="4" cy="-69" r="6.7" fill="#fff" opacity=".88"/>
+    <path d="M-68 39C-43 75 7 82 51 54C14 92-48 83-68 39Z" fill="#fff2c3" opacity=".63"/>
+    <path d="M49-67Q84-48 86-10" stroke="#fffae9" stroke-width="4.5" opacity=".68" stroke-linecap="round" fill="none"/>
+  </g>
+  <g id="cloud" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M0 26h20a10 10 0 0 1 14-13a17 17 0 0 1 32-5a12 12 0 0 1 16 13h30m-72 5h20q9 0 7-7q-2-6-9-2M24 34h105m-31-8h-9"/>
+  </g>
+  <g id="birds" fill="none" stroke="#487777" stroke-width="2.1" stroke-linecap="round">
+    <path d="M0 10q11 1 15 7q3-10 16-11M39 2q8 0 11 4q3-5 10-6M51 27q6-1 10 4q4-8 13-8"/>
+  </g>
+  <g id="paints"></g>
+</defs>
+<svg width="100%" height="100%" viewBox="0 0 900 480" preserveAspectRatio="none" pointer-events="none">
+  <path fill="url(#heaven)" d="M0 0H900V480H0Z"/>
+  <g opacity=".86" stroke="#fff" stroke-width="2.5"><use href="#cloud" x="63" y="49"/><use href="#cloud" transform="translate(750 53) scale(.84)"/><use href="#cloud" transform="translate(427 145) scale(.66)"/></g>
+  <g stroke="#dae5cd" stroke-width="1.6" opacity=".95"><use href="#cloud" x="127" y="190"/><use href="#cloud" transform="translate(497 48) scale(.66)"/></g>
+  <ellipse id="sun" cx="807" cy="249" rx="47" ry="47" fill="url(#morning)"/>
+  <path d="M0 311Q49 279 65 287T143 304T213 310T272 341L395 363L465 357L517 344L529 338L540 341L582 325L611 329L640 315L662 316Q714 272 728 277T750 276Q761 269 776 282T819 291L864 257L900 245V433H0Z" fill="url(#farHill)" opacity=".53"/>
+  <path d="M0 251Q22 231 46 265T106 302Q120 293 136 309Q156 300 175 323L197 320L253 352L304 365L343 374L441 380L610 368L655 342L681 342Q718 304 740 326L779 309L795 311Q854 274 900 292L900 422H0Z" fill="url(#farHill)" opacity=".83"/>
+  <path d="M0 296Q23 290 66 330L88 329Q116 335 128 351T164 362T215 380L282 396L555 395Q735 374 779 349Q812 327 832 333L900 301V414H0Z" fill="url(#nearHill)" opacity=".68"/>
+  <use href="#birds" transform="translate(707 202) scale(.65)" opacity=".68"/>
+  <path d="M0 355Q42 346 83 377Q142 384 247 399H728Q778 381 811 378T900 340V420H0Z" fill="#8ebfb2" opacity=".7"/>
+  <rect x="0" y="399" width="900" height="85" fill="url(#water)"/>
+  <path d="M0 412h131m622 5h134M43 453h174m584-7h112M18 424h158m578 9h102M0 400h900" stroke="white" opacity=".6" stroke-width="2"/>
+  <path d="M52 439h40m-85 0h30m807-11h56M193 463h80m-166-7h28m563 9h55m-32-8h106" stroke="#afd6c9" stroke-width="2.5" stroke-linecap="round" opacity=".74"/>
+</svg>
+<g id="ruler"></g>
+<use id="plate" href="#dish" pointer-events="none"/>
+<g id="guides" pointer-events="none"></g>
+<g id="effects" pointer-events="none"></g>
+<g id="carry" pointer-events="none"></g>
+<g id="beads"></g>
+<g id="labStage"></g>
+</svg>
+
+  </div>
+  <div id="labStrip" hidden><span id="labMessage" role="status"></span><button id="labReplay" class="textBtn"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg> 重来</button></div>
+  <div id="history">
+   <div class="between clockrow">
+    <div id="timeNow"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M12 5a8 8 0 1 1 0 16 8 8 0 1 1 0-16M12 9v4l3 2M9 2h6m-3 0v3m6 2 2-2"/></svg> <output id="time">0.000</output><span>秒</span><span id="dragHint">拖动曲线回看</span></div>
+    <div id="inspect">
+      <button id="firstPeak" title="到达首次回弹最高点"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M3 20Q12-11 21 20M8 7a4 4 0 1 1 8 0 4 4 0 1 1-8 0"/></svg> <span>看弹高</span></button>
+      <button id="nextHit" title="跳到下一次碰盘"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 5l10 7-10 7ZM19 5v14"/></svg> <span>下一响</span></button>
+    </div>
+   </div>
+   <div id="graphBox" title="可拖动时间轴回看，也可以使用方向键">
+     <svg id="plot" aria-hidden="true"><g id="chartGrid"></g><g id="curveFaint"></g><defs><clipPath id="past"><rect id="progressRect" x="0" y="0"/></clipPath></defs><g id="curvePast" clip-path="url(#past)"></g><g id="cursor"></g></svg>
+     <input type="range" id="scrub" min="0" max="100000" step="1" value="0" aria-label="拖动时间轴查看每一刻">
+   </div>
+  </div>
+  <div id="preGuess" hidden><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M9 17c0-4-4-3.8-4-9a7 7 0 1 1 14 0c0 5.2-4 5-4 9ZM10 21h4M12 17v-5l-2-2m2 2 2-2"/></svg> <span>先选一个答案，再看慢放验证。</span></div>
+  <div id="coach">
+    <svg class="mascot" aria-hidden="true" viewBox="0 0 60 60" stroke="#233a51" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M9 36Q3 26 2 32t9 12m35-8q8-11 10-6t-9 14" fill="#79dcca"/>
+      <circle cx="29" cy="29" r="19" fill="#ffce6b"/>
+      <path d="M16 25q4-9 11-10" stroke-width="4.5" stroke="#fff6d8" fill="none"/>
+      <path d="M23 27v2m12-2v2m-9 4q3 5 7 0" fill="none" stroke-width="2.7"/>
+      <path d="M19 34h2m16-1h2" stroke="#f38259" stroke-width="3.6"/>
+      <path d="M7 41Q28 48 51 41L47 48Q28 58 11 48Z" fill="#7ad4b9"/>
+      <path d="M45 6v10m-5-5h10M9 9v6m-3-3h6" stroke="#cd8d21"/>
+    </svg>
+    <div><strong id="lead">先猜一猜</strong><span id="tip"></span></div>
+  </div>
+ </section>
+ <aside class="panel">
+  <section id="rainPanel" class="card inset" hidden>
+    <div class="between"><h2><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M3 16q9 10 18 0M3 16q9 3 18 0M11 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0M19 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0"/></svg> 随手撒珠</h2><button id="sprinkle" class="textBtn"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 12h14M12 5v14"/></svg> 再撒一把</button></div>
+    <div class="arrangements">
+      <button data-rain="arch"><svg viewBox="0 0 64 30" aria-hidden="true"><circle cx="7" cy="22" r="5"/><circle cx="19" cy="12" r="6"/><circle cx="32" cy="7" r="5"/><circle cx="45" cy="12" r="6"/><circle cx="57" cy="22" r="5"/></svg>彩虹桥</button>
+      <button data-rain="storm"><svg viewBox="0 0 64 30" aria-hidden="true"><circle cx="9" cy="18" r="5"/><circle cx="21" cy="8" r="5"/><circle cx="35" cy="20" r="6"/><circle cx="52" cy="7" r="4"/><circle cx="55" cy="23" r="5"/></svg>珠子雨</button>
+      <button data-rain="meet"><svg viewBox="0 0 64 30" aria-hidden="true"><circle cx="11" cy="15" r="9"/><circle cx="55" cy="15" r="6"/><path d="M23 15h7l-3-3m3 3-3 3M45 15h-8l3-3m-3 3 3 3" fill="none" stroke="#557177" stroke-width="1.8" stroke-linecap="round"/></svg>迎面相碰</button>
+      <button data-rain="stack"><svg viewBox="0 0 64 30" aria-hidden="true"><circle cx="32" cy="21" r="8"/><circle cx="32" cy="6" r="5"/><path d="M14 5v19m-3-4 3 4 3-4M50 24V5m-3 4 3-4 3 4" fill="none" stroke="#557177" stroke-width="1.8" stroke-linecap="round"/></svg>大小叠珠</button>
+    </div>
+    <div class="between subHead"><h3>加一颗珠子</h3><small>在画面中点按或拖出方向</small></div>
+    <div class="seg" id="ballSize"><button data-size="6">小珠</button><button data-size="10">中珠</button><button data-size="14">大珠</button><button data-size="0" aria-pressed="true">随机</button></div>
+    <div class="control"><label for="rElastic">回弹比</label><input type="range" id="rElastic" min="0" max="90" step="5" value="70"><output id="rValue"></output></div>
+    <div class="between grav"><label for="rGravity"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M12 3v14m-5-5 5 5 5-5M4 21h16"/></svg> 重力</label><div class="dropdown"><select id="rGravity"><option value="980">地球 · 9.8 m/s²</option><option value="162">月球 · 1.62 m/s²</option><option value="2450">强重力 · 24.5 m/s²</option></select><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 9l7 7 7-7"/></svg></div></div>
+    <div class="between checkRow"><label class="opt"><input type="checkbox" id="collide" checked>珠子相互碰撞</label><label class="opt"><input type="checkbox" id="rainTrail" checked>运动轨迹</label></div>
+  </section>
+  <section id="tossPanel" class="card inset" hidden>
+    <div class="between"><h2><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M8 8h11v2l-2 1c0 2 4 3 3 7q0 3-3 3h-7q-3 0-3-3c-1-4 3-5 3-7l-2-1ZM3 12V9q1-8 8-6l3 1m-4 2 4-2-1-3"/></svg> 弹跳投壶</h2><button id="newTarget" class="textBtn"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM8 8h.1M12 12h.1M16 16h.1M8 16h.1M16 8h.1"/></svg> 换个位置</button></div>
+    <div class="between subHead"><h3>入壶前先弹几次？</h3></div>
+    <div class="seg" id="mustHit"><button data-taps="0">直接入壶</button><button data-taps="1">弹一次</button><button data-taps="2">弹两次</button></div>
+    <div class="control"><label for="jarX">壶口距离</label><input type="range" id="jarX" min="100" max="320" step="5"><output id="jarXVal"></output></div>
+    <div class="control"><label for="throwV">起始速度</label><input type="range" id="throwV" min="60" max="560" step="5"><output id="throwVVal"></output></div>
+    <div class="control"><label for="throwA">出手角度</label><input type="range" id="throwA" min="0" max="70" step="1"><output id="throwAVal"></output></div>
+    <div class="control"><label for="throwR">回弹比</label><input type="range" id="throwR" min="20" max="90" step="5"><output id="throwRVal"></output></div>
+    <div class="between checkRow"><label class="opt"><input type="checkbox" id="forecast">预测整条轨迹</label><label class="opt"><input type="checkbox" id="keepShot" checked>上次轨迹</label></div>
+  </section>
+
+  <section id="settings" class="card inset">
+    <div class="between"><h2><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M3 6h4m4 0h10M3 18h8m4 0h6M3 12h12m4 0h2M7 4h4v4H7ZM15 10h4v4h-4ZM11 16h4v4h-4Z"/></svg> 对比实验</h2><button id="defaults" class="textBtn"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg> 恢复默认</button></div>
+    <div id="presets" class="choices">
+      <button data-preset="0">同高下落</button><button data-preset="1">高低不同</button>
+      <button data-preset="2">相同弹高</button><button data-preset="3">错拍同响</button>
+    </div>
+    <div id="sizes">
+      <div class="pearlset big">
+        <div class="setLabel"><i class="orb"></i><h3>大珠</h3><button data-listen="0" aria-label="试听大珠"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M3 9h4l5-4v14l-5-4H3ZM16 9q3 3 0 6m3-9q6 6 0 12"/></svg> 低音</button></div>
+        <div class="control"><label for="h0">起始高度</label><input type="range" min="10" max="200" step="5" id="h0" data-control="h0"><output id="oh0" for="h0"></output></div>
+        <div class="control"><label for="r0">回弹比</label><input type="range" min="0" max="90" step="5" id="r0" data-control="r0"><output id="or0" for="r0"></output></div>
+      </div>
+      <div class="pearlset small">
+        <div class="setLabel"><i class="orb"></i><h3>小珠</h3><button data-listen="1" aria-label="试听小珠"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M3 9h4l5-4v14l-5-4H3ZM16 9q3 3 0 6m3-9q6 6 0 12"/></svg> 高音</button></div>
+        <div class="control"><label for="h1">起始高度</label><input type="range" min="10" max="200" step="5" id="h1" data-control="h1"><output id="oh1" for="h1"></output></div>
+        <div class="control"><label for="r1">回弹比</label><input type="range" min="0" max="90" step="5" id="r1" data-control="r1"><output id="or1" for="r1"></output></div>
+      </div>
+    </div>
+    <div class="between grav"><label for="gravity"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M12 3v14m-5-5 5 5 5-5M4 21h16"/></svg> 重力</label><div class="dropdown"><select id="gravity" aria-label="选择重力加速度"><option value="980">地球 · 9.8 m/s²</option><option value="162">月球 · 1.62 m/s²</option><option value="2450">强重力 · 24.5 m/s²</option></select><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 9l7 7 7-7"/></svg></div></div>
+  </section>
+  <section class="card inset" id="composer" hidden>
+    <div class="between"><h2><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M9 17V5l12-2v12M9 17a3.4 3 0 1 1-6.8 0 3.4 3 0 1 1 6.8 0M21 15a3.4 3 0 1 1-6.8 0 3.4 3 0 1 1 6.8 0M9 9l12-2"/></svg> 玉盘乐坊</h2><button id="randomize" class="textBtn"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM8 8h.1M12 12h.1M16 16h.1M8 16h.1M16 8h.1"/></svg> 即兴一曲</button></div>
+    <div id="trackNav">
+      <button id="trackPrev" title="上一曲" aria-label="上一曲"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M19 5 9 12l10 7ZM5 5v14"/></svg></button>
+      <div class="dropdown"><select id="trackSelect" aria-label="曲目"></select><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 9l7 7 7-7"/></svg></div>
+      <button id="trackNext" title="下一曲" aria-label="下一曲"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 5l10 7-10 7ZM19 5v14"/></svg></button>
+    </div>
+    <div class="between trackInfo"><span id="songStatus"></span><button id="restoreSong" class="textBtn"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg> 还原曲谱</button></div>
+    <div class="between soundRow"><h3>音色</h3><div class="seg" id="instruments" role="group" aria-label="合成音色"><button data-voice="0" aria-pressed="true">玉盘</button><button data-voice="1">竹琴</button><button data-voice="2">编钟</button></div></div>
+    <div class="musicLabel between"><h3 id="phraseTitle">八颗珠子的音高</h3><div id="segments" aria-label="选择乐句"></div></div>
+    <div id="score" aria-label="八颗珠子的音高"></div>
+    <div class="control"><label for="gap" id="gapLabel">松手间隔</label><input type="range" id="gap" min="0" max="500" step="25"><output id="ogap"></output></div>
+    <div class="control"><label for="echo">回弹比</label><input type="range" id="echo" min="0" max="50" step="5"><output id="oecho"></output></div>
+    <div class="between musicTools">
+      <div class="dropdown"><select id="playOrder" aria-label="演奏顺序"><option value="once">只听一遍</option><option value="loop">单曲循环</option><option value="all">顺序连播</option><option value="shuffle">随机连播</option></select><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 9l7 7 7-7"/></svg></div>
+      <button id="export" title="导出演奏为 WAV 音频" class="textBtn"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> 保存乐音</button>
+    </div>
+  </section>
+  <section class="card inset" id="challenge" hidden>
+    <div class="between"><h2><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 21V3q4-2 7 0t7 0v11q-4 2-7 0t-7 0"/></svg> 小挑战</h2><span id="progress"></span></div>
+    <div class="seg" id="topics"><button data-topic="0">下落时间</button><button data-topic="1">回弹高度</button><button data-topic="2">路程与节奏</button></div>
+    <div class="choices" id="numbers"></div>
+    <h3 id="qTitle"></h3><p id="question"></p>
+    <div id="answers"></div>
+    <div id="feedback" role="status" hidden></div>
+    <div class="between" id="quizActions" hidden><button id="try" class="textBtn"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M9 3h6M10 3v7L4 20q-.3 1 1 1h14q1.3 0 1-1l-6-10V3M8 14q2-1 4 0t4 0"/></svg> 自己试试</button><button id="next" class="primary">下一题 <svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button></div>
+  </section>
+  <div class="recordBlock">
+    <section class="card inset" id="labRecord" hidden>
+      <div class="between"><h2><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 5h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM8 2v5m8-5v5m-8 5h8m-8 4h5"/></svg> 实验记录</h2><button class="textBtn" id="labWhy"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 2.8q-1 .2-1 2.2M12 17h.01"/></svg> 看原理</button></div>
+      <div id="labStats" class="musicStats"></div><div id="labFacts"></div>
+    </section>
+    <section class="card inset" id="record">
+      <div class="between"><h2><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 5h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM8 2v5m8-5v5m-8 5h8m-8 4h5"/></svg> 实验记录</h2><button id="why" class="textBtn"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 2.8q-1 .2-1 2.2M12 17h.01"/></svg> 看原理</button></div>
+      <table>
+        <thead><tr><th>观察项目</th><th class="big"><i class="orb"></i>大珠</th><th class="small"><i class="orb"></i>小珠</th></tr></thead>
+        <tbody id="readings"></tbody>
+      </table>
+      <div id="result"></div>
+    </section>
+    <section class="card inset" id="musicRecord" hidden>
+      <div class="between"><h2><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 5h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM8 2v5m8-5v5m-8 5h8m-8 4h5"/></svg> 演奏记录</h2><button class="textBtn" id="musicWhy"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 2.8q-1 .2-1 2.2M12 17h.01"/></svg> 看原理</button></div>
+      <div class="musicStats"><div>已碰盘<strong id="hitCount">0 次</strong></div><div>同时发声<strong id="syncCount">0 组</strong></div></div>
+      <div id="notesPlayed"></div>
+    </section>
+    <footer>石门中学伍岭教练 wuling.name</footer>
+  </div>
+ </aside>
+</main>
+</div>
+<dialog id="sheet" aria-labelledby="sheetTitle">
+ <div class="between"><h2 id="sheetTitle"></h2><button id="closeSheet" aria-label="关闭"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
+ <div id="sheetContent"></div>
+ <button class="primary" id="okBtn">知道了</button>
+</dialog>
+<div role="status" id="toast"></div>
+<script id="motion">
+// 固定盘面，忽略空气阻力。厘米、秒。高度指珠子最低点与盘面的距离。
+const Motion=(()=>{
+  const eps=1e-9;
+  function plan({h,ratio,delay=0},g=980){
+    if(![h,ratio,delay,g].every(Number.isFinite)||h<=0||g<=0||delay<0||ratio<0||ratio>90)throw new RangeError('实验参数超出范围');
+    const events=[];
+    let height=h,travel=h,t=delay+Math.sqrt(2*h/g);
+    for(;;){
+      const next=height*ratio/100,peak=next<1-eps?0:next;
+      const speed=Math.sqrt(2*g*height),up=Math.sqrt(2*g*peak);
+      events.push({t,speed,up,peak,apex:t+up/g,travel});
+      if(!peak)break;
+      t+=2*up/g;travel+=2*peak;height=peak;
+    }
+    return {h,ratio,g,delay,events,end:t,travel};
+  }
+  // 由准确的碰盘时刻求分段抛物线，播放、慢放和来回拖动都使用同一条轨迹。
+  function at(p,t){
+    const {h,delay,events,g}=p;
+    if(t<=delay)return {y:h,v:0,count:0,travel:0};
+    if(t<events[0].t-eps){
+      const dt=t-delay,d=g*dt*dt/2;
+      return {y:h-d,v:-g*dt,count:0,travel:d};
+    }
+    let count=events.length;
+    while(count>1&&t<events[count-1].t-eps)count--;
+    const {t:start,peak,up,travel}=events[count-1];
+    if(!peak)return {y:0,v:0,count,travel};
+    const dt=Math.max(0,t-start),v=up-g*dt,y=Math.max(0,dt*(up-g*dt/2));
+    return {y,v,count,travel:travel+(v>0?y:2*peak-y)};
+  }
+  return {plan,at};
+})();
+
+</script>
+<script>
+(()=>{
+'use strict';
+// 每次触盘单独触发衰减的泛音。音高用来分辨珠子，轻重取决于碰盘速度。
+// 实时播放和导出 WAV 共用同一组音色与碰盘时间。
+const JadeSound=(()=>{
+  const rate=24000,length=1.42,bank=new Map(),buffers=new Map();
+  const notes=[523.251,587.33,659.255,783.991,880,1046.502];
+  let timbre=0;
+  const voice=n=>{timbre=n};
+  function tone(freq){
+    const key=timbre+'-'+freq;
+    if(bank.has(key))return bank.get(key);
+    const a=new Float32Array(Math.round(length*rate));
+    let seed=197;
+    for(let i=0;i<a.length;i++){
+      const t=i/rate,w=2*Math.PI*freq*t;
+      seed=Math.imul(seed,1664525)+1013904223|0;
+      // 竹琴快速收音，编钟用相近的两个泛音产生缓慢的拍音。
+      if(timbre===1){
+        const body=.81*Math.sin(w)*Math.exp(-12*t)+.24*Math.sin(w*3.02)*Math.exp(-32*t);
+        a[i]=(body+(.17*Math.sin(4.7*w)+seed/2147483648*.22)*Math.exp(-125*t))*(1-Math.exp(-3100*t));
+        continue;
+      }
+      if(timbre===2){
+        const body=(.48*Math.sin(w)+.17*Math.sin(w*1.004))*Math.exp(-2.55*t)
+          +.21*Math.sin(2.39*w)*Math.exp(-4.1*t)+.11*Math.sin(4.61*w)*Math.exp(-6.8*t)
+          +.14*Math.sin(6.12*w)*Math.exp(-13*t);
+        a[i]=body*(1-Math.exp(-800*t))*Math.min(1,(length-t)*9);
+        continue;
+      }
+      const body=.56*Math.sin(w)*Math.exp(-4.7*t)+.19*Math.sin(w*2.008)*Math.exp(-7.2*t)+
+        .13*Math.sin(w*2.696)*Math.exp(-10.6*t)+.08*Math.sin(w*4.13)*Math.exp(-17*t);
+      const tap=(.12*Math.sin(5.38*w)+seed/2147483648*.13)*Math.exp(-130*t);
+      a[i]=(body+tap)*(1-Math.exp(-1550*t))*Math.min(1,(length-t)*30);
+    }
+    bank.set(key,a);return a;
+  }
+  const strength=(speed,n)=>Math.min(1,Math.pow(speed/590,.78))*(n>2?.32:.45);
+  function wav(events,tempo=1){
+    const count=Math.ceil(rate*(events[events.length-1].t/tempo+length+.05));
+    const samples=new Float32Array(count);
+    for(const e of events){
+      const raw=tone(e.f),pos=Math.round(rate*e.t/tempo);
+      for(let i=0;i<raw.length;i++)samples[i+pos]+=raw[i]*e.gain;
+    }
+    let peak=.01;for(const val of samples)peak=Math.max(peak,Math.abs(val));
+    const b=new ArrayBuffer(44+2*count),v=new DataView(b);
+    const word=(start,s)=>{for(let i=0;i<s.length;i++)v.setUint8(start+i,s.charCodeAt(i))};
+    const u32=(i,n)=>v.setUint32(i,n,true),u16=(i,n)=>v.setUint16(i,n,true);
+    word(0,'RIFF');u32(4,36+count*2);word(8,'WAVEfmt ');u32(16,16);u16(20,1);u16(22,1);
+    u32(24,rate);u32(28,rate*2);u16(32,2);u16(34,16);word(36,'data');u32(40,count*2);
+    const k=Math.min(2,.85/peak)*32767;
+    for(let i=0;i<count;i++)v.setInt16(44+i*2,Math.round(samples[i]*k),true);
+    return b;
+  }
+  let ctx,bus,epoch=0;
+  const playing=new Set();
+  function ready(){
+    try{
+      if(!ctx){
+        ctx=new (window.AudioContext||window.webkitAudioContext)();
+        bus=ctx.createDynamicsCompressor();
+        bus.threshold.value=-12;bus.knee.value=10;bus.ratio.value=6;bus.attack.value=.003;bus.release.value=.12;
+        bus.connect(ctx.destination);
+      }
+      if(ctx.state!=='running')ctx.resume().catch(()=>{});
+      return true;
+    }catch{return false}
+  }
+  function silence(){
+    epoch++;
+    for(const voice of playing){
+      const t=ctx.currentTime;
+      voice.gain.gain.setTargetAtTime(0,t,.004);
+      try{voice.source.stop(t+.022)}catch{}
+    }
+    playing.clear();
+  }
+  function note(f,level=.37,at){
+    if(!ctx)return;
+    const key=timbre+'-'+f;
+    if(!buffers.has(key)){
+      const a=tone(f),buffer=ctx.createBuffer(1,a.length,rate);
+      buffer.getChannelData(0).set(a);buffers.set(key,buffer);
+    }
+    const source=ctx.createBufferSource(),gain=ctx.createGain(),voice={source,gain};
+    source.buffer=buffers.get(key);gain.gain.value=level;
+    source.connect(gain);gain.connect(bus);playing.add(voice);
+    source.onended=()=>{playing.delete(voice);source.disconnect();gain.disconnect()};
+    source.start(at??ctx.currentTime);
+  }
+  function schedule(events,t,tempo){
+    silence();
+    if(!ready())return false;
+    const token=epoch,when=performance.now();
+    const run=()=>{
+      if(token!==epoch)return;
+      const start=ctx.currentTime-(performance.now()-when)/1000;
+      for(const e of events)if(e.t>t+1e-8){
+        const at=start+(e.t-t)/tempo;
+        if(at>ctx.currentTime-.045)note(e.f,e.gain,Math.max(ctx.currentTime,at));
+      }
+    };
+    if(ctx.state==='running')run();else ctx.resume().then(run,()=>{});
+    return true;
+  }
+  return {ready,silence,note,schedule,strength,wav,notes,voice};
+})();
+
+// 两颗珠子同时由静止释放。数组中大珠在前，小珠在后。高度从珠子底部量到盘面。
+const lessons=[
+  // 1—4　落地先后与时间
+  {
+    title:'大珠先到吗',
+    ask:'大珠和小珠的底部离盘面都是 160 cm。同时松手，谁先碰到玉盘？',
+    choices:['大珠先到','小珠先到','同时到达'],answer:2,
+    why:'忽略空气阻力时，两颗珠子下落得一样快。它们的底部离盘面一样远，所以同时碰盘。',
+    h:[160,160],r:[50,50],g:980,stop:'hit1'
+  },
+  {
+    title:'谁先响',
+    ask:'大珠从 60 cm 高处落下，小珠从 135 cm 高处同时落下。第一声来自谁？',
+    choices:['大珠','小珠','两珠一起响'],answer:0,
+    why:'两颗珠子同时从静止开始下落。大珠只要落下 60 cm 就能碰盘，这时小珠还离盘面 75 cm。',
+    h:[60,135],r:[20,20],g:980,stop:'hit1'
+  },
+  {
+    title:'高度变成四倍',
+    ask:'大珠从 160 cm 落下，小珠从 40 cm 落下。大珠第一次碰盘用的时间是小珠的几倍？',
+    choices:['4 倍','2 倍','1 倍'],answer:1,
+    why:'珠子越落越快。从静止开始，下落时间变成 2 倍，落下的距离就变成 4 倍。两珠分别约用 0.57 秒和 0.29 秒。',
+    h:[160,40],r:[0,0],g:980,stop:'hit1'
+  },
+  {
+    title:'空中约好了吗',
+    ask:'大珠从 45 cm、小珠从 180 cm 同时落下。大珠的回弹高度比是 25%。小珠第一次碰盘时，大珠正在做什么？',
+    choices:['第一次碰盘','第一次回弹的最高点','第二次碰盘'],answer:2,
+    why:'小珠首次下落用时是大珠的 2 倍。大珠第一次弹起 11.25 cm，上去和下来各用首次下落一半的时间，刚好赶上小珠。',
+    h:[45,180],r:[25,0],g:980,stop:'hit1'
+  },
+  // 5—8　回弹高度与比例
+  {
+    title:'弹回一半',
+    ask:'大珠从 160 cm 高处落下，回弹高度比是 50%。第一次弹起时，珠子底部最高离盘面多远？',
+    choices:['40 cm','80 cm','160 cm'],answer:1,
+    why:'50% 就是一半。大珠从 160 cm 落下，第一次弹起 160 × 50% = 80 cm。',
+    h:[160,160],r:[50,25],g:980,stop:'peak1'
+  },
+  {
+    title:'多弹高多少',
+    ask:'两珠都从 100 cm 落下。大珠弹回 30%，小珠弹回 65%。第一次回弹时，小珠的最高点比大珠高多少？',
+    choices:['35 cm','65 cm','95 cm'],answer:0,
+    why:'大珠最高到 30 cm，小珠最高到 65 cm。比较两个最高点，相差 65 − 30 = 35 cm。',
+    h:[100,100],r:[30,65],g:980,stop:'peak1'
+  },
+  {
+    title:'低处出发能追上吗',
+    ask:'大珠从 160 cm 落下，弹回 50%。小珠从 100 cm 落下，弹回 80%。比较各自第一次回弹的最高点，谁更高？',
+    choices:['大珠更高','小珠更高','一样高'],answer:2,
+    why:'160 × 50% 和 100 × 80% 都是 80 cm。小珠先到最高点，大珠稍后也能到达同样的高度。',
+    h:[160,100],r:[50,80],g:980,stop:'peak1'
+  },
+  {
+    title:'再弹一次',
+    ask:'大珠从 120 cm 落下，每次都弹回上次落下高度的 50%。第二次碰盘后，它能弹多高？',
+    choices:['60 cm','30 cm','15 cm'],answer:1,
+    why:'第一次弹到 60 cm，接着从 60 cm 落下。第二次再取一半，最高只能到 30 cm。',
+    h:[120,120],r:[50,25],g:980,stop:'peak2'
+  },
+  // 9—12　累计路程与声音间隔
+  {
+    title:'数一数走了多远',
+    ask:'大珠从 100 cm 落下，弹回 50%。从松手到第二次碰盘，它一共走了多远？',
+    choices:['200 cm','150 cm','100 cm'],answer:0,
+    why:'先下落 100 cm，再上升 50 cm，最后又下落 50 cm。上去和下来都要算，合起来是 200 cm。',
+    h:[100,100],r:[50,50],g:980,stop:'hit2'
+  },
+  {
+    title:'多走的路',
+    ask:'两珠从 40 cm 落下，小珠不回弹，大珠每次弹回 25%。不足 1 cm 的回弹忽略。停下时，大珠比小珠多走多远？',
+    choices:['12.5 cm','65 cm','25 cm'],answer:2,
+    why:'两珠都先落下 40 cm。大珠又弹到 10 cm、2.5 cm，下一次不足 1 cm 就停下。多走的路是 2 × (10 + 2.5) = 25 cm。',
+    h:[40,40],r:[25,0],g:980,stop:'end'
+  },
+  {
+    title:'第二声谁先响',
+    ask:'两珠都从 120 cm 落下。大珠弹回 75%，小珠弹回 25%。第一次碰盘同时响，谁会更早第二次碰盘？',
+    choices:['大珠','小珠','仍然同时'],answer:1,
+    why:'小珠只弹到 30 cm，大珠弹到 90 cm。小珠在空中停留的时间短，所以第二次碰盘更早。',
+    h:[120,120],r:[75,25],g:980,stop:'hit2'
+  },
+  {
+    title:'越响越密',
+    ask:'大珠从 160 cm 落下，每次弹回 25%。只听大珠，第 2 声到第 3 声的间隔，是第 1 声到第 2 声的多少？',
+    choices:['一半','四分之一','一样长'],answer:0,
+    why:'前两次分别弹到 40 cm 和 10 cm。高度变成四分之一，上升和下落的时间都减半，所以两声之间的间隔也减半。',
+    h:[160,160],r:[25,0],g:980,stop:'hit3'
+  }
+];
+
+// 音高 0 至 5 对应宫、商、角、徵、羽和高宫。h 是珠底高度（厘米）。
+// beats 指相邻碰盘的间隔，单位为一拍。0 让下一颗珠子与这一颗同时敲响。
+const newTunes = [
+  // 清雅
+  {title:'竹影',group:'清雅',gap:350,echo:0,phrases:[
+    {n:[1,2,3,2,1,0,1,2], h:[115,80,155,70,115,90,85,120], beats:[.5,.5,1.5,.5,1,1,1,2]},
+    {n:[1,2,3,4,3,2,1,3], h:[125,90,165,140,125,100,75,160], beats:[.5,.5,1,1,1,.5,1.5,2]},
+    {n:[1,2,3,2,1,0,3,0], h:[110,75,145,65,105,85,80,140], beats:[.5,.5,1.5,.5,1,.5,1.5,2]}
+  ]},
+  {title:'碧池',group:'清雅',gap:400,echo:0,phrases:[
+    {n:[0,3,4,3,2,4,3,1], h:[135,95,95,70,130,100,95,85], beats:[0,2,1,1,0,2,1,2]},
+    {n:[1,3,5,4,2,4,3,2], h:[150,110,135,100,125,90,95,90], beats:[0,2,1.5,.5,0,2,1,2]},
+    {n:[0,3,4,3,2,1,0,3], h:[135,95,105,75,125,85,130,60], beats:[0,2,1,1,1,1,0,3]}
+  ]},
+  {title:'茶烟',group:'清雅',gap:325,echo:0,phrases:[
+    {n:[2,1,2,3,3,4,3,2], h:[120,65,90,135,80,110,85,70], beats:[1.5,.5,1,1,1.5,.5,1,2]},
+    {n:[2,1,2,3,2,1,3,0], h:[145,90,105,150,105,75,95,125], beats:[1.5,.5,1,1,.5,1.5,1,2]}
+  ]},
+  {title:'露珠',group:'清雅',gap:375,echo:10,phrases:[
+    {n:[5,3,2,4,2,1,2,3], h:[180,105,80,150,95,65,95,130], beats:[1,.5,1.5,1,.5,1.5,1,2]},
+    {n:[5,3,2,4,2,1,3,0], h:[150,95,70,140,90,60,120,155], beats:[1,.5,1.5,1,.5,1.5,1,2]}
+  ]},
+  {title:'月下萤',group:'清雅',gap:300,echo:0,phrases:[
+    {n:[0,2,1,3,2,4,3,2], h:[100,65,95,75,120,80,95,60], beats:[.5,1.5,.5,1.5,.5,1.5,1,2]},
+    {n:[1,3,2,4,3,5,4,3], h:[115,75,130,95,150,110,125,80], beats:[.5,1.5,.5,1.5,.5,1.5,1,2]},
+    {n:[4,3,5,4,3,2,1,3], h:[120,80,145,100,115,80,65,125], beats:[.5,.5,2,.5,.5,1,1,3]},
+    {n:[0,2,1,3,2,4,1,0], h:[95,60,90,65,110,75,85,115], beats:[.5,1.5,.5,1.5,.5,1.5,1,2]}
+  ]},
+
+  // 活泼
+  {title:'松鼠跳',group:'活泼',gap:225,echo:0,phrases:[
+    {n:[0,0,3,2,1,1,4,3], h:[175,85,160,100,180,95,170,110], beats:[.5,.5,2,1,.5,.5,2,1]},
+    {n:[2,2,5,4,3,2,1,3], h:[175,90,195,120,165,100,85,155], beats:[.5,.5,2,1,1,.5,.5,2]},
+    {n:[0,0,3,2,1,3,1,0], h:[180,85,160,90,170,95,85,190], beats:[.5,.5,2,1,.5,1,.5,2]}
+  ]},
+  {title:'小鼓队',group:'活泼',gap:275,echo:0,phrases:[
+    {n:[0,3,0,2,3,3,2,1], h:[190,125,100,95,175,90,125,115], beats:[0,1,.5,.5,1,.5,.5,2]},
+    {n:[1,4,1,2,4,4,5,3], h:[190,130,105,100,175,85,155,135], beats:[0,1,.5,.5,1,.5,.5,2]},
+    {n:[0,3,0,2,3,2,1,0], h:[180,120,85,110,170,95,110,185], beats:[0,1,.5,.5,1,.5,.5,2]}
+  ]},
+  {title:'追纸鸢',group:'活泼',gap:250,echo:0,phrases:[
+    {n:[1,2,3,1,2,3,4,5], h:[115,95,160,95,110,120,145,180], beats:[.5,.5,1.5,.5,1,.5,.5,3]},
+    {n:[5,4,3,5,4,3,2,1], h:[180,130,150,125,115,100,95,125], beats:[.5,.5,1.5,.5,1,.5,.5,3]},
+    {n:[1,2,3,1,2,3,4,5], h:[120,100,165,100,120,140,155,195], beats:[.5,.5,1.5,.5,.5,.5,1,3]},
+    {n:[5,3,4,2,3,1,2,0], h:[175,110,170,90,150,80,95,170], beats:[1,.5,1,.5,1,.5,.5,3]}
+  ]},
+  {title:'锦鲤摆尾',group:'活泼',gap:300,echo:5,phrases:[
+    {n:[3,4,3,1,2,3,2,0], h:[170,110,95,135,160,110,95,140], beats:[1.5,.5,1,1,1.5,.5,1,1]},
+    {n:[3,4,3,1,2,4,3,5], h:[165,105,90,130,175,115,120,175], beats:[1.5,.5,1,1,1,.5,.5,2]},
+    {n:[3,4,3,1,2,3,1,0], h:[165,115,90,135,160,100,85,160], beats:[1.5,.5,1,1,1,.5,.5,2]}
+  ]},
+  {title:'转陀螺',group:'活泼',gap:200,echo:0,phrases:[
+    {n:[2,3,1,3,2,3,1,3], h:[175,95,95,120,170,90,100,140], beats:[1,1,1,1,1,1,1,1]},
+    {n:[3,4,2,4,3,4,2,4], h:[180,100,105,130,175,100,115,145], beats:[1,1,1,1,.5,.5,1,2]},
+    {n:[4,5,3,5,4,5,3,5], h:[185,105,125,140,180,110,130,160], beats:[.5,.5,1,1,.5,.5,1,1]},
+    {n:[4,3,2,3,1,2,1,0], h:[170,140,165,110,155,105,90,185], beats:[.5,.5,1,1,1,1,1,2]}
+  ]},
+
+  // 悠扬
+  {title:'云帆',group:'悠扬',gap:425,echo:0,phrases:[
+    {n:[0,1,3,4,5,3,4,2], h:[140,85,115,115,175,115,105,90], beats:[1,.5,1.5,1,2,.5,.5,3]},
+    {n:[0,1,3,4,5,4,3,1], h:[150,100,145,125,185,120,105,105], beats:[1,.5,1.5,1,2,1,1,2]},
+    {n:[0,1,3,4,2,1,3,0], h:[130,75,125,95,115,75,80,145], beats:[1,.5,1.5,1,1.5,.5,1,3]}
+  ]},
+  {title:'晚钟',group:'悠扬',gap:475,echo:5,phrases:[
+    {n:[0,5,3,2,0,5,3,1], h:[175,90,95,70,140,65,80,60], beats:[0,2,1,2,0,2,1,2]},
+    {n:[0,5,4,3,2,1,0,5], h:[150,80,95,75,105,60,135,55], beats:[0,2,1,2,1.5,.5,0,3]}
+  ]},
+  {title:'山谷应答',group:'悠扬',gap:375,echo:0,phrases:[
+    {n:[3,1,2,5,3,1,2,5], h:[185,100,125,185,65,40,45,75], beats:[1,.5,.5,2,1,.5,.5,2]},
+    {n:[4,2,3,5,4,2,3,5], h:[190,115,140,195,75,45,55,80], beats:[1,.5,.5,2,1,.5,.5,2]},
+    {n:[5,4,2,3,5,4,2,3], h:[175,110,125,160,75,50,45,65], beats:[.5,.5,1,2,.5,.5,1,2]},
+    {n:[3,1,2,5,4,3,1,0], h:[165,90,125,160,120,90,65,135], beats:[1,.5,.5,2,.5,.5,1,2]}
+  ]},
+  {title:'河灯',group:'悠扬',gap:450,echo:0,phrases:[
+    {n:[4,3,2,1,2,4,3,2], h:[145,80,95,70,145,95,105,75], beats:[2,.5,1,.5,2,.5,1,1.5]},
+    {n:[3,2,1,0,1,3,2,1], h:[135,75,90,65,130,85,100,70], beats:[2,.5,1,.5,2,.5,1,1.5]},
+    {n:[4,3,2,1,2,1,0,4], h:[130,80,90,65,115,85,90,125], beats:[2,.5,1,.5,1.5,.5,1,2]}
+  ]},
+  {title:'星河摇篮',group:'悠扬',gap:400,echo:0,phrases:[
+    {n:[0,2,3,5,3,4,3,2], h:[125,65,80,140,65,105,65,80], beats:[1,1,1,2,1,2,1,3]},
+    {n:[1,3,4,5,4,3,2,1], h:[135,70,85,145,70,105,65,90], beats:[1,1,1,2,1,2,1,3]},
+    {n:[0,2,3,5,3,4,3,2], h:[110,55,70,130,60,90,60,70], beats:[1,1,1,2,1,2,1,3]},
+    {n:[0,2,3,4,3,2,1,0], h:[100,50,65,100,55,80,50,95], beats:[1,1,1,2,1,1,2,3]}
+  ]}
+];
+
+const $=id=>document.getElementById(id),all=q=>Array.from(document.querySelectorAll(q));
+const txt=(id,s)=>{const el=$(id);if(el.textContent!==String(s))el.textContent=s};
+const show=(id,on)=>$(id).hidden=!on;
+const pressed=(el,on)=>el.setAttribute('aria-pressed',String(!!on));
+const html=(id,s)=>{const el=$(id);if(el._markup!==s){el.innerHTML=s;el._markup=s}};
+const fmt=(n,d=2)=>String(Number(n.toFixed(d))),clamp=(n,l,r)=>Math.min(r,Math.max(l,n)),clone=v=>JSON.parse(JSON.stringify(v));
+const near=(a,b)=>Math.abs(a-b)<1e-7;
+const click=(id,fn)=>$(id).addEventListener('click',fn);
+const action=(key,fn)=>all('[data-'+key+']').forEach(b=>b.addEventListener('click',()=>fn(+b.dataset[key])));
+const rangeFill=(el,v)=>{el.value=v;el.style.setProperty('--fill',(100*(v-el.min)/(el.max-el.min))+'%')};
+const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+const titles=['大珠','小珠'],pitches=['宫','商','角','徵','羽','高宫'],notation=['1','2','3','5','6','1̇'];
+const tones=[
+  ['#b54220','#ff794e','#ffbe80','#af3520','#ffefe5','#edb29c'],
+  ['#05776e','#14af9c','#7af2df','#006d6b','#def8f0','#8bd8c4'],
+  ['#8b5b04','#f6ae2c','#ffe083','#b3610f','#fff4d2','#ebcd7e'],
+  ['#4557ae','#618cef','#a2d9ff','#4353b8','#ecf2ff','#bdcff3'],
+  ['#9d3e78','#e66d98','#ffc9d7','#ad376d','#fff0f4','#e7b2c4'],
+  ['#6b40a2','#9377d6','#deb8ff','#59328e','#f2edff','#cebaee']
+];
+const presets=[
+ {h:[160,160],r:[50,70],g:980},
+ {h:[160,40],r:[50,50],g:980},
+ {h:[160,100],r:[50,80],g:980},
+ {h:[45,180],r:[25,0],g:980}
+];
+const songs=[
+ {title:'春雨',h:[175,95,155,55,125,165,90,145],n:[0,2,1,3,4,2,1,0],gap:300,echo:10},
+ {title:'流水',h:[185,155,130,110,85,65,50,40],n:[5,4,3,2,1,2,3,0],gap:200,echo:15},
+ {title:'齐鸣',h:[160,160,105,105,60,60,140,140],n:[0,2,1,3,2,4,3,5],gap:0,echo:25}
+];
+let mode='free',free=clone(presets[0]),song=clone(songs[0]),qnum=0,guess=-1,verified=false;
+let plans=[],events=[],groups=[],duration=0,elapsed=0,raf=0,running=false,sound=true,tempo=1,base=0,started=0,goal=0,restTimer=0;
+let drag=null,scene=null,chart=null,toaster=0;
+const music=()=>mode==='music',quiz=()=>mode==='quiz',question=()=>lessons[qnum];
+const locked=()=>quiz()&&guess===-1;
+const data=()=>quiz()?question():free;
+const palette=i=>tones[music()?song.n[i]:i];
+const pitch=i=>music()?JadeSound.notes[song.n[i]]:[392,880][i];
+let lab='rain';
+const extra=()=>mode==='free'&&lab!=='duet';
+const storageKey='wuling.pearl.v1';
+let passed=new Set;
+try{
+  const list=JSON.parse(localStorage.getItem(storageKey)||'[]');
+  if(Array.isArray(list))passed=new Set(list.filter(i=>Number.isInteger(i)&&lessons[i]));
+}catch{}
+const firstTodo=()=>lessons.findIndex((_,i)=>!passed.has(i));
+qnum=Math.max(0,firstTodo());
+function toast(s){
+  txt('toast',s);$('toast').classList.add('show');
+  clearTimeout(toaster);toaster=setTimeout(()=>$('toast').classList.remove('show'),1900);
+}
+function buildMotion(){
+  const cfg=data();
+  if(music())scoreMotion();
+  else{
+    plans=cfg.h.map((h,i)=>Motion.plan({h,ratio:cfg.r[i]},cfg.g));
+    events=plans.flatMap((p,i)=>p.events.map((e,j)=>({...e,i,j,f:pitch(i),gain:JadeSound.strength(e.speed,plans.length)}))).sort((a,b)=>a.t-b.t);
+  }
+  duration=events.at(-1).t;
+  groups=[];
+  for(const e of events){
+    if(!groups.length||!near(e.t,groups.at(-1).t))groups.push({t:e.t,hits:[]});
+    groups.at(-1).hits.push(e);
+  }
+}
+function checkpoint(){
+  if(!quiz()||locked())return duration;
+  const q=question();
+  if(q.stop==='hit1')return Math.max(...plans.map(p=>p.events[0].t));
+  if(q.stop==='peak1')return Math.max(...plans.map(p=>p.events[0].apex));
+  if(q.stop==='peak2')return plans[0].events[1].apex;
+  if(q.stop==='hit3')return plans[0].events[2].t;
+  if(q.stop==='hit2')return Math.max(...plans.map(p=>p.events[1].t));
+  return duration;
+}
+const until=()=>verified?duration:checkpoint();
+const countAt=t=>groups.filter(g=>g.t<=t+1e-9);
+const firstPeaks=()=>plans.map(p=>p.events[0]).filter(h=>h.peak>0).map(e=>e.apex).sort((a,b)=>a-b);
+const nextPeak=()=>firstPeaks().find(t=>t>elapsed+1e-7)??firstPeaks()[0];
+const nextStrike=()=>groups.find(g=>g.t>elapsed+1e-7);
+const clock=t=>t.toFixed(3);
+function audioError(){sound=false;updateSound();toast('浏览器暂时无法发声，仍可看波纹和时间轴。')}
+function arm(){
+  if(sound&&!JadeSound.ready())audioError();
+}
+function soundAt(i){
+  if(!sound){toast('点扬声器图标可以开启碰盘声');return}
+  arm();if(sound)JadeSound.note(pitch(i),.34);
+}
+
+const stage=$('stage'),plot=$('plot');
+$('paints').innerHTML=tones.map(([ink,mid,light,dark],i)=>`<radialGradient id="orb${i}" cx=".36" cy=".27" r=".73">
+  <stop stop-color="${light}"/><stop offset=".37" stop-color="${mid}"/><stop offset=".82" stop-color="${dark}"/><stop offset="1" stop-color="${mid}"/></radialGradient>`).join('');
+const attr=(el,k,v)=>el.setAttribute(k,String(v));
+function write(x,y,msg,size,color,extra='',anchor='middle'){
+  return `<text x="${x}" y="${y}" fill="${color}" font-size="${size}" text-anchor="${anchor}" dominant-baseline="central" font-weight="600" ${extra}>${msg}</text>`;
+}
+function layoutStage(){
+  const w=stage.clientWidth,h=stage.clientHeight;
+  if(!w||!h)return;
+  const small=w<520||h<275,tiny=h<225;
+  const cx=w*.531,sy=Math.min(h*.0016,w*.00132),floor=h-113*sy,sx=w*.00107;
+  const radius=music()?Math.min(h*.051,w*.038,19):Math.min(h*.073,w*.059,35);
+  const top=music()?radius*2+18:2*radius+(small?34:43);
+  const step=(floor-top)/200,y=val=>floor-val*step;
+  const xs=plans.map((p,i)=>music()?cx+(i-3.5)*w*.089:cx+(i-.5)*w*.394);
+  const rs=xs.map((_,i)=>music()?radius:i?radius*.69:radius),fs=small?10.5:13;
+  scene={w,h,cx,sy,floor,sx,small,tiny,step,y,xs,rs,fs};
+  attr(stage,'viewBox','0 0 '+w+' '+h);
+  const sunR=Math.min(w*.059,h*.104);
+  attr($('sun'),'rx',sunR*900/w);attr($('sun'),'ry',sunR*480/h);
+  attr($('plate'),'transform','translate('+cx+' '+floor+') scale('+sx+' '+sy+')');
+  const left=small?31:49;
+  let lines=write(left-10,top-(small?18:22),'cm',small?10:12,'#486c70');
+  for(let i=0;i<=200;i+=10){
+    const v=y(i),major=i%50===0;
+    if(major){
+      lines+=write(left-8,v,i,small?10:12,'#476868','stroke="#f4fcf6" stroke-width="3" paint-order="stroke"','end');
+      lines+=`<path d="M${left+3} ${v}H${w-10}" stroke="#588c8c" stroke-dasharray="3 6" opacity=".33"/>`;
+    }
+    lines+=`<path d="M${left-(major?4:1)} ${v}h${major?9:4}" stroke="#749e9c" stroke-width="${major?1.6:1}"/>`;
+  }
+  lines+=`<path d="M${left} ${top}V${floor}" stroke="#709f9c" stroke-width="1.2"/>`;
+  $('ruler').innerHTML=lines;
+  $('beads').innerHTML=plans.map((p,i)=>{
+    const k=music()?song.n[i]:i,[color,mid,,outline,bg,border]=tones[k],r=rs[i],s=r/100,half=small?42:54,height=small?22:26;
+    const tag=music()?'':`<g transform="translate(0 ${-r-height/2-(small?6:9)})">
+      <rect x="${-half}" y="${-height/2}" width="${2*half}" height="${height}" rx="${height/2}" fill="#fffefb" stroke="${border}" stroke-width="1.4"/>
+      <text id="tag${i}" x="0" y="1" font-size="${fs}" fill="${color}" text-anchor="middle" dominant-baseline="central" font-weight="700"></text></g>`;
+    return `<g id="bead${i}" data-bead="${i}" tabindex="${quiz()?-1:0}" role="${quiz()?'img':'slider'}" aria-label="${music()?('第'+(i+1)+'颗珠子，'+pitches[k]):titles[i]}的起始高度" aria-valuemin="10" aria-valuemax="200" aria-valuenow="${p.h}" aria-orientation="vertical" aria-valuetext="${p.h} 厘米">
+      <circle class="focusRing" r="${r+4}" fill="none" stroke="${color}" stroke-width="2" stroke-dasharray="4 3"/>
+      <circle r="${Math.max(r+7,music()?14:24)}" fill="transparent"/>
+      <g transform="scale(${s})"><circle r="98" fill="url(#orb${k})"/><use href="#gloss"/>
+      <circle r="98" fill="none" stroke="${outline}" stroke-width="${1.35/s}"/></g>
+      ${tag}
+      ${music()?write(0,.7,notation[k],Math.min(15,r*1.16),'white','stroke="'+outline+'" stroke-width="2.1" paint-order="stroke"'):''}
+    </g>`;
+  }).join('');
+  stage.classList.toggle('disabled',quiz());
+  drawGuides();
+}
+function drawGuides(){
+  const {xs,rs,y,floor,w,small}=scene;
+  $('guides').innerHTML=plans.map((p,i)=>{
+    const x=xs[i],top=y(p.h),[color,mid]=palette(i),width=music()?9:small?17:24;
+    return `<path d="M${x} ${top}V${floor}" fill="none" stroke="${color}" stroke-width="1.55" stroke-dasharray="3 5" opacity=".43"/>
+    <path d="M${x-width} ${top}h${width*2}" stroke="${mid}" stroke-width="2.6" stroke-linecap="round"/>
+    <ellipse id="shadow${i}" cx="${x}" cy="${floor+1}" rx="${rs[i]*1.38}" ry="${rs[i]*.19}" fill="url(#groundShadow)"/>
+    <g id="peak${i}"></g>`;
+  }).join('');
+}
+function drawNow(samples){
+  if(!scene)return;
+  const {xs,rs,y,floor,w,h,small,fs}=scene;
+  let fx='';
+  for(let i=0;i<plans.length;i++){
+    const p=plans[i],s=samples[i],x=xs[i],r=rs[i],cy=y(s.y)-r,[color,mid]=palette(i);
+    const bead=$('bead'+i);
+    attr(bead,'transform','translate('+x+' '+cy+')');
+    if(!music())txt('tag'+i,titles[i]+'  '+fmt(s.y,1)+' cm');
+    attr($('shadow'+i),'opacity',.28+.72*Math.exp(-s.y/28));
+    const e=s.count?p.events[s.count-1]:null;
+    if(e){
+      const dt=elapsed-e.t,d=Math.min(dt/.24,1),width=Math.min(w*(music()?.061:.13),r*(1.1+e.speed/245));
+      if(d<1){
+        const k=width*(.32+.68*Math.sqrt(d)),a=(1-d)**1.4;
+        fx+=`<g fill="none" opacity="${a}" stroke-linecap="round">
+          <ellipse cx="${x}" cy="${floor}" rx="${k}" ry="${k*.18}" stroke="white" stroke-width="3"/>
+          <ellipse cx="${x}" cy="${floor}" rx="${k*1.2}" ry="${k*.22}" stroke="${color}" stroke-width="1.4"/>`;
+        for(const sign of [-1,1]){
+          const xx=x+sign*(r+.65*k),yy=floor-r*(.35+1.4*d);
+          fx+=`<path d="M${xx} ${yy}l${r*.17*sign} ${-r*.23}m${-r*.11*sign} ${r*.57}l${r*.24*sign} ${-r*.06}" stroke="${mid}" stroke-width="${music()?1.4:2.4}"/>`;
+        }
+        fx+='</g>';
+      }
+    }
+    if(!music()){
+      const pot=p.events[0],side=i?1:-1;
+      let mark='';
+      if(pot.peak>0&&elapsed>=pot.apex-1e-7){
+        const ty=y(pot.peak),end=x+side*Math.min(w*.21,136);
+        mark=`<path d="M${x} ${ty}H${end}" stroke="${color}" stroke-width="1.7" stroke-dasharray="5 3"/><circle cx="${x}" cy="${ty}" r="3" fill="${color}"/>`;
+        if(!small||Math.abs(y(s.y)-ty)>2*r+31){
+          const tx=x+side*(small?40:Math.min(w*.172,105));
+          mark+=write(tx,ty-11,fmt(pot.peak)+' cm',small?10:12,color,'stroke="#fffef9" paint-order="stroke" stroke-width="4"');
+        }
+      }
+      html('peak'+i,mark);
+    }
+  }
+  $('effects').innerHTML=fx;
+}
+function layoutGraph(){
+  const w=plot.clientWidth,h=plot.clientHeight;if(!w||!h)return;
+  const compact=w<480,x0=compact?31:40,x1=w-(compact?21:26),baseline=h-20,high=11;
+  const x=t=>x0+t/duration*(x1-x0),y=v=>baseline-(baseline-high)*v/200;
+  chart={x,y,baseline,w,h,x0,x1};
+  attr(plot,'viewBox','0 0 '+w+' '+h);attr($('progressRect'),'height',h);
+  $('scrub').style.left=x0-8+'px';$('scrub').style.width=x1-x0+16+'px';
+  let grid='',curves='';
+  const fs=compact?10:11;
+  grid+=`<path d="M${x0} ${high}V${baseline}H${x1}" fill="none" stroke="#abc6c6"/>`;
+  if(music()){
+    for(const sec of phrases.slice(1)){
+      const u=x(sec.start);
+      grid+='<path d="M'+u+' 4V'+baseline+'" stroke="#87b1ae" stroke-dasharray="3 3"/>';
+    }
+    grid+=write(6,14,'音高',fs,'#5a7679','','start');
+    for(let n=0;n<6;n++)grid+=`<path d="M${x0} ${y(15+n*35)}H${x1}" stroke="#d8e9e7"/>`;
+    for(const e of events){
+      const cx=x(e.t),cy=y(15+e.key*35),rad=clamp(e.gain*15,2.6,5.2);
+      curves+=`<circle cx="${cx}" cy="${cy}" r="${rad}" fill="${tones[e.key][0]}" stroke="#fff" stroke-width=".8"/>`;
+    }
+  }else{
+    grid+=write(x0-7,high,'200',fs,'#56757a','','end')+write(x0-7,baseline,'0',fs,'#56757a','','end');
+    grid+=`<path d="M${x0} ${y(100)}H${x1} M${x0} ${high}H${x1}" fill="none" stroke="#d1e2e2" stroke-dasharray="4 4"/>`;
+    // 抛物线通过二次贝塞尔精确表示，端点就是实际碰盘时刻。
+    for(let i=0;i<plans.length;i++){
+      const p=plans[i],a=p.events[0],color=palette(i)[0];
+      let d='M'+x0+' '+y(p.h)+' Q'+x(a.t/2)+' '+y(p.h)+' '+x(a.t)+' '+baseline;
+      for(let j=1;j<p.events.length;j++){
+        const e=p.events[j-1],last=p.events[j];
+        d+=' Q'+x(e.apex)+' '+y(2*e.peak)+' '+x(last.t)+' '+baseline;
+      }
+      curves+=`<path d="${d}" stroke="${color}" stroke-width="${i?2:2.6}" ${i?'stroke-dasharray="5 3"':''} fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+      for(const e of p.events)curves+=`<circle cx="${x(e.t)}" cy="${baseline+(i?2:-2)}" r="2.3" fill="${color}"/>`;
+    }
+  }
+  const n=Math.max(3,Math.min(8,Math.floor((x1-x0)/(compact?60:108))));
+  const tick=[.05,.1,.2,.25,.5,1,2,3,4,5,10,15,20,30].find(d=>d>=duration/n*.94)||60;
+  const ts=[0];
+  for(let t=tick;t<duration;t+=tick)if(x1-x(t)>46)ts.push(t);
+  ts.push(duration);
+  for(const t of ts){
+    const u=x(t);
+    grid+=write(u,h-8,fmt(t,2)+'s',fs,'#536f78');
+    if(t&&t!==duration)grid+=`<path d="M${u} ${high}V${baseline}" stroke="#d6e4e2" stroke-dasharray="3 4"/>`;
+  }
+  $('chartGrid').innerHTML=grid;
+  $('curvePast').innerHTML=curves;
+  $('curveFaint').innerHTML=curves;attr($('curveFaint'),'opacity',music()?.52:.36);
+}
+function drawCursor(samples){
+  if(!chart||locked())return;
+  const {x,y,baseline}=chart,u=x(elapsed);
+  attr($('progressRect'),'width',u+1);
+  let line=`<path d="M${u} 5V${baseline+3}" stroke="#27475e" stroke-width="1.5"/><path d="M${u-4} 4h8l-4 6Z" fill="#27475e"/>`;
+  if(!music())samples.forEach((p,i)=>{
+    line+=`<circle cx="${u}" cy="${y(p.y)}" r="${i?3.1:4.6}" stroke="white" stroke-width="1" fill="${palette(i)[0]}"/>`;
+  });
+  $('cursor').innerHTML=line;
+  $('scrub').value=Math.round(100000*elapsed/duration);
+  attr($('scrub'),'aria-valuetext',clock(elapsed)+' 秒');
+}
+
+// 一首曲子共用同一条时间轴。每一拍倒推松手时刻，手动改变高度时仍按原定时刻松手。
+const library=[...songs.map(t=>({...t,group:'原曲',phrases:[{h:t.h,n:t.n}]})),...newTunes];
+const arrangements=library.map(clone);
+let instrument=0;
+const instrumentNames=['玉盘','竹琴','编钟'];
+action('voice',n=>{
+  instrument=n;JadeSound.voice(n);
+  for(const b of all('[data-voice]'))pressed(b,+b.dataset.voice===n);
+  if(running)schedule();
+  else if(sound){JadeSound.silence();arm();if(sound)JadeSound.note(659.255,.31)}
+});
+let trackNo=3,piece=arrangements[trackNo],part=0,phrases=[],instant=null;
+song=piece.phrases[part];
+function scoreMotion(){
+  let beat=0;
+  const tick=piece.gap/1000;
+  const pattern=trackNo<0?piece:library[trackNo];
+  const delay0=piece.phrases[0].beats?Math.max(...pattern.phrases[0].h.map(h=>Math.sqrt(h/490))):0;
+  let prevStart=0;
+  phrases=piece.phrases.map((line,j)=>{
+    const row=line.h.map((h,i)=>{
+      const delay=line.beats?Math.max(0,delay0+beat*tick-Math.sqrt(pattern.phrases[j].h[i]/490)):i*tick;
+      beat+=line.beats?.[i]??1;
+      return {...Motion.plan({h,delay,ratio:piece.echo}),key:line.n[i]};
+    });
+    const start=j?Math.max(prevStart,Math.min(...row.map(p=>p.delay))):0;
+    prevStart=start;
+    return {start,row};
+  });
+  plans=phrases[part].row;
+  events=phrases.flatMap(({row},section)=>row.flatMap((p,i)=>p.events.map((e,j)=>({...e,i,j,section,key:p.key,f:JadeSound.notes[p.key],gain:JadeSound.strength(e.speed,8)})))).sort((a,b)=>a.t-b.t);
+}
+function syncPart(){
+  const wanted=phrases.findLastIndex(p=>p.start<=elapsed+1e-8);
+  if(wanted===part||wanted<0)return;
+  part=wanted;plans=phrases[part].row;song=piece.phrases[part];
+  layoutStage();musicSettings();
+}
+// 乐句交接时保留上一句中仍未落定的珠子。
+function drawEchoes(){
+  let out='';
+  if(music()&&part&&scene){
+    const {rs,xs,y,floor}=scene;
+    for(let j=0;j<part;j++)phrases[j].row.forEach((p,i)=>{
+      if(elapsed>p.end+.12||elapsed<p.delay)return;
+      const k=p.key,s=Motion.at(p,elapsed),age=elapsed-p.end,r=rs[i],cy=y(s.y)-r;
+      const a=clamp(1-age/.12,0,1);
+      out+=`<g transform="translate(${xs[i]} ${cy}) scale(${r/100})" opacity="${a}"><circle r="98" fill="url(#orb${k})" stroke="${tones[k][3]}" stroke-width="5"/><use href="#gloss"/></g>`;
+      if(s.count){
+        const dt=elapsed-p.events[s.count-1].t;
+        if(dt<=.12)out+=`<ellipse cx="${xs[i]}" cy="${floor}" rx="${r*(1+5*dt)}" ry="${r*.32}" stroke="${tones[k][0]}" fill="none" opacity="${1-dt/.12}"/>`;
+      }
+    });
+  }
+  html('carry',out);
+}
+function fillMenu(){
+  const options=instant?[...arrangements,instant]:arrangements;
+  const opts=['原曲','清雅','活泼','悠扬','即兴'].map(kind=>{
+    const rows=options.map((p,i)=>p.group===kind?`<option value="${i===18?-1:i}">${i===18?'':String(i+1).padStart(2,'0')+'　'}${p.title}</option>`:'').join('');
+    return rows?'<optgroup label="'+kind+'">'+rows+'</optgroup>':'';
+  }).join('');
+  html('trackSelect',opts);$('trackSelect').value=trackNo;
+}
+function musicSettings(){
+  fillMenu();
+  const count=phrases.length;
+  const composed=!!song.beats;
+  $('gap').min=composed?150:0;
+  txt('gapLabel',composed?'一拍时长':'松手间隔');
+  rangeFill($('gap'),piece.gap);rangeFill($('echo'),piece.echo);
+  txt('ogap',fmt(piece.gap/1000,3)+' 秒');txt('oecho',piece.echo+'%');
+  txt('songStatus',piece.group+' · '+count+' 句 · '+count*8+' 音'+(piece.edited?' · 已改编':''));
+  txt('phraseTitle',count>1?'第 '+(part+1)+' 乐句':'点音符换音');
+  $('restoreSong').disabled=!piece.edited||trackNo<0;
+  html('segments',count===1?'':phrases.map((_,i)=>`<button data-part="${i}" aria-label="第 ${i+1} 乐句" aria-pressed="${i===part}">${i+1}</button>`).join(''));
+  html('score',song.n.map((note,i)=>{
+    const [ink,,,,bg,border]=tones[note];
+    return `<button data-note="${i}" style="--c:${ink};--bg:${bg};--bd:${border}" aria-label="第 ${i+1} 颗珠子，${pitches[note]}，点击换音"><b>${notation[note]} · ${pitches[note]}</b><small>${song.h[i]} cm</small></button>`;
+  }).join(''));
+}
+function musicStats(){
+  const now=countAt(elapsed),n=now.filter(g=>g.hits.length>1).length;
+  txt('hitCount',now.reduce((s,g)=>s+g.hits.length,0)+' 次');txt('syncCount',n+' 组');
+  const last=now.at(-1);
+  const line=last?clock(last.t)+' 秒　'+last.hits.map(e=>pitches[e.key]).join(' ＋ ')+(last.hits.length>1?' 同响':''):'彩点越高，音调越高';
+  txt('notesPlayed',line+' · 全曲 '+fmt(duration)+' 秒');
+  all('[data-note]').forEach((b,i)=>{
+    const lit=plans[i].events.some(e=>elapsed>=e.t-1e-8&&elapsed-e.t<.15);
+    b.classList.toggle('ring',lit);
+  });
+}
+function loadTrack(i,autoplay=running){
+  pause();trackNo=i;piece=i<0?instant:arrangements[i];part=0;song=piece.phrases[0];
+  rebuild();if(autoplay)begin();
+}
+function advance(delta){
+  const total=library.length;
+  return trackNo<0?(delta>0?0:total-1):(trackNo+delta+total)%total;
+}
+function continueMusic(){
+  const type=$('playOrder').value;
+  if(type==='once')return;
+  restTimer=setTimeout(()=>{
+    restTimer=0;
+    if(!music())return;
+    const order=$('playOrder').value;
+    if(order==='loop')begin();
+    else if(order==='all')loadTrack(advance(1),true);
+    else if(order==='shuffle')loadTrack(advance(1+Math.floor(Math.random()*(library.length-1))),true);
+  },440);
+}
+function editSong(fn){
+  pause();fn();piece.edited=true;
+  buildMotion();elapsed=phrases[part].start;settings();tips();resize();
+}
+$('trackSelect').addEventListener('change',e=>loadTrack(+e.target.value));
+click('trackNext',()=>loadTrack(advance(1)));
+click('trackPrev',()=>loadTrack(advance(-1)));
+click('restoreSong',()=>{
+  if(trackNo<0)return;
+  arrangements[trackNo]=clone(library[trackNo]);loadTrack(trackNo,false);
+});
+click('segments',e=>{
+  const b=e.target.closest('[data-part]');if(!b)return;
+  const resume=running;
+  jump(phrases[+b.dataset.part].start);
+  if(resume)begin();
+});
+for(const id of ['gap','echo'])$(id).addEventListener('input',e=>{
+  const n=+e.target.value;
+  editSong(()=>{piece[id]=n});
+});
+click('score',e=>{
+  const b=e.target.closest('[data-note]');if(!b)return;
+  const i=+b.dataset.note;
+  editSong(()=>{song.n[i]=(song.n[i]+1)%6});
+  if(e.detail===0)all('[data-note]')[i].focus();
+  soundAt(i);
+});
+click('randomize',()=>{
+  const n=Array.from({length:8},()=>Math.floor(Math.random()*6));n[7]=0;
+  const h=n.map(()=>5*(7+Math.floor(Math.random()*33)));
+  instant={title:'我的曲子',group:'即兴',phrases:[{h,n}],gap:piece.gap,echo:piece.echo};
+  loadTrack(-1);
+});
+$('playOrder').addEventListener('change',()=>{if($('playOrder').value==='once'){clearTimeout(restTimer);restTimer=0;playLabel()}});
+click('export',()=>{
+  const url=URL.createObjectURL(new Blob([JadeSound.wav(events,tempo)],{type:'audio/wav'}));
+  const a=document.createElement('a');a.href=url;a.download='玉盘乐坊-'+piece.title+(instrument?'-'+instrumentNames[instrument]:'')+(piece.edited?'（改编）':'')+'.wav';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+});
+
+// 多珠实验。坐标原点在盘面左端，x 向右，y 向上。单位为 cm 和 s。
+// 球在两次接触间做抛体运动，落地时竖直速度乘回弹高度比的平方根。
+const RainMath=(()=>{
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const wall=.9,quiet=18,eps=1e-7;
+  // 整组接触后，持续几乎不动才休眠。外力、移珠、添珠和切换碰撞都会唤醒。
+  const stacks=new WeakMap();
+  function samePile(s,balls,tol){
+    return s&&s.pose.length===balls.length&&balls.every((b,i)=>{
+      const p=s.pose[i];
+      return b===p.ball&&b.r===p.r&&Math.abs(b.x-p.x)<=tol&&Math.abs(b.y-p.y)<=tol;
+    });
+  }
+  const pose=balls=>balls.map(ball=>({ball,x:ball.x,y:ball.y,r:ball.r}));
+  function step(balls,dt,{W,H,g=980,ratio=65,collide=true}){
+    const n=balls.length,hits=[];
+    if(!n||!Number.isFinite(dt)||dt<=0||!Number.isFinite(g)||g<=0)return hits;
+    const stack=stacks.get(balls);
+    if(stack?.still&&collide&&W===stack.W&&H===stack.H&&samePile(stack,balls,0)&&balls.every(b=>!b.vx&&!b.vy))return hits;
+    const bounce=Math.sqrt(clamp(ratio,0,90)/100),invMass=[];
+    const sounded=new Map();
+    // 同一接触在约束迭代中可能被多次访问，只报一次显著的碰撞。
+    function sound(i,speed,j=-1){
+      if(speed<=28)return;
+      const key=i*(n+1)+j+1,previous=sounded.get(key);
+      if(previous){previous.speed=Math.max(previous.speed,speed);return}
+      const event=j<0?{type:'floor',a:balls[i],speed}:{type:'pair',a:balls[i],b:balls[j],speed};
+      sounded.set(key,event);hits.push(event);
+    }
+    function land(i,speed){
+      const b=balls[i];
+      sound(i,speed);
+      b.y=b.r;b.vy=speed>quiet?speed*bounce:0;
+      if(speed>quiet)b.vx*=.982;
+    }
+    // 从当前时刻推进到盘面或上盖，碰撞后再算剩余的小段时间。
+    function advance(i,d){
+      const b=balls[i],r=b.r,top=H-r;
+      b.x+=b.vx*d;
+      if(b.x<r){b.x=r+wall*(r-b.x);b.vx=Math.abs(b.vx)*wall}
+      if(b.x>W-r){b.x=W-r-wall*(b.x-W+r);b.vx=-Math.abs(b.vx)*wall}
+      let t=d;
+      if(b.vy>0){
+        const span=Math.min(t,b.vy/g);
+        if(b.y+span*(b.vy-.5*g*span)>top){
+          const speed=Math.sqrt(Math.max(0,b.vy*b.vy-2*g*(top-b.y)));
+          t=Math.max(0,t-2*(top-b.y)/(b.vy+speed));
+          b.y=top;b.vy=-wall*speed;
+        }
+      }
+      if(b.y+t*(b.vy-.5*g*t)<=r+1e-10&&b.vy-g*t<=0){
+        const speed=Math.sqrt(b.vy*b.vy+2*g*Math.max(0,b.y-r));
+        t=Math.max(0,t-(b.vy+speed)/g);
+        land(i,speed);
+      }
+      if(b.y===r&&b.vy===0){
+        b.vx=Math.sign(b.vx)*Math.max(0,Math.abs(b.vx)*Math.exp(-1.2*t)-.045*g*t);
+      }else{
+        b.y+=t*(b.vy-.5*g*t);b.vy-=g*t;
+        if(b.y<r){b.y=r;b.vy=0}
+      }
+    }
+    function bounds(i){
+      const b=balls[i],r=b.r;
+      b.x=clamp(b.x,r,W-r);b.y=clamp(b.y,r,H-r);
+      if((b.x===r&&b.vx<0)||(b.x===W-r&&b.vx>0))b.vx*=-wall;
+      if(b.y===H-r&&b.vy>0)b.vy*=-wall;
+      if(b.y===r&&b.vy<0)land(i,-b.vy);
+    }
+    function contacts(){
+      for(let pass=0;pass<8;pass++){
+        let changed=false;
+        for(let i=0;i<n;i++){
+          const a=balls[i];
+          for(let j=i+1;j<n;j++){
+            const b=balls[j],r=a.r+b.r,dx=b.x-a.x,dy=b.y-a.y;
+            if(Math.abs(dx)>r+eps||Math.abs(dy)>r+eps)continue;
+            const dist=Math.sqrt(dx*dx+dy*dy);
+            if(dist>r+eps)continue;
+            const phi=dist<eps?2.39996*(i*31+j):0;
+            const x=dist<eps?Math.cos(phi):dx/dist,y=dist<eps?Math.sin(phi):dy/dist;
+            // 同密度球质量正比于半径的三次方。贴壁静止时，壁面承担法向冲量。
+            const ax=a.vx===0&&(x>0?a.x<=a.r+eps:a.x>=W-a.r-eps)?0:invMass[i];
+            const ay=a.vy===0&&(y>0?a.y<=a.r+eps:a.y>=H-a.r-eps)?0:invMass[i];
+            const bx=b.vx===0&&(x<0?b.x<=b.r+eps:b.x>=W-b.r-eps)?0:invMass[j];
+            const by=b.vy===0&&(y<0?b.y<=b.r+eps:b.y>=H-b.r-eps)?0:invMass[j];
+            const inv=(ax+bx)*x*x+(ay+by)*y*y;
+            if(inv<1e-12)continue;
+            const closing=(a.vx-b.vx)*x+(a.vy-b.vy)*y;
+            if(closing>eps){
+              const impulse=(closing>quiet?1.9:1)*closing/inv;
+              a.vx-=impulse*ax*x;a.vy-=impulse*ay*y;
+              b.vx+=impulse*bx*x;b.vy+=impulse*by*y;
+              if(closing<=quiet){
+                const slide=(a.vy-b.vy)*x-(a.vx-b.vx)*y;
+                const shear=clamp(slide/(invMass[i]+invMass[j]),-.3*impulse,.3*impulse);
+                a.vx+=y*shear*invMass[i];a.vy-=x*shear*invMass[i];
+                b.vx-=y*shear*invMass[j];b.vy+=x*shear*invMass[j];
+              }
+              sound(i,closing,j);changed=true;
+            }
+            if(r-dist>eps){
+              // 位置纠偏与速度分开处理，避免重叠的珠子凭空加速。
+              const correction=(r-dist)/Math.max(inv,.2*(invMass[i]+invMass[j]));
+              a.x-=correction*ax*x;a.y-=correction*ay*y;
+              b.x+=correction*bx*x;b.y+=correction*by*y;
+              changed=true;
+            }
+            bounds(i);bounds(j);
+          }
+        }
+        if(!changed)break;
+      }
+    }
+    for(let i=0;i<n;i++){invMass[i]=1/(balls[i].r**3);bounds(i)}
+    // 限制每一步的位移，高速相向运动时也能发现接触。
+    let rest=dt;
+    while(rest>1e-10){
+      let d=Math.min(rest,1/240,4/g);
+      for(const b of balls)d=Math.min(d,.35*b.r/(Math.sqrt(b.vx*b.vx+b.vy*b.vy)+12));
+      for(let i=0;i<n;i++)advance(i,d);
+      if(collide&&n>1)contacts();
+      rest-=d;
+    }
+    if(!collide||n===1||hits.length||balls.some(b=>b.vx*b.vx+b.vy*b.vy>144)){
+      stacks.delete(balls);
+    }else if(!stack||stack.still||W!==stack.W||H!==stack.H||!samePile(stack,balls,.08)){
+      stacks.set(balls,{W,H,pose:pose(balls),age:0});
+    }else if((stack.age+=dt)>.4){
+      stack.still=true;stack.pose=pose(balls);
+      for(const b of balls){b.vx=0;b.vy=0}
+    }
+    return hits;
+  }
+  return {step};
+})();
+
+// 投壶的横向速度恒定，碰盘时只改变竖直速度。球心向下穿过壶口时判定。
+const Toss=(()=>{
+  const g=980,start=56,mouth=19,limit=356,tolerance=16;
+  function plan({speed,angle,ratio,jar,taps,height=start}){
+    const a=angle*Math.PI/180,dx=speed*Math.cos(a),toEdge=limit/dx;
+    let up=speed*Math.sin(a),h=height,t=0,peak=h+up*up/(2*g),caught=null;
+    const arcs=[],hits=[],crossings=[];
+    for(let b=0;b<=60;b++){
+      const speedY=Math.sqrt(up*up+2*g*h),landing=t+(up+speedY)/g;
+      const delta=up*up+2*g*(h-mouth);
+      let until=Math.min(toEdge,landing);
+      if(delta>0){
+        const tc=t+(up+Math.sqrt(delta))/g,x=dx*tc;
+        const crossing={t:tc,x,b,diff:x-jar};
+        crossings.push(crossing);
+        if(Math.abs(crossing.diff)<=tolerance&&tc<=until){caught=crossing;until=tc}
+      }
+      arcs.push({h,t,until,up});
+      if(caught||landing>=toEdge)break;
+      t=landing;hits.push({t,x:dx*t,speed:speedY});
+      up=speedY*Math.sqrt(ratio/100);h=0;
+      if(up*up/(2*g)<1)break;
+    }
+    const end=arcs.at(-1).until;
+    return {arcs,dx,hits,crossings,peak,caught,end,success:caught?.b===taps};
+  }
+  function at(f,time){
+    const t=Math.max(0,Math.min(f.end,time)),arc=f.arcs.find(a=>a.until>=t)||f.arcs.at(-1),dt=t-arc.t;
+    return {x:t*f.dx,y:Math.max(0,arc.h+arc.up*dt-.5*g*dt*dt),count:f.hits.filter(e=>e.t<=t+1e-8).length};
+  }
+  return {plan,at,mouth,start,limit,tolerance};
+})();
+
+// 石门中学伍岭教练 wuling.name · 两个可以直接上手的自由实验
+const playground=(()=>{
+  const rain=()=>lab==='rain',H=240,stageLabel=stage.getAttribute('aria-label');
+  let w,h,F,k,X,W,rainW,active=false,frameId,last,hand=null;
+  let debt=0,watch=null,originalSet=null;
+  let balls=[],preset='arch',size=0,t=0,rest=0,floorHits=0,pairs=0,wasStill=false,ripples=[],saved;
+  const goal={speed:255,angle:29,ratio:70,jar:235,taps:1};
+  let shot=Toss.plan(goal),past=null,age=0,finished=false,tries=0,wins=0;
+  // lift 取珠底离开盘面的距离。拿珠不启动飞行计时，只有真正出手才开始计时。
+  let radius=6.5,lift=0;
+  const readyToThrow=()=>lift>0&&!age&&!active;
+  const inDish=()=>!lift&&!active;
+  const planThrow=()=>Toss.plan({...goal,height:lift||Toss.start});
+  const px=x=>X+k*x,py=y=>F-k*y;
+  const orb=(x,y,r,c)=>`<g data-ball="${c}" transform="translate(${x} ${y}) scale(${r/100})">
+    <circle r="98" fill="url(#orb${c})" stroke="${tones[c][3]}" stroke-width="${120/r}"/><use href="#gloss"/></g>`;
+  const star=(x,y,s)=>`<path transform="translate(${x} ${y}) scale(${s})" fill="#e9a737" d="M0 -1Q.1 -.13 .88 0Q.1 .12 0 1Q-.1 .12 -.88 0Q-.1 -.12 0 -1"/>`;
+  const stroke='stroke="#fffcf1" stroke-width="3" paint-order="stroke"';
+  const path=(d,c,a,width=2,dash='')=>`<path d="${d}" fill="none" stroke="${c}" opacity="${a}" stroke-linecap="round" stroke-dasharray="${dash||'none'}" stroke-width="${width}"/>`;
+  function panels(){
+    const on=extra();
+    if(!on||rain()){
+      if(finished)past=shot;
+      lift=age=0;finished=false;
+    }
+    show('labTabs',mode==='free');show('rainPanel',on&&rain());show('tossPanel',on&&!rain());
+    show('labStrip',on);show('labRecord',on);
+    document.querySelector('.bench').classList.toggle('labActive',on);
+    for(const b of all('[data-lab]'))pressed(b,b.dataset.lab===lab);
+    attr(stage,'aria-label',on?(rain()?'点按添加珠子，拖动投出，抓珠子可改变位置':'从盘中提起红珠，拖动金色圆点瞄准，拖动玉壶调距离'):stageLabel);
+    $('labReplay').lastChild.textContent=rain()?' 重摆':' 清零';
+    $('labReplay').title=rain()?'恢复上次摆法并清零':'清除投壶记录';
+    const label=on&&rain()?'清空':'回到起点';
+    $('rewind').querySelector('span').textContent=label;
+    $('rewind').title=label;attr($('rewind'),'aria-label',label);
+    if(!on)html('labStage','');
+    else knobs();
+  }
+  function playLabel(){
+    const empty=rain()&&!balls.length,pick=!rain()&&inDish();
+    $('play').querySelector('span').textContent=active?'暂停':rain()?(empty?'撒一把':wasStill?'再来一次':t?'继续':'松开珠子'):pick?'拿起珠子':age?'继续':'投出珠子';
+    $('play').querySelector('path').setAttribute('d',active?'M5 4h4v16H5ZM15 4h4v16h-4Z':pick?'M12 2L4 10H10V16H14V10H20ZM4 19Q12 23 20 19V21Q12 25 4 21Z':playIcon);
+    $('play').disabled=false;$('rewind').disabled=empty||(!rain()&&pick&&!finished);
+    if(!rain()){
+      const label=readyToThrow()?'放回盘中':'回到起点';
+      $('rewind').querySelector('span').textContent=label;
+      $('rewind').title=label;attr($('rewind'),'aria-label',label);
+    }
+  }
+  function tips(){
+    txt('lead',rain()?'动手试试':inDish()?'拿起珠子':age||active?'看轨迹':'瞄准壶口');
+    txt('tip',rain()?({
+      custom:'试试把珠子斜着抛出去，观察碰盘前后的方向。点“重摆”能恢复最近一次的起始摆法。',
+      arch:'点空白处加一颗珠子，拖出一条线再松手就能抛出去。也可以抓住珠子，把它提起来！',
+      storm:'撒下同一阵珠子雨，换成月球重力再试。猜猜哪一次的碰盘声更密？',
+      meet:'两珠迎面相碰后，谁改变方向了？关掉相互碰撞，重新摆放再比一次。',
+      stack:'先用 ¼ 倍速慢放。大珠先碰盘，弹起时会把头顶的小珠送到哪里？'
+    }[preset]):inDish()?'点一下盘里的红珠，自动提到 56 cm。想自己定高度，就按住红珠往上拖。':
+      age||active?'观察每次碰盘的位置。下一次试试改变拿珠的高度，比较两条轨迹。':
+      '拖金色圆点瞄准，点“投出珠子”。也可以把红珠向右拉出方向，松手就投。');
+  }
+  function knobs(){
+    for(const b of all('[data-rain]'))pressed(b,b.dataset.rain===preset);
+    for(const b of all('[data-size]'))pressed(b,+b.dataset.size===size);
+    const el=$('rElastic');rangeFill(el,+el.value);txt('rValue',el.value+'%');
+    for(const b of all('[data-taps]'))pressed(b,+b.dataset.taps===goal.taps);
+    for(const [id,key,unit] of fields){
+      rangeFill($(id),goal[key]);txt(id+'Val',goal[key]+unit);
+    }
+  }
+  function resize(){
+    w=stage.clientWidth;h=stage.clientHeight;if(!w||!h)return;
+    attr(stage,'viewBox','0 0 '+w+' '+h);
+    const sy=Math.min(h*.0016,w*.00132),r=Math.min(w*.059,h*.104);
+    attr($('sun'),'rx',r*900/w);attr($('sun'),'ry',r*480/h);
+    F=h-113*sy;
+    attr($('plate'),'transform',`translate(${w/2} ${F}) scale(${w*.001175} ${sy})`);
+    if(rain()){
+      k=(F-10)/H;W=w*.856/k;X=(w-W*k)/2;
+      if(rainW&&rainW!==W){
+        for(const b of [...balls,...saved]){b.x=clamp(b.x*W/rainW,b.r,W-b.r);b.tail=[]}
+        ripples=[];
+      }
+      rainW=W;
+      if(!saved)setup('arch');
+    }else{
+      W=Toss.limit;k=Math.min(w*.754/W,(F-10)/248);X=(w-W*k)/2;
+      radius=clamp(8.5/k,6.5,12);
+    }
+    paint();
+  }
+  const fresh=(x,y,vx,vy,r,key)=>({x:clamp(x,r,W-r),y:clamp(y,r,H-r),vx,vy,r,key,tail:[]});
+  const randomKey=()=>Math.floor(Math.random()*6);
+  const chooseSize=()=>size||[6,8,10,12,14][Math.floor(Math.random()*5)];
+  const remember=()=>{originalSet=preset;saved=balls.map(b=>({...b,tail:[]}))};
+  function zero(){
+    debt=t=floorHits=pairs=rest=0;wasStill=false;ripples=[];watch=null;
+  }
+  function setup(which){
+    pause();zero();preset=which;balls=[];
+    if(which==='arch'){
+      const n=11,order=[4,0,2,1,3,5,4,0,2,1,3];
+      for(let i=0;i<n;i++){
+        const u=i/(n-1),r=[12,9,14,10,13,16,13,10,14,9,12][i];
+        balls.push(fresh(W*(.064+.872*u),83+111*Math.sin(u*Math.PI),0,0,Math.min(r,W*.042),order[i]));
+      }
+    }else if(which==='storm'){
+      for(let row=0;row<3;row++)for(let col=0;col<6;col++){
+        const x=W*(col+.25+.5*Math.random())/6;
+        balls.push(fresh(x,113+42*row+25*Math.random(),(Math.random()-.5)*105,0,chooseSize(),randomKey()));
+      }
+    }else if(which==='meet'){
+      balls.push(fresh(W*.28,165,W*.67,0,18,0),fresh(W*.72,165,-W*.67,0,11,1));
+    }else{
+      balls.push(fresh(W/2,50,0,0,21,0),fresh(W/2,82,0,0,9,1));
+      watch={max:0,rising:false,done:false};
+    }
+    remember();knobs();tips();paint();
+  }
+  function sprinkle(){
+    if(balls.length>=32){toast('已经有 32 颗了，先清空再撒吧');return}
+    for(let i=0;i<5&&balls.length<32;i++){
+      balls.push(fresh(W*(i+.25+.5*Math.random())/5,170+Math.random()*54,(Math.random()-.5)*150,0,chooseSize(),randomKey()));
+    }
+    preset='custom';watch=null;remember();knobs();tips();start();
+  }
+  function rainFrame(dt){
+    // 固定时间步，比较同一组珠子时不受屏幕刷新率和慢放速度影响。
+    const cfg={W,H,g:+$('rGravity').value,ratio:+$('rElastic').value,collide:$('collide').checked};
+    const hits=[],step=1/240;
+    debt+=dt;
+    while(debt>=step){
+      debt-=step;t+=step;
+      hits.push(...RainMath.step(balls,step,cfg));
+      if(watch&&!watch.done){
+        const small=balls[1];
+        if(small.vy>0)watch.rising=true;
+        if(watch.rising)watch.max=Math.max(watch.max,small.y-small.r);
+        if((watch.rising&&small.vy<=0)||(!small.vy&&small.y===small.r))watch.done=true;
+      }
+    }
+    let voices=0;
+    for(const e of hits){
+      const floor=e.type==='floor',b=e.a;
+      if(floor)floorHits++;else pairs++;
+      const x=floor?b.x:(b.x*e.b.r+e.b.x*b.r)/(b.r+e.b.r);
+      const y=floor?0:(b.y*e.b.r+e.b.y*b.r)/(b.r+e.b.r);
+      ripples.push({x,y,c:b.key,at:t});
+      if(sound&&voices++<4)JadeSound.note(JadeSound.notes[b.key],Math.min(.27,e.speed/2000)*(floor?1:.5));
+    }
+    ripples=ripples.filter(a=>t-a.at<.24).slice(-45);
+    for(const b of balls){
+      if($('rainTrail').checked&&(!b.tail.length||t-b.tail.at(-1).at>.014))
+        b.tail.push({at:t,x:b.x,y:b.y});
+      while(b.tail.length&&t-b.tail[0].at>.17)b.tail.shift();
+    }
+    rest=balls.every(b=>!b.vx&&!b.vy)?rest+dt:0;
+    if(rest>.38){wasStill=true;stop()}
+  }
+  function drawRain(){
+    let s='';
+    if(!t&&!hand&&preset==='arch'&&balls.length===11&&balls[0].y===83){
+      let d='';
+      for(let i=0;i<=48;i++){const u=i/48;d+=(i?'L':'M')+px(W*(.064+.872*u))+' '+py(83+111*Math.sin(u*Math.PI))}
+      s+=path(d,'#bc8326',.6,1.65,'3 6');
+      for(const [x,y] of [[.18,157],[.41,223],[.74,185],[.59,142],[.28,104]]){
+        s+=star(px(W*x),py(y),6*k)+star(px(W*x)+8*k,py(y)-6*k,3*k);
+      }
+    }
+    if(watch){
+      const fs=w<470?11:14,cx=px(W/2),len=Math.min(145,w*.4);
+      const mark=(v,dir,label,color)=>{
+        const x=cx+dir*len,y=py(v);
+        return path('M'+cx+' '+y+'H'+x,color,.8,1.6,'4 5')+
+          write(x,y-12,label+' '+Math.round(v)+' cm',fs,color,stroke,dir===1?'end':'start');
+      };
+      s+=mark(73,-1,'小珠起点','#276072');
+      if(watch.done)s+=mark(watch.max,1,'首次弹高','#ac4a1a');
+    }
+    for(const a of ripples){
+      const u=(t-a.at)/.24,r=(6+21*u)*k;
+      s+=`<ellipse cx="${px(a.x)}" cy="${py(a.y)}" rx="${r}" ry="${a.y?r:r*.24}" fill="none" opacity="${1-u}" stroke="${tones[a.c][0]}" stroke-width="2"/>`;
+    }
+    for(const b of balls){
+      if($('rainTrail').checked&&b.tail.length>1){
+        s+=path(b.tail.map((p,i)=>(i?'L':'M')+px(p.x)+' '+py(p.y)).join(''),tones[b.key][1],.47,Math.max(2,b.r*k*.26));
+      }
+      s+=`<ellipse cx="${px(b.x)}" cy="${F}" rx="${k*b.r*1.07}" ry="${k*b.r*.22}" fill="#125953" opacity="${.32/(1+b.y*.022)}"/>`;
+      if(!t&&!hand&&preset==='meet'&&b.vx){
+        const start=px(b.x)+Math.sign(b.vx)*(k*b.r+6);
+        s+=`<path transform="translate(${start} ${py(b.y)}) scale(${Math.sign(b.vx)} 1)" d="M0 0h29l-6-6m6 6-6 6" fill="none" stroke="${tones[b.key][0]}" stroke-width="2.5" stroke-linecap="round"/>`;
+      }
+    }
+    if(hand?.type==='add'){
+      const b=hand.b;
+      s+=path('M'+px(b.x)+' '+py(b.y)+'L'+px(b.x+b.vx/4)+' '+py(b.y+b.vy/4),tones[b.key][0],1,2.5,'4 5');
+      s+=`<circle cx="${px(b.x+b.vx/4)}" cy="${py(b.y+b.vy/4)}" r="4" fill="${tones[b.key][0]}"/>`;
+    }
+    for(const b of balls)s+=orb(px(b.x),py(b.y),b.r*k,b.key);
+    if(!balls.length)s+=write(w/2,h*.4,'在这里点一下，或拖出一颗珠子',w<460?14:18,'#14665f',stroke);
+    return s;
+  }
+  const fields=[['jarX','jar',' cm'],['throwV','speed',' cm/s'],['throwA','angle','°'],['throwR','ratio','%']];
+  const targets=['直接入壶','弹一次入壶','弹两次入壶'];
+  function aim(){
+    const a=goal.angle*Math.PI/180,len=34+goal.speed*.17;
+    return {x:Math.cos(a)*len,y:lift+radius+Math.sin(a)*len};
+  }
+  function rewind(reset=false,putDown=false){
+    if(finished)past=shot;
+    if(putDown||reset||age||active)lift=0;
+    stop();finished=false;age=0;shot=planThrow();
+    if(reset){tries=wins=0;past=null}
+    knobs();paint();
+  }
+  function pickUp(){
+    if(finished)rewind();
+    lift=Toss.start;shot=planThrow();paint();
+    if(!reduced.matches){
+      const bead=$('labStage').querySelector('[data-pearl]');
+      bead?.animate?.([{transform:'translateY('+(lift*k)+'px)'},{transform:'translateY(0px)'}],
+        {duration:220,easing:'cubic-bezier(.18,.6,.38,1)'});
+    }
+  }
+  function tossFrame(dt){
+    const prev=age;
+    age=Math.min(shot.end,age+dt);
+    if(sound)for(const ev of shot.hits)if(ev.t>prev&&ev.t<=age)JadeSound.note(523.25,Math.min(.35,ev.speed/1040));
+    if(age>=shot.end){
+      stop();finished=true;lift=0;tries++;
+      if(shot.success)wins++;
+      if(sound&&shot.caught){
+        JadeSound.note(shot.success?1046.5:392,.4);
+        if(shot.success)JadeSound.note(784,.3);
+      }
+    }
+  }
+  function trail(f,until){
+    let d='M'+px(0)+' '+py(f.arcs[0].h+radius);
+    for(const arc of f.arcs){
+      if(arc.t>=until)break;
+      const end=Math.min(arc.until,until),p=Toss.at(f,end);
+      d+=`Q${px((arc.t+end)*.5*f.dx)} ${py(arc.h+radius+arc.up*(end-arc.t)*.5)} ${px(p.x)} ${py(p.y+radius)}`;
+    }
+    return d;
+  }
+  function vase(){
+    const x=px(goal.jar),y=py(Toss.mouth+radius);
+    return `<g data-jar="" transform="translate(${x} ${y}) scale(${k*(Toss.tolerance+radius)/22.5} ${k*(Toss.mouth+radius)/25.5})" stroke="#126058" stroke-width="1.2" stroke-linejoin="round">
+      <rect x="-27" y="-12" width="54" height="45" fill="transparent" stroke="none"/>
+      <ellipse cy="26" rx="28" ry="4" fill="#286b692b" stroke="none"/>
+      <path d="M-20 0Q-18 5-23 10Q-28 18-15 24L-15 26H15V24Q28 18 23 10Q18 5 20 0Z" fill="url(#jadeEdge)"/>
+      <path d="M-22 9Q0 15 22 9M-23 17Q0 23 23 17M-15 24H15" fill="none" stroke="#ffe18f" stroke-width="1"/>
+      <path d="M0 11Q-6 16 0 20Q6 16 0 11M-11 13Q-11 18-3 18Q-4 14-11 13M11 13Q11 18 3 18Q4 14 11 13" fill="#ffe199" stroke="none"/>
+      <ellipse rx="23" ry="4.5" fill="#ffe088"/><ellipse rx="21.5" ry="3.2" fill="#136859" stroke="none"/>
+    </g>`;
+  }
+  function drawToss(){
+    const p=Toss.at(shot,age),small=w<530,fs=small?11:13;
+    const pos=px(goal.jar),top=py(Toss.mouth+radius),a=aim();
+    const success=finished&&shot.success,resting=inDish(),held=readyToThrow();
+    const center=lift+radius;
+    let s=`<g transform="translate(${w/2} ${small?22:30})">
+      <rect x="${-fs*6.8}" y="${-fs*1.17}" width="${fs*13.6}" height="${fs*2.34}" rx="${fs*1.17}" fill="${success?'#127366':'#fffdf6'}" stroke="#73b8a9"/>
+      ${write(0,0,success?'命中！ · '+targets[goal.taps]:targets[goal.taps]+'　·　已弹 '+p.count+' 次',fs,success?'white':'#0f675e')}</g>`;
+    s+=path('M'+px(0)+' '+F+'H'+px(W),'#437d73',.55,1.3,'4 5');
+    if(!resting)s+=path('M'+px(0)+' '+py(center)+'V'+F,'#437d73',.56,1.4,'4 5');
+    for(let i=0;i<=350;i+=25){
+      const x=px(i),big=i%100===0;
+      s+=path('M'+x+' '+F+'v'+(big?6:3),'#287165',.74,1.2);
+      if(big)s+=write(x,F+fs+4,i?i:'0 cm',fs-1,'#175451',stroke);
+    }
+    if(past&&$('keepShot').checked)s+=path(trail(past,past.end),'#768495',.7,2,'2 5');
+    const forecast=$('forecast').checked;
+    if(!resting&&hand?.type!=='pick'&&(held||forecast)){
+      s+=path(trail(shot,forecast?shot.end:Math.min(.21,shot.end*.44)),forecast?'#08786e':'#cf6b26',.8,2.5,'3 6');
+      if(forecast)for(const ev of shot.hits)s+=`<circle cx="${px(ev.x)}" cy="${F}" r="3" fill="#08786e"/>`;
+    }
+    if(age)s+=path(trail(shot,age),'#d96832',.9,2.6);
+    for(const ev of shot.hits){
+      const u=(age-ev.t)/.27;
+      if(u>=0&&u<1)s+=`<ellipse cx="${px(ev.x)}" cy="${F}" rx="${k*(7+13*u)}" ry="${k*3}" stroke="#ed8e20" stroke-width="2" fill="none" opacity="${1-u}"/>`;
+    }
+    s+=vase();
+    s+=write(pos,top-12*k-5,goal.jar+' cm',fs,'#0c6a62',stroke);
+    if(held&&hand?.type!=='pick'){
+      const x=px(a.x),y=py(a.y);
+      s+=`<g data-aim=""><path d="M${px(0)} ${py(center)} L${x} ${y}" stroke="#d18216" stroke-width="2.8"/>
+        <circle cx="${x}" cy="${y}" r="18" fill="#f7bc3c3d"/><circle cx="${x}" cy="${y}" r="9.5" fill="#ffce55" stroke="#975619" stroke-width="1.5"/>
+        <path d="M-3 -4L2 0L-3 4" transform="translate(${x} ${y}) rotate(${-goal.angle})" stroke="#955812" stroke-width="2" fill="none" stroke-linejoin="round"/></g>`;
+      s+=write(Math.max(x,57),y<52?y+27:y-25,goal.angle+'° · '+goal.speed+' cm/s',fs,'#9d5216',stroke);
+    }
+    const bx=px(resting?0:p.x),by=py((resting?0:p.y)+radius),r=radius*k;
+    if(finished){
+      const endX=px(p.x),endY=py(p.y+radius);
+      s+=`<circle cx="${endX}" cy="${endY}" r="${r*.78}" fill="#fff9e980" stroke="${success?'#d08b13':'#d96832'}" stroke-width="2.4"/>`;
+    }
+    if(resting||held){
+      s+=`<ellipse cx="${bx}" cy="${F+1}" rx="${1.3*r}" ry="${.33*r}" fill="#20544b" opacity="${resting?.32:.12}"/>`;
+      if(resting){
+        const gap=small?41:55,upper=by-gap;
+        s+=`<g data-pick-hint="" fill="none" stroke="#c9632c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="${bx}" cy="${by}" r="${r+5}" opacity=".54" stroke-width="1.4"/>
+          <path d="M${bx} ${by-r-9}V${upper}m-5 5 5-5 5 5"/>
+        </g>`;
+        s+=write(Math.max(33,bx),upper-14,'往上提',fs,'#a54a18',stroke);
+      }
+      if(hand?.type==='pick'&&lift)
+        s+=write(bx,by-r-16,lift+' cm',fs,'#a54a18',stroke);
+    }
+    s+=`<g data-pearl="">${orb(bx,by,r,0)}</g>`;
+    if(finished&&shot.caught){
+      s+=path('M'+(pos-22*k)+' '+top+'q'+(22*k)+' '+(9*k)+' '+(44*k)+' 0','#ffdd77',1,2.7);
+      if(success)for(const i of [-1,1])s+=star(pos+i*25*k,top-11*k,7*k)+star(pos+i*18*k,top-19*k,4*k);
+    }
+    return s;
+  }
+  function verdict(){
+    if(!finished){
+      if(active||age)return '留意珠子碰盘后，水平方向的速度有没有变化。';
+      if(hand?.type==='throw')return '松手投出，移回红珠旁可以取消。';
+      if(hand?.type==='pick')return lift?'松手停在这个高度，向右拉可以直接投出。':'往上提起红珠，松手后再瞄准。';
+      if(!lift)return '从盘中拿起红珠，让它'+targets[goal.taps]+'。';
+      return '出手高度 '+lift+' cm，试试让珠子'+targets[goal.taps]+'。';
+    }
+    const ev=shot.crossings.find(e=>e.b===goal.taps);
+    if(shot.success)return '命中！'+targets[goal.taps]+'，用时 '+fmt(shot.end)+' 秒。';
+    if(shot.caught)return '入壶了！不过弹了 '+shot.caught.b+' 次，目标是'+targets[goal.taps]+'。';
+    if(!ev)return goal.taps===0?'没越过壶口。把珠子提得高一些，或增大出手角度。':'回弹不够高，试试提得更高或增大回弹比。';
+    if(ev.x>Toss.limit)return '投远了，珠子飞出画面时还没降到壶口。试着减小速度。';
+    return (ev.diff>0?'投远了，越过壶口中心 ':'投近了，离壶口中心还差 ')+fmt(Math.abs(ev.diff),1)+' cm。';
+  }
+  function paint(){
+    if(!extra()||!w)return;
+    html('labStage',rain()?drawRain():drawToss());
+    const stats=rain()?[['珠子',balls.length+' 颗'],['碰盘',floorHits+' 次'],['珠子相碰',pairs+' 次']]:
+      [['投出',tries+' 次'],['命中',wins+' 次'],['本次碰盘',Toss.at(shot,age).count+' 次']];
+    html('labStats',stats.map(([s,v])=>' <div>'+s+'<strong>'+v+'</strong></div>').join(''));
+    const msg=!balls.length?'玉盘空了。点一下画面，放入你的第一颗珠子。':
+      wasStill?'珠子停下来了！换个回弹比，再试一次。':
+      hand?'松开手，看看它会飞到哪里。':watch?.done?'小珠首次弹到约 '+Math.round(watch.max)+' cm。切换碰撞，重摆再试！':t?'可以随时抓起珠子，也能再撒一把。':
+      ({custom:'点“松开珠子”，用相同的摆法再试一次。',arch:'哪颗珠子会先碰盘？听听它们落下的顺序。',storm:'从不同的高度落下，碰盘声会怎样变化？',stack:'小珠能弹得比松手时更高吗？',meet:'两颗珠子碰在一起，会各自往哪边走？'}[preset]);
+    txt('labMessage',rain()?msg:verdict());
+    txt('labFacts',rain()?'实验用时 '+t.toFixed(2)+' 秒 · '+($('collide').checked?'珠子会相碰':'珠子可穿过彼此')+'。只统计明显的碰撞。':
+      age?'出手 '+shot.arcs[0].h+' cm · 飞行 '+age.toFixed(2)+' 秒 · 向右 '+fmt(age*shot.dx,1)+' cm':'壶口中心距起点 '+goal.jar+' cm。左右各偏 16 cm 以内都能接住。');
+    if(!rain())tips();
+    playLabel();
+  }
+  function stop(){
+    active=false;cancelAnimationFrame(frameId);
+  }
+  function cancel(){
+    stop();hand=null;stage.classList.remove('dragging');
+  }
+  function step(now){
+    if(!active||!extra())return;
+    const dt=Math.min(.07,Math.max(0,(now-last)/1000))*tempo;last=now;
+    if(rain())rainFrame(dt);else tossFrame(dt);
+    paint();if(active)frameId=requestAnimationFrame(step);
+  }
+  function start(){
+    stop();arm();last=performance.now();active=true;
+    if(rain()){wasStill=false;rest=0}
+    frameId=requestAnimationFrame(step);paint();
+  }
+  function resetRain(){
+    zero();preset=originalSet;balls=saved.map(b=>({...b,tail:[]}));
+    if(preset==='stack')watch={max:0,rising:false,done:false};
+    knobs();tips();paint();
+  }
+  function toggle(){
+    if(active){pause();return}
+    if(hand)return;
+    if(rain()){
+      if(!balls.length){sprinkle();return}
+      if(wasStill)resetRain();
+    }else if(inDish()){pickUp();return}
+    start();
+  }
+  function clear(){
+    pause();
+    if(rain()){zero();preset='custom';balls=[];knobs();tips();paint()}
+    else rewind(false,true);
+  }
+  function point(e){
+    const r=stage.getBoundingClientRect();
+    return {x:(e.clientX-r.left-X)/k,y:(F-e.clientY+r.top)/k};
+  }
+  // 防止触摸浏览器在画布内将抛珠手势改判为页面滚动。
+  stage.addEventListener('touchstart',e=>{if(extra()&&e.cancelable)e.preventDefault()},{passive:false});
+  stage.addEventListener('pointerdown',e=>{
+    if(!extra()||!e.isPrimary||e.button!==0||hand)return;
+    const p=point(e);
+    if(rain()){
+      let b=null,dist=Infinity;
+      for(const a of balls){
+        const d=Math.hypot(p.x-a.x,p.y-a.y);
+        if(d<dist&&d<=Math.max(15/k,a.r+3/k)){b=a;dist=d}
+      }
+      if(!b&&balls.length>=32){toast('已经有 32 颗了，可以抓住一颗再抛');return}
+      pause();
+      preset='custom';watch=null;knobs();tips();
+      const type=b?'lift':'add';
+      if(!b){b=fresh(p.x,p.y,0,0,chooseSize(),randomKey());balls.push(b)}
+      hand={type,b,p,time:e.timeStamp,id:e.pointerId,dx:b.x-p.x,dy:b.y-p.y};
+      b.vx=b.vy=0;b.tail=[];
+    }else{
+      const a=aim(),jar=Math.abs(p.x-goal.jar)<Math.max(30,26/k)&&p.y<42+8/k;
+      const dBall=Math.hypot(p.x,p.y-lift-radius)*k,dKnob=Math.hypot(p.x-a.x,p.y-a.y)*k;
+      const knob=readyToThrow()&&dKnob<22&&dKnob<dBall;
+      const bead=(inDish()||readyToThrow())&&dBall<=Math.max(24,radius*k+9);
+      if(!jar&&!knob&&!bead)return;
+      pause();
+      if(finished||age)rewind();
+      if(knob)hand={type:'aim',id:e.pointerId,dx:a.x-p.x,dy:a.y-p.y};
+      else if(bead)hand={type:'pick',id:e.pointerId,p,origin:lift,moved:false,speed:goal.speed,angle:goal.angle};
+      else hand={type:'jar',id:e.pointerId,dx:goal.jar-p.x};
+    }
+    e.preventDefault();stage.setPointerCapture(e.pointerId);stage.classList.add('dragging');paint();
+  });
+  stage.addEventListener('pointermove',e=>{
+    if(!hand||hand.id!==e.pointerId)return;
+    const p=point(e),b=hand.b;
+    if(rain()){
+      if(hand.type==='add'){
+        b.vx=4*(p.x-hand.p.x);b.vy=4*(p.y-hand.p.y);
+      }else{
+        const dt=Math.max(.016,(e.timeStamp-hand.time)/1000);
+        b.vx=(p.x-hand.p.x)/dt*.55;b.vy=(p.y-hand.p.y)/dt*.55;
+        b.x=clamp(p.x+hand.dx,b.r,W-b.r);b.y=clamp(p.y+hand.dy,b.r,H-b.r);
+        hand.time=e.timeStamp;hand.p=p;
+      }
+      const factor=Math.max(1,Math.hypot(b.vx,b.vy)/650);
+      b.vx/=factor;b.vy/=factor;
+    }else{
+      if(hand.type==='jar')goal.jar=clamp(Math.round((p.x+hand.dx)/5)*5,100,320);
+      else{
+        let x,y;
+        if(hand.type==='pick'||hand.type==='throw'){
+          // 上下拿放与向右投出分开判定，手指轻微横移不会误投。
+          const dx=p.x-hand.p.x,dy=p.y-hand.p.y;
+          if(Math.abs(dy)*k>4)hand.moved=true;
+          if(hand.type==='throw'&&dx*k<21){
+            hand.type='pick';goal.speed=hand.speed;goal.angle=hand.angle;
+          }
+          if(hand.type==='pick'){
+            // 手势从上提转向右拉时，记下转弯处的高度，瞄准不再抬高起点。
+            const sideways=dx-(hand.prevX||0)>.8*Math.abs(dy-(hand.prevY||0));
+            if(dx*k<2.5||(!sideways&&dx*k<12))hand.takeoff=0;
+            else if(sideways&&lift>=6&&!hand.takeoff)hand.takeoff=lift;
+            if(dx*k>=29&&(hand.takeoff||dx>Math.abs(dy)*.42)&&(hand.origin||lift>=6)){
+              lift=hand.origin||hand.takeoff||lift;
+              hand.type='throw';
+            }else if(hand.moved){
+              lift=hand.takeoff||clamp(Math.round(hand.origin+dy),0,90);
+            }
+          }
+          hand.prevX=dx;hand.prevY=dy;
+          x=dx;y=dy+hand.origin-lift;
+        }else{
+          x=p.x+hand.dx;y=p.y+hand.dy-lift-radius;
+        }
+        if(hand.type!=='pick'){
+          x=Math.max(0,x);y=Math.max(0,y);
+          goal.speed=clamp(Math.round((Math.hypot(x,y)-34)/.85)*5,60,560);
+          goal.angle=clamp(Math.round(Math.atan2(y,x)*180/Math.PI),0,70);
+        }
+      }
+      shot=planThrow();knobs();
+    }
+    paint();
+  });
+  function drop(e){
+    if(!hand||hand.id!==e.pointerId)return;
+    if(hand.type==='lift'&&e.timeStamp-hand.time>85)hand.b.vx=hand.b.vy=0;
+    const grip=hand;
+    hand=null;stage.classList.remove('dragging');
+    if(!rain()&&(grip.type==='pick'||grip.type==='throw')){
+      if(e.type==='pointerup'&&grip.type==='throw'){start();return}
+      if(e.type!=='pointerup'){
+        lift=grip.origin;goal.speed=grip.speed;goal.angle=grip.angle;
+        knobs();
+      }
+      if(!grip.origin&&!grip.moved&&(e.type==='pointerup'||(e.type==='pointercancel'&&e.pointerType==='touch'))){
+        pickUp();return;
+      }
+      if(lift<6)lift=0;
+      shot=planThrow();paint();return;
+    }
+    if(rain()&&(e.type==='pointerup'||(e.type==='pointercancel'&&e.pointerType==='touch'))){
+      if(t===0)remember();
+      start();
+    }else paint();
+  }
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(name,drop);
+  for(const b of all('[data-lab]'))b.addEventListener('click',()=>{
+    if(lab!==b.dataset.lab)change(()=>{drag=null;lab=b.dataset.lab});
+  });
+  for(const b of all('[data-rain]'))b.addEventListener('click',()=>setup(b.dataset.rain));
+  action('size',n=>{size=n;knobs()});
+  click('sprinkle',sprinkle);
+  click('labReplay',()=>{
+    pause();
+    if(rain())resetRain();else rewind(true);
+  });
+  for(const id of ['rElastic','rGravity','collide','rainTrail'])$(id).addEventListener('input',()=>{
+    knobs();paint();
+  });
+  for(const [id,key] of fields)$(id).addEventListener('input',()=>{
+    goal[key]=+$(id).value;rewind();
+  });
+  action('taps',n=>{goal.taps=n;rewind()});
+  click('newTarget',()=>{
+    goal.jar=100+((goal.jar-100)/5+8+Math.floor(Math.random()*30))%45*5;rewind();
+  });
+  for(const id of ['forecast','keepShot'])$(id).addEventListener('change',paint);
+  click('labWhy',()=>{
+    pause();txt('sheetTitle',rain()?'珠子怎样相碰？':'弹到哪里能入壶？');
+    html('sheetContent',rain()?`<p><b>看一次回弹</b>　清空玉盘，只放一颗珠子。若珠底距盘面 100 cm，回弹比为 70%，第一次弹起后珠底最高约为 70 cm。</p>
+      <p><b>大小叠珠</b>　两颗珠子密度相同，大珠更重。大珠先从盘面弹起，撞上还在下落的小珠，能把一部分能量传给它。关掉相互碰撞再试一次。</p>
+      <p><b>模型边界</b>　忽略空气阻力和旋转，盘面水平，画面两侧和上方有隐形挡板。碰撞会损失能量，落地滑行时会减速。颜色决定音高。只给接近速度超过 28 cm/s 的碰盘和珠子相碰计数，忽略微小颤动。</p>`:
+      `<p><b>一投分两看</b>　出手后珠子向右匀速运动，同时受重力影响，先上升再下落。碰盘只改变竖直方向的速度。回弹比越大，通常下一跳也越远。</p>
+      <p><b>怎样才算命中？</b>　点红珠自动拿到 56 cm，向上拖动可以自己定高度。出手高度从盘面量到珠底。珠底向下经过 19 cm 时，如果珠心与壶口中心左右相差不超过 16 cm，就会被接住。还需要满足选定的碰盘次数。</p>
+      <p><b>试着推算</b>　向右的距离等于水平速度乘以飞行时间。这里用虚拟壶口，只判断向下穿过的时刻，不计算撞壶壁、旋转、摩擦和空气阻力。弹高低于 1 cm 或越过 356 cm 就结束这一投。</p>`);
+    $('sheet').showModal();$('sheet').scrollTop=0;
+  });
+  return {panels,playLabel,tips,pause:cancel,toggle,clear,resize};
+})();
+
+const playIcon=$('play').querySelector('path').getAttribute('d'),volumeIcon=$('sound').querySelector('path').getAttribute('d');
+function updateSound(){
+  pressed($('sound'),sound);
+  $('sound').querySelector('path').setAttribute('d',sound?volumeIcon:'M3 9h4l5-4v14l-5-4H3ZM16 9l6 6m0-6-6 6');
+  $('sound').title=sound?'关闭碰盘声':'开启碰盘声';
+}
+function playLabel(){
+  if(extra()){playground.playLabel();return}
+  const ended=near(elapsed,duration),playing=running||restTimer;
+  $('play').querySelector('path').setAttribute('d',playing?'M5 4h4v16H5ZM15 4h4v16h-4Z':playIcon);
+  $('play').querySelector('span').textContent=locked()?'请先作答':playing?'暂停':ended?'再来一次':elapsed>0?'继续':music()?'开始演奏':quiz()?'播放验证':'同时松手';
+  $('play').disabled=locked();$('rewind').disabled=locked();
+}
+function updateTempo(){
+  all('[data-rate]').forEach(b=>pressed(b,+b.dataset.rate===tempo));
+}
+function settings(){
+  all('[data-mode]').forEach(b=>pressed(b,b.dataset.mode===mode));
+  JadeSound.voice(music()?instrument:0);
+  playground.panels();
+  show('settings',mode==='free'&&!extra());show('composer',music());show('challenge',quiz());
+  show('history',!locked()&&!extra());show('preGuess',locked());
+  show('record',!music()&&!locked()&&!extra());show('musicRecord',music());
+  show('firstPeak',!music()&&firstPeaks().length>0);
+  txt('dragHint',music()?'拖动音轨定位':'拖动曲线回看');
+  if(mode==='free'){
+    for(const el of all('[data-control]')){
+      const [kind,i]=el.id,value=free[kind][i];
+      rangeFill(el,value);txt('o'+el.id,value+(kind==='h'?' cm':'%'));
+    }
+    $('gravity').value=free.g;
+    all('[data-preset]').forEach(b=>{
+      const c=presets[+b.dataset.preset];pressed(b,c.h+''===free.h+''&&c.r+''===free.r+'');
+    });
+  }else if(music()){
+    musicSettings();
+  }else quizText();
+  updateTempo();updateSound();playLabel();
+}
+function tips(){
+  if(extra()){playground.tips();return}
+  let lead='先猜一猜',msg='两颗珠子大小不同，从同一高度松手，谁先碰盘？拖动珠子可以改变高度。';
+  if(quiz()){
+    lead='第 '+(qnum+1)+' 题';
+    msg=locked()?'大珠音低，小珠音高。高度从珠子底部量起，实验忽略空气阻力。':
+      near(elapsed,checkpoint())&&!running?'已停在关键时刻。拖动曲线回看，或点“自己试试”改变条件。':
+      verified?'比较两条高度曲线和碰盘时刻，试着解释刚才的答案。':'看一看珠子的位置，听一听两声相差多久。到关键时刻会自动暂停。';
+  }else if(music()){
+    lead='《'+piece.title+'》';msg='点音符换音，拖珠子改变碰盘时刻。用左右箭头换曲，也可以选一段乐句改编。';
+  }else if(near(elapsed,duration)){
+    lead='再想一想';msg='越到后来，碰盘声为什么越密？拖动下方曲线，比较相邻两次碰盘的时间。';
+  }else if(elapsed>0){
+    lead='听声看图';msg='橙色实线是大珠，青色虚线是小珠。曲线碰到底边就会响一声，拖动曲线可以回看。';
+  }else if(free.h[0]!==free.h[1]){
+    if(near(free.h[0]*free.r[0],free.h[1]*free.r[1])&&free.r[0]>0)msg='起点不同，回弹比也不同。两颗珠子第一次弹起的最高点，能在同一条水平线上吗？';
+    else if(groups.some(g=>g.hits.length>1))msg='两颗珠子的起点相差这么多，什么时候会一起碰盘？用“下一响”一步一步找。';
+    else if(Math.max(...free.h)===4*Math.min(...free.h))msg='一颗珠子从另一颗的 4 倍高度落下。它第一次碰盘用的时间也是 4 倍吗？';
+    else msg='哪颗珠子会先响？先按自己的想法猜一猜，再用慢放核对。';
+  }else if(free.g!==980)msg='换了重力，两珠第一次碰盘的时间会怎样改变？它们还能同时到达吗？';
+  txt('lead',lead);txt('tip',msg);
+}
+function records(states){
+  if(locked())return;
+  if(music()){
+    musicStats();
+    return;
+  }
+  const row=(name,fn,unit)=>'<tr><td>'+name+'</td>'+states.map((s,i)=>{
+    const val=fn(s,plans[i]);
+    return '<td>'+(val==null?'—':val+' <small>'+unit+'</small>')+'</td>';
+  }).join('')+'</tr>';
+  html('readings',row('当前高度',s=>fmt(s.y,1),'cm')+row('首次碰盘',(s,p)=>s.count?clock(p.events[0].t):null,'秒')+
+    row('首弹高度',(s,p)=>elapsed>=p.events[0].apex-1e-8?fmt(p.events[0].peak):null,'cm')+
+    row('碰盘次数',s=>s.count,'次')+row('累计路程',s=>fmt(s.travel,2),'cm'));
+  const reached=states.every(s=>s.count>0),both=countAt(elapsed).filter(g=>g.hits.length>1);
+  const first=plans.map(p=>p.events[0].t);
+  let info='高度从珠子底部量起，忽略空气阻力。';
+  if(both.length&&near(both.at(-1).t,elapsed)){
+    const a=both.at(-1);
+    info='同时碰盘　大珠第 '+(a.hits.find(e=>e.i===0).j+1)+' 次 · 小珠第 '+(a.hits.find(e=>e.i===1).j+1)+' 次';
+  }else if(reached&&near(elapsed,duration)){
+    info='共有 '+groups.length+' 个碰盘时刻，其中 '+both.length+' 次两珠同响。';
+  }else if(reached){
+    const d=Math.abs(first[1]-first[0]);
+    info=near(d,0)?'第一次碰盘，两珠同时到达。':titles[first[0]<first[1]?0:1]+'先碰盘，两珠相差 '+clock(d)+' 秒。';
+  }else if(states.some(s=>s.count))info=titles[states[0].count?0:1]+'已经碰盘，另一颗还在下落。';
+  else if(elapsed>0)info='向下时越来越快，向上时越来越慢。';
+  txt('result',info);
+}
+function refresh(){
+  if(extra())return;
+  if(music())syncPart();
+  drawEchoes();
+  const states=plans.map(p=>Motion.at(p,elapsed));
+  drawNow(states);drawCursor(states);txt('time',clock(elapsed));records(states);
+  $('nextHit').disabled=!nextStrike();
+}
+function resize(){
+  if(extra()){playground.resize();return}
+  layoutStage();if(!locked())layoutGraph();refresh();
+}
+function rebuild(){
+  elapsed=0;part=0;song=piece.phrases[part];buildMotion();settings();tips();resize();
+}
+function quizText(){
+  const q=question(),group=Math.floor(qnum/4);
+  txt('progress','已答对 '+passed.size+' / '+lessons.length);
+  all('[data-topic]').forEach(b=>pressed(b,+b.dataset.topic===group));
+  html('numbers',Array.from({length:4},(_,i)=>{
+    const k=i+group*4,ok=passed.has(k);
+    return `<button class="${ok?'passed':''}" data-q="${k}" aria-label="第 ${k+1} 题${ok?'，已答对':''}" aria-pressed="${k===qnum}">${ok?'✓ ':''}${k+1}</button>`;
+  }).join(''));
+  txt('qTitle',(qnum+1)+' · '+q.title);txt('question',q.ask);
+  html('answers',q.choices.map((choice,i)=>{
+    const style=locked()?'':i===q.answer?'correct':i===guess?'wrong':'';
+    const mark=style==='correct'?'✓':style==='wrong'?'×':'ABC'[i];
+    return `<button class="${style}" data-guess="${i}" ${locked()?'':'disabled'}><i>${mark}</i>${choice}</button>`;
+  }).join(''));
+  show('feedback',!locked());show('quizActions',!locked());
+  txt('feedback',locked()?'':(guess===q.answer?'答对了！':'看看原因。')+q.why);
+  $('next').firstChild.textContent=qnum===lessons.length-1?(firstTodo()<0?'回到实验 ':'再试错题 '):'下一题 ';
+}
+function dialog(type){
+  pause();
+  const help=[
+    ['随手撒珠','在空白处点一下加珠，拖出一条线再松手可以抛出。抓住珠子能把它提起来。选“大小叠珠”，点击松开。观察小珠首次弹高，切换碰撞并重摆再比一次。'],
+    ['弹跳投壶','先点一下盘里的红珠，或按住它向上提。松手后拖金色圆点瞄准，再点“投出珠子”。也可以从提起的红珠向右拖，松手投出。拖动壶身可以改变距离。'],
+    ['做对比','拖动珠子或调整滑块，再点“同时松手”。想公平比较，每次只换一个条件。大珠音低，小珠音高，可以单独试听。'],
+    ['看曲线','横向是实验时间，纵向是高度。橙色实线代表大珠，青色虚线代表小珠。浅色部分是还未走过的轨迹，拖动曲线可回看。'],
+    ['听一响，走一步','“下一响”会停在下个碰盘时刻。“看弹高”会在两珠第一次回弹的最高点之间切换。播放速度只影响观看和听到的节奏。'],
+    ['编一段曲子','乐坊有 18 首曲子，每句八颗珠。点击乐句序号切换，拖动珠子改节奏，点音符改音高。可以连播或导出整首 WAV。'],
+    ['猜完再验证','闯关时先选答案，动画会停在关键时刻。答对记录存放在本机浏览器。关掉声音也能观察波纹。'],
+    ['用键盘操作','用 Tab 选中珠子，方向键可以调节高度。时间轴也支持方向键，空格可播放或暂停。']
+  ];
+  const principle=[
+    ['谁先到达？','把玉盘看成水平硬面，两颗珠子从静止开始，忽略空气阻力和珠子间的碰撞。下落高度取珠子底部到盘面的距离。相同高度、相同重力，珠子大小不影响下落时间。'],
+    ['高度与时间','从静止下落，h = ½gt²。重力加速度 g 不变时，高度变为 4 倍，下落用时变为 2 倍。慢放不改变实验读数。'],
+    ['什么是回弹比？','这里用弹起高度除以上一次的下落高度。若从 160 cm 落下，每次回弹 50%，就会依次弹到 80、40、20 cm。回弹高度不足 1 cm 时按停下处理，最后一次碰盘也计数。'],
+    ['路程怎样算？','把每一段上升和下落的距离相加。例如从 100 cm 落下再弹到 50 cm，第二次碰盘时共走了 100 + 50 + 50 = 200 cm。'],
+    ['为什么声音越来越密？','每次弹起的高度降低，下一趟上去再下来的时间就缩短了。音高是为了区分珠子而设定的，碰盘速度越大，合成的敲击声越响。']
+  ];
+  const musicHelp=[
+    ['乐句与节拍','原来的三首可调松手间隔。新曲按谱面安排松手，让碰盘声落在节拍上。把一颗珠子提得更高，它的声音就会晚一点。'],
+    ['三种音色','用同一段旋律试试玉盘、竹琴和编钟。三种声音均在本机合成。竹琴收音短，编钟余音长，保存乐音也会用上选中的音色。'],
+    ['改编与保存','切换曲目会暂存改动，刷新页面会恢复原谱。可点“还原曲谱”重置单曲，或用“保存乐音”导出当前改编。'],
+    ['同一时刻能响几个音？','每颗珠子的第一次碰盘时刻，等于轮到它松手的时刻加上下落用时。从较高处先松手，也可能和后松手的小珠一起响。'],
+    ['五声与八颗珠子','从左到右读八个音格，点击一个格子可以在宫、商、角、徵、羽和高宫之间切换。谱上的每个点是一次真实的模拟碰盘，圆点大小表示声音轻重。'],
+    ['让节奏更清楚','把回弹比调到 0%，每颗珠子只响一次。增大回弹比，就会听到越来越密的追响。保存乐音会按所选速度导出一遍完整的演奏。']
+  ];
+  const lines=type==='help'?help:type==='why'?principle:musicHelp;
+  txt('sheetTitle',type==='help'?'怎么玩':type==='why'?'弹跳里的数学':'玉盘上的节奏');
+  html('sheetContent',lines.map(([k,s])=>'<p><b>'+k+'</b>　'+s+'</p>').join(''));
+  $('sheet').showModal();$('sheet').scrollTop=0;
+}
+
+function schedule(){
+  JadeSound.silence();
+  if(sound&&running&&!JadeSound.schedule(events.filter(e=>e.t<=goal+1e-8),elapsed,tempo))audioError();
+}
+function pause(){
+  if(extra())playground.pause();
+  cancelAnimationFrame(raf);clearTimeout(restTimer);restTimer=0;
+  running=false;JadeSound.silence();playLabel();
+}
+function frame(now){
+  if(!running)return;
+  elapsed=clamp(base+Math.max(0,now-started)*tempo/1000,0,goal);
+  refresh();
+  if(elapsed>=goal){
+    running=false;if(quiz())verified=true;
+    if(music())continueMusic();
+    playLabel();tips();
+  }else raf=requestAnimationFrame(frame);
+}
+function begin(){
+  if(locked())return;
+  pause();
+  if(near(duration,elapsed)){elapsed=0;verified=false}
+  goal=until();
+  if(elapsed>=goal-1e-8){goal=duration;verified=true}
+  running=true;arm();base=elapsed;started=performance.now();
+  schedule();playLabel();tips();refresh();
+  raf=requestAnimationFrame(frame);
+}
+function toggle(){if(extra()){playground.toggle();return}if(running||restTimer){pause();tips()}else begin()}
+function jump(time,audible=false){
+  if(locked())return;
+  pause();
+  elapsed=clamp(time,0,duration);
+  if(quiz())verified=elapsed>=checkpoint()-1e-8;
+  if(audible&&sound){
+    arm();
+    if(sound)for(const e of events)if(near(e.t,elapsed))JadeSound.note(e.f,e.gain);
+  }
+  refresh();playLabel();tips();
+}
+function change(fn){pause();fn();rebuild()}
+function openMode(which){
+  if(which===mode)return;
+  change(()=>{
+    drag=null;stage.classList.remove('dragging');mode=which;guess=-1;verified=false;
+    tempo=quiz()?.5:1;
+  });
+}
+function openQuiz(k){
+  if(k<0){lab='duet';openMode('free');return}
+  change(()=>{mode='quiz';qnum=k;guess=-1;verified=false});
+}
+function updateHeight(i,h){
+  const height=clamp(Math.round(h/5)*5,10,200);
+  const c=music()?song:free;if(c.h[i]===height)return;
+  c.h[i]=height;if(music()){piece.edited=true;elapsed=phrases[part].start}
+  buildMotion();settings();tips();drawGuides();layoutGraph();refresh();
+  const bead=$('bead'+i);attr(bead,'aria-valuenow',height);attr(bead,'aria-valuetext',height+' 厘米');
+}
+stage.addEventListener('pointerdown',e=>{
+  if(extra()||quiz()||drag||!e.isPrimary||e.button!==0)return;
+  const b=e.target.closest('[data-bead]');if(!b)return;
+  e.preventDefault();
+  const i=+b.dataset.bead,from=Motion.at(plans[i],elapsed).y;
+  drag={i,id:e.pointerId,start:e.clientY,from,moved:false};
+  pause();stage.setPointerCapture(e.pointerId);stage.classList.add('dragging');
+});
+stage.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const d=drag.start-e.clientY;
+  if(!drag.moved&&Math.abs(d)<3)return;
+  if(!drag.moved){drag.moved=true;elapsed=music()?phrases[part].start:0;refresh();playLabel()}
+  updateHeight(drag.i,drag.from+d/scene.step);
+});
+function endDrag(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  if(e.type==='pointerup'&&!drag.moved)soundAt(drag.i);
+  stage.classList.remove('dragging');drag=null;
+}
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(ev,endDrag);
+stage.addEventListener('keydown',e=>{
+  if(quiz()||extra())return;
+  const b=e.target.closest('[data-bead]');if(!b)return;
+  const i=+b.dataset.bead;
+  if(e.key==='Enter'){e.preventDefault();soundAt(i);return}
+  const step={ArrowRight:5,ArrowUp:5,ArrowLeft:-5,ArrowDown:-5,PageUp:25,PageDown:-25}[e.key];
+  if(step){e.preventDefault();jump(music()?phrases[part].start:0);updateHeight(i,plans[i].h+step)}
+});
+for(const b of all('[data-mode]'))b.addEventListener('click',()=>openMode(b.dataset.mode));
+click('play',toggle);
+click('rewind',()=>extra()?playground.clear():jump(0));
+click('firstPeak',()=>{const t=nextPeak();if(t!=null)jump(t)});
+click('nextHit',()=>{const n=nextStrike();if(n)jump(n.t,true)});
+$('scrub').addEventListener('input',e=>jump(+e.target.value/100000*duration));
+$('scrub').addEventListener('keydown',e=>{
+  const dir={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];
+  if(dir){e.preventDefault();jump(elapsed+.01*dir)}
+});
+click('sound',()=>{
+  sound=!sound;JadeSound.silence();updateSound();
+  if(sound){arm();if(running)schedule();else if(sound)JadeSound.note(659.255,.23)}
+});
+action('rate',n=>{
+  tempo=n;updateTempo();if(running){base=elapsed;started=performance.now();schedule()}
+});
+action('preset',i=>change(()=>{const g=free.g;free=clone(presets[i]);free.g=g}));
+action('listen',i=>{if(running)pause();soundAt(i)});
+click('defaults',()=>change(()=>{free=clone(presets[0]);tempo=1}));
+$('gravity').addEventListener('change',e=>change(()=>{free.g=+e.target.value}));
+for(const el of all('[data-control]'))el.addEventListener('input',()=>{const [key,i]=el.id;change(()=>{free[key][i]=+el.value})});
+action('topic',i=>{
+  const a=i*4;
+  openQuiz([a,a+1,a+2,a+3].find(n=>!passed.has(n))??a);
+});
+click('numbers',e=>{const b=e.target.closest('[data-q]');if(b)openQuiz(+b.dataset.q)});
+click('answers',e=>{
+  const b=e.target.closest('[data-guess]');if(!b||!locked())return;
+  guess=+b.dataset.guess;
+  if(guess===question().answer){
+    passed.add(qnum);try{localStorage.setItem(storageKey,JSON.stringify([...passed]))}catch{}
+  }
+  rebuild();
+  if(stage.getBoundingClientRect().top<0)window.scrollTo(0,0);
+  if(reduced.matches){jump(until(),true);verified=true;tips()}
+  else begin();
+});
+click('next',()=>openQuiz(qnum+1<lessons.length?qnum+1:firstTodo()));
+click('try',()=>{
+  const {h,r,g}=question();free={h:[...h],r:[...r],g};lab='duet';openMode('free');
+  if(window.innerWidth<881)window.scrollTo(0,0);
+});
+click('helpBtn',()=>dialog('help'));click('why',()=>dialog('why'));click('musicWhy',()=>dialog('music'));
+for(const b of ['closeSheet','okBtn'])click(b,()=>$('sheet').close());
+$('sheet').addEventListener('click',e=>{
+  if(e.target!==$('sheet'))return;
+  const r=$('sheet').getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('sheet').close();
+});
+document.addEventListener('keydown',e=>{
+  if(e.code==='Space'&&!e.repeat&&!e.target.matches('input,select,button')&&!$('sheet').open&&!locked()){e.preventDefault();toggle()}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+window.addEventListener('pagehide',()=>pause());
+window.addEventListener('resize',resize);
+if('ResizeObserver' in window){
+  const observer=new ResizeObserver(()=>{
+    if(extra()){playground.resize();return}
+    if(!scene||scene.w!==stage.clientWidth||scene.h!==stage.clientHeight||
+      (!locked()&&(!chart||chart.w!==plot.clientWidth||chart.h!==plot.clientHeight)))resize();
+  });
+  observer.observe(stage);observer.observe(plot);
+}
+rebuild();
+
+})();
+</script>
+</body>
+</html>
