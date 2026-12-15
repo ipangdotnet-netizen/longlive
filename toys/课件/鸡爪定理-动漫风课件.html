@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="石门中学伍岭教练制">
 <title>鸡爪定理 · 动漫风数学竞赛课件</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -186,6 +187,42 @@ input[type=range].slider{width:100%;accent-color:var(--pink);height:30px}
   .counter{display:none}
 }
 @media (prefers-reduced-motion:reduce){.petal{display:none}.slide.active{animation:none}}
+
+/* 课堂放映与窄屏阅读 */
+
+[data-credit]{position:fixed;bottom:28px;right:22px;color:#86708f;font-size:11.5px;letter-spacing:.065em;pointer-events:none;z-index:71}
+[data-credit]::before{content:"✿";color:#de80a8;margin-right:5px}
+.live-tools{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.dot{border:0}
+.grab-a,#figLive svg{touch-action:none}
+.grab-a{cursor:grab}
+[role=button]:focus-visible,button:focus-visible{outline:3px solid #8356cf;outline-offset:3px}
+.slide{bottom:70px;padding-bottom:20px;overscroll-behavior:contain}
+.cover .wrap{min-height:calc(100dvh - 138px)}
+@media(max-width:920px){
+ .cols{grid-template-columns:minmax(0,1fr)!important}
+ .slide{padding-top:22px;bottom:78px}
+ .nav{gap:7px;bottom:26px}
+ .nbtn{width:38px;height:38px;flex:none}
+ .dots{gap:clamp(5px,1.4vw,8px);padding:8px 10px}
+ .dot{width:9px;height:9px}
+ [data-credit]{bottom:5px;right:14px;font-size:10.5px}
+ .panel{gap:9px}
+ .readouts{flex-direction:row;gap:4px}
+ .rd{flex:1;flex-direction:column;padding:5px}
+ .eqbig{font-size:21px}
+ .figbox svg{max-height:42vh}
+ .cover-stage{max-width:100%}
+ .cover-stage .av.big{width:min(24vw,130px)}
+ .cover-stage .claw{width:min(22vw,110px)}
+ .say.right{flex-direction:column;align-items:center}
+}
+@media(max-width:350px){
+ .nav{gap:4px}.nbtn{height:34px;width:34px}
+ .dots{gap:4px;padding:8px}.dot{width:8px;height:8px}
+ .live-tools .btn{padding:8px 10px}
+}
+
 </style>
 </head>
 <body>
@@ -264,7 +301,7 @@ input[type=range].slider{width:100%;accent-color:var(--pink);height:30px}
     <div class="cols" style="grid-template-columns:1.08fr .92fr">
       <div class="col">
         <div class="figbox" id="figLive"></div>
-        <div class="figcap">拖动滑杆改变 △ABC 的形状，盯住 KB、KC、KI 三条长度</div>
+        <div class="figcap">拖动粉色的 A 点或滑杆，比较 KB、KC、KI 三条长度</div>
       </div>
       <div class="col panel">
         <div class="ctl">
@@ -282,7 +319,7 @@ input[type=range].slider{width:100%;accent-color:var(--pink);height:30px}
         </div>
         <div class="eq ok" id="eqOut">正在计算…</div>
         <div class="mini" id="angOut" style="text-align:center"></div>
-        <button class="btn ghost sm" id="randBtn">🎲 随机来一个三角形</button>
+        <div class="live-tools"><button class="btn ghost sm" id="randBtn">🎲 随机三角形</button><button class="btn ghost sm" id="resetLive">恢复初始</button></div>
       </div>
     </div>
     <div class="say right" style="margin-top:18px">
@@ -505,7 +542,8 @@ input[type=range].slider{width:100%;accent-color:var(--pink);height:30px}
 
 </div>
 
-<nav class="nav">
+<small data-credit>石门中学伍岭教练制</small>
+<nav class="nav" aria-label="翻页">
   <button class="nbtn" id="prevBtn" title="上一页">←</button>
   <div class="dots" id="dots"></div>
   <button class="nbtn" id="nextBtn" title="下一页">→</button>
@@ -867,6 +905,10 @@ function buildLiveSVG(A) {
      + R.label(sc.I, 'I', -34, -8, COL.I)
      + R.label(sc.K, 'K', 14, 34, COL.clawDeep)
      + R.label(sc.O, 'O', -26, -12, COL.O, 16);
+  var a = R.P(A);
+  b+='<circle cx="'+a.x+'" cy="'+a.y+'" r="15" fill="#ff7eb64d" stroke="#ff5399" stroke-width="2.5" stroke-dasharray="4 3" pointer-events="none"/>';
+  b+='<circle cx="'+a.x+'" cy="'+a.y+'" r="7" fill="#ef498d" stroke="#fff" stroke-width="2"/>';
+  b+='<circle class="grab-a" cx="'+a.x+'" cy="'+a.y+'" r="30" fill="transparent"/>';
   return R.wrap('-218.4 -312 436.8 551.2', b);
 }
 
@@ -1000,9 +1042,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = FIG;
   var stepEls = $$('#proofSteps .step');
   function applyProof() {
     pgs.forEach(function (g, i) { g.style.opacity = proofVis[i] ? '1' : '0'; });
-    stepEls.forEach(function (el, i) { el.classList.toggle('on', proofVis[i]); });
+    stepEls.forEach(function (el, i) { el.classList.toggle('on', proofVis[i]);el.setAttribute('aria-pressed',proofVis[i]); });
   }
   stepEls.forEach(function (el, i) {
+    el.tabIndex=0; el.setAttribute('role','button');
+    el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}});
     el.addEventListener('click', function () { proofVis[i] = !proofVis[i]; applyProof(); });
   });
   applyProof();
@@ -1024,6 +1068,23 @@ if (typeof module !== 'undefined' && module.exports) module.exports = FIG;
     eqOut.className = 'eq' + (ok ? ' ok' : '');
     angOut.textContent = '∠A = ' + sc.angA.toFixed(1) + '°　∠B = ' + sc.angB.toFixed(1) + '°　∠C = ' + sc.angC.toFixed(1) + '°';
   }
+  // 指针从当前 SVG 坐标系反算顶点。视口缩放后滑杆和图形仍共用同一组数据。
+  var pointer=null;
+  figLive.addEventListener('pointerdown',function(e){
+    if(pointer!==null || !e.target.closest('.grab-a') || e.button!==0)return;
+    pointer=e.pointerId;
+    figLive.setPointerCapture(pointer);
+    e.preventDefault();
+  });
+  figLive.addEventListener('pointermove',function(e){
+    if(pointer!==e.pointerId)return;
+    var p=new DOMPoint(e.clientX,e.clientY).matrixTransform(figLive.querySelector('svg').getScreenCTM().inverse());
+    sxA.value=p.x/52; syA.value=-p.y/52;drawLive();
+  });
+  figLive.addEventListener('lostpointercapture',function(e){if(e.pointerId===pointer)pointer=null});
+  $('#resetLive').addEventListener('click',function(){
+    sxA.value=sxA.defaultValue;syA.value=syA.defaultValue;drawLive();
+  });
   sxA.addEventListener('input', drawLive);
   syA.addEventListener('input', drawLive);
   $('#randBtn').addEventListener('click', function () {
@@ -1047,9 +1108,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = FIG;
   var dotsBox = $('#dots');
   var cur = 0;
   slides.forEach(function (s, i) {
-    var d = document.createElement('span');
+    var d = document.createElement('button');
     d.className = 'dot';
-    d.title = '第 ' + (i + 1) + ' 页';
+    d.title = '第 ' + (i + 1) + ' 页 · '+s.querySelector('h1,h2').textContent.trim().split('（')[0];
+    d.setAttribute('aria-label',d.title);
     d.addEventListener('click', function () { go(i); });
     dotsBox.appendChild(d);
   });
@@ -1063,6 +1125,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = FIG;
     $('#prevBtn').disabled = cur === 0;
     $('#nextBtn').disabled = cur === slides.length - 1;
     slides[cur].scrollTop = 0;
+    try{history.replaceState(null,'','#p'+(cur+1))}catch(e){}
   }
   $('#prevBtn').addEventListener('click', function () { go(cur - 1); });
   $('#nextBtn').addEventListener('click', function () { go(cur + 1); });
@@ -1082,9 +1145,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = FIG;
     else if (e.key === 'Home') go(0);
     else if (e.key === 'End') go(slides.length - 1);
   });
-  go(0);
   var m = /#p(\d+)/.exec(location.hash || '');
-  if (m) { var n = parseInt(m[1], 10); if (n >= 1 && n <= slides.length) go(n - 1); }
+  go(m?parseInt(m[1],10)-1:0);
 })();
 </script>
 </body>

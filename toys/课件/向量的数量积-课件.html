@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<meta name="author" content="石门中学伍岭教练制">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>向量的数量积 · 几何意义与解题应用</title>
@@ -251,6 +252,41 @@
     .cv{ box-shadow:none; }
     .anim{ opacity:1 !important; animation:none !important; }
   }
+
+[data-credit]{position:fixed;bottom:17px;left:22px;z-index:55;color:#808aa2}
+[data-credit]::before{content:"";display:inline-block;width:14px;border-top:2px solid #bf9047;vertical-align:middle;margin-right:7px}
+.nav-btn:disabled{opacity:.45;cursor:default}
+.cv.static canvas{touch-action:pan-y pinch-zoom}
+[data-theta]{font-variant-numeric:tabular-nums}
+@media screen and (max-width:980px){
+ .wrap{width:100%}
+ .split>*,.grid3>*,.grid2>*,.cover>*{min-width:0}
+ .hud{background:#f8f8f6f7;padding:10px 15px}
+ .slide{top:35px;bottom:60px}
+ .slide-inner{padding:15px 14px 23px}
+ .dots{display:none}
+ [data-credit]{left:12px;bottom:19px}
+ .pager{right:12px;bottom:12px}
+ .calc{flex-wrap:wrap}
+ .calc .q{white-space:normal}
+ .fbox,.fx{overflow-x:auto}
+ .ctl{gap:6px}
+ .ctl .btn{padding:8px 11px}
+}
+@media(max-width:355px){.pager{gap:4px}.ctl .btn{padding:8px}}
+
+
+.chapterJump{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:32px;white-space:nowrap;gap:4px;pointer-events:auto;cursor:pointer;border-radius:7px}
+.chapterJump::after{content:"▾";font-size:11px;opacity:.8}
+.chapterJump:focus-within{outline:2px solid currentColor;outline-offset:2px}
+.chapterJump select{position:absolute;inset:0;width:100%;height:100%;font-size:16px;opacity:0;cursor:pointer}
+[data-credit]{font-weight:500;letter-spacing:.09em;line-height:1.6;pointer-events:none;white-space:nowrap;font-size:11px;user-select:none}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{transition:none!important;animation:none!important}
+ .active .anim,.slide.is-on .a{opacity:1}
+ .petal-layer{display:none}
+}
+
 </style>
 </head>
 <body>
@@ -291,8 +327,8 @@
         <div class="anim" style="--i:2">
           <ul class="bul">
             <li><b>分解</b>：把 <span class="m"><span class="vec">F</span></span> 拆成沿位移方向的分力 <span class="m"><span class="vec">F</span><sub>∥</sub></span> 与垂直方向的分力 <span class="m"><span class="vec">F</span><sub>⊥</sub></span>。</li>
-            <li><b>只有“使上劲”的部分做功</b>：垂直分力与位移垂直，不做功，于是 <span class="m">W = |<span class="vec">F</span><sub>∥</sub>|·|<span class="vec">s</span>|</span>。</li>
-            <li class="gold"><b>关键一步</b>：<span class="m">|<span class="vec">F</span><sub>∥</sub>| = |<span class="vec">F</span>|cosθ</span>，也就是把 <span class="m"><span class="vec">F</span></span> “投影”到 <span class="m"><span class="vec">s</span></span> 的方向上。</li>
+            <li><b>只有“使上劲”的部分做功</b>：垂直分力与位移垂直，不做功，于是 <span class="m">W = F<sub>∥</sub>·|<span class="vec">s</span>|</span>。</li>
+            <li class="gold"><b>关键一步</b>：<span class="m">F<sub>∥</sub> = |<span class="vec">F</span>|cosθ</span>，这里取有符号的分量。夹角为钝角时，分量为负，力做负功。</li>
             <li class="red"><b>抽掉物理外衣</b>：两个向量 → 一个实数，这个实数只由“长度”和“夹角”决定。</li>
           </ul>
           <div class="fbox">W = |<span class="vec">F</span>|·|<span class="vec">s</span>|·cosθ =（<span class="vec">F</span> 在 <span class="vec">s</span> 上的投影）× |<span class="vec">s</span>|</div>
@@ -359,7 +395,8 @@
           </div>
           <div class="ctl">
             <button class="btn" id="pRect">显示投影矩形</button>
-            <span class="note">拖动图中 B 点，让 θ 越过 90°</span>
+            <button class="btn" data-theta="45">45°</button><button class="btn" data-theta="90">90°</button><button class="btn" data-theta="135">135°</button>
+            <span class="note">拖动 B 或选角度，观察投影变号。</span>
           </div>
         </div>
         <div class="anim" style="--i:3">
@@ -644,11 +681,12 @@
 
 </div>
 
+<small data-credit>石门中学伍岭教练制</small>
 <nav class="dots" id="dots"></nav>
 <div class="pager">
-  <span class="counter" id="counter">1 / 12</span>
-  <button class="nav-btn" id="prev">‹</button>
-  <button class="nav-btn" id="next">›</button>
+  <label class="chapterJump"><span class="counter" id="counter">1 / 12</span><select aria-label="按标题跳转到指定页" id="chapterPicker"></select></label>
+  <button class="nav-btn" id="prev" aria-label="上一页">‹</button>
+  <button class="nav-btn" id="next" aria-label="下一页">›</button>
 </div>
 
 <script>
@@ -917,6 +955,10 @@
         dt: document.getElementById('pDot'),
         sg: document.getElementById('pSign')
       };
+      document.querySelectorAll('[data-theta]').forEach(b=>b.addEventListener('click',()=>{
+        this.ang=Number(b.dataset.theta)*Math.PI/180;
+        this.draw();
+      }));
       const btn = document.getElementById('pRect');
       if(btn) btn.addEventListener('click', () => {
         this.showRect = !this.showRect;
@@ -938,7 +980,7 @@
       a = Math.max(0.21, Math.min(2.93, a));
       const d = Math.hypot(dx, dy);
       const s = this.view().s;
-      this.ang = a;
+      this.ang = Math.abs(a - Math.PI/2) < .02 ? Math.PI/2 : a;
       this.len = Math.max(0.8, Math.min(2.3, d/s));
       this.draw();
     }
@@ -1014,8 +1056,8 @@
       if(this.out.dt) this.out.dt.textContent = f2(dotv);
       if(this.out.sg){
         const el = this.out.sg;
-        el.className = 'ro-v ' + (dotv > 0.02 ? 'pos' : dotv < -0.02 ? 'neg' : 'zero');
-        el.textContent = dotv > 0.02 ? '正' : dotv < -0.02 ? '负' : '零';
+        el.className = 'ro-v ' + (dotv > 1e-8 ? 'pos' : dotv < -1e-8 ? 'neg' : 'zero');
+        el.textContent = dotv > 1e-8 ? '正' : dotv < -1e-8 ? '负' : '零';
       }
     }
   }
@@ -1492,6 +1534,14 @@
 
   // 翻页
   const slides = Array.from(document.querySelectorAll('.slide'));
+  // 将原有页码变为章节索引，键盘、触屏和投影遥控器都能使用。
+  const picker = document.getElementById('chapterPicker');
+  slides.forEach((s, k) => {
+    const heading = s.querySelector('h1,h2,.banner,.end-tag');
+    const title = k === 0 ? '向量的数量积' : (heading ? heading.textContent.trim().replace(/\s+/g,' ') : '第 '+(k+1)+' 页');
+    picker.add(new Option((k+1)+' · '+title.slice(0,36), k));
+  });
+  picker.addEventListener('change', () => { go(+picker.value); picker.blur(); });
   const dotsBox = document.getElementById('dots');
   slides.forEach((s, i) => {
     const b = document.createElement('button');
@@ -1514,8 +1564,11 @@
     dots.forEach((d, k) => d.classList.toggle('on', k === i));
     const tag = String(i+1).padStart(2,'0') + ' / ' + String(slides.length).padStart(2,'0');
     if(counter) counter.textContent = tag;
+    picker.value = String(idx);
     if(hudPage) hudPage.textContent = tag;
     if(prog) prog.style.width = ((i+1)/slides.length*100).toFixed(2) + '%';
+    document.getElementById('prev').disabled = i===0;
+    document.getElementById('next').disabled = i===slides.length-1;
     slides[i].scrollTop = 0;
     demos.forEach(d => {
       const on = d.cv.closest('.slide') === slides[i];
@@ -1528,6 +1581,7 @@
   document.getElementById('next').addEventListener('click', () => go(idx+1));
 
   document.addEventListener('keydown', e => {
+    if (e.metaKey || e.altKey || e.ctrlKey || e.target === picker || e.isComposing) return;
     const tagName = ((e.target && e.target.tagName) || '').toLowerCase();
     if(tagName === 'input' || tagName === 'textarea') return;
     if(e.key === ' ' && tagName === 'button') return;

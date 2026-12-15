@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>对数函数 · 数学课件</title>
+<meta name="author" content="石门中学伍岭教练制">
 <style>
   :root{
     --bg:#f6f0e3;
@@ -250,7 +251,7 @@
   }
   .cover .sub{ font-size:15px; color:var(--muted); letter-spacing:.06em; margin:16px 0 0; line-height:1.8; }
   .cover .route{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:30px; }
-  .cover .route span{ font-size:12.5px; color:var(--brand); background:rgba(255,253,247,.75);
+  .cover .route .jump{ cursor:pointer;font-family:inherit; font-size:12.5px; color:var(--brand); background:rgba(255,253,247,.75);
     border:1px solid var(--line); border-radius:999px; padding:7px 15px; letter-spacing:.1em; }
   .cover .route em{ font-style:normal; color:#c4b696; font-size:12px; }
   .cover-foot{ display:flex; justify-content:space-between; align-items:flex-end;
@@ -299,6 +300,70 @@
     .table-scroll{ overflow-x:auto; }
   }
 </style>
+<style>
+/* 页边题签和目录 */
+:root{--edge:var(--brand,var(--red));--sheet:var(--bg,var(--paper));--pen:var(--ink,#263653)}
+[data-credit]{position:fixed;z-index:57;left:24px;bottom:20px;pointer-events:none;display:flex;align-items:center;gap:7px;
+font:11px/1.45 "Songti SC","STSong",serif;color:var(--edge);opacity:.68;letter-spacing:.08em;white-space:nowrap}
+[data-credit]::before{content:"";border:1px solid var(--gold);height:7px;width:7px;transform:rotate(45deg)}
+#counter{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;pointer-events:auto;letter-spacing:.04em;font:500 13px/1.2 system-ui,sans-serif;background:transparent;color:var(--edge);padding:6px;border:0;min-height:38px;font-variant-numeric:tabular-nums}
+#counter::before{content:"";background:currentColor;width:13px;height:1.5px;box-shadow:0 4px,0 -4px}
+#counter:hover{color:var(--gold)}
+#pageMap{background:var(--sheet);color:var(--pen);width:min(690px,93vw);max-height:82dvh;border:1px solid var(--line);border-radius:17px;box-shadow:0 14px 70px #211b1336;padding:0;margin:auto;overscroll-behavior:contain}
+#pageMap::backdrop{background:#17192954}
+#pageMap button{cursor:pointer;color:inherit;background:transparent;border:0;font:inherit}
+#pageMap .mapTop{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 10px 23px;background:inherit;position:sticky;top:0;z-index:1;border-bottom:1px solid var(--line);font:20px "Songti SC","STSong",serif;letter-spacing:.1em}
+#pageMap .mapTop button{width:37px;height:37px;font:24px Georgia}
+#pageMap nav{padding:12px;display:grid;gap:4px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#pageMap nav button{display:flex;gap:10px;align-items:center;text-align:left;border-radius:7px;font-size:14px;line-height:1.5;min-height:45px;padding:9px 12px}
+#pageMap nav span{color:var(--gold);font:italic 15px Georgia}
+#pageMap nav button:hover{background:#8882}
+#pageMap nav button[aria-current]{color:white;background:var(--edge)}
+#pageMap nav button[aria-current] span{color:white}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--edge);outline-offset:2px}
+.nav-btn:disabled{opacity:.42;cursor:default}
+@media screen{
+ .slide{bottom:58px;scroll-padding:10px;overscroll-behavior:contain;overflow-x:hidden}
+ .slide-inner{padding-bottom:24px;padding-top:36px}
+ .wrap{width:100%;max-width:1170px}
+ .split>*,.cover>*,.g2>*,.g3>*,.grid2>*,.grid3>*,.ctrl input{min-width:0}
+ .dots,.nav{bottom:25px}
+ .pager{bottom:10px}
+}
+@media(max-width:820px){.dots,.nav{display:none}.pager{right:14px}.slide-inner{padding:22px 16px}.card{overflow-wrap:anywhere}}
+@media(max-width:660px){#pageMap nav{grid-template-columns:1fr}.pager{gap:5px;right:9px}
+[data-credit]{left:13px;letter-spacing:.01em;font-size:10.5px;gap:5px}
+#counter{gap:6px;font-size:12px;padding:3px}
+.nav-btn{width:36px;height:36px}}
+@media(max-width:354px){[data-credit]{left:9px;font-size:10px}[data-credit]::before{display:none}}
+@media(max-height:520px){.slide{bottom:46px}.pager{bottom:5px}[data-credit]{bottom:14px}.dots,.nav{bottom:18px}}
+@media(prefers-reduced-motion:reduce){.slide,.slide.active,.anim,.slide.active .anim{transition:none;animation:none}.slide.active .anim{opacity:1;transform:none}}
+@media print{#counter,#pageMap{display:none}}
+
+</style>
+<style>
+
+.mirrorPanel{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:18px;font-size:13px;line-height:1.6;color:#745832}
+#mirror[aria-pressed=true],.route .jump:hover{border-color:var(--gold);background:var(--gold-soft)}
+.slide[data-scene=main] .ctrl{padding:7px 0 3px}
+.table-scroll{max-width:100%;overflow:auto;overscroll-behavior-x:contain}
+.pt{min-width:525px}
+@media(max-width:900px){
+  .cover .plot{max-width:min(76vw,330px)}
+  .cover{gap:24px}.cover-foot{margin-top:24px;align-items:center}
+  .cover .route{gap:5px;margin-top:20px;justify-content:space-between;max-width:392px}
+  .cover .route .jump{padding:9px clamp(6px,2.2vw,14px);font-size:13px;letter-spacing:0}
+  .plot-43,.plot-11,.plot-54{max-width:470px}
+}
+@media(max-width:600px){
+  .cover .route em{display:none}.cover .sub{letter-spacing:0;font-size:14px}
+  .cover-foot .seal{display:none}.cover-foot{font-size:11px;letter-spacing:.03em}
+  .kicker{letter-spacing:.15em}.ctrl{gap:6px}.props .pill{font-size:12px}
+  .h-main{font-size:24px;line-height:1.4}.ctrl input{min-width:45px}
+  .split>*{max-width:100%}
+}
+
+</style>
 </head>
 <body>
 
@@ -312,7 +377,7 @@
         <div>
           <div class="kicker anim" style="--i:0">人教A版 · 必修第一册 · 第四章</div>
           <h1 class="anim" style="--i:1">对数函数</h1>
-          <p class="sub anim" style="--i:2">从指数到对数：一次关于「逆运算」的图像探索</p>
+          <p class="sub anim" style="--i:2">从指数到对数，探索逆运算的图像</p>
           <div class="route anim" style="--i:3">
             <span>情境</span><em>›</em>
             <span>定义</span><em>›</em>
@@ -487,6 +552,8 @@
             <input type="range" id="sliderA" min="0" max="5" step="1" value="3" aria-label="底数 a">
             <span class="a-badge" id="badgeA">a = 2</span>
           </div>
+          <div class="mirrorPanel"><button type="button" class="btn" id="mirror" aria-pressed="false">叠加底数 1/a 的图像</button>
+          <span id="compareY" aria-live="polite">猜一猜，两条曲线关于哪条直线对称？</span></div>
         </div>
         <div class="anim" style="--i:2">
           <div class="card">
@@ -538,7 +605,7 @@
         </table>
       </div>
       <p class="txt small anim" style="--i:2;text-align:center;margin-top:14px">
-        a 与 <span class="m">1/a</span> 的两条图像关于 <b>x 轴对称</b>；a &gt; 1 时“底大图缓”，0 &lt; a &lt; 1 时“底小图陡”。
+        a 与 <span class="m">1/a</span> 的两条图像关于 <b>x 轴对称</b>；a &gt; 1 时“底大图缓”，0 &lt; a &lt; 1 时“底小图缓”。
       </p>
     </div>
   </div>
@@ -579,7 +646,7 @@
             </p>
             <div class="btn-row" style="margin-top:12px">
               <button class="btn on" id="dualPlay">暂停</button>
-              <button class="btn" id="dualA2">a = 2</button>
+              <button class="btn on" id="dualA2" aria-label="选用底数 2">a = 2</button>
               <button class="btn" id="dualAhalf">a = 1/2</button>
             </div>
           </div>
@@ -851,13 +918,18 @@
 
 <div class="dots" id="dots"></div>
 <div class="pager">
-  <span class="counter" id="counter">1 / 13</span>
+  <button type="button" class="counter" id="counter" title="打开目录" aria-haspopup="dialog" aria-label="打开目录"></button>
   <button class="nav-btn" id="prev" aria-label="上一页">‹</button>
   <button class="nav-btn" id="next" aria-label="下一页">›</button>
   <button class="nav-btn" id="fs" aria-label="全屏" title="全屏 (F)">⛶</button>
 </div>
-<div class="hint">← → 翻页　·　F 全屏</div>
 
+
+<small data-credit>石门中学伍岭教练制</small>
+<dialog id="pageMap" aria-labelledby="mapTitle">
+ <div class="mapTop"><strong id="mapTitle">本课目录</strong><button type="button" aria-label="关闭目录">×</button></div>
+ <nav aria-label="章节"></nav>
+</dialog>
 <script>
 (function(){
   'use strict';
@@ -1008,7 +1080,7 @@
     {v:Math.E, t:'e ≈ 2.718', s:'e'},
     {v:10,  t:'10',   s:'10'}
   ];
-  var gIdx = 3;
+  var gIdx = 3, mirror=false;
 
   function drawMain(){
     var cv = document.getElementById('cvMain');
@@ -1031,6 +1103,14 @@
 
     curve(ctx, M, function(x){ return Math.log(x) / Math.log(a); }, 0.0005, M.xmax, '#27406e', 2.8);
 
+    if (mirror){
+      curve(ctx,M,function(x){return -Math.log(x)/Math.log(a)},0.0005,M.xmax,'#af7320',2.5,[7,4]);
+      const y=Math.log(2)/Math.log(a);
+      ctx.save();ctx.strokeStyle='#8f887a';ctx.setLineDash([2,3]);ctx.beginPath();
+      ctx.moveTo(M.X(2),M.Y(y));ctx.lineTo(M.X(2),M.Y(-y));ctx.stroke();ctx.restore();
+      dot(ctx,M,2,y,'#27406e',4);dot(ctx,M,2,-y,'#af7320',4);
+      document.getElementById('compareY').textContent='当 x = 2 时，两点的纵坐标约为 '+y.toFixed(2)+' 和 '+(-y).toFixed(2)+'。';
+    }
     // 定点 (1,0)
     dot(ctx, M, 1, 0, '#a3462f', 5);
     // 定点仅用红点标记，文字已由图例给出，避免压住刻度
@@ -1039,16 +1119,17 @@
   function updatePanel(){
     var base = BASES[gIdx];
     document.getElementById('badgeA').textContent = 'a = ' + base.s;
+    document.getElementById('sliderA').setAttribute('aria-valuetext',base.t);
     var mono = document.getElementById('pMono');
     var trend = document.getElementById('pTrend');
     if (base.v > 1){
       mono.textContent = '在 (0,+∞) 上单调递增';
       mono.className = 'pill inc';
-      trend.textContent = '趋势：x → 0⁺ 时 y → −∞；x → +∞ 时 y → +∞。底数越大，曲线越“平缓”。';
+      trend.textContent = '趋势：x → 0⁺ 时 y → −∞；x → +∞ 时 y → +∞。在相同的 x 处，底数越大，曲线越平缓。';
     } else {
       mono.textContent = '在 (0,+∞) 上单调递减';
       mono.className = 'pill dec';
-      trend.textContent = '趋势：x → 0⁺ 时 y → +∞；x → +∞ 时 y → −∞。底数越接近 0，曲线越“陡峭”。';
+      trend.textContent = '趋势：x → 0⁺ 时 y → +∞；x → +∞ 时 y → −∞。在相同的 x 处，底数越接近 0，曲线越平缓。';
     }
   }
 
@@ -1192,6 +1273,7 @@
     slides[idx].classList.remove('active');
     idx = n;
     slides[idx].classList.add('active');
+    slides[n].scrollTop=0;
     slides[idx].scrollTop = 0;
 
     counter.textContent = (idx + 1) + ' / ' + slides.length;
@@ -1214,6 +1296,8 @@
   document.getElementById('prev').addEventListener('click', function(){ go(idx - 1); });
 
   document.addEventListener('keydown', function(e){
+    if(e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey||document.getElementById('pageMap').open||e.target.closest('input,textarea,select,[contenteditable]')||
+      (e.target.closest('button,summary')&&['Enter',' '].includes(e.key)))return;
     var k = e.key;
     if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'Enter'){ e.preventDefault(); go(idx + 1); }
     else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace'){ e.preventDefault(); go(idx - 1); }
@@ -1238,6 +1322,7 @@
     tx = e.touches[0].clientX; ty = e.touches[0].clientY;
   }, {passive:true});
   document.addEventListener('touchend', function(e){
+    if(e.target.closest('input,textarea,button,canvas,dialog,select,summary,.table-scroll,.roll')||e.touches.length||e.changedTouches.length!==1)return;
     if (e.changedTouches.length !== 1) return;
     var dx = e.changedTouches[0].clientX - tx;
     var dy = e.changedTouches[0].clientY - ty;
@@ -1319,7 +1404,7 @@
   var rt = 0;
   window.addEventListener('resize', function(){
     clearTimeout(rt);
-    rt = setTimeout(function(){ redrawActive(); }, 150);
+    rt = setTimeout(function(){ drawCover();redrawActive(); }, 100);
   });
 
   updatePanel();
@@ -1336,6 +1421,48 @@
     drawCover(); drawMain(); drawProps();
     activateScene(slides[idx].getAttribute('data-scene'));
   });
+
+  const pageTitles = {
+   '对数函数':['对数函数','从指数到对数','指数式与对数式','对数函数的定义','改变底数与对照曲线','图像与性质','反函数的对称性','平移与翻折','比较大小','例 1 · 定义域','例 2 · 比较大小','例 3 与例 4 · 综合应用','一图小结'],
+   '反函数':['反函数','把机器倒过来开','反函数是什么','求反函数的三个步骤','关于 y = x 翻折','水平线判定法','限制条件与值域','四个常见误区','基础小结与自测','指数与对数的交点','两个临界底数','限制三角函数的定义域','反三角函数与单位圆'],
+   '中国剩余定理':['中国剩余定理','从《孙子算经》出发','动手验证三组余数','口诀与构造','孙子定理','构造一组解','验证与唯一性','物不知数','韩信点兵','模数不互素时','应用举例','小结与练习','结束语']
+  }[slides[0].querySelector('h1').textContent.trim()];
+  const mapBox=document.getElementById('pageMap'),mapList=mapBox.querySelector('nav');
+  const pageButtons=slides.map((slide,i)=>{
+    const b=document.createElement('button'),num=document.createElement('span');
+    const name=pageTitles?.[i]||slide.dataset.label||slide.querySelector('h2,h1')?.textContent.trim()||'封面';
+    num.textContent=String(i+1).padStart(2,'0');
+    b.append(num,document.createTextNode(i?name:'封面 · '+name));
+    if(document.querySelector('#dots'))document.querySelector('#dots').children[i].title=(i+1)+' · '+name;
+    b.onclick=()=>{mapBox.close();go(i)};
+    mapList.append(b);return b
+  });
+  function pageStatus(){
+    const i=slides.findIndex(x=>x.classList.contains('active'));
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===slides.length-1;
+    counter.setAttribute('aria-label','第 '+(i+1)+' 页，共 '+slides.length+' 页，打开目录');
+    pageButtons.forEach((b,j)=>{if(i===j)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');slides[j].inert=i!==j});
+  }
+  new MutationObserver(pageStatus).observe(counter,{childList:true});
+  pageStatus();
+  counter.onclick=()=>{mapBox.showModal();mapList.querySelector('[aria-current]').scrollIntoView({block:'nearest'})};
+  mapBox.querySelector('.mapTop button').onclick=()=>mapBox.close();
+  mapBox.addEventListener('click',e=>{if(e.target===mapBox)mapBox.close()});
+
+
+  document.getElementById('mirror').onclick=function(){
+    mirror=!mirror;this.setAttribute('aria-pressed',String(mirror));
+    this.textContent=mirror?'收起对照曲线':'叠加底数 1/a 的图像';
+    if(!mirror)document.getElementById('compareY').textContent='猜一猜，两条曲线关于哪条直线对称？';
+    drawMain()
+  };
+  document.querySelectorAll('.route span').forEach((entry,i)=>{
+    const btn=document.createElement('button');btn.type='button';btn.className='jump';
+    btn.textContent=entry.textContent;btn.onclick=()=>go([1,3,4,5,8][i]);entry.replaceWith(btn)
+  });
+  if(!document.documentElement.requestFullscreen)document.getElementById('fs').hidden=true;
+
 })();
 </script>
 </body>

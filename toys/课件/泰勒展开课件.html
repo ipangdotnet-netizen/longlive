@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
+<meta name="author" content="石门中学伍岭教练制">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>泰勒展开 · 提瓦特数学学会委托</title>
@@ -63,7 +64,7 @@ body{font-family:var(--font);-webkit-font-smoothing:antialiased;color:var(--ink)
 .slide .a{opacity:0}
 .slide.is-on .a{animation:rise .55s cubic-bezier(.18,.72,.28,1) both;animation-delay:calc(var(--d,0)*70ms)}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.ghost{position:absolute;right:40px;bottom:14px;width:130px;height:130px;
+svg.ghost{position:absolute;right:40px;bottom:14px;width:130px;height:130px;
   opacity:.10;color:#cfe6ff;fill:none;stroke:currentColor;stroke-width:1.5;
   stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 
@@ -245,7 +246,7 @@ ul.dot>li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height
 .hud-l{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.2em;color:rgba(211,188,142,.85)}
 .hud-r{display:flex;align-items:center;gap:14px;pointer-events:auto}
 .dots{display:flex;gap:6px}
-.dot{width:8px;height:8px;background:rgba(211,188,142,.32);transform:rotate(45deg);
+.dots .dot{width:8px;height:8px;background:rgba(211,188,142,.32);transform:rotate(45deg);
   cursor:pointer;transition:.22s;border-radius:1px}
 .dot.on{background:var(--gold-hi);box-shadow:0 0 9px rgba(255,215,128,.9);transform:rotate(45deg) scale(1.3)}
 .btn{font-family:inherit;font-size:12.5px;font-weight:700;letter-spacing:.1em;cursor:pointer;
@@ -259,6 +260,70 @@ ul.dot>li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height
 .exp i{display:block;height:100%;width:0;border-radius:3px;
   background:linear-gradient(90deg,#E0BE72,#FFE6B0);box-shadow:0 0 10px rgba(255,215,128,.7);
   transition:width .45s ease}
+
+.dots .dot{border:none}
+.btn{white-space:nowrap}
+.btn:disabled{cursor:default;opacity:.45}
+.hud-in{padding-block:8px}
+.exp{right:24px;bottom:52px}
+[data-credit]{color:#bcb399}
+.slide{overflow-y:auto;overflow-x:hidden;bottom:55px;padding-bottom:16px}
+.s-body{flex:1 0 auto}
+.slide>.s-body>.row,.s-body .col>.p{flex-basis:auto!important}
+.unbox{margin-top:6px}
+.unbox summary{font-size:13px;font-weight:bold;color:#886318;cursor:pointer}
+.unbox p{color:#505e70}
+.hud{background:#121b2bf5}
+@media(max-width:1024px),(max-height:570px){
+ #deck{width:100%;height:100%;transform:translate(-50%,-50%)!important}
+ .slide{padding:22px 17px 28px;bottom:58px}
+ .s-body{flex:none;gap:14px}
+ .row,.col,.row>*,.col>*,.cover>*{flex:none!important;min-width:0;max-width:100%}
+ .row,.steps,.cover{flex-direction:column}
+ .s-body .p{flex:none!important;padding:13px 14px;min-width:0}
+ .steps{align-items:stretch;gap:5px}.arrow{transform:rotate(90deg);align-self:center}
+ .cover{margin:auto 0;align-items:stretch;gap:10px}
+ .cover-r>svg{max-width:155px!important}
+ .cover-t{font-size:clamp(43px,13vw,64px)}
+ .cover-sub{font-size:17px;letter-spacing:.08em}
+ .cover-desc{font-size:13px}
+ .hintline{margin-top:12px;letter-spacing:.02em;font-size:12px;color:#b9c3d6}
+ .starline,.tab{font-size:12px;letter-spacing:.04em}
+ .cover-line{max-width:100%}
+ .party{flex-wrap:wrap;justify-content:center}
+ .s-title,.slide[data-num="17"] h2{font-size:25px!important}
+ .slide[data-num="17"] .s-body>*{max-width:100%}
+ .eq,.eq.sm{font-size:16px;padding:8px;overflow:auto}
+ .tbl{display:block;overflow:auto}.tbl td{min-width:126px}.tbl td:nth-child(2){min-width:230px}
+ .slide[data-num="08"] .talk{flex-wrap:wrap}.talk .ach{flex:1 0 100%;min-width:0}
+ .slide[data-num="08"] table.tbl,.slide[data-num="08"] .tbl tbody{display:block;width:100%;flex:none!important}
+ .slide[data-num="08"] .tbl thead{display:none}
+ .slide[data-num="08"] .tbl tr{display:block;margin-bottom:9px;border-radius:6px;overflow:hidden}
+ .slide[data-num="08"] .tbl tr td{display:block;border-radius:0;min-width:0;padding:5px 10px}
+ .slide[data-num="08"] .tbl tr td:first-child{color:#1b6387}
+ .slide[data-num="08"] .tbl tr td:last-child{padding-bottom:10px}
+ .talk{gap:7px}.talk .body{padding:10px}.talk .ava{width:42px;height:42px}
+ .talk .side{width:60px}
+ .chest>div{min-width:0}
+ .ghost:not(.btn),.dots,.hud .badge{display:none}
+ .hud-in{padding:8px 12px}.hud-l,.hud-r{gap:9px;letter-spacing:.03em}
+ .btn{padding:9px 10px;letter-spacing:0}
+ .exp{left:8px;right:8px;bottom:55px;height:3px}
+}
+@media(max-width:420px){.hud-l{flex-direction:column-reverse;align-items:flex-start;gap:0}.hud-l .chapterJump{min-height:24px}.hud-l [data-credit]{font-size:10px}}
+
+
+.chapterJump{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:32px;white-space:nowrap;gap:4px;pointer-events:auto;cursor:pointer;border-radius:7px}
+.chapterJump::after{content:"▾";font-size:11px;opacity:.8}
+.chapterJump:focus-within{outline:2px solid currentColor;outline-offset:2px}
+.chapterJump select{position:absolute;inset:0;width:100%;height:100%;font-size:16px;opacity:0;cursor:pointer}
+[data-credit]{font-weight:500;letter-spacing:.09em;line-height:1.6;pointer-events:none;white-space:nowrap;font-size:11px;user-select:none}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{transition:none!important;animation:none!important}
+ .active .anim,.slide.is-on .a{opacity:1}
+ .petal-layer{display:none}
+}
+
 </style>
 </head>
 <body>
@@ -440,7 +505,7 @@ ul.dot>li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height
         提瓦特数学学会 · 委托任务 No.001
       </div>
       <h1 class="cover-t a" style="--d:2">泰勒展开</h1>
-      <div class="cover-sub a" style="--d:3">把一切函数，化为多项式</div>
+      <div class="cover-sub a" style="--d:3">用多项式，逼近复杂函数</div>
       <div class="cover-line a" style="--d:3"></div>
       <div class="cover-desc a" style="--d:4">
         高中数学 · 导数压轴题的降维打击<br>
@@ -451,7 +516,7 @@ ul.dot>li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height
         <svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg>
         &nbsp;五星委托 &nbsp;|&nbsp; 全 17 页
       </div>
-      <div class="hintline a" style="--d:6">← / → 翻页 &nbsp;·&nbsp; F 全屏 &nbsp;·&nbsp; 右下圆点跳转 &nbsp;·&nbsp; 支持 #页码</div>
+      <div class="hintline a" style="--d:6">← / → 翻页 &nbsp;·&nbsp; F 全屏 &nbsp;·&nbsp; 点页码选章节 &nbsp;·&nbsp; 支持 #页码</div>
     </div>
     <div class="cover-r">
       <svg class="a" style="--d:3;width:100%;max-width:270px;height:auto" viewBox="0 0 260 300">
@@ -716,7 +781,7 @@ ul.dot>li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height
           f(x) = f(0) + f′(0)x + <span class="frac"><span class="n">f″(0)</span><span class="d">2!</span></span>x² + ⋯ +
           <span class="frac"><span class="n">f<sup>(n)</sup>(0)</span><span class="d">n!</span></span>x<sup>n</sup> + R<sub>n</sub>
         </div>
-        <p class="sub">高中题几乎都在 <span class="m">x₀ = 0</span> 处展开，所以"背麦克劳林"就等于把装备栏装满。</p>
+        <p class="sub">设 f 在包含 x₀ 和 x 的区间上有连续的 n+1 阶导数，ξ 在 x₀ 与 x 之间。</p>
       </div>
       <div class="p a" style="--d:5;flex:1">
         <div class="tt">口诀：导数除以阶乘</div>
@@ -787,10 +852,10 @@ ul.dot>li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height
       <tbody>
         <tr><td>e<sup>x</sup></td>
           <td>1 + x + <span class="frac"><span class="n">x²</span><span class="d">2!</span></span> + <span class="frac"><span class="n">x³</span><span class="d">3!</span></span> + <span class="frac"><span class="n">x⁴</span><span class="d">4!</span></span> + ⋯</td>
-          <td>各阶导都是 1，系数最干净，全为正</td></tr>
+          <td>各阶导在 0 处都为 1，系数最干净，全为正</td></tr>
         <tr><td>ln(1+x)</td>
           <td>x − <span class="frac"><span class="n">x²</span><span class="d">2</span></span> + <span class="frac"><span class="n">x³</span><span class="d">3</span></span> − <span class="frac"><span class="n">x⁴</span><span class="d">4</span></span> + ⋯</td>
-          <td>正负交错、项递减，余项符号好控制</td></tr>
+          <td>0 &lt; x ≤ 1 时正负交错、绝对值递减，余项符号好控制</td></tr>
         <tr><td>sin x</td>
           <td>x − <span class="frac"><span class="n">x³</span><span class="d">3!</span></span> + <span class="frac"><span class="n">x⁵</span><span class="d">5!</span></span> − ⋯</td>
           <td>只有奇次项；x &gt; 0 时 sin x 比 x 小一点</td></tr>
@@ -837,9 +902,9 @@ ul.dot>li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height
         <div class="tt">例 1 · 估算 √1.01（六位小数）</div>
         <p class="sub">取 <span class="m">(1+x)<sup>1/2</sup> = 1 + <span class="frac"><span class="n">x</span><span class="d">2</span></span> − <span class="frac"><span class="n">x²</span><span class="d">8</span></span> + <span class="frac"><span class="n">x³</span><span class="d">16</span></span> − ⋯</span>，令 x = 0.01：</p>
         <div class="eq sm" style="margin:8px 0">
-          √1.01 ≈ 1 + 0.005 − 0.0000125 + 0.000000063<br> = <b class="b">1.0049876</b>
+          √1.01 ≈ 1 + 0.005 − 0.0000125 + 0.0000000625<br> = <b class="b">1.0049875625 ≈ 1.004988</b>
         </div>
-        <p class="sub">真值 <span class="m">1.0049875621…</span>，误差小于 <span class="m">10<sup>−9</sup></span>。</p>
+        <p class="sub">真值 <span class="m">1.0049875621…</span>，三阶近似值舍入前的误差小于 <span class="m">10<sup>−9</sup></span>。</p>
         <p class="sub" style="margin-top:8px"><b class="k">误差判断：</b>截断后剩余是交错且递减的，误差不超过被丢掉的第一项。</p>
       </div>
       <div class="p a" style="--d:4;flex:1">
@@ -886,12 +951,12 @@ ul.dot>li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height
     </div>
     <div class="row" style="flex:1">
       <div class="p a" style="--d:4;flex:1">
-        <div class="tt">真题 · 2021 全国乙卷（理科 12）</div>
+        <div class="tt">比较练习 · 对数与根式</div>
         <p>设 <span class="m">a = 2ln 1.01</span>，<span class="m">b = ln 1.02</span>，<span class="m">c = √1.04 − 1</span>，则（&nbsp;&nbsp;）</p>
         <div class="mini" style="margin:9px 0">
           <span>A. a &lt; b &lt; c</span><span>B. b &lt; c &lt; a</span><span>C. c &lt; a &lt; b</span><span>D. c &lt; b &lt; a</span>
         </div>
-        <p class="sub">三个量的小数都是 0.01 的倍数。令 <span class="m">x = 0.01</span>，则</p>
+        <p class="sub">三个式子都含有 0.01 的整数倍。令 <span class="m">x = 0.01</span>，则</p>
         <div class="eq sm" style="margin:7px 0">a = 2ln(1+x) &nbsp;,&nbsp; b = ln(1+2x) &nbsp;,&nbsp; c = √(1+4x) − 1</div>
       </div>
       <div class="p a" style="--d:5;flex:1.25">
@@ -902,8 +967,8 @@ ul.dot>li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height
           c = 2x − 2x² + 4x³ − ⋯
         </div>
         <ul class="dot" style="margin-top:8px">
-          <li><b class="b">b 与 c：</b>前两项完全相同，第三项 <span class="m">8/3 &lt; 4</span> ⇒ <span class="m">b &lt; c</span></li>
-          <li><b class="b">a 与 c：</b>一次项相同，二次项 −1 &gt; −2 ⇒ <span class="m">a &gt; c</span></li>
+          <li><b class="b">b 与 c：</b>令 t = c，则 1 + 2x = 1 + t + t²/2 &lt; e<sup>t</sup>，故 b &lt; c。</li>
+          <li><b class="b">a 与 c：</b>(a − c)′ = 2/(1+x) − 2/√(1+4x) &gt; 0（0 &lt; x &lt; 2），且 x = 0 时 a = c。</li>
         </ul>
         <p style="margin-top:9px">所以 <span class="m">b &lt; c &lt; a</span>，选 <span class="tag-pill">B</span></p>
       </div>
@@ -930,7 +995,7 @@ ul.dot>li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height
   <div class="s-body">
     <div class="row" style="flex:1">
       <div class="p a" style="--d:3;flex:1.05">
-        <div class="tt">真题 · 2022 新高考Ⅰ卷（第 7 题）</div>
+        <div class="tt">比较练习 · 指数与对数</div>
         <p>设 <span class="m">a = 0.1e<sup>0.1</sup></span>，<span class="m">b = <span class="frac"><span class="n">1</span><span class="d">9</span></span></span>，<span class="m">c = −ln 0.9</span>，则（&nbsp;&nbsp;）</p>
         <div class="mini" style="margin:9px 0">
           <span>A. a &lt; b &lt; c</span><span>B. c &lt; b &lt; a</span><span>C. c &lt; a &lt; b</span><span>D. a &lt; c &lt; b</span>
@@ -946,8 +1011,8 @@ ul.dot>li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height
         <div class="p a" style="--d:4;flex:1">
           <div class="tt">估出数值，排序即出</div>
           <div class="eq sm" style="margin:5px 0;line-height:2.15">
-            c = 0.1 + 0.005 + 0.000333 + ⋯ ≈ <b class="b">0.10533</b><br>
-            a = 0.1 + 0.01 + 0.0005 + ⋯ ≈ <b class="b">0.11051</b><br>
+            c = 0.1 + 0.005 + 0.000333 + ⋯ ≈ <b class="b">0.10536</b><br>
+            a = 0.1 + 0.01 + 0.0005 + ⋯ ≈ <b class="b">0.11052</b><br>
             b = 0.111111⋯ ≈ <b class="b">0.11111</b>
           </div>
           <p style="margin-top:8px">⇒ <span class="m">c &lt; a &lt; b</span>，选 <span class="tag-pill">C</span></p>
@@ -955,7 +1020,7 @@ ul.dot>li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height
         <div class="p a" style="--d:5">
           <div class="tt">严格化两条放缩</div>
           <p class="sub">① <span class="m">a &lt; b</span>：由 <span class="m">e<sup>t</sup> &lt; <span class="frac"><span class="n">1</span><span class="d">1−t</span></span></span>（0 &lt; t &lt; 1）得 <span class="m">0.1e<sup>0.1</sup> &lt; <span class="frac"><span class="n">1</span><span class="d">9</span></span></span>；<br>
-            ② <span class="m">c &lt; a</span>：交错级数给 <span class="m">c &lt; 0.1 + <span class="frac"><span class="n">0.1²</span><span class="d">2</span></span> + <span class="frac"><span class="n">0.1³</span><span class="d">3</span></span> &lt; 0.1054 &lt; 0.1105 &lt; a</span>。</p>
+            ② <span class="m">c &lt; a</span>：正项级数从二次项起把分母 n 换成 2，可得 c &lt; 0.1 + 0.1²/(2 × 0.9) &lt; 0.106 &lt; 0.11 &lt; a。</p>
         </div>
       </div>
     </div>
@@ -1061,13 +1126,13 @@ ul.dot>li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height
         </div>
         <div class="p a" style="--d:5;flex:1">
           <div class="tt">陷阱 3 · 忘了局部性</div>
-          <p class="sub">展开只在 x<sub>0</sub> 附近有效。用 <span class="m">e<sup>x</sup> ≈ 1 + x</span> 去估 <span class="m">e<sup>10</sup></span>，误差上万倍。</p>
+          <p class="sub">展开只在 x<sub>0</sub> 附近有效。用 <span class="m">e<sup>x</sup> ≈ 1 + x</span> 去估 <span class="m">e<sup>10</sup></span>，绝对误差超过两万。</p>
         </div>
       </div>
       <div class="col">
         <div class="p a" style="--d:6;flex:1">
           <div class="tt">陷阱 4 · 形式没匹配</div>
-          <p class="sub">只有 <span class="m">ln(1+x)</span> 能直接展开，遇到 <span class="m">ln x</span> 要先变形；<span class="m"><span class="frac"><span class="n">1</span><span class="d">a+bx</span></span></span> 要先化出 <span class="m"><span class="frac"><span class="n">1</span><span class="d">1−t</span></span></span>。</p>
+          <p class="sub">在 0 处展开 ln(1+x)，遇到 <span class="m">ln x</span> 要先变形；<span class="m"><span class="frac"><span class="n">1</span><span class="d">a+bx</span></span></span> 要先化出 <span class="m"><span class="frac"><span class="n">1</span><span class="d">1−t</span></span></span>。</p>
         </div>
         <div class="p a" style="--d:7;flex:1">
           <div class="tt">陷阱 5 · 书写不规范</div>
@@ -1165,7 +1230,7 @@ ul.dot>li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height
             <div>
               <div class="rar r1">普通宝箱 &nbsp;★</div>
               <p style="margin-top:3px">用三阶麦克劳林近似估算 <span class="m">ln 1.1</span>，并与 <span class="m">0.1</span> 比较大小。</p>
-              <p class="sub" style="margin-top:4px"><span class="dim">提示：</span>≈ 0.1 − 0.005 + 0.000333 = 0.095333；交错级数 ⇒ ln1.1 &lt; 0.1。</p>
+              <details class="unbox"><summary>打开宝箱 · 看解法</summary><p class="sub">≈ 0.1 − 0.005 + 0.000333 = 0.095333；交错级数 ⇒ ln1.1 &lt; 0.1。</p></details>
             </div>
           </div>
         </div>
@@ -1175,7 +1240,7 @@ ul.dot>li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height
             <div>
               <div class="rar r2">精致宝箱 &nbsp;★★</div>
               <p style="margin-top:3px">判断大小：<span class="m">e<sup>0.1</sup></span> 与 <span class="m">1.1</span>，并用余项说明理由。</p>
-              <p class="sub" style="margin-top:4px"><span class="dim">提示：</span>e<sup>0.1</sup> = 1.1 + e<sup>ξ</sup>·0.1²/2 &gt; 1.1。</p>
+              <details class="unbox"><summary>打开宝箱 · 看解法</summary><p class="sub">e<sup>0.1</sup> = 1.1 + e<sup>ξ</sup>·0.1²/2 &gt; 1.1。</p></details>
             </div>
           </div>
         </div>
@@ -1187,7 +1252,7 @@ ul.dot>li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height
             <div>
               <div class="rar r3">珍贵宝箱 &nbsp;★★★</div>
               <p style="margin-top:3px">设 <span class="m">a = √1.02 − 1</span>，<span class="m">b = 0.01</span>，<span class="m">c = ln 1.01</span>，比较大小。</p>
-              <p class="sub" style="margin-top:4px"><span class="dim">提示：</span>a ≈ 0.00995，c ≈ 0.00995；答案 <span class="m">b &gt; a &gt; c</span>。</p>
+              <details class="unbox"><summary>打开宝箱 · 看解法</summary><p class="sub">a + a²/2 = b，且 e<sup>a</sup> &gt; 1 + a + a²/2 = 1 + b。故 <span class="m">b &gt; a &gt; c</span>。</p></details>
             </div>
           </div>
         </div>
@@ -1197,7 +1262,7 @@ ul.dot>li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height
             <div>
               <div class="rar r4">华丽宝箱 &nbsp;★★★★</div>
               <p style="margin-top:3px">证明 <span class="m">ln(1+x) &gt; x − <span class="frac"><span class="n">x²</span><span class="d">2</span></span></span>（x &gt; 0）；并求 <span class="m">lim<sub>x→0</sub> <span class="frac"><span class="n">e<sup>x</sup>−1−x−x²/2</span><span class="d">x³</span></span></span>。</p>
-              <p class="sub" style="margin-top:4px"><span class="dim">提示：</span>ln(1+x) 展到三项有正余项；极限为 <span class="m">1/6</span>。</p>
+              <details class="unbox"><summary>打开宝箱 · 看解法</summary><p class="sub">ln(1+x) 展到二次项，余项 x³/[3(1+ξ)³] 为正；极限为 <span class="m">1/6</span>。</p></details>
             </div>
           </div>
         </div>
@@ -1274,7 +1339,7 @@ ul.dot>li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height
       <span class="badge" style="background:rgba(255,255,255,.08);border-color:rgba(211,188,142,.4)">
         <svg style="color:#FFE6B0"><use href="#i-geo"/></svg>
       </span>
-      冒险阅历 &nbsp;<span id="pageno">01 / 17</span>
+      <small data-credit>石门中学伍岭教练制</small><label class="chapterJump"><span id="pageno">01 / 17</span><select aria-label="按标题跳转到指定页" id="chapterPicker"></select></label>
     </div>
     <div class="hud-r">
       <div class="dots" id="dots"></div>
@@ -1288,6 +1353,14 @@ ul.dot>li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height
 (function(){
   var deck    = document.getElementById('deck');
   var slides  = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  // 将原有页码变为章节索引，键盘、触屏和投影遥控器都能使用。
+  const picker = document.getElementById('chapterPicker');
+  slides.forEach((s, k) => {
+    const heading = s.querySelector('h1,h2,.banner,.end-tag');
+    const title = k === 0 ? '泰勒展开' : (heading ? heading.textContent.trim().replace(/\s+/g,' ') : '第 '+(k+1)+' 页');
+    picker.add(new Option((k+1)+' · '+title.slice(0,36), k));
+  });
+  picker.addEventListener('change', () => { go(+picker.value); picker.blur(); });
   var dotsBox = document.getElementById('dots');
   var pageno  = document.getElementById('pageno');
   var expbar  = document.getElementById('expbar');
@@ -1305,7 +1378,7 @@ ul.dot>li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height
   });
 
   slides.forEach(function(s,i){
-    var d = document.createElement('div');
+    var d = document.createElement('button');
     d.className = 'dot'; d.title = '第 ' + (i+1) + ' 页';
     d.addEventListener('click', function(){ go(i); });
     dotsBox.appendChild(d);
@@ -1321,7 +1394,11 @@ ul.dot>li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height
       else s.classList.remove('is-on');
     });
     dots.forEach(function(d, i){ d.classList.toggle('on', i === idx); });
+    slides[idx].scrollTop=0;
+    document.getElementById('prev').disabled=idx===0;
+    document.getElementById('next').disabled=idx===N-1;
     pageno.textContent = pad(idx + 1) + ' / ' + pad(N);
+    picker.value = String(idx);
     expbar.style.width = ((idx + 1) / N * 100) + '%';
   }
 
@@ -1331,6 +1408,8 @@ ul.dot>li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height
   }
 
   document.addEventListener('keydown', function(e){
+    if (e.target.closest('summary,button') && (e.key === ' ' || e.key === 'Enter')) return;
+    if (e.metaKey || e.altKey || e.ctrlKey || e.target === picker || e.isComposing) return;
     if (['ArrowRight','ArrowDown','PageDown',' ','Enter'].indexOf(e.key) > -1){ e.preventDefault(); go(idx + 1); }
     else if (['ArrowLeft','ArrowUp','PageUp','Backspace'].indexOf(e.key) > -1){ e.preventDefault(); go(idx - 1); }
     else if (e.key === 'Home'){ go(0); }
@@ -1345,11 +1424,12 @@ ul.dot>li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height
   document.getElementById('prev').addEventListener('click', function(){ go(idx - 1); });
 
   var x0 = null;
-  document.addEventListener('touchstart', function(e){ x0 = e.touches[0].clientX; }, {passive:true});
+  var touchY = 0;
+  document.addEventListener('touchstart', function(e){ x0 = e.touches.length !== 1 || e.target.closest('.tblwrap,.tbl,.eq,.fbox,button,select,summary') ? null : e.touches[0].clientX; touchY = e.touches[0].clientY; }, {passive:true});
   document.addEventListener('touchend', function(e){
     if (x0 === null) return;
     var dx = e.changedTouches[0].clientX - x0;
-    if (Math.abs(dx) > 60) go(idx + (dx < 0 ? 1 : -1));
+    if (!e.touches.length && Math.abs(dx) > 60 && Math.abs(dx) > 1.55*Math.abs(e.changedTouches[0].clientY-touchY)) go(idx + (dx < 0 ? 1 : -1));
     x0 = null;
   }, {passive:true});
 

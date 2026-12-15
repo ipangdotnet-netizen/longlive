@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="石门中学伍岭教练制">
 <title>调和线束与极点极线 · 中国风课件</title>
 <style>
 :root{
@@ -218,6 +219,67 @@ svg .hd-y{cursor:ns-resize}
 .fig-btn{font-family:var(--kai);font-size:.94em;color:var(--ink2);background:rgba(255,252,244,.75);border:1px solid var(--line);border-radius:999px;padding:.12em .85em;cursor:pointer}
 .fig-btn:hover{color:var(--red);border-color:rgba(168,50,45,.55)}
 @media (max-width:760px){.fig-hud{justify-content:flex-start}}
+
+/* 课堂放映与窄屏阅读 */
+
+html.deck-on .stage{inset:0 0 68px;margin:auto}
+.deckbar{width:max-content;max-width:98vw;white-space:nowrap}
+.deckbar button:disabled{opacity:.4;cursor:default}
+.idx-panel a[aria-current="page"]{color:var(--red);background:#a8322d12;font-weight:bold}
+[data-credit]{position:fixed;bottom:28px;right:22px;font:12px var(--kai);letter-spacing:.09em;color:#b7ab94;pointer-events:none}
+[data-credit]::before{content:"";display:inline-block;width:6px;height:6px;background:#ac5040;transform:rotate(45deg);margin-right:8px}
+.s-body>*{flex-shrink:0}
+.solutions .pts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6em;align-items:start}
+.solutions .pts>li{padding:0}
+.solutions .pts>li:before{display:none}
+.cover-hint{top:9.4em}
+.cover-vt{right:4.4em;top:2.1em}
+.cover-art path[fill="none"]{transform:translateX(-118px)}
+.cover-vs{right:10.7em;top:7.8em}
+.cover .s-foot{bottom:2em!important}
+.cover .s-foot,.cover .foot-nav a{color:#fff9eb;text-shadow:0 1px 2px #4e514a}
+@media(max-width:920px),(max-height:550px){
+ html.deck-on .stage{width:calc(100% - 12px)!important;height:calc(100% - 85px)!important;font-size:clamp(15px,2.2vw,17px)!important;inset:0 0 73px}
+ html.deck-on .slide:not(.cover):not(.ending){padding:1.5em 1.25em}
+ .slide::after{inset:.55em}
+ .s-sub,.s-foot>span:first-child:not(.ft-p){display:none}
+ .s-title{font-size:1.2em;line-height:1.4}
+ .s-head{align-items:center;gap:.65em}
+ .s-body{overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+ .cols,.cards{flex-direction:column;align-items:stretch;gap:.8em}
+ .cols>*{max-width:100%;width:100%!important}
+ .cols .fx{order:-1} .fig-hud{justify-content:center}
+ .fig-btn{min-height:32px}
+ .fig-hud .ro{white-space:normal}
+ .s-foot{font-size:.86em}
+ .s-body table.tt{font-size:.86em}
+ table.tt th,table.tt td{padding:.3em;line-height:1.6}
+ .solutions .pts,.idx-panel ol{grid-template-columns:1fr}
+ html.deck-on #index .idx-panel{padding:1em;max-height:85vh}
+ .deckbar{bottom:25px;gap:0;padding:.12rem .3rem}
+ .deckbar button{padding:.45rem .57rem}
+ .deckbar .pgc{min-width:3.8em}
+ [data-credit]{font-size:10.5px;bottom:7px;right:14px}
+ .end-wrap{padding:2em 1.25em 4em;gap:.75em;overflow:auto;justify-content:safe center}
+ .end-wrap>*{flex-shrink:0}
+ .end-quote{font-size:1.4em}
+ .end-small{line-height:1.75}
+ .cover-art{height:64%}
+ .cover-art path[fill="none"]{transform:translate(-265px,20px)}
+ .cover-meta{left:9%;top:6%;font-size:.9em}
+ .cover-hint{left:9%;top:calc(6% + 4.8em)}
+ .cover-vt{right:25%;top:26%;font-size:clamp(30px,7vh,54px);letter-spacing:.2em}
+ .cover-vs{right:13%;top:25%;font-size:clamp(12px,1.7vh,16px);letter-spacing:.15em}
+ .cover-seal{right:auto;left:14%;top:45%;font-size:.88em!important}
+}
+@media(max-height:565px){
+ .cover-vt{right:18%;top:10%;font-size:clamp(23px,7vh,34px)}
+ .cover-vs{right:9%;top:8%;font-size:11px}
+ .cover-meta,.cover-hint{left:6%;max-width:49%}
+ .cover-seal{top:auto;bottom:22%;left:10%;font-size:.7em!important}
+}
+@media(prefers-reduced-motion:reduce){html.deck-on .slide.active{animation:none}}
+
 </style>
 </head>
 <body>
@@ -272,7 +334,7 @@ svg .hd-y{cursor:ns-resize}
     </svg>
     <div class="cover-wrap">
       <div class="cover-meta">高中数学 · 解析几何拓展专题<br>丙午年 · 秋 · 共十七页</div>
-      <div class="cover-hint">点击画面右侧翻页 · 左侧返回 ｜ 键盘 ← → ｜ 脚本被禁用时自动切换为连续文档模式</div>
+      <div class="cover-hint">轻触两侧翻页 · 目录可直达各章</div>
       <h1 class="cover-vt">调和线束<br>极点极线</h1>
       <div class="cover-vs">从交比到配极 · 直与曲的对话</div>
       <div class="seal two cover-seal"><i>射</i><i>影</i><i>几</i><i>何</i></div>
@@ -981,14 +1043,14 @@ svg .hd-y{cursor:ns-resize}
         <li>椭圆 <span class="math">x²/9 + y²/4 = 1</span>，求 <span class="math">P(3,2)</span> 的极线，并判断 P 与椭圆的位置关系（内 / 上 / 外）。</li>
         <li>圆 <span class="math">x² + y² = 1</span>，P(2,0)。取过 P 且最方便的割线交圆于 A、B，交 P 的极线于 Q，验证 <span class="math">(A,B;P,Q) = −1</span>。</li>
       </ol>
-      <details class="hints">
-        <summary>参考答案与提示（点击展开）</summary>
+      <div class="solutions">
+        <strong class="kai">逐题核对</strong>
         <ul class="pts">
-          <li>1. 套公式 (A,B;C,D) = (c−a)(d−b) ÷ [(c−b)(d−a)] = (3×(−1/2)) ÷ (1×3/2) = <b>−1</b>，是调和点列。</li>
-          <li>2. 一半回代：x²/9 → 3x/9 = x/3，y²/4 → 2y/4 = y/2，得 x/3 + y/2 = 1，即 <b>2x + 3y = 6</b>；又 9/9 + 4/4 = 2 &gt; 1，P 在椭圆<b>外</b>，极线即切点弦。</li>
-          <li>3. 取割线 y = 0：A(−1,0)、B(1,0)，极线 x = 1/2 交于 Q(1/2, 0)；代入得 (A,B;P,Q) = −1。</li>
+          <li><details class="hints"><summary>第 1 题 · 交比与调和</summary>套公式 (A,B;C,D) = (c−a)(d−b) ÷ [(c−b)(d−a)] = (3×(−1/2)) ÷ (1×3/2) = <b>−1</b>，是调和点列。</details></li>
+          <li><details class="hints"><summary>第 2 题 · 极线方程</summary>一半回代：x²/9 → 3x/9 = x/3，y²/4 → 2y/4 = y/2，得 x/3 + y/2 = 1，即 <b>2x + 3y = 6</b>；又 9/9 + 4/4 = 2 &gt; 1，P 在椭圆<b>外</b>，极线即切点弦。</details></li>
+          <li><details class="hints"><summary>第 3 题 · 割线验证</summary>取割线 y = 0：A(−1,0)、B(1,0)，极线 x = 1/2 交于 Q(1/2, 0)；代入得 (A,B;P,Q) = −1。</details></li>
         </ul>
-      </details>
+      </div>
       <div class="box box-blue">
         <p><span class="tag blue">思考</span>用枢纽定理解释速查表末行：为什么「无穷远点的极线 = 该方向的直径」？（提示：取该方向的一组平行弦，弦的中点与无穷远点恰成调和共轭。）</p>
       </div>
@@ -1028,6 +1090,7 @@ svg .hd-y{cursor:ns-resize}
 
 </div><!-- /stage -->
 
+<small data-credit>石门中学伍岭教练制</small>
 <nav class="deckbar" aria-label="放映控制">
   <button id="btn-prev" type="button">‹ 上一页</button>
   <button id="btn-index" type="button">目录</button>
@@ -1060,6 +1123,12 @@ svg .hd-y{cursor:ns-resize}
       if (bd) bd.scrollTop = 0;
       var ns = document.querySelectorAll('[data-pageno]');
       for (var k = 0; k < ns.length; k++) ns[k].textContent = ('0' + (i + 1)).slice(-2) + ' / ' + slides.length;
+      if (bp) bp.disabled = i===0;
+      if (bn) bn.disabled = i===slides.length-1;
+      if (idx) Array.from(idx.querySelectorAll('a')).forEach(function(a,j){
+        a.setAttribute('aria-current', j===i ? 'page' : 'false');
+      });
+      if (slides[i].id !== 'p9') document.dispatchEvent(new Event('finishSweep'));
       var bar = document.getElementById('pbar');
       if (bar) bar.style.width = ((i + 1) / slides.length * 100) + '%';
       try { history.replaceState(null, '', '#' + slides[i].id); } catch (e) { }
@@ -1067,7 +1136,7 @@ svg .hd-y{cursor:ns-resize}
     function go(i) { paint(i); if (idx) idx.open = false; }
     function layout() {
       var vw = root.clientWidth, vh = root.clientHeight;
-      var W = Math.min(vw - 20, (vh - 92) * 16 / 9);
+      var W = Math.min(vw - 20, (vh - 82) * 16 / 9);
       if (W < 320) W = Math.max(280, vw - 12);
       var H = W * 9 / 16;
       stage.style.width = W + 'px';
@@ -1098,6 +1167,10 @@ svg .hd-y{cursor:ns-resize}
       var t = e.target;
       if (t && t.closest && t.closest('input,textarea,select')) return;
       var k = e.key;
+      if(idx && idx.open) {
+        if(k==='Escape'){idx.open=false;bi.focus()}
+        return;
+      }
       var interactive = t && t.closest && t.closest('summary,button,a,details,label');
       if (k === ' ') {
         if (interactive) return;
@@ -1109,15 +1182,17 @@ svg .hd-y{cursor:ns-resize}
       else if (k === 'End') { e.preventDefault(); go(slides.length - 1); }
     });
 
-    var tx = null;
+    var tx = null, ty = null;
     document.addEventListener('touchstart', function (e) {
-      if (e.touches.length === 1) tx = e.touches[0].clientX;
+      tx = null;
+      if(e.touches.length!==1 || e.target.closest('svg.fig, .fig-hud, button, a, details, input, table'))return;
+      tx = e.touches[0].clientX;ty = e.touches[0].clientY;
     }, { passive: true });
     document.addEventListener('touchend', function (e) {
       if (tx === null) return;
       var dx = e.changedTouches[0].clientX - tx;
       tx = null;
-      if (Math.abs(dx) > 56) go(cur + (dx < 0 ? 1 : -1));
+      if (Math.abs(dx) > 56 && Math.abs(dx)>1.5*Math.abs(e.changedTouches[0].clientY-ty)) go(cur + (dx < 0 ? 1 : -1));
     }, { passive: true });
 
     var bp = document.getElementById('btn-prev');
@@ -1125,7 +1200,10 @@ svg .hd-y{cursor:ns-resize}
     var bi = document.getElementById('btn-index');
     if (bp) bp.addEventListener('click', function () { go(cur - 1); });
     if (bn) bn.addEventListener('click', function () { go(cur + 1); });
-    if (bi) bi.addEventListener('click', function () { if (idx) idx.open = !idx.open; });
+    if (bi) bi.addEventListener('click', function () { if (idx) {
+      idx.open = !idx.open;
+      if (idx.open) idx.querySelector('[aria-current="page"]').focus();
+    } });
     if (idx) {
       idx.addEventListener('click', function (e) { if (e.target === idx) idx.open = false; });
       idx.open = false;
@@ -1578,7 +1656,15 @@ var FMATH = (function () {
       };
       raf = requestAnimationFrame(step);
     });
-    if (hud) hud.btn.addEventListener('click', function () { st.m = 0.25; render(); });
+    function stopSweep(){
+      sweeping=false;
+      if (raf) cancelAnimationFrame(raf);
+      raf=null;
+      if(sweepBtn)sweepBtn.textContent='自动摆动';
+    }
+    d.addEventListener('finishSweep',stopSweep);
+    svg.addEventListener('pointerdown',stopSweep);
+    if (hud) hud.btn.addEventListener('click', function () { stopSweep(); st.m = 0.25; render(); });
     render();
   }
 

@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="石门中学伍岭教练制">
 <title>鸭爪定理 · 几何竞赛讲义（册页版）</title>
 <style>
 :root{
@@ -239,6 +240,56 @@ sub{font-size:.68em}
   .deckfoot{font-size:11px; padding:6px 12px 10px; gap:6px}
   .navbtn{padding:5px 9px; font-size:11px}
 }
+
+/* 课堂放映与窄屏阅读 */
+
+[data-credit]{order:3;white-space:nowrap;color:#b8a98c;font-size:11px;letter-spacing:.1em}
+[data-credit]:before{content:"";display:inline-block;width:6px;height:6px;border:1px solid #b45f4d;margin-right:7px}
+.navbtn{white-space:nowrap}
+.navbtn:disabled{opacity:.48;cursor:default}
+.lab-btns{flex-wrap:wrap}
+.lab-btns .btn{padding-inline:9px}
+.sheet-body{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.sheet-body>*{flex-shrink:0}
+@media(max-width:920px),(max-height:550px){
+ .deck-stage{width:100%;height:100%;transform:none!important;left:0;top:0}
+ .deck-viewport{margin:0 6px}
+ .deckbar{padding:8px 12px;gap:5px;font-size:11.5px;letter-spacing:.1em}
+ .deckbar .hint,.foot-title{display:none}
+ .page{padding:19px 17px 14px}
+ .page::before{inset:7px}
+ .sheet-foot{display:none}
+ .sheet-head{font-size:10px;letter-spacing:.09em;padding-bottom:6px;margin-bottom:12px}
+ .sheet-body{overflow-wrap:anywhere}
+ .g2,.lab,.cards,.cover-grid{grid-template-columns:minmax(0,1fr)!important;gap:14px}
+ .cover-grid{height:auto;margin:auto 0;position:relative}
+ .cover-grid>div:first-child{padding-top:10px}
+ .cover-kicker{font-size:11px;letter-spacing:.2em}
+ .cover-title{font-size:clamp(30px,9vw,46px)}
+ .cover-rule{margin:12px 0}
+ .cover-toc{margin-top:14px;font-size:12px;letter-spacing:.06em}
+ .cover-sub{font-size:15px}
+ .seal{position:absolute;right:8px;top:5px;width:36px;height:88px;font-size:14px;letter-spacing:.14em;padding:8px 0}
+ .plate{max-width:100%;margin-inline:auto}
+ .legend{flex-wrap:wrap;gap:6px 14px}
+ h2.ptitle{font-size:20px;letter-spacing:.055em;gap:8px}
+ h2.ptitle .num{width:32px;height:32px;font-size:15px}
+ .card,.note,.thm{padding:10px}
+ .formula{font-size:17px}
+ .deckfoot{display:flex;padding:8px 10px 10px;gap:6px;justify-content:center;letter-spacing:.06em}
+ .nav{gap:8px}.navbtn{font-size:12px;letter-spacing:0;padding:7px 8px}
+ .foot-page{font-size:11px;white-space:nowrap}
+ .dots{gap:5px}.dot{width:8px;height:8px}
+ .lab-stage{padding:3px}.btn{font-size:13px;padding:7px 8px}
+ .sheet-body>*:last-child:not(.cover-grid){margin-bottom:10px}
+}
+@media(max-width:405px){
+ .dots{gap:4px}.dot{width:7px;height:7px;border-width:1px}
+ .deckfoot{flex-wrap:wrap;padding-inline:4px}.nav{gap:5px}.navbtn{padding:8px 6px}
+}
+@media(max-width:345px){.foot-page{display:none}}
+@media(prefers-reduced-motion:reduce){.page{transition:none}}
+
 </style>
 </head>
 <body>
@@ -246,7 +297,8 @@ sub{font-size:.68em}
 
   <header class="deckbar">
     <span>鸭爪定理 · 版画册页</span>
-    <span class="hint">← → 翻页 · 顶部圆点跳页 · 第 6 页可拖动顶点</span>
+    <small data-credit>石门中学伍岭教练制</small>
+    <span class="hint">← → 翻页 · 底部圆点跳页 · 第 6 页可拖动顶点</span>
   </header>
 
   <div class="deck-viewport" id="deck-viewport">
@@ -354,7 +406,7 @@ sub{font-size:.68em}
         <div class="sheet-head"><span>叁 · 拖动实验室</span><span>鸭爪定理 · 几何讲义</span></div>
         <div class="sheet-body">
           <h2 class="ptitle"><span class="num">叁</span>拖动实验室</h2>
-          <p class="lead" style="margin:0 0 10px">拖动顶点 A、B、C 任意改变三角形（锐角、钝角随时切换）。右侧面板实时演算三件事：对称保角、共圆判据、以及「到 O 的距离恒等于 R」。</p>
+          <p class="lead" style="margin:0 0 10px">拖动 A、B、C 或选择钝角示例。观察共圆判据如何变化，比较 OHₐ 与外接圆半径。</p>
           <div class="lab">
             <div class="lab-stage"><svg id="live-svg" xmlns="http://www.w3.org/2000/svg"></svg></div>
             <div class="lab-ctrl">
@@ -368,6 +420,7 @@ sub{font-size:.68em}
               <div class="lab-btns">
                 <button class="btn" id="btn-reset">重置图形</button>
                 <button class="btn" id="btn-rand">随机形状</button>
+                <button class="btn" id="btn-obtuse" title="观察 B 角变钝时，同侧的圆周角判据">钝角示例</button>
               </div>
               <div class="panel">
                 <div class="prow"><span class="pk">① 对称保角</span><span class="pv" id="p1">—</span></div>
@@ -519,7 +572,7 @@ sub{font-size:.68em}
           <div class="close-duck" data-duck="104"></div>
           <h1 class="close-title">— 终 —</h1>
           <p class="close-line">鸭爪定理 · 数学奥林匹克几何系列</p>
-          <p class="close-note">本册全部几何结论均经数值验证（40113 项随机检查全部通过，最大误差 &lt; 10⁻¹¹）。</p>
+          <p class="close-note">回到第六页，试试钝角三角形。哪些角变了，哪些距离仍相等？</p>
         </div>
         <div class="sheet-foot"><span>— 十三 —</span></div>
       </section>
@@ -1128,7 +1181,7 @@ function figCover() {
 
   function handle(key, p) {
     return '<circle data-handle="' + key + '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) +
-      '" r="17" fill="rgba(0,0,0,0)" style="cursor:grab"/>';
+      '" r="25" fill="rgba(0,0,0,0)" style="cursor:grab"/>';
   }
 
   function draw() {
@@ -1205,8 +1258,15 @@ function figCover() {
         '</b> ，R = ' + Fd.R.toFixed(2) +
         '<span class="dim">（差 ' + Math.abs(V.dist(Fd.o, Fd.Ha) - Fd.R).toFixed(4) + '）</span>';
     }
+    if (Math.min(V.dist(Fd.H,Fd.b),V.dist(Fd.H,Fd.c))<1e-8) {
+      p1.textContent = '垂心与直角顶点重合，角度无定义。';
+      p2.textContent = '对称点就是圆上的顶点，可直接看③。';
+    }
     if (p4) {
-      p4.textContent = '∠A 现在是' + (Adeg < 90 ? '锐角' : '钝角') + '（' + Adeg.toFixed(1) + '°）——无论怎么拖，③ 号验证始终成立。';
+      var D=[Adeg,angleAt(Fd.b,Fd.c,Fd.a)*DEG,angleAt(Fd.c,Fd.a,Fd.b)*DEG];
+      var mx=Math.max.apply(null,D);
+      var type=Math.abs(mx-90)<1e-7?'直角':mx>90?'钝角':'锐角';
+      p4.textContent=type+'三角形 · 最大角 ∠'+'ABC'[D.indexOf(mx)]+' = '+mx.toFixed(1)+'°';
     }
   }
 
@@ -1307,6 +1367,14 @@ function figCover() {
       tri = { a: clone(START.a), b: clone(START.b), c: clone(START.c) };
       draw();
     });
+    el('btn-obtuse').addEventListener('click',function(){
+      // 保持同一外接圆，把 B 移到短弧 AC 上，使 ∠B 为钝角。
+      function at(deg) {
+        return {x:base.o.x+base.R*Math.cos(deg/DEG),y:base.o.y+base.R*Math.sin(deg/DEG)};
+      }
+      tri={a:at(142),b:at(205),c:at(286)};
+      draw();
+    });
     var rd = el('btn-rand');
     if (rd) rd.addEventListener('click', function () {
       for (var attempt = 0; attempt < 120; attempt++) {
@@ -1340,7 +1408,11 @@ function figCover() {
     var ind = el('pg-ind');
 
     function paint() {
+      if(!pages[cur].classList.contains('active'))pages[cur].querySelector('.sheet-body').scrollTop=0;
+      if(prev)prev.disabled=cur===0;
+      if(next)next.disabled=cur===pages.length-1;
       for (var k = 0; k < pages.length; k++) {
+        pages[k].inert=k!==cur;
         pages[k].classList.toggle('active', k === cur);
         pages[k].classList.toggle('before', k < cur);
       }
@@ -1378,6 +1450,7 @@ function figCover() {
       var t = e.target;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
       var k = e.key;
+      if(k===' '&&t.closest('button'))return;
       if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' ') {
         show(cur + 1); e.preventDefault();
       } else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp') {
@@ -1386,19 +1459,19 @@ function figCover() {
       else if (k === 'End') { show(pages.length - 1); e.preventDefault(); }
     });
 
-    var touchX = null;
+    var touchX = null, touchY=0;
     document.addEventListener('touchstart', function (e) {
       if (e.touches.length !== 1) { touchX = null; return; }
       var t = e.target;
       if (t && t.closest && t.closest('.lab-stage')) { touchX = null; return; }
-      touchX = e.touches[0].clientX;
+      touchX = e.touches[0].clientX;touchY=e.touches[0].clientY;
     }, { passive: true });
     document.addEventListener('touchend', function (e) {
       if (touchX === null) return;
       var x = (e.changedTouches && e.changedTouches.length) ? e.changedTouches[0].clientX : touchX;
       var dx = x - touchX;
       touchX = null;
-      if (Math.abs(dx) > 70) show(dx < 0 ? cur + 1 : cur - 1);
+      if (Math.abs(dx)>70 && Math.abs(dx)>1.4*Math.abs(e.changedTouches[0].clientY-touchY)) show(dx < 0 ? cur + 1 : cur - 1);
     });
 
     /* 自适应缩放：画幅 1040 × 720 */

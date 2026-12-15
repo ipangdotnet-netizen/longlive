@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<meta name="author" content="石门中学伍岭教练制">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
@@ -216,6 +217,38 @@ details.ans p{font-size:clamp(12.5px,1.05vw,14.5px)}
 .hud .counter{font-size:12.5px;color:var(--ink2);font-variant-numeric:tabular-nums;min-width:56px;text-align:center;font-weight:700}
 .foot-note{position:fixed;left:18px;bottom:18px;z-index:29;font-size:11.5px;color:var(--ink3);background:rgba(255,255,255,.7);border:1px solid #ffe2ee;padding:5px 10px;border-radius:999px}
 .end-tag{text-align:center;font-weight:900;letter-spacing:3px;color:#c2537c}
+
+.foot-note{color:#a3758c;pointer-events:none}
+.foot-note::before{content:'✿';margin-right:5px;color:#e799b4}
+.hud{width:max-content;max-width:96vw}
+.grid5.anim .card{font-family:inherit;cursor:pointer;text-align:left;color:inherit}
+.grid5.anim .card:hover,.grid5.anim .card:focus-visible{box-shadow:0 0 0 3px #b79bff77}
+details.ans summary:focus-visible{outline:2px solid var(--green)}
+@media(max-width:930px){
+ .foot-note{left:auto;right:13px;bottom:3px;padding:0;border:0;background:transparent;line-height:1}
+ .hud{bottom:23px;gap:7px;padding:6px 10px}
+ .hud button{flex-shrink:0}
+ .slide{bottom:81px}
+ .grid5.anim{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .grid5.anim .card{padding:12px}
+ .wrap,.grid2>*,.grid3>*,.cover-grid>*,.card{min-width:0}
+ .formula,.card:has(table){overflow-x:auto}
+ .tb{min-width:590px}
+}
+@media(max-width:460px){.hud .track{width:22vw}.slide-head{gap:7px}.bubble{max-width:100%}.grid5.anim .card-h{font-size:15px}.grid5 .note{font-size:12px}.card{padding:13px}.formula{padding:9px}.cover-grid{gap:5px}}
+
+
+.chapterJump{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:32px;white-space:nowrap;gap:4px;pointer-events:auto;cursor:pointer;border-radius:7px}
+.chapterJump::after{content:"▾";font-size:11px;opacity:.8}
+.chapterJump:focus-within{outline:2px solid currentColor;outline-offset:2px}
+.chapterJump select{position:absolute;inset:0;width:100%;height:100%;font-size:16px;opacity:0;cursor:pointer}
+[data-credit]{font-weight:500;letter-spacing:.09em;line-height:1.6;pointer-events:none;white-space:nowrap;font-size:11px;user-select:none}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{transition:none!important;animation:none!important}
+ .active .anim,.slide.is-on .a{opacity:1}
+ .petal-layer{display:none}
+}
+
 </style>
 </head>
 <body>
@@ -234,7 +267,7 @@ details.ans p{font-size:clamp(12.5px,1.05vw,14.5px)}
           <span class="tag gold">#新高考全国卷</span>
         </div>
         <h1 class="cover-title">洛必达法则 × 高考</h1>
-        <p class="cover-sub">「禁术」使用说明 —— <b>考场上不能直接放</b>, 但草稿纸上可以偷偷用。</p>
+        <p class="cover-sub">「禁术」使用说明 —— <b>草稿纸上探路</b>，答卷上用高中方法写完整。</p>
         <div class="formula big anim" style="--d:.15s">
           <span class="limop"><span class="lb">lim</span><span class="sb">x→x₀</span></span>
           <span class="frac"><span class="num">f(x)</span><span class="den">g(x)</span></span>
@@ -259,7 +292,7 @@ details.ans p{font-size:clamp(12.5px,1.05vw,14.5px)}
     <div class="slide-head anim">
       <span class="badge-num">目录</span>
       <h1 class="title">这节课的路线图</h1>
-      <p class="slide-sub">先搞懂它, 再搞懂为什么不能用, 最后学会怎么绕开它。</p>
+      <p class="slide-sub">点卡片跳转。先理解条件，再用导数补全证明。</p>
     </div>
     <div class="grid5 anim" style="--d:.1s">
       <div class="card pink"><h3 class="card-h">01 · 是什么</h3><p class="note">定理内容 + 一段"氪金买定理"的冷知识</p></div>
@@ -268,7 +301,7 @@ details.ans p{font-size:clamp(12.5px,1.05vw,14.5px)}
       <div class="card mint"><h3 class="card-h">04 · 正确姿势</h3><p class="note">"探路"三步走: 猜 → 钉 → 证</p></div>
       <div class="card purple"><h3 class="card-h">05 · 五招替代</h3><p class="note">必要性探路、分类讨论、切线放缩…</p></div>
       <div class="card gold"><h3 class="card-h">06 · 真题演练</h3><p class="note">3 道经典题: 草稿纸 vs 答卷</p></div>
-      <div class="card gray"><h3 class="card-h">07 · 阅卷现场</h3><p class="note">错误写法 0 分, 规范写法满分</p></div>
+      <div class="card gray"><h3 class="card-h">07 · 阅卷现场</h3><p class="note">对比两份解答，找出缺失的论证</p></div>
       <div class="card mint"><h3 class="card-h">08 · 不等式辞典</h3><p class="note">6 条放缩公式, 考场合法武器</p></div>
       <div class="card blue"><h3 class="card-h">09 · 随堂练习</h3><p class="note">3 题带可折叠答案</p></div>
       <div class="card pink"><h3 class="card-h">10 · 口诀</h3><p class="note">带走一句话, 带走一个习惯</p></div>
@@ -345,20 +378,20 @@ details.ans p{font-size:clamp(12.5px,1.05vw,14.5px)}
     <div class="grid2">
       <div class="card blue anim" style="--d:.08s">
         <h3 class="card-h">🏃 一阶近似: 把函数"拉直"</h3>
-        <p>在 x₀ 附近, 把 f、g 各自近似成一条直线:</p>
+        <p>若 f、g 在 x₀ 可导，f(x₀) = g(x₀) = 0 且 g′(x₀) ≠ 0，可先看线性近似。</p>
         <div class="formula">
           f(x) ≈ f′(x₀)(x − x₀), &nbsp;&nbsp; g(x) ≈ g′(x₀)(x − x₀)
         </div>
         <p>两者相除时, 公因子 (x − x₀) 被约掉, 只剩下<b>速度之比</b> —— 这正是导数之比。</p>
-        <p class="note">换句话说: 洛必达法则本质上是<b>泰勒展开第一项</b>的搬运工。分子分母同时冲向 0, 谁速度快, 谁就主导这个比值。</p>
+        <p class="note">这一特殊情形有助于理解直觉。若 g′(x₀) = 0，还需检查法则的条件，不能把两个零直接相除。</p>
       </div>
       <div class="card mint anim" style="--d:.16s">
         <h3 class="card-h">🧠 用它来"听懂"题目</h3>
         <p>看到 0/0, 先问自己一句: <span class="hl-pink">分子和分母, 谁跑得更快?</span></p>
         <ul class="pts">
           <li>速度相等 → 极限是有限数(通常是参数范围的端点);</li>
-          <li>分子更快 → 极限是 0; 分母更快 → 极限是 ∞;</li>
-          <li>两者都在"抖"(震荡) → 洛必达直接失灵。</li>
+          <li>分子更快趋于零，商趋于 0。分母更快趋于零，商的绝对值趋于无穷大。</li>
+          <li>若导数之比振荡、没有极限，就不能从这一步下结论。</li>
         </ul>
         <div class="formula plain">
           例: x → 0 时 &nbsp; e<sup>x</sup> − 1 − x &nbsp;≈&nbsp; <span class="frac"><span class="num">x²</span><span class="den">2</span></span>,
@@ -374,12 +407,12 @@ details.ans p{font-size:clamp(12.5px,1.05vw,14.5px)}
 <!-- ================= 4 高考红线 ================= -->
 <section class="slide">
   <div class="wrap">
-    <div class="banner warn anim">⛔ <span>高考红线: 洛必达法则<b>不在高中教材与考试范围内</b>, 把它写进解答题, 关键过程大概率<b>拿不到分</b>。</span></div>
+    <div class="banner warn anim">⛔ <span>答题提醒 · 用极限猜到参数的边界，还要证明<b>整个区间</b>上不等式成立。</span></div>
     <div class="grid3" style="margin-top:4px">
       <div class="card bad anim" style="--d:.08s">
-        <h3 class="card-h">罪状① 超纲 · 不进采分点</h3>
-        <p>现行教材没有"极限的运算法则", 更没有洛必达法则。高考解答题是<b>按步给分、踩点给分</b>, 你的超纲步骤不在答案的采分点里。</p>
-        <p class="note">后果: 只写"由洛必达法则得…" 通常只能拿到 0~2 分, 哪怕答案完全正确。</p>
+        <h3 class="card-h">误区① 猜到答案就停笔</h3>
+        <p>即使端点极限算对了，函数在区间内部仍可能取到更小的值。</p>
+        <p class="note">例如 x² − x 在 x → 0⁺ 时趋于 0，但在 x = 1/2 时为 −1/4。</p>
       </div>
       <div class="card bad anim" style="--d:.16s">
         <h3 class="card-h">罪状② 不严谨 · 容易循环论证</h3>
@@ -400,7 +433,7 @@ details.ans p{font-size:clamp(12.5px,1.05vw,14.5px)}
     <div class="mascot-row anim" style="--d:.3s">
       <div class="mascot sm" data-mascot></div>
       <div class="bubble warn">所以我在考场上是被<b>封印</b>的……<br>但你可以把我带进<b>草稿纸</b>里呀! 🥺</div>
-      <div class="banner info" style="flex:1;min-width:260px">📌 <span>补充: 极少数自命题省份若考纲含"极限"内容, 以其官方评分细则为准; 全国卷与新高考卷<b>一律不含</b>极限与洛必达法则。</span></div>
+      <div class="banner info" style="flex:1;min-width:260px">📌 <span>本课练习用高中导数工具完成证明。具体作答要求请以试题说明为准。</span></div>
     </div>
   </div>
 </section>
@@ -573,7 +606,7 @@ details.ans p{font-size:clamp(12.5px,1.05vw,14.5px)}
         <div class="formula">
           a ≤ <span class="frac"><span class="num">e<sup>x</sup> − 1 − x</span><span class="den">x²</span></span>
         </div>
-        <p class="note">题目要求"对所有 x ≥ 0 成立", 就是说: a 不能超过右边这个式子的最小值 —— 而这个最小值, 恰恰在 <b>x → 0⁺</b> 处"逼"出来。</p>
+        <p class="note">x = 0 时恒取等。对 x &gt; 0，a 不能超过右边的下确界。先从 <b>x → 0⁺</b> 寻找候选值，再证明它确为下界。</p>
       </div>
       <div class="card bad anim" style="--d:.22s">
         <h3 class="card-h">🩸 草稿纸第 2 步: 洛必达速破(仅草稿!)</h3>
@@ -685,7 +718,7 @@ details.ans p{font-size:clamp(12.5px,1.05vw,14.5px)}
         <h3 class="card-h">🧪 草稿纸(探路)</h3>
         <p>x &gt; 1 时分离参数:</p>
         <div class="formula plain">
-          a ≤ <span class="frac"><span class="num">(x + 1)ln x</span><span class="den">x − 1</span></span>
+          a &lt; <span class="frac"><span class="num">(x + 1)ln x</span><span class="den">x − 1</span></span>
         </div>
         <div class="formula plain">
           <span class="limop"><span class="lb">lim</span><span class="sb">x→1⁺</span></span>
@@ -698,11 +731,11 @@ details.ans p{font-size:clamp(12.5px,1.05vw,14.5px)}
       </div>
       <div class="card good anim" style="--d:.16s">
         <h3 class="card-h">✍️ 答卷纸(规范)</h3>
-        <p><b>必要性.</b> 令 H(x) = (x + 1)ln x − a(x − 1), x &gt; 1。则 H(1) = 0, H′(x) = ln x + 1 + 1/x − a, H′(1) = 2 − a。</p>
+        <p><b>必要性.</b> 令 H(x) = (x + 1)ln x − a(x − 1), x ≥ 1。则 H(1) = 0, H′(x) = ln x + 1 + 1/x − a, H′(1) = 2 − a。</p>
         <p>若 a &gt; 2, 则 H′(1) &lt; 0, 由连续性知存在 δ &gt; 0, 使 x ∈ (1, 1+δ) 时 H′(x) &lt; 0 ⇒ H 递减 ⇒ H(x) &lt; 0, 矛盾。故 a ≤ 2。</p>
-        <p><b>充分性.</b> 只需证 (x + 1)ln x ≥ 2(x − 1)(x &gt; 1)。令 G(x) = (x + 1)ln x − 2(x − 1), G(1) = 0,</p>
+        <p><b>充分性.</b> 只需证 (x + 1)ln x &gt; 2(x − 1)(x &gt; 1)。令 G(x) = (x + 1)ln x − 2(x − 1), G(1) = 0,</p>
         <div class="formula plain">
-          G′(x) = ln x + <span class="frac"><span class="num">1</span><span class="den">x</span></span> − 1 ≥ 0 &nbsp;(由 ln x ≥ 1 − 1/x)
+          G′(x) = ln x + <span class="frac"><span class="num">1</span><span class="den">x</span></span> − 1 &gt; 0 &nbsp;(x &gt; 1 时 ln x &gt; 1 − 1/x)
         </div>
         <p>故 G 在 [1, +∞) 上递增, G(x) &gt; 0, 即 f(x) &gt; 0 成立。综上 a ≤ 2。</p>
       </div>
@@ -717,32 +750,32 @@ details.ans p{font-size:clamp(12.5px,1.05vw,14.5px)}
     <div class="slide-head anim">
       <span class="badge-num">06</span>
       <h1 class="title">阅卷现场: 同一道题, 两种命运</h1>
-      <p class="slide-sub">以例 1(满分 12 分)为例。</p>
+      <p class="slide-sub">对照例 1 自查推理，各项仅作课堂示范。</p>
     </div>
     <div class="grid2">
       <div class="card bad anim" style="--d:.07s">
-        <h3 class="card-h">❌ 写法 A(洛必达直上) <span class="score zero">实得 0~2 分</span></h3>
+        <h3 class="card-h">❌ 写法 A(洛必达直上) <span class="score zero">只给必要条件</span></h3>
         <p>"分离参数得 a ≤ (e<sup>x</sup> − 1 − x)/x²。由洛必达法则: lim … = 1/2。所以 a ≤ 1/2。"</p>
         <ul class="pts">
-          <li>使用了考纲外的极限与洛必达法则 → <b>不在采分点</b>;</li>
-          <li>"验证恒成立"的关键推理完全缺失 → 采分点全空;</li>
+          <li>端点的极限只能限制 <b>a 的上界</b>。</li>
+          <li>还须验证 a = 1/2 时的不等式在整个区间成立。</li>
           <li>若结论因条件用错而出错, 甚至会被判<b>方法错误</b>。</li>
         </ul>
         <p class="note">阅卷老师的内心 OS: "你不是不会, 你只是没写。"</p>
       </div>
       <div class="card good anim" style="--d:.17s">
-        <h3 class="card-h">✅ 写法 B(必要性 + 充分性) <span class="score full">12 分</span></h3>
+        <h3 class="card-h">✅ 写法 B(必要性 + 充分性) <span class="score full">论证完整</span></h3>
         <ul class="pts">
-          <li>构造 h(x) 并计算 h(0)、h″(x) —— <b>采分点 1</b>;</li>
-          <li>由 h″(0) &lt; 0 推出区间内单调性矛盾 —— <b>采分点 2</b>;</li>
-          <li>得必要条件 a ≤ 1/2 —— <b>采分点 3</b>;</li>
-          <li>用 e<sup>x</sup> ≥ x + 1 放缩完成充分性 —— <b>采分点 4</b>;</li>
-          <li>结论规范书写"综上" —— <b>采分点 5</b>。</li>
+          <li>构造 h(x) 并计算 h(0)、h″(x) —— <b>检查点 1</b>;</li>
+          <li>由 h″(0) &lt; 0 推出区间内单调性矛盾 —— <b>检查点 2</b>;</li>
+          <li>得必要条件 a ≤ 1/2 —— <b>检查点 3</b>;</li>
+          <li>用 e<sup>x</sup> ≥ x + 1 放缩完成充分性 —— <b>检查点 4</b>;</li>
+          <li>结论规范书写"综上" —— <b>检查点 5</b>。</li>
         </ul>
         <p class="note">两者用到的数学思想完全相同, 差别只在"怎么表达"。</p>
       </div>
     </div>
-    <div class="banner warn anim" style="--d:.27s">📝 <span>记住这个分数对照: <b>答案正确 ≠ 得分</b>。高考要考的是"在规定工具范围内把逻辑说清楚"的能力。</span></div>
+    <div class="banner warn anim" style="--d:.27s">📝 <span>对照两份解答，记住 <b>答案正确 ≠ 得分</b>。高考要考的是"在规定工具范围内把逻辑说清楚"的能力。</span></div>
   </div>
 </section>
 
@@ -886,11 +919,11 @@ details.ans p{font-size:clamp(12.5px,1.05vw,14.5px)}
 <nav class="hud" aria-label="翻页控制">
   <button id="prev" title="上一页(←)">‹</button>
   <div class="track"><i id="bar"></i></div>
-  <span class="counter" id="counter">1 / 18</span>
+  <label class="chapterJump"><span class="counter" id="counter">1 / 18</span><select aria-label="按标题跳转到指定页" id="chapterPicker"></select></label>
   <button id="next" title="下一页(→)">›</button>
   <button id="fs" title="全屏" style="font-size:15px">⛶</button>
 </nav>
-<div class="foot-note">二次元课件 · 洛必达法则 × 高考</div>
+<div class="foot-note"><span data-credit>石门中学伍岭教练制</span></div>
 
 <noscript><style>.slide{opacity:1;position:static;transform:none}.anim{opacity:1}.hud{display:none}</style></noscript>
 
@@ -952,6 +985,14 @@ details.ans p{font-size:clamp(12.5px,1.05vw,14.5px)}
 
   /* ---------- 翻页 ---------- */
   var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  // 将原有页码变为章节索引，键盘、触屏和投影遥控器都能使用。
+  const picker = document.getElementById('chapterPicker');
+  slides.forEach((s, k) => {
+    const heading = s.querySelector('h1,h2,.banner,.end-tag');
+    const title = k === 0 ? '洛必达法则 × 高考' : (heading ? heading.textContent.trim().replace(/\s+/g,' ') : '第 '+(k+1)+' 页');
+    picker.add(new Option((k+1)+' · '+title.slice(0,36), k));
+  });
+  picker.addEventListener('change', () => { go(+picker.value); picker.blur(); });
   var bar = document.getElementById('bar');
   var counter = document.getElementById('counter');
   var btnPrev = document.getElementById('prev');
@@ -959,10 +1000,11 @@ details.ans p{font-size:clamp(12.5px,1.05vw,14.5px)}
   var idx = 0;
 
   function render(){
-    slides.forEach(function(s, k){ s.classList.toggle('active', k === idx); });
+    slides.forEach(function(s, k){ s.classList.toggle('active', k === idx); s.inert = k !== idx; });
     slides[idx].scrollTop = 0;
     bar.style.width = (((idx + 1) / slides.length) * 100).toFixed(2) + '%';
     counter.textContent = (idx + 1) + ' / ' + slides.length;
+    picker.value = String(idx);
     btnPrev.disabled = (idx === 0);
     btnNext.disabled = (idx === slides.length - 1);
   }
@@ -975,6 +1017,8 @@ details.ans p{font-size:clamp(12.5px,1.05vw,14.5px)}
   btnNext.onclick = function(){ go(idx + 1); };
 
   document.addEventListener('keydown', function(e){
+    if (e.target.closest('summary,button') && (e.key === ' ' || e.key === 'Enter')) return;
+    if (e.metaKey || e.altKey || e.ctrlKey || e.target === picker || e.isComposing) return;
     var k = e.key;
     if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'Enter' || k === 'n'){ e.preventDefault(); go(idx + 1); }
     else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'p'){ e.preventDefault(); go(idx - 1); }
@@ -985,6 +1029,7 @@ details.ans p{font-size:clamp(12.5px,1.05vw,14.5px)}
 
   var x0 = null, y0 = null;
   document.addEventListener('touchstart', function(e){
+    if(e.touches.length !== 1 || e.target.closest('.formula,.tb,summary,select,button')){x0=null;return;}
     x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
   }, {passive:true});
   document.addEventListener('touchend', function(e){
@@ -1004,6 +1049,12 @@ details.ans p{font-size:clamp(12.5px,1.05vw,14.5px)}
   }
   document.getElementById('fs').onclick = toggleFullscreen;
 
+  document.querySelectorAll('.grid5.anim .card').forEach((card,i)=>{
+    const b=document.createElement('button');
+    b.type='button'; b.className=card.className;
+    b.innerHTML=card.innerHTML; b.onclick=()=>go([2,3,4,5,6,9,13,14,16,15][i]);
+    card.replaceWith(b);
+  });
   render();
 })();
 </script>

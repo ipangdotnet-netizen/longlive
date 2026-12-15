@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="color-scheme" content="light" />
 <meta name="author" content="南海实验小学蒋群老师" />
+<meta name="author" content="石门中学伍岭教练制">
 <title>点动，形变 · 平行四边形和梯形</title>
 <!-- 课件作者：南海实验小学蒋群老师 -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2322395c'/%3E%3Cpolygon points='21,20 55,20 43,44 9,44' fill='none' stroke='%23e2c489' stroke-width='4' stroke-linejoin='round'/%3E%3Ccircle cx='55' cy='20' r='4' fill='%23bf4630'/%3E%3C/svg%3E">
@@ -414,6 +415,49 @@ button:focus-visible,.chip:focus-visible,.opt:focus-visible,.node:focus-visible,
   .mascot,.spark,.badge.pop,.task.just{animation:none!important}
   .slide,.slide.on{transition:none}
 }
+
+/* 课堂放映与窄屏阅读 */
+
+.credit{position:fixed;inset:auto clamp(16px,3.6vw,56px) 19px;display:flex;justify-content:space-between;z-index:41;color:#6f726e;line-height:1.35}
+[data-credit]:before{content:"";display:inline-block;width:13px;height:1px;vertical-align:middle;background:#b0945e;margin-right:7px}
+.opt:disabled{cursor:default;opacity:1;color:inherit}
+.opt.ok:disabled{color:#266352}
+.opt.bad:disabled{color:#a13a26}
+#s6 .quiz,#s5 .fam-cols{flex-shrink:0;min-height:min-content}
+#s6 .wrap,#s5 .wrap,.finale{min-height:min-content}
+#s1 .p2stage{flex-shrink:0}
+@media(max-width:900px),(max-height:580px){
+ .slide{height:calc(100% - 76px)}
+ .wrap,.cover,.explore-grid,.stage,.panel,.p2stage,.fam-cols,.quiz{flex:none;min-height:auto}
+ .credit{bottom:5px;font-size:10px;letter-spacing:.06em;inset-inline:14px}
+ .nav{bottom:25px}
+ .slide{bottom:76px;padding-bottom:14px}
+ .slide::after{content:"";display:block;height:10px;flex:none}
+ .slide-head .kicker{padding-right:40px}
+ .mascot{width:42px}
+ .p2stage .cvbox{height:350px}
+ .cvbox canvas:not(#cvP3):not(#cvP5){touch-action:pan-y}
+ .fam-cols{grid-template-columns:1fr}
+ .live{min-height:285px}
+ .cover-hint{display:none}
+ .cards4{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .route-card{padding:15px 10px}
+ .legend{flex-wrap:wrap}
+ .explore-grid .cvbox{min-height:clamp(220px,55vw,330px)}
+ .branch{width:min(260px,95%)}
+ .live-head{flex-wrap:wrap}
+ .ribbon{flex-shrink:0}
+}
+@media(max-width:620px){
+ .cards4{grid-template-columns:1fr}
+ .live-head span{font-size:10px;letter-spacing:0}
+ .live-head b{font-size:16px}
+ .kicker{letter-spacing:.07em}
+ .slide-head{flex-shrink:0}
+ .cover-meta{gap:8px}
+ .revealbar{flex-wrap:wrap}
+}
+
 </style>
 </head>
 <body>
@@ -441,7 +485,6 @@ button:focus-visible,.chip:focus-visible,.opt:focus-visible,.node:focus-visible,
 
   <!-- ===== 0 封面 · 南海实验小学蒋群老师 ===== -->
   <section class="slide on" id="s0">
-    <div class="credit">南海实验小学蒋群老师</div>
     <div class="wrap cover">
       <div class="cover-left">
         <div class="kicker">四年级 · 平行四边形和梯形</div>
@@ -466,7 +509,6 @@ button:focus-visible,.chip:focus-visible,.opt:focus-visible,.node:focus-visible,
 
   <!-- ===== 1 原题 · 南海实验小学蒋群老师 ===== -->
   <section class="slide" id="s1">
-    <div class="credit">南海实验小学蒋群老师</div>
     <div class="wrap">
       <header class="slide-head">
         <div class="kicker">原题重现 · 观察点 A 的运动</div>
@@ -485,12 +527,11 @@ button:focus-visible,.chip:focus-visible,.opt:focus-visible,.node:focus-visible,
 
   <!-- ===== 2 互动探究 · 南海实验小学蒋群老师 ===== -->
   <section class="slide" id="s2">
-    <div class="credit">南海实验小学蒋群老师</div>
     <div class="wrap">
       <header class="slide-head">
         <div class="kicker">动手探究 · 一个点在动</div>
         <h2>拖一拖点 A，看它“换身份”</h2>
-        <p class="sub">A 只能沿着虚线左右走。上底在变长，其他三条边一直没动。</p>
+        <p class="sub">A 只能沿着虚线左右走。下底和左腰不动，留意上底和右腰的变化。</p>
       </header>
       <div class="explore-grid">
         <div class="stage card">
@@ -535,7 +576,6 @@ button:focus-visible,.chip:focus-visible,.opt:focus-visible,.node:focus-visible,
 
   <!-- ===== 3 身份卡 · 南海实验小学蒋群老师 ===== -->
   <section class="slide" id="s3">
-    <div class="credit">南海实验小学蒋群老师</div>
     <div class="wrap">
       <header class="slide-head">
         <div class="kicker">小结 · 四张身份卡</div>
@@ -578,7 +618,6 @@ button:focus-visible,.chip:focus-visible,.opt:focus-visible,.node:focus-visible,
 
   <!-- ===== 4 变形实验室 · 南海实验小学蒋群老师 ===== -->
   <section class="slide" id="s4">
-    <div class="credit">南海实验小学蒋群老师</div>
     <div class="wrap">
       <header class="slide-head">
         <div class="kicker">拓展 · 变形实验室</div>
@@ -614,7 +653,6 @@ button:focus-visible,.chip:focus-visible,.opt:focus-visible,.node:focus-visible,
 
   <!-- ===== 5 图形家族 · 南海实验小学蒋群老师 ===== -->
   <section class="slide" id="s5">
-    <div class="credit">南海实验小学蒋群老师</div>
     <div class="wrap">
       <header class="slide-head">
         <div class="kicker">拓展 · 图形的家族</div>
@@ -662,7 +700,6 @@ button:focus-visible,.chip:focus-visible,.opt:focus-visible,.node:focus-visible,
 
   <!-- ===== 6 练习 · 南海实验小学蒋群老师 ===== -->
   <section class="slide" id="s6">
-    <div class="credit">南海实验小学蒋群老师</div>
     <div class="wrap">
       <header class="slide-head" style="display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap">
         <div style="flex:1;min-width:240px">
@@ -670,11 +707,12 @@ button:focus-visible,.chip:focus-visible,.opt:focus-visible,.node:focus-visible,
           <h2>检验一下你的“看图形”眼力</h2>
           <p class="sub">每道题只选一次，选了就会告诉你为什么。</p>
         </div>
-        <div class="score" id="score">答对 <b>0</b> / 3</div>
+        <button type="button" id="quizRetry" class="btn small" hidden>再练一次</button>
+        <div class="score" id="score" aria-live="polite">答对 <b>0</b> / 3</div>
       </header>
       <div class="quiz" id="quizGrid"></div>
       <div class="think">
-        <p><b>想一想：</b>如果让点 A 离开这条虚线，往上抬一抬，上底和下底就不平行了——它还能叫梯形吗？</p>
+        <p><b>想一想：</b>让上底和下底等长，再把上底左右平移，能变出几种平行四边形？</p>
         <button class="btn small" data-go="4">去实验室试试</button>
       </div>
     </div>
@@ -682,7 +720,6 @@ button:focus-visible,.chip:focus-visible,.opt:focus-visible,.node:focus-visible,
 
   <!-- ===== 7 结语 · 南海实验小学蒋群老师 ===== -->
   <section class="slide" id="s7">
-    <div class="credit">南海实验小学蒋群老师</div>
     <div class="wrap finale">
       <div class="kicker">本课小结</div>
       <h2>图形的名字，<em>由条件决定</em></h2>
@@ -705,6 +742,7 @@ button:focus-visible,.chip:focus-visible,.opt:focus-visible,.node:focus-visible,
 
 </main>
 
+<div class="credit"><span>南海实验小学蒋群老师</span><span data-credit>石门中学伍岭教练制</span></div>
 <nav class="nav" aria-label="翻页">
   <button class="arrow" id="prevBtn" type="button" aria-label="上一页">‹</button>
   <div class="dots" id="dots"></div>
@@ -767,8 +805,8 @@ Board.prototype.size = function(){
   this.w = Math.max(1, Math.round(r.width));
   this.h = Math.max(1, Math.round(r.height));
   var dpr = Math.min(window.devicePixelRatio || 1, 2);
-  this.cv.width = Math.round(this.w * dpr);
-  this.cv.height = Math.round(this.h * dpr);
+  if (this.cv.width !== Math.round(this.w * dpr)) this.cv.width = Math.round(this.w * dpr);
+  if (this.cv.height !== Math.round(this.h * dpr)) this.cv.height = Math.round(this.h * dpr);
   this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   this.cam = camFor(this.world, { x: 0, y: 0, w: this.w, h: this.h });
 };
@@ -1034,13 +1072,15 @@ function drawP2(){
   if (!b) return;
   b.clear();
   var ctx = b.ctx;
-  var padX = 6, top = 26, bottom = 62, gap = 54;
-  var cw = (b.w - padX * 2 - gap * 3) / 4;
-  var ch = Math.max(110, b.h - top - bottom);
+  var compact=b.w<700;
+  var padX=6, top=compact?21:26, bottom=compact?42:62, gap=compact?16:54;
+  var cols=compact?2:4, rowH=b.h/(4/cols);
+  var cw=(b.w-padX*2-gap*(cols-1))/cols;
+  var ch=Math.max(70,rowH-top-bottom);
   if (cw < 40) return;
   var names = [];
   for (var i = 0; i < 4; i++){
-    var rect = { x: padX + i * (cw + gap), y: top, w: cw, h: ch };
+    var rect = { x: padX + i%cols * (cw + gap), y: top+Math.floor(i/cols)*rowH, w: cw, h: ch };
     var cam = camFor(P2_WORLD, rect);
     drawDots(ctx, cam, P2_WORLD, { r: 1.45 });
     var g = figure(P2_AX[i], 1, 4.5);
@@ -1055,15 +1095,15 @@ function drawP2(){
     /* 序号 */
     ctx.save();
     ctx.beginPath();
-    ctx.arc(rect.x + 13, rect.y + 3, 9.5, 0, TAU);
+    ctx.arc(rect.x + 13, rect.y + (compact?-7:3), 9.5, 0, TAU);
     ctx.fillStyle = 'rgba(226,196,137,.32)';
     ctx.fill();
     ctx.restore();
-    txt(ctx, String(i + 1), rect.x + 13, rect.y + 3.5, '600 11px ' + SANS, '#8a6b25');
+    txt(ctx, String(i + 1), rect.x + 13, rect.y + (compact?-6.5:3.5), '600 11px ' + SANS, '#8a6b25');
     /* 名称：紧贴图形下方 */
     var ly = Math.min(rect.y + rect.h + 24, cam.ty(0) + 36);
     if (p2Revealed){
-      txt(ctx, P2_NAMES[i], rect.x + rect.w / 2, ly, '600 16px ' + SERIF, PAL.navy);
+      txt(ctx, P2_NAMES[i], rect.x + rect.w / 2, ly, (compact?'600 14px ':'600 16px ') + SERIF, PAL.navy);
     } else {
       ctx.save();
       ctx.beginPath(); ctx.arc(rect.x + rect.w / 2, ly, 11, 0, TAU);
@@ -1073,6 +1113,7 @@ function drawP2(){
     }
   }
   /* 箭头 */
+  if(compact)return;
   for (var k = 0; k < 3; k++){
     var x0 = padX + k * (cw + gap) + cw + 8;
     var x1 = padX + (k + 1) * (cw + gap) - 8;
@@ -1436,10 +1477,10 @@ function drawCover(t){
 /* ================= 题卡 ================= */
 var QUIZ = [
   {
-    q: '点 A 沿着虚线一直向右移动，图中始终互相平行的一组对边是——',
+    q: '点 A 沿着虚线向右移动，形成的四边形中，始终互相平行的一组对边是——',
     opts: ['上底和下底', '两条腰', '没有一组对边平行'],
     a: 0,
-    why: '不管 A 走到哪里，上底 LA 和下底 BC 都在同一组平行线上。'
+    why: '只要 A 与 L 没有重合，线段 LA 和 BC 就在两条平行线上。'
   },
   {
     q: '点 A 正好在点 C 的正上方时，形成的图形是——',
@@ -1470,6 +1511,15 @@ function buildQuiz(){
       '</article>';
   }).join('');
 
+  var retry=$('#quizRetry');
+  retry.addEventListener('click',function(){
+    quizScore=0;
+    $$('.qcard',grid).forEach(function(el){el.classList.remove('done')});
+    $$('.opt',grid).forEach(function(el){el.classList.remove('ok','bad');el.disabled=false});
+    $('#score').innerHTML='答对 <b>0</b> / '+QUIZ.length;
+    retry.hidden=true;
+    grid.querySelector('.opt').focus();
+  });
   grid.addEventListener('click', function(e){
     var btn = e.target.closest('.opt');
     if (!btn) return;
@@ -1486,6 +1536,8 @@ function buildQuiz(){
       btn.classList.add('bad');
       card.querySelectorAll('.opt')[q.a].classList.add('ok');
     }
+    $$('.opt',card).forEach(function(el){el.disabled=true});
+    retry.hidden=false;
     var sc = $('#score');
     if (sc) sc.innerHTML = '答对 <b>' + quizScore + '</b> / 3';
   });
@@ -1545,6 +1597,7 @@ function go(n){
   slides[cur].classList.remove('on');
   cur = t;
   slides[cur].classList.add('on');
+  slides[cur].scrollTop=0;
   updateNav();
   onShow(cur);
 }
@@ -1553,9 +1606,9 @@ function onShow(i){
   requestAnimationFrame(function(){
     if (i === 0) boards.cover.size();
     if (i === 1){ boards.p2.size(); drawP2(); }
-    if (i === 2){ boards.p3.size(); updateP3(true); }
+    if (i === 2){ boards.p3.size(); updateP3(true); drawP3(performance.now()/1000); }
     if (i === 3){ boards.p4.forEach(function(b){ b.size(); }); drawP4(); }
-    if (i === 4){ boards.p5.size(); updateP5(true); }
+    if (i === 4){ boards.p5.size(); updateP5(true); drawP5(performance.now()/1000); }
   });
 }
 
@@ -1576,7 +1629,8 @@ function init(){
     var d = document.createElement('button');
     d.type = 'button';
     d.className = 'dot-nav' + (i === 0 ? ' on' : '');
-    d.setAttribute('aria-label', '第 ' + (i + 1) + ' 页');
+    d.title = '第 '+(i+1)+' 页 · '+s.querySelector('h1,h2').textContent;
+    d.setAttribute('aria-label',d.title);
     d.addEventListener('click', function(){ go(i); });
     $('#dots').appendChild(d);
   });
@@ -1594,6 +1648,7 @@ function init(){
   });
   document.addEventListener('keydown', function(e){
     if (e.target && e.target.closest && e.target.closest('input,textarea')) return;
+    if(e.key===' ' && e.target.closest('button'))return;
     if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' '){
       e.preventDefault(); stopStory(); go(cur + 1);
     } else if (e.key === 'ArrowLeft' || e.key === 'PageUp'){

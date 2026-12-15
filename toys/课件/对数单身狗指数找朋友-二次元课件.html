@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<meta name="author" content="石门中学伍岭教练制">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>对数单身狗，指数找朋友 · 二次元导数课件</title>
@@ -201,6 +202,40 @@ kbd{ font-family:inherit; border:2px solid var(--ink); border-bottom-width:4px; 
 @media (prefers-reduced-motion:reduce){
   *{ animation:none !important; transition:none !important; }
 }
+
+[data-credit]{position:fixed;bottom:14px;right:17px;color:#87759f;z-index:89;font-family:var(--font-round)}
+[data-credit]::before{content:"✧";margin-right:5px;color:#ce73ac}
+.route .chip{cursor:pointer;color:var(--ink);font-family:inherit}
+.route button:hover{box-shadow:2px 3px 0 var(--purple);transform:translateY(-1px)}
+#s14 summary{cursor:pointer;color:var(--ink2);font-size:14px;font-weight:700;margin-top:9px}
+#s14 details p{line-height:1.75}
+.nbtn:disabled{opacity:.42;cursor:default}
+#revealAll{margin:auto}
+@media screen and (max-width:900px){
+ .dots{display:none}
+ .nav{width:max-content;bottom:27px}
+ [data-credit]{bottom:4px;font-size:10px;right:14px}
+ .slide{padding-bottom:114px}
+ .wrap,.cols2>*{min-width:0}
+ .cols2{grid-template-columns:minmax(0,1fr)}
+ .qa-head{gap:7px;padding:12px 10px}
+ .qa-body{padding:5px 12px}
+ .qa-head span:nth-child(2){min-width:0}
+}
+@media(max-width:400px){.mascot{width:82px}.duo .bubble{max-width:calc(100% - 106px);padding:8px 10px}.cover-title{font-size:34px}}
+
+
+.chapterJump{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:32px;white-space:nowrap;gap:4px;pointer-events:auto;cursor:pointer;border-radius:7px}
+.chapterJump::after{content:"▾";font-size:11px;opacity:.8}
+.chapterJump:focus-within{outline:2px solid currentColor;outline-offset:2px}
+.chapterJump select{position:absolute;inset:0;width:100%;height:100%;font-size:16px;opacity:0;cursor:pointer}
+[data-credit]{font-weight:500;letter-spacing:.09em;line-height:1.6;pointer-events:none;white-space:nowrap;font-size:11px;user-select:none}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{transition:none!important;animation:none!important}
+ .active .anim,.slide.is-on .a{opacity:1}
+ .petal-layer{display:none}
+}
+
 </style>
 </head>
 <body>
@@ -312,7 +347,7 @@ kbd{ font-family:inherit; border:2px solid var(--ink); border-bottom-width:4px; 
         </ul>
       </div>
       <div class="card lav">
-        <h3>🗺️ 闯关路线</h3>
+        <h3>🗺️ 闯关路线 · 点击跳转</h3>
         <div class="route">
           <span class="chip pink">① 痛点导入</span><span class="arw">→</span>
           <span class="chip sun">② 口诀解密</span><span class="arw">→</span>
@@ -514,7 +549,7 @@ kbd{ font-family:inherit; border:2px solid var(--ink); border-bottom-width:4px; 
             <td class="k">指数 <span class="m">e<sup>x</sup></span></td>
             <td><span class="chip cy">指数找朋友 · 求“聚”</span></td>
             <td>同乘 <span class="m">e<sup>−x</sup></span>，把 <span class="m">e<sup>x</sup></span> 与因式捆绑成 <span class="m">e<sup>x</sup>·g(x)</span></td>
-            <td><span class="m">[e<sup>x</sup>g]′ = e<sup>x</sup>(g + g′)</span>；<br><span class="m">e<sup>x</sup> ≥ x + 1</span>；<br><span class="m">e<sup>x</sup> ≥ ex</span></td>
+            <td><span class="m">[e<sup>x</sup>g]′ = e<sup>x</sup>(g + g′)</span>；<br><span class="m">e<sup>x</sup> ≥ x + 1</span>；<br><span class="m">e<sup>x</sup> ≥ e·x</span></td>
             <td><span class="m">e<sup>x</sup></span> 提出后永不影响符号，<br>单调性只看 <span class="m">g + g′</span></td>
           </tr>
         </tbody>
@@ -671,7 +706,7 @@ kbd{ font-family:inherit; border:2px solid var(--ink); border-bottom-width:4px; 
         <span class="chev">▼</span>
       </button>
       <div class="qa-body">
-        <p>用「指数找朋友」。同乘 <span class="m">e<sup>−x</sup></span> 得 <span class="m">1 ≥ (x<sup>2</sup> + 1)e<sup>−x</sup></span>，设 <span class="m">g(x) = (x<sup>2</sup> + 1)e<sup>−x</sup></span>，则 <span class="m">g′(x) = e<sup>−x</sup>(2x − x<sup>2</sup> − 1) = −(x − 1)<sup>2</sup>e<sup>−x</sup> ≤ 0</span>，<span class="m">g</span> 递减，<span class="m">g(x) ≤ g(0) = 1</span>。得证。（朋友的导数是个完全平方，舒服到不行。）</p>
+        <p>用「指数找朋友」。同乘 <span class="m">e<sup>−x</sup></span> 得 <span class="m">1 ≥ (x<sup>2</sup> + 1)e<sup>−x</sup></span>，设 <span class="m">g(x) = (x<sup>2</sup> + 1)e<sup>−x</sup></span>，则 <span class="m">g′(x) = e<sup>−x</sup>(2x − x<sup>2</sup> − 1) = −(x − 1)<sup>2</sup>e<sup>−x</sup> ≤ 0</span>，<span class="m">g</span> 递减，<span class="m">g(x) ≤ g(0) = 1</span>。得证。（负的完全平方乘以正数，导数的符号一眼就能看出来。）</p>
       </div>
     </div>
     <div class="qa">
@@ -722,7 +757,7 @@ kbd{ font-family:inherit; border:2px solid var(--ink); border-bottom-width:4px; 
         <h3>📐 必备不等式（切线兄弟）</h3>
         <ul class="tick">
           <li><span class="m">e<sup>x</sup> ≥ x + 1</span>（<span class="m">x = 0</span> 取等）</li>
-          <li><span class="m">e<sup>x</sup> ≥ ex</span>（<span class="m">x = 1</span> 取等）</li>
+          <li><span class="m">e<sup>x</sup> ≥ e·x</span>（<span class="m">x = 1</span> 取等）</li>
           <li><span class="m">ln x ≤ x − 1</span>（<span class="m">x = 1</span> 取等）</li>
           <li><span class="m">ln x ≥ 1 − <span class="frac"><span class="num">1</span><span class="den">x</span></span></span>（<span class="m">x = 1</span> 取等）</li>
           <li><span class="m">ln x ≤ <span class="frac"><span class="num">x</span><span class="den">e</span></span></span>（<span class="m">x = e</span> 取等）</li>
@@ -733,7 +768,7 @@ kbd{ font-family:inherit; border:2px solid var(--ink); border-bottom-width:4px; 
         <p class="big">对数要孤独，指数要组队；<br>乘 <span class="m">e<sup>−x</sup></span> 永远安全，分离参数看最值。</p>
       </div>
     </div>
-    <p class="hint">小彩蛋：<span class="m">e<sup>x</sup> ≥ ex</span> 与 <span class="m">ln x ≤ x/e</span> 也是一对“对称兄弟”（互为反函数换元即可互相推出）。</p>
+    <p class="hint">小彩蛋：<span class="m">e<sup>x</sup> ≥ e·x</span> 与 <span class="m">ln x ≤ x/e</span> 也是一对“对称兄弟”（互为反函数换元即可互相推出）。</p>
   </div>
 </section>
 
@@ -748,17 +783,17 @@ kbd{ font-family:inherit; border:2px solid var(--ink); border-bottom-width:4px; 
     <div class="card">
       <h3>🐶 第 1 题 · 对数单身狗</h3>
       <p class="big">求证：对一切 <span class="m">x &gt; 0</span>，<span class="m">ln x ≤ <span class="frac"><span class="num">x</span><span class="den">e</span></span></span>。</p>
-      <p class="footnote">提示：用切线不等式 <span class="m">ln t ≤ t − 1</span>，令 <span class="m">t = x/e</span>。</p>
+      <details><summary>看提示与解法</summary><p class="footnote">提示：用切线不等式 <span class="m">ln t ≤ t − 1</span>，令 <span class="m">t = x/e</span>。</p><p class="footnote">由 ln(x/e) ≤ x/e − 1，得 ln x ≤ x/e。等号在 x = e 时成立。</p></details>
     </div>
     <div class="card cyanbg mt">
       <h3>✨ 第 2 题 · 指数找朋友</h3>
-      <p class="big">求证：对一切 <span class="m">x ∈ ℝ</span>，<span class="m">e<sup>x</sup> ≥ ex</span>。</p>
-      <p class="footnote">提示：同乘 <span class="m">e<sup>−x</sup></span>，设 <span class="m">g(x) = x·e<sup>−x</sup></span>，找它的最大值。</p>
+      <p class="big">求证：对一切 <span class="m">x ∈ ℝ</span>，<span class="m">e<sup>x</sup> ≥ e·x</span>。</p>
+      <details><summary>看提示与解法</summary><p class="footnote">提示：同乘 <span class="m">e<sup>−x</sup></span>，设 <span class="m">g(x) = x·e<sup>−x</sup></span>，找它的最大值。</p><p class="footnote">g′(x) = (1 − x)e<sup>−x</sup>，在 x = 1 左正右负。故 g(x) ≤ g(1) = 1/e，即 e<sup>x</sup> ≥ e·x。</p></details>
     </div>
     <div class="card sun mt">
       <h3>🎯 第 3 题 · 恒成立求参</h3>
       <p class="big">若 <span class="m">e<sup>x</sup> ≥ ax</span> 对一切 <span class="m">x &gt; 0</span> 恒成立，求 <span class="m">a</span> 的取值范围。</p>
-      <p class="footnote">提示：分离得 <span class="m">a ≤ e<sup>x</sup>/x</span>，最小值为 <span class="m">e</span> —— 它正是第 2 题的另一张脸。</p>
+      <details><summary>看提示与解法</summary><p class="footnote">提示：分离得 <span class="m">a ≤ e<sup>x</sup>/x</span>，最小值为 <span class="m">e</span> —— 它正是第 2 题的另一张脸。</p><p class="footnote">取 x = 1 得 a ≤ e。反过来，若 a ≤ e，由第 2 题可得 e<sup>x</sup> ≥ e·x ≥ ax。因此 a ∈ (−∞, e]。</p></details>
     </div>
     <p class="hint">下期预告：指对同构 —— 当 <span class="m">ln x</span> 和 <span class="m">e<sup>x</sup></span> 同框时怎么办？😉</p>
   </div>
@@ -790,10 +825,11 @@ kbd{ font-family:inherit; border:2px solid var(--ink); border-bottom-width:4px; 
 </section>
 
 <!-- ============ 底部导航 ============ -->
+<small data-credit>石门中学伍岭教练制</small>
 <div class="nav" role="navigation" aria-label="幻灯片导航">
   <button class="nbtn" id="prevBtn" title="上一页（←）" type="button">◀</button>
   <div class="dots" id="dots"></div>
-  <span class="counter" id="counter">1 / 15</span>
+  <label class="chapterJump"><span class="counter" id="counter">1 / 15</span><select aria-label="按标题跳转到指定页" id="chapterPicker"></select></label>
   <button class="nbtn" id="nextBtn" title="下一页（→）" type="button">▶</button>
   <button class="nbtn" id="fsBtn" title="全屏（F）" type="button">⛶</button>
   <button class="nbtn" id="printBtn2" title="打印 / 导出 PDF（P）" type="button">🖨</button>
@@ -802,6 +838,14 @@ kbd{ font-family:inherit; border:2px solid var(--ink); border-bottom-width:4px; 
 <script>
 (function(){
   var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  // 将原有页码变为章节索引，键盘、触屏和投影遥控器都能使用。
+  const picker = document.getElementById('chapterPicker');
+  slides.forEach((s, k) => {
+    const heading = s.querySelector('h1,h2,.banner,.end-tag');
+    const title = k === 0 ? '对数单身狗，指数找朋友' : (heading ? heading.textContent.trim().replace(/\s+/g,' ') : '第 '+(k+1)+' 页');
+    picker.add(new Option((k+1)+' · '+title.slice(0,36), k));
+  });
+  picker.addEventListener('change', () => { go(+picker.value); picker.blur(); });
   var total = slides.length, cur = 0;
   var dotsBox = document.getElementById('dots');
   var counter = document.getElementById('counter');
@@ -818,7 +862,10 @@ kbd{ font-family:inherit; border:2px solid var(--ink); border-bottom-width:4px; 
     slides.forEach(function(s, i){ s.classList.toggle('active', i === cur); });
     dots.forEach(function(d, i){ d.classList.toggle('on', i === cur); });
     counter.textContent = (cur + 1) + ' / ' + total;
+    picker.value = String(cur);
     bar.style.width = ((cur + 1) / total * 100) + '%';
+    document.getElementById('prevBtn').disabled=cur===0;
+    document.getElementById('nextBtn').disabled=cur===total-1;
     window.scrollTo(0, 0);
   }
   function next(){ go(cur + 1); }
@@ -837,6 +884,7 @@ kbd{ font-family:inherit; border:2px solid var(--ink); border-bottom-width:4px; 
   var tf = document.getElementById('toFirst');
   if (tf) { tf.addEventListener('click', function(){ go(0); }); }
   document.addEventListener('keydown', function(e){
+    if (e.metaKey || e.altKey || e.ctrlKey || e.target === picker || e.isComposing) return;
     var tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
     if (tag === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) { return; }
     if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); next(); }
@@ -848,29 +896,40 @@ kbd{ font-family:inherit; border:2px solid var(--ink); border-bottom-width:4px; 
     else if (e.key === 'p' || e.key === 'P') { doPrint(); }
   });
   var sx = null;
-  document.addEventListener('touchstart', function(e){ sx = e.touches[0].clientX; }, { passive: true });
+  var touchY = 0;
+  document.addEventListener('touchstart', function(e){ sx = e.touches.length !== 1 || e.target.closest('.tblwrap,.tbl,.eq,.fbox,button,select,summary') ? null : e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
   document.addEventListener('touchend', function(e){
     if (sx === null) { return; }
     var dx = e.changedTouches[0].clientX - sx;
-    if (Math.abs(dx) > 60) { if (dx < 0) { next(); } else { prev(); } }
+    if (!e.touches.length && Math.abs(dx) > 60 && Math.abs(dx) > 1.55*Math.abs(e.changedTouches[0].clientY-touchY)) { if (dx < 0) { next(); } else { prev(); } }
     sx = null;
   }, { passive: true });
   Array.prototype.forEach.call(document.querySelectorAll('.qa-head'), function(h){
+    h.setAttribute('aria-expanded','false');
     h.addEventListener('click', function(){
       var qa = h.closest('.qa');
       if (qa) { qa.classList.toggle('open'); }
-      h.blur();
+      syncQuiz();
     });
   });
+  function syncQuiz(){
+    document.querySelectorAll('.qa').forEach(q=>q.querySelector('.qa-head').setAttribute('aria-expanded',q.classList.contains('open')));
+    ra.textContent=document.querySelector('.qa:not(.open)')?'一键展开全部答案':'收起全部答案';
+  }
   var ra = document.getElementById('revealAll');
   if (ra) {
     ra.addEventListener('click', function(){
       var all = document.querySelectorAll('.qa');
       var anyClosed = Array.prototype.some.call(all, function(q){ return !q.classList.contains('open'); });
       Array.prototype.forEach.call(all, function(q){ q.classList.toggle('open', anyClosed); });
-      ra.textContent = anyClosed ? '收起全部答案' : '一键展开全部答案';
+      syncQuiz();
     });
   }
+  document.querySelectorAll('#s2 .route .chip').forEach((chip,k)=>{
+    const b=document.createElement('button');
+    b.type='button'; b.className=chip.className; b.textContent=chip.textContent;
+    b.onclick=()=>go([2,3,4,5,7,10,11][k]); chip.replaceWith(b);
+  });
   go(0);
 })();
 </script>
